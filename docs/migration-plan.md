@@ -48,7 +48,7 @@ How the backend works today:
 
 - **Hosting: stay on AWS.** Details under Phase 1. Infrastructure is set up by hand (click-ops) for now.
 - **Rebuild cadence:** scheduled rebuilds plus a manual trigger; no instant-publish hook.
-- **Interim host: `new.tanachstudy.com`.** The port is deployed there until it reaches parity. `app.` keeps serving Gatsby untouched, so there is no routing between the two. Cutover is a single CloudFront alias / DNS change. `new.` serves `X-Robots-Tag: noindex` until cutover, so it does not compete with `app.` in search.
+- **Interim host: `new.tanachstudy.com`.** The port is deployed there until it reaches parity. `app.` keeps serving Gatsby untouched, so there is no routing between the two. Cutover is a single CloudFront alias / DNS change. `new.` serves `X-Robots-Tag: noindex` until cutover, so it does not compete with `app.` in search. No further access gating is planned.
 - **Repo layout: convert this repo into the monorepo** rather than creating a new one. `ts-files` is imported with `git subtree` or `git filter-repo` so its history is preserved. This repo's history and PR trail stay intact.
 - **Port first, redesign second.** The redesign is built on the Next.js component layer once parity ships.
 - **Sefaria attribution.** Confirmed with Sefaria: the only requirement is a credit in the footer. The new footer keeps it.
@@ -105,4 +105,4 @@ Phases 0–2 are about 5–6 weeks of part-time work. Most of it is the Next por
 
 ## Open questions
 
-1. Should `new.` be gated (basic auth / IP allowlist) in addition to `noindex`? `noindex` only asks search engines not to list the site; it does not stop anyone who has the URL.
+None at the moment.
