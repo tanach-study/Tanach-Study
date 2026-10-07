@@ -35,7 +35,9 @@ How the backend works today:
 - Audio uploads in the admin trigger AWS Elastic Transcoder jobs.
 - Public feeds embed app URLs via `Class.get_location()`.
 
-## Known problems to fix along the way
+## Known problems to be ignored
+
+These were found while exploring the code. They are out of scope for this migration and are listed only for the record.
 
 1. **Elastic Transcoder is likely shut down.** AWS announced end-of-life for November 2025 (verify). If so, `create_transcoder_job` in `tssite/models.py` is failing or silently skipped. Replace with MediaConvert, or drop transcoding if it only normalizes MP3s.
 2. **Broken prev/next navigation** for Parasha Plus and Talmud in `gatsby-node.js` (indexes objects as arrays, builds wrong URLs).
@@ -63,17 +65,17 @@ docs/            this plan, runbooks
 .github/         CI for both apps
 ```
 
-## Phase 0: safety net (about 1 week)
+## Phase 0: safety net
 
 - Convert the repo layout (above) without changing behaviour. Gatsby stays working at the top level until Phase 2.
 - Snapshot `/all` as a fixture, and record every URL the Gatsby build generates (a script that walks `gatsby-node.js` logic or crawls `app.`). This list is the parity contract.
 - Record every URL the feeds emit (`get_location()` and the feed links).
 - Create `new.tanachstudy.com` DNS + ACM certificate + S3 bucket + CloudFront distribution by hand in the AWS console (click-ops). Record each step and setting in `docs/runbook-new-site.md` so it can be reproduced or codified later.
 
-## Phase 1: Next.js parity (2–3 weeks)
+## Phase 1: Next.js parity
 
 - Next.js App Router + TypeScript in `apps/web`. Tailwind replaces Materialize.
-- A typed data layer (`lib/catalog.ts`): fetch `/all` once at build, validate with a schema, expose `getSefer()`, `getPerek()` etc., and compute prev/next in one place (fixing problem 2).
+- A typed data layer (`lib/catalog.ts`): fetch `/all` once at build, validate with a schema, expose `getSefer()`, `getPerek()` etc., and compute prev/next in one place.
 - Pages via `generateStaticParams`, with `output: 'export'`. Same URL structure as today.
 - Port the five program themes to CSS variables, and port the media player, teamim card, and language toggle.
 - Keep the Sefaria credit in the footer.
@@ -84,13 +86,9 @@ Trade-off, stated plainly: the site has no server-side runtime (no on-demand rev
 
 Parity check: diff the URL list from Phase 0 against the Next build output (must be identical, or each difference has a 301), and spot-check page content for each program.
 
-## Phase 2: cutover and backend cleanup (about 1 week, then ongoing)
+## Phase 2: cutover
 
 - Point `app.` at the new CloudFront distribution (or add it as an alias). Keep the old bucket for a rollback window, then retire it and the Gatsby workflow.
-- Lock `lachish.` down: the admin behind auth, and `/all` served from a cached, authenticated or build-only path rather than open and uncached.
-- Replace Elastic Transcoder (problem 1).
-- Fix model issues 3 and 4. Add TextChoices and constraints.
-- Optional: normalize `Class` into `Program → Division → Segment → Section → Unit → Part` (problem 6). Do this only after cutover, behind a compatibility view so the feeds and frontend don't change.
 
 ## Phase 3: redesign and new features (open-ended)
 
@@ -99,9 +97,9 @@ Parity check: diff the URL list from Phase 0 against the Next build output (must
 - Fold the Squarespace content (sefer landing pages, events) into the app once the design is settled. Leave `www.` alone until then.
 - Only consider replacing Django (e.g. Payload CMS or Drizzle on the existing Postgres) if the admin becomes a bottleneck. Feeds, schedules, and the `hdate` logic would all need porting.
 
-## Rough effort
+## Risk
 
-Phases 0–2 are about 5–6 weeks of part-time work. Most of it is the Next port. The risk is concentrated in URL parity and feed stability rather than in the UI.
+Most of the work is the Next port. The risk is concentrated in URL parity and feed stability rather than in the UI.
 
 ## Open questions
 
