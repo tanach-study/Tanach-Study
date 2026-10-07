@@ -46,7 +46,8 @@ How the backend works today:
 
 ## Decisions
 
-- **Hosting: stay on AWS.** Details under Phase 1.
+- **Hosting: stay on AWS.** Details under Phase 1. Infrastructure is set up by hand (click-ops) for now.
+- **Rebuild cadence:** scheduled rebuilds plus a manual trigger; no instant-publish hook.
 - **Interim host: `new.tanachstudy.com`.** The port is deployed there until it reaches parity. `app.` keeps serving Gatsby untouched, so there is no routing between the two. Cutover is a single CloudFront alias / DNS change. `new.` serves `X-Robots-Tag: noindex` until cutover, so it does not compete with `app.` in search.
 - **Repo layout: convert this repo into the monorepo** rather than creating a new one. `ts-files` is imported with `git subtree` or `git filter-repo` so its history is preserved. This repo's history and PR trail stay intact.
 - **Port first, redesign second.** The redesign is built on the Next.js component layer once parity ships.
@@ -67,7 +68,7 @@ docs/            this plan, runbooks
 - Convert the repo layout (above) without changing behaviour. Gatsby stays working at the top level until Phase 2.
 - Snapshot `/all` as a fixture, and record every URL the Gatsby build generates (a script that walks `gatsby-node.js` logic or crawls `app.`). This list is the parity contract.
 - Record every URL the feeds emit (`get_location()` and the feed links).
-- Create `new.tanachstudy.com` DNS + ACM certificate + S3 bucket + CloudFront distribution (Terraform/CDK checked into the repo).
+- Create `new.tanachstudy.com` DNS + ACM certificate + S3 bucket + CloudFront distribution by hand in the AWS console (click-ops). Record each step and setting in `docs/runbook-new-site.md` so it can be reproduced or codified later.
 
 ## Phase 1: Next.js parity (2–3 weeks)
 
@@ -77,9 +78,9 @@ docs/            this plan, runbooks
 - Port the five program themes to CSS variables, and port the media player, teamim card, and language toggle.
 - Keep the Sefaria credit in the footer.
 
-**Hosting on AWS: static export to S3 + CloudFront, as today.** This is the fewest new moving parts: it is the same hosting model as the current site, with no Lambda or server to operate. To remove the 12-hour publish lag, a Django `post_save` hook triggers a rebuild (GitHub `repository_dispatch` → the same build + S3 sync + CloudFront invalidation). A 1,500-page static build should finish in minutes. Keep the nightly cron as a safety net.
+**Hosting on AWS: static export to S3 + CloudFront, as today.** This is the fewest new moving parts: it is the same hosting model as the current site, with no Lambda or server to operate. Content updates keep the current model: a scheduled GitHub Actions rebuild (the existing twice-daily cron) plus a manual `workflow_dispatch` trigger for when something needs to go out sooner. Instant rebuilds are not a requirement, so there is no Django-to-GitHub hook.
 
-Trade-off, stated plainly: this gives minutes of lag rather than seconds, and it has no server-side runtime (no on-demand revalidation, no API routes). If the redesign later needs those (search, personalization, progress tracking), the upgrade path is OpenNext/SST (Lambda + CloudFront + S3) or Amplify Hosting, and the app code carries over largely unchanged.
+Trade-off, stated plainly: the site has no server-side runtime (no on-demand revalidation, no API routes). If the redesign later needs those (search, personalization, progress tracking), the upgrade path is OpenNext/SST (Lambda + CloudFront + S3) or Amplify Hosting, and the app code carries over largely unchanged.
 
 Parity check: diff the URL list from Phase 0 against the Next build output (must be identical, or each difference has a 301), and spot-check page content for each program.
 
@@ -104,6 +105,4 @@ Phases 0–2 are about 5–6 weeks of part-time work. Most of it is the Next por
 
 ## Open questions
 
-1. Is a few minutes of publish lag (static rebuild) acceptable, or do you want seconds from day one (which means OpenNext/SST or Amplify)?
-2. Terraform or CDK for the `new.` infrastructure, or click-ops for now?
-3. Should `new.` be gated (basic auth / IP allowlist) in addition to `noindex`?
+1. Should `new.` be gated (basic auth / IP allowlist) in addition to `noindex`? `noindex` only asks search engines not to list the site; it does not stop anyone who has the URL.
