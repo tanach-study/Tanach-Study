@@ -79,7 +79,7 @@ docs/            this plan, runbooks
 - Port the five program themes to CSS variables, and port the media player, teamim card, and language toggle.
 - Keep the Sefaria credit in the footer.
 
-**Hosting on AWS: static export to S3 + CloudFront, as today.** This is the fewest new moving parts: it is the same hosting model as the current site, with no Lambda or server to operate. Content updates keep the current model: a scheduled GitHub Actions rebuild (the existing twice-daily cron) plus a manual `workflow_dispatch` trigger for when something needs to go out sooner. Instant rebuilds are not a requirement, so there is no Django-to-GitHub hook.
+**Hosting on AWS: static export to S3 + CloudFront, as today.** This is the fewest new moving parts: it is the same hosting model as the current site, with no Lambda or server to operate. Content updates keep the current model: a scheduled GitHub Actions rebuild (the existing twice-daily cron) plus a manual `workflow_dispatch` trigger for when something needs to go out sooner.
 
 Trade-off, stated plainly: the site has no server-side runtime (no on-demand revalidation, no API routes). If the redesign later needs those (search, personalization, progress tracking), the upgrade path is OpenNext/SST (Lambda + CloudFront + S3) or Amplify Hosting, and the app code carries over largely unchanged.
 
@@ -88,18 +88,3 @@ Parity check: diff the URL list from Phase 0 against the Next build output (must
 ## Phase 2: cutover
 
 - Point `app.` at the new CloudFront distribution (or add it as an alias). Keep the old bucket for a rollback window, then retire it and the Gatsby workflow.
-
-## Phase 3: redesign and new features (open-ended)
-
-- Redesign on the Next.js component layer (Claude Design output can slot in as typed, themeable components).
-- Candidates the architecture makes cheap: search across classes and teachers, a persistent audio player, listening progress, personalized schedules, proper Hebrew/English with RTL.
-- Fold the Squarespace content (sefer landing pages, events) into the app once the design is settled. Leave `www.` alone until then.
-- Only consider replacing Django (e.g. Payload CMS or Drizzle on the existing Postgres) if the admin becomes a bottleneck. Feeds, schedules, and the `hdate` logic would all need porting.
-
-## Risk
-
-Most of the work is the Next port. The risk is concentrated in URL parity and feed stability rather than in the UI.
-
-## Open questions
-
-None at the moment.
