@@ -60,7 +60,6 @@ Target layout:
 ```
 apps/web/        Next.js (TypeScript)
 apps/admin/      Django (from ts-files, history preserved)
-packages/        shared types / fixtures (as needed)
 docs/            this plan, runbooks
 .github/         CI for both apps
 ```
