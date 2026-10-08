@@ -8,10 +8,8 @@
     <div class="col l6 m6 s6">{% if previous_url %}<a href="{{ previous_url }}">Previous Perek</a>{% endif %}</div>
     <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Perek</a>{% endif %}</div>
   </div>
-  <section class="row" data-mishna-group data-active-class="{{ program.background_class }}">
-    <ul class="col l6 m6 s12 collection">
-      {% for item in mishnayot %}<li class="collection-item clickable{% if item.selected %} active {{ program.background_class }}{% endif %}" data-action="select-mishna" data-index="{{ item.index }}"><span>{{ item.label }}</span></li>{% endfor %}
-    </ul>
+  <section class="row" data-part-group data-active-class="{{ program.background_class }}">
+    {% include "web/partials/item_list.html" with items=mishnayot %}
     {% for item in mishnayot %}
     {% include "web/partials/combo_player.html" with player=item %}
     {% endfor %}

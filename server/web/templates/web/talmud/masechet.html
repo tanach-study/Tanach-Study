@@ -1,0 +1,21 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="container">
+  <h4>Masechet {{ masechet_title }}</h4>
+  {% if sponsor %}<h5>{{ sponsor }}</h5>{% endif %}
+  {% include "web/partials/teacher_chooser.html" %}
+  <div class="row">
+    {% for daf in dapim %}
+    <div class="col l4 m6 s12">
+      <a class="daf-link" href="{{ daf.url }}">
+        <div class="card hoverable full-width"><div class="card-content"><p>{{ daf.label }}</p></div></div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="section row">
+    <div class="col l6 m6 s6"></div>
+    <div class="col l6 m6 s6 right-align"></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="container">
+  <h3>{{ page_title }}</h3>
+  {% if sponsor %}<h4>{{ sponsor }}</h4>{% endif %}
+  <section class="row">
+    <div class="col l6 m6 s6">{% if previous_url %}<a href="{{ previous_url }}">Previous Daf</a>{% endif %}</div>
+    <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Daf</a>{% endif %}</div>
+  </section>
+  <section class="row">
+    {% for player in players %}
+    {% include "web/partials/audio_player.html" with columns="col l6 m6 s12" %}
+    {% endfor %}
+  </section>
+  <section class="row">
+    <div class="l6 m12 s12 offset-l3 center">
+      <a href="{{ sefaria_url }}" target="blank">View the text of this daf on Sefaria</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
