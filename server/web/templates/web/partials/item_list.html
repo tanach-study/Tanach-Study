@@ -1,0 +1,4 @@
+{# A list of items to pick from (the mishnayot of a perek, the parashot of a Parasha Plus sefer). The page script shows the picked item's player. #}
+<ul class="col l6 m6 s12 collection">
+  {% for item in items %}<li class="collection-item clickable{% if item.selected %} active {{ program.background_class }}{% endif %}" data-action="select-part" data-index="{{ item.index }}"><span>{{ item.label }}</span></li>{% endfor %}
+</ul>

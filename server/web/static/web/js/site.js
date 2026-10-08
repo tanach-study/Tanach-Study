@@ -101,13 +101,18 @@
       });
     },
 
-    // A part tab swaps the player (and anything else tied to that part).
+    // Picking a part (a tab, or an item of a list) swaps the player and anything
+    // else tied to that part. A list whose group has data-active-class (the
+    // mishnayot of a perek, the parashot of Parasha Plus) also marks the picked
+    // item; on Parasha Study the label of the picked part is bold and the text
+    // below follows it.
     'select-part': function (el) {
       var group = el.closest('[data-part-group]');
       var index = el.getAttribute('data-index');
       if (!group) {
         return;
       }
+      var activeClass = group.getAttribute('data-active-class');
       each(group.querySelectorAll('[data-part]'), function (node) {
         var hide = node.getAttribute('data-part') !== index;
         if (hide) {
@@ -115,12 +120,15 @@
         }
         node.hidden = hide;
       });
-      // On Parasha Study the parts are also a list, whose selected part is bold,
-      // and the text below follows the part that is picked.
       each(group.querySelectorAll('[data-action="select-part"]'), function (item) {
+        var picked = item.getAttribute('data-index') === index;
+        if (activeClass) {
+          item.classList.toggle('active', picked);
+          item.classList.toggle(activeClass, picked);
+        }
         var label = item.querySelector('[data-part-label]');
         if (label) {
-          label.classList.toggle('bold', item.getAttribute('data-index') === index);
+          label.classList.toggle('bold', picked);
         }
       });
       var viewer = document.querySelector('[data-text-viewer]');
@@ -132,37 +140,13 @@
       if (tab) {
         showTextPart(viewer, tab, false);
       }
-    },
-
-    // A mishna in the list of a perek shows that mishna's player.
-    'select-mishna': function (el) {
-      var group = el.closest('[data-mishna-group]');
-      var index = el.getAttribute('data-index');
-      var activeClass = group && group.getAttribute('data-active-class');
-      if (!group) {
-        return;
-      }
-      each(group.querySelectorAll('[data-action="select-mishna"]'), function (item) {
-        var selected = item.getAttribute('data-index') === index;
-        item.classList.toggle('active', selected);
-        if (activeClass) {
-          item.classList.toggle(activeClass, selected);
-        }
-      });
-      each(group.querySelectorAll('[data-mishna]'), function (card) {
-        var hide = card.getAttribute('data-mishna') !== index;
-        if (hide) {
-          pauseAudio(card);
-        }
-        card.hidden = hide;
-      });
       loadVisibleVideos(group);
     },
 
-    // The Audio / Video tabs of the player. The choice applies to every
-    // mishna of the perek, so it stays when another mishna is picked.
+    // The Audio / Video tabs of the player. The choice applies to every item
+    // of the list, so it stays when another item is picked.
     'select-media': function (el) {
-      var group = el.closest('[data-mishna-group]');
+      var group = el.closest('[data-part-group]');
       var media = el.getAttribute('data-media');
       if (!group) {
         return;

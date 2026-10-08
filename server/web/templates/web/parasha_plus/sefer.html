@@ -1,0 +1,21 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="container">
+  <h3>{{ page_title }}</h3>
+  {% if sponsor %}<h4>{{ sponsor }}</h4>{% endif %}
+  <div class="section row">
+    <div class="col l6 m6 s6"></div>
+    <div class="col l6 m6 s6 right-align"></div>
+  </div>
+  <section class="row" data-part-group data-active-class="{{ program.background_class }}">
+    {% include "web/partials/item_list.html" %}
+    {% for item in items %}
+    {% if item.has_video %}
+    {% include "web/partials/combo_player.html" with player=item %}
+    {% else %}
+    {% include "web/partials/audio_player.html" with player=item columns="col l6 m6 s12" %}
+    {% endif %}
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

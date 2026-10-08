@@ -1,5 +1,5 @@
 {# The audio/video player of one mishna. Both versions are in the page; the page script shows the one that is picked, for every mishna at once. #}
-<div class="col l6 m6 s12"{% if player.hidden %} hidden{% endif %} data-mishna="{{ player.index }}">
+<div class="col l6 m6 s12"{% if player.hidden %} hidden{% endif %} data-part="{{ player.index }}">
   <div class="card">
     <div class="card-tabs">
       <ul class="tabs">
@@ -13,7 +13,7 @@
         <h5>{{ player.title|default_if_none:"" }}</h5>
         <div class="section">
           <div class="row valign-wrapper">
-            <img {% if player.image %}src="{{ player.image }}" {% endif %}alt="Profile of {{ player.teacher }}" class="col l3 m3 s3 valign responsive-img circle full-width">
+            <img {% if player.image is not None %}src="{{ player.image }}" {% endif %}alt="Profile of {{ player.teacher }}" class="col l3 m3 s3 valign responsive-img circle full-width">
             <div class="col l9 m9 s9 valign">
               <h5>{{ player.teacher }}</h5>
               {{ player.bio|default_if_none:"" }}
@@ -30,7 +30,7 @@
         <h5>{{ player.title|default_if_none:"" }}</h5>
         <div class="section">
           <div class="row valign-wrapper">
-            <img {% if player.image %}src="{{ player.image }}" {% endif %}alt="Profile of {{ player.teacher }}" class="col l3 m3 s3 valign responsive-img circle full-width">
+            <img {% if player.image is not None %}src="{{ player.image }}" {% endif %}alt="Profile of {{ player.teacher }}" class="col l3 m3 s3 valign responsive-img circle full-width">
             <div class="col l9 m9 s9 valign">
               <h5>{{ player.teacher }}</h5>
               {{ player.bio|default_if_none:"" }}
