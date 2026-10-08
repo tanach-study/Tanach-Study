@@ -1,20 +1,13 @@
 from django import template
-from django.conf import settings
+
+from web import files
+from web.gematriya import gematriya as to_gematriya
 
 register = template.Library()
 
+register.filter("cdn_url", files.cdn_url)
+
 
 @register.filter
-def cdn_url(value):
-    """Turn a stored file path into a full URL on the CDN.
-
-    Uploaded files are stored as paths like "/archives/Torah/...mp3". Absolute
-    URLs (which a storage backend with a custom domain would return) are left
-    as they are.
-    """
-    if not value:
-        return ""
-    value = str(value)
-    if value.startswith(("http://", "https://")):
-        return value
-    return f"{settings.CDN_BASE_URL}/{value.lstrip('/')}"
+def gematriya(value):
+    return to_gematriya(value)

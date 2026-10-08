@@ -37,8 +37,26 @@ Gatsby build of the code in this repo against today's data.
    python tools/parity/compare.py shots /mishna-study/ /yerushalmi/ --reference http://localhost:9000 --base http://localhost:8001 --out /tmp/parity/shots
    ```
 
-   `urls`, `dom` and `shots` take `--only /prefix/` to limit the pages and
+   `urls`, `dom`, `rendered` and `shots` take `--only /prefix/` to limit the pages and
    `--limit N` for an evenly spaced sample.
+
+4. **Compare after the scripts have run, and after clicks.** The old site builds
+   some of each page in the browser (part tabs, the Tanach and Mishna text), and
+   the new pages have behavior of their own, so `dom` alone is not enough.
+   `rendered` loads both sites in Chromium, waits for the page, and compares
+   the resulting DOM; each `--step` is a Playwright selector that is clicked on
+   both sites, with a comparison after every click:
+
+   ```
+   python tools/parity/compare.py rendered --inventory /tmp/parity/pages.json --only /tanach-study/ \
+       --reference http://localhost:9000 --base http://localhost:8001 \
+       --step 'div:text-is("Part B")' --step 'button:text-is("English")' --step 'button:text-is("Hebrew")'
+   ```
+
+   Only visible elements are clicked. Requests for the CDN's Tanach and Mishna
+   text files are answered from `web/data/`, and other external requests are
+   blocked, so runs are fast and repeatable. Add `--wait-for SELECTOR` if a page
+   has no `#hebText`.
 
 ## What the DOM comparison ignores
 
@@ -52,6 +70,11 @@ Gatsby build of the code in this repo against today's data.
   scripts. Their children are compared as if the wrapper were not there.
 - Intended differences, listed in `DEFAULT_IGNORE_SELECTORS` in `compare.py`
   (currently the Sefaria credit in the footer). Add more with `--ignore`.
+- Class names that the Django CSS renamed because the Gatsby CSS modules gave
+  several components classes with the same name (`CLASS_ALIASES` in
+  `compare.py`), and teacher links, which the Django pages build with one
+  slug function (the Gatsby links kept periods and internal spaces in some
+  names).
 
 Text that the old site loads in the browser (Tanach and Mishna text) is not in
-its static HTML, so the DOM comparison cannot see it.
+its static HTML, so `dom` cannot see it; use `rendered`.

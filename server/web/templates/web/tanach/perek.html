@@ -1,0 +1,31 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="container">
+  <h3>{{ page_title }}</h3>
+  <div class="section row">
+    <a class="left" href="{{ sefer_url }}"><i>Back to {{ section_label }}</i></a>
+  </div>
+  <div class="row">
+    <div class="col l6 m6 s6 left-align">{% if previous_url %}<a href="{{ previous_url }}">Previous Perek</a>{% endif %}</div>
+    <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Perek</a>{% endif %}</div>
+  </div>
+  <div class="row" data-part-group>
+    {% for part in parts %}
+    {% include "web/partials/audio_player.html" with player=part %}
+    {% include "web/partials/teamim_card.html" %}
+    {% endfor %}
+  </div>
+  <div class="divider hide-on-med-and-down"></div>
+  <br class="hide-on-med-and-down">
+  <div data-text-viewer>
+    {% include "web/partials/language_selector.html" with button_class=program.background_class %}
+    <div class="row">
+      <div class="card">
+        <div class="card-content">
+          {% include "web/partials/verse_text.html" %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

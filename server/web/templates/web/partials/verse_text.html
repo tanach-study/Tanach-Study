@@ -1,0 +1,21 @@
+{# The Hebrew, parallel and English layouts of a chapter's verses. The page script shows one and hides the others. #}
+<div class="right-align rtl" id="hebText" data-language-variant="heb">
+  {% for verse in text.hebrew %}<p><b>{{ verse.number }}. </b>{{ verse.text }}</p>{% endfor %}
+</div>
+<div id="parText" data-language-variant="par" hidden>
+  {% for verse in text.parallel %}
+  <div>
+    <div class="row valign-wrapper hide-on-small-only">
+      <div class="col l6 m12 s12 left-align valign"><p><b>{{ verse.number }}. </b>{{ verse.english }}</p></div>
+      <div class="col l6 m12 s12 rtl right-align valign"><p><b>{{ verse.hebrew_number }}. </b>{{ verse.hebrew }}</p></div>
+    </div>
+    <div class="hide-on-med-and-up">
+      <div class="row center-align rtl"><p><b>{{ verse.hebrew_number }}. </b>{{ verse.hebrew }}</p></div>
+      <div class="row center-align"><p><b>{{ verse.number }}. </b>{{ verse.english }}</p></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="left-align" id="engText" data-language-variant="eng" hidden>
+  {% for verse in text.english %}<p><b>{{ verse.number }}. </b>{{ verse.text }}</p>{% endfor %}
+</div>

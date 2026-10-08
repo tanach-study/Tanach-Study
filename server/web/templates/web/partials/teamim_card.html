@@ -1,0 +1,22 @@
+{% if part.teamim %}
+<div class="col l6 m12 s12"{% if part.hidden %} hidden{% endif %} data-part="{{ part.index }}">
+  <div class="card">
+    <div class="card-content">
+      {% for item in part.teamim %}
+      <div{% if not forloop.first %} hidden{% endif %} data-reader="{{ forloop.counter0 }}">
+        <span class="card-title grey-text text-darken-4">Perek read by {{ item.name }}</span>
+        <br>
+        <audio {% if item.src %}src="{{ item.src }}" {% endif %}controls></audio>
+      </div>
+      {% endfor %}
+    </div>
+    {% if part.teamim|length > 1 %}
+    <div class="card-tabs">
+      <ul class="tabs tabs-fixed-width teamim-tabs-container">
+        {% for item in part.teamim %}<li class="tab"><div class="{% if forloop.first %}teamim-active-reader {% endif %}{{ program.text_class }}" data-action="select-reader" data-index="{{ forloop.counter0 }}">{{ item.tab }}</div></li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
