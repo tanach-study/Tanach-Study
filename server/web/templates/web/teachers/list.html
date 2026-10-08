@@ -1,0 +1,29 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="container">
+  <div class="section center">
+    <div class="heading">
+      <h2>Our Teachers</h2>
+      <p>Below is a list of all of the educators that have taught in our program.</p>
+    </div>
+    <div class="teachers">
+      <div class="row">
+        {% for teacher in teachers %}
+        <div class="col l4 m6 s12">
+          <a class="right-align" href="{{ teacher.url }}">
+            <div class="card medium hoverable full-width black-text">
+              <div class="card-image"><img {% if teacher.image is not None %}src="{{ teacher.image }}" {% endif %}alt=""></div>
+              <div class="card-content">
+                <div class="card-title left-align">{{ teacher.name }}</div>
+                {# (the short bio is not shown: the Gatsby page looked it up under the wrong name) #}
+                <p class="left-align"><i></i></p>
+              </div>
+            </div>
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
