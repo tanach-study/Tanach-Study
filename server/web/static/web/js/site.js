@@ -35,6 +35,39 @@
     });
   }
 
+  // Torah text: show only the chapters and verses of a part. A part with no
+  // chapter range shows nothing (the "Entire Parasha" tab has none, as on the
+  // Gatsby site). The same rule is applied by the server for the part that is
+  // selected when the page opens (web/torah.py: is_visible).
+  //
+  // The tab is only highlighted when it is clicked itself (mark is true). As
+  // on the Gatsby site, no tab is highlighted when the page opens or when the
+  // part is picked from the list of parts, because that code compared a
+  // number with a string.
+  function showTextPart(viewer, tab, mark) {
+    each(viewer.querySelectorAll('[data-action="select-text-part"]'), function (item) {
+      item.classList.toggle('tanach-active-part', mark && item === tab);
+    });
+    var hasRange = tab.hasAttribute('data-start-chapter');
+    var start = parseInt(tab.getAttribute('data-start-chapter'), 10);
+    var end = parseInt(tab.getAttribute('data-end-chapter'), 10);
+    var endVerse = tab.hasAttribute('data-end-verse')
+      ? parseInt(tab.getAttribute('data-end-verse'), 10)
+      : null;
+    each(viewer.querySelectorAll('[data-chapter]'), function (node) {
+      var chapter = parseInt(node.getAttribute('data-chapter'), 10);
+      var verse = node.hasAttribute('data-verse')
+        ? parseInt(node.getAttribute('data-verse'), 10)
+        : null;
+      var show =
+        hasRange &&
+        chapter >= start &&
+        chapter <= end &&
+        (verse === null || chapter < end || endVerse === null || verse <= endVerse);
+      node.hidden = !show;
+    });
+  }
+
   // Clicks on elements marked data-action="<name>" run the matching function.
   // The pages contain every variant of a selection; these only show and hide.
   var actions = {
@@ -72,6 +105,32 @@
         }
         node.hidden = hide;
       });
+      // On Parasha Study the parts are also a list, whose selected part is bold,
+      // and the text below follows the part that is picked.
+      each(group.querySelectorAll('[data-action="select-part"]'), function (item) {
+        var label = item.querySelector('[data-part-label]');
+        if (label) {
+          label.classList.toggle('bold', item.getAttribute('data-index') === index);
+        }
+      });
+      var viewer = document.querySelector('[data-text-viewer]');
+      var tab =
+        viewer &&
+        viewer.querySelector(
+          '[data-action="select-text-part"][data-index="' + (parseInt(index, 10) + 1) + '"]'
+        );
+      if (tab) {
+        showTextPart(viewer, tab, false);
+      }
+    },
+
+    // A tab above the Torah text shows that part's verses (the audio is not
+    // changed).
+    'select-text-part': function (el) {
+      var viewer = el.closest('[data-text-viewer]');
+      if (viewer) {
+        showTextPart(viewer, el, true);
+      }
     },
 
     // A reader tab swaps the teamim recording in its card.

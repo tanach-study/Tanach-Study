@@ -1,0 +1,21 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="container">
+  <h3>Sefer {{ sefer_title }}</h3>
+  {% if sponsor_lines|length > 1 %}<h4>{% for line in sponsor_lines %}<h4 class="no-margin{% if forloop.last %} sponsor-last{% endif %}">{{ line }}</h4>{% endfor %}</h4>{% elif sponsor_lines.0 %}<h4>{{ sponsor_lines.0 }}</h4>{% endif %}
+  {% include "web/partials/teacher_chooser.html" %}
+  <div class="row">
+    {% for unit in units %}
+    <div class="col l4 m6 s12">
+      <a class="perek-link" href="{{ unit.url }}">
+        <div class="card hoverable full-width"><div class="card-content"><p>{{ unit.label }}</p></div></div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="section row">
+    <div class="col l6 m6 s6">{% if previous_url %}<a href="{{ previous_url }}">Previous Sefer</a>{% endif %}</div>
+    <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Sefer</a>{% endif %}</div>
+  </div>
+</div>
+{% endblock %}

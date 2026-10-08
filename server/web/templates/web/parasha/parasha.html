@@ -1,0 +1,44 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="container">
+  <div class="section">
+    <h2 class="center">{{ section_label }}</h2>
+    {% if sponsor %}<h4 class="center">{{ sponsor }}</h4>{% endif %}
+    <h3>{{ unit_label }}</h3>
+    {% if unit_sponsor %}<h5>{{ unit_sponsor }}</h5>{% endif %}
+  </div>
+  <div class="row">
+    <a class="left" href="{{ sefer_url }}"><i>Back to {{ section_label }}</i></a>
+  </div>
+  <div class="row">
+    <div class="col l6 m6 s6">{% if previous_url %}<a href="{{ previous_url }}">Previous Parasha</a>{% endif %}</div>
+    <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Parasha</a>{% endif %}</div>
+  </div>
+  <div class="section row" data-part-group>
+    <div class="col l6 m6 s12">
+      {% for item in part_items %}
+      <div class="hoverable section" data-action="select-part" data-index="{{ item.index }}"><b>Part {{ item.number }}:</b><span class="{% if item.selected %}bold{% endif %}" data-part-label>&nbsp;{{ item.label }}</span></div>
+      {% endfor %}
+    </div>
+    {% for player in players %}
+    {% include "web/partials/audio_player.html" with columns="col l6 m6 s12" %}
+    {% endfor %}
+  </div>
+  <div class="divider hide-on-med-and-down"></div>
+  <br class="hide-on-med-and-down">
+  <div data-text-viewer>
+    {% include "web/partials/language_selector.html" with button_class=program.background_class %}
+    <div class="row">
+      <div class="card">
+        <div class="card-content">
+          <ul class="tabs center" style="--program-rgb: {{ program_rgb }}">
+            {# No whitespace between the tabs: they are inline blocks, so it would show as a gap #}
+            <li class="tab part-tab {{ program.text_class }} clickable" data-action="select-text-part" data-index="0">Entire Parasha</li>{% for tab in tabs %}<li class="tab part-tab {{ program.text_class }} clickable" data-action="select-text-part" data-index="{{ tab.index }}"{% if tab.range %} data-start-chapter="{{ tab.range.0 }}" data-end-chapter="{{ tab.range.1 }}"{% if tab.range.2 is not None %} data-end-verse="{{ tab.range.2 }}"{% endif %}{% endif %}>{{ tab.label }}</li>{% endfor %}
+          </ul>
+          {% include "web/partials/torah_text.html" %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

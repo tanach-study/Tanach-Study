@@ -255,6 +255,15 @@ footer {
   border-bottom: 1px solid white;
 }
 
+/* The multi-line sponsor on Parasha Study's sefer pages. The Gatsby site put these
+   <h4>s inside another <h4>, which is not valid HTML: the server-rendered page
+   was parsed flat, but React rebuilt it nested in the browser, so the outer
+   heading's bottom margin ended up below the last line. This restores that
+   space. */
+.sponsor-last {
+  margin-bottom: 0.912rem;
+}
+
 /* Credit for the Hebrew and English texts (a condition of using Sefaria's texts) */
 .sefaria-credit {
   font-size: 0.9rem;
@@ -320,7 +329,12 @@ footer {
   padding: 0 12px !important;
 }
 
+/* The Torah text tabs. The Gatsby site set the background and bottom border
+   inline from the program's color; --program-rgb carries that color. The bottom
+   border has no color of its own, so it takes the tab's text color. */
 .tanach-active-part {
+  background-color: rgba(var(--program-rgb), 0.1);
+  border-bottom: 3px solid;
   outline: none;
   font-weight: 600;
   font-size: 16px !important;
