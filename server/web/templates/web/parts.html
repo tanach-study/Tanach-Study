@@ -1,0 +1,27 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="container">
+  <div class="section center">
+    {% if sponsor_heading %}<h3>{{ sponsor_heading }}</h3>{% endif %}
+    {% if heading %}<h4>{{ heading }}</h4>{% endif %}
+    {% for list in lists %}
+    <div class="row center">
+      <div class="center center-align light">
+        <h5>{{ list.title }}</h5>
+        {% for book in list.books %}
+        {% if book.active %}
+        <a href="{{ book.url }}" class="col s12 m6 l4 {{ book.offset }}">
+          <div class="card {{ card_class }} btn waves-effect hoverable full-width"><div class="col-content">{{ book.name }}</div></div>
+        </a>
+        {% else %}
+        <a href="{{ book.url }}" class="col s12 m6 l4 {{ book.offset }} no-click">
+          <div class="card disabled btn full-width"><div class="col-content">{{ book.name }}</div></div>
+        </a>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
