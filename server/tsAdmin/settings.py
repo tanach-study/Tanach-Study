@@ -45,6 +45,7 @@ CSRF_COOKIE_SECURE = os.getenv("CSRF_COOKIE_SECURE")
 
 INSTALLED_APPS = [
     "tssite.apps.TssiteConfig",
+    "web.apps.WebConfig",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -55,6 +56,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "web.middleware.NoIndexMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -154,3 +156,13 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = os.path.join(BASE_DIR, "static/")
+
+# Public site (the web app)
+# Hostnames whose responses get "X-Robots-Tag: noindex", comma-separated
+NOINDEX_HOSTS = [
+    h.strip().lower()
+    for h in os.getenv("NOINDEX_HOSTS", "lachish.tanachstudy.com").split(",")
+    if h.strip()
+]
+# Base URL that audio and other uploaded files are served from
+CDN_BASE_URL = os.getenv("CDN_BASE_URL", "https://cdn.tanachstudy.com").rstrip("/")

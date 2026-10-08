@@ -1,0 +1,39 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="container">
+  <div class="section">
+    <div class="center"></div>
+  </div>
+  <div class="section">
+    <h3 class="center">The Yerushalmi Exam</h3>
+    <p>The Yerushalmi exam is administered to high school students in Jewish schools across the world. This comprehensive exam covers topics including the Tanach, Mishnah, liturgy, philosophy, poetry, and modern Hebrew literature. </p>
+    <p>In conjunction with a few schools, we've compiled a list of the chapters the exam covers, and have presented them below.</p>
+    <p>For more information, click <a href="http://makomisrael.org/educational-material/school-camp/hebrew-%E2%80%93-jerusalem-exam/" target="blank">here.</a></p>
+    {% for section in sections %}
+    <div class="row">
+      <div class="light">
+        <h4>{{ section.title }}</h4>
+        {% for book in section.books %}
+        <div class="section row">
+          <h5 class="col l12 m12 s12">{{ book.modifier }} {{ book.title }}</h5>
+          {% if book.notes %}<p class="col l12 m12 s12">{{ book.notes }}</p>{% endif %}
+          {% for chapter in book.chapters %}
+          {% if book.unavailable %}
+          <div class="col s12 m6 l4 {{ chapter.offset }}">
+            <div class="card tsblue disabled btn waves-effect hoverable full-width"><div class="col-content">{{ chapter.label }}</div></div>
+          </div>
+          {% else %}
+          <a href="{{ chapter.url }}" class="col s12 m6 l4 {{ chapter.offset }}">
+            <div class="card tsblue btn waves-effect hoverable full-width"><div class="col-content">{{ chapter.label }}</div></div>
+          </a>
+          {% endif %}
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% if not forloop.last %}<div class="divider"></div>{% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
