@@ -1,0 +1,33 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="container">
+  <div class="section">
+    <div class="card">
+      <div class="card-content">
+        <div class="row valign-wrapper">
+          <div class="col l3 m4 s12 offset-l1 valign">
+            <img {% if image is not None %}src="{{ image }}" {% endif %}alt="" class="responsive-img full-width circle">
+          </div>
+          <div class="col l8 m8 s12 valign">
+            <h2 class="teacher-title">{{ name }}</h2>
+            <div><i>{{ short_bio|default_if_none:"" }}</i></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col l10 m12 s12 offset-l1">
+            <p>{{ long_bio|default_if_none:"" }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-content">
+        <div class="row">
+          {# (always empty: the Gatsby page read a list of books that the data does not have) #}
+          <h4 class="col l12 m12 s12 left-align">Sefarim that {{ name }} Taught</h4>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

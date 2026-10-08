@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import mishna, pages, parasha, parasha_plus, talmud, tanach
+from .views import mishna, pages, parasha, parasha_plus, talmud, tanach, teachers
 
 # Every public path ends in a trailing slash, like the Gatsby site's. A request
 # without one is redirected by Django's APPEND_SLASH handling.
@@ -19,4 +19,6 @@ urlpatterns = [
     path("parasha-plus-study/sefarim/<str:track>/<str:sefer>/", parasha_plus.sefer),
     path("talmud-study/masechet/<str:seder>/<str:masechet>/", talmud.masechet),
     path("talmud-study/dapim/<str:seder>/<str:masechet>/<str:daf>/", talmud.daf),
+    path("teachers/", teachers.teacher_list),
+    path("teachers/<str:slug>/", teachers.teacher_page),
 ]
