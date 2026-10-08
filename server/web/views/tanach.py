@@ -1,0 +1,128 @@
+"""Tanach Study: the sefarim of Neviim and Ketuvim and their perakim."""
+
+from django.http import Http404
+
+from web import catalog, texts
+from web.files import file_url
+from web.links import perek_path
+from web.people import player_name, reader_name
+from web.programs import DEFAULT_PROGRAM
+
+from .common import render_page
+
+
+def sefer(request, sefer):
+    records = catalog.nach_sefer_records(sefer)
+    if not records:
+        raise Http404
+    base = records[0]
+    previous, following = catalog.neighbors(catalog.nach_sefer_order(), sefer)
+    units = list(dict.fromkeys(record.unit for record in records))
+    return render_page(
+        request,
+        "web/tanach/sefer.html",
+        {
+            "sefer_title": base.section_title,
+            "sponsor": base.section_sponsor,
+            "teachers": catalog.teachers_of(records),
+            "units": [
+                # Gatsby compared the unit string to the number 0, so the
+                # introduction (unit "0") is labeled "Perek 0"
+                {"label": f"Perek {unit}", "url": perek_path(sefer, unit)}
+                for unit in units
+            ],
+            "previous_url": catalog.sefer_path(previous) if previous else None,
+            "next_url": catalog.sefer_path(following) if following else None,
+        },
+        program=DEFAULT_PROGRAM,
+    )
+
+
+def _teacher_fields(teacher):
+    if teacher is None:
+        return None, "", ""
+    names = (teacher.title, teacher.fname, teacher.mname, teacher.lname)
+    return teacher.image_url, player_name(*names), teacher.short_bio
+
+
+def perek(request, sefer, perek):
+    records = catalog.nach_perek_records(sefer, perek)
+    if not records:
+        raise Http404
+    selected = records[0]
+
+    section_label = (
+        f"{selected.section_name or 'Sefer'} {selected.section_title or sefer}"
+    )
+    unit_label = f"{selected.unit_name or 'Perek'} {perek}"
+
+    many = len(records) > 1
+    parts = []
+    for i, record in enumerate(records):
+        image, teacher, bio = _teacher_fields(record.teacher)
+        teamim = [
+            {
+                "name": reader_name(
+                    item.reader.title,
+                    item.reader.fname,
+                    item.reader.mname,
+                    item.reader.lname,
+                ),
+                "tab": f"{item.reader.title} {item.reader.lname}",
+                "src": file_url(item.audio),
+            }
+            for item in record.teamim_set.all()
+            if item.reader is not None
+        ]
+        parts.append(
+            {
+                "index": i,
+                "hidden": i != 0,
+                "now_playing": f"Perek {record.unit}",
+                "title": record.unit_title,
+                "image": image,
+                "teacher": teacher,
+                "bio": bio,
+                "audio": file_url(record.audio),
+                "tabs": [
+                    {
+                        "index": j,
+                        "label": f"Part {(other.part or '').upper()}",
+                        "active": j == i,
+                    }
+                    for j, other in enumerate(records)
+                ]
+                if many
+                else None,
+                "teamim": teamim,
+            }
+        )
+
+    book_text = texts.load_text_file("tanach", selected.division).get(sefer)
+    index = texts.chapter_index(perek)
+    hebrew = texts.chapter_lines(book_text, index)
+    english = []
+    if index is not None:
+        english_chapters = (book_text or {}).get("english") or []
+        english = english_chapters[index] if index < len(english_chapters) else []
+    hebrew_verses, english_verses, parallel_verses = texts.verse_rows(hebrew, english)
+
+    previous_url, next_url = catalog.perek_links(sefer, perek)
+    return render_page(
+        request,
+        "web/tanach/perek.html",
+        {
+            "page_title": f"{section_label} {unit_label}",
+            "section_label": section_label,
+            "sefer_url": catalog.sefer_path(sefer),
+            "previous_url": previous_url,
+            "next_url": next_url,
+            "parts": parts,
+            "text": {
+                "hebrew": hebrew_verses,
+                "english": english_verses,
+                "parallel": parallel_verses,
+            },
+        },
+        program=DEFAULT_PROGRAM,
+    )

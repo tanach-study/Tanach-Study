@@ -1,0 +1,12 @@
+<div class="center">
+  {% for teacher in teachers %}<div class="chip pointer" data-action="select-teacher" data-index="{{ forloop.counter0 }}">{{ teacher.name }}</div>{% endfor %}
+</div>
+{% for teacher in teachers %}
+<div class="card"{% if not forloop.first %} hidden{% endif %} data-teacher-card="{{ forloop.counter0 }}">
+  <div class="card-content">
+    <div class="card-title">{{ teacher.name }}</div>
+    <p>{{ teacher.text }}</p>
+    <a href="{{ teacher.url }}">Read more about {{ teacher.title }} {{ teacher.lname }}</a>
+  </div>
+</div>
+{% endfor %}

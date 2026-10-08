@@ -26,6 +26,7 @@ import json
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -64,6 +65,8 @@ def cmd_inventory(args):
 
 
 def load_paths(args):
+    if not args.inventory:
+        sys.exit("--inventory is required (or list the paths on the command line)")
     paths = json.loads(Path(args.inventory).read_text(encoding="utf-8"))
     if args.only:
         paths = [p for p in paths if p.startswith(args.only)]
@@ -91,15 +94,37 @@ def cmd_urls(args):
     return 1 if bad else 0
 
 
+# Classes that were renamed in the Django CSS because the Gatsby CSS modules
+# gave several components classes with the same name; mapped back to the
+# original name for the comparison
+CLASS_ALIASES = {
+    "audio-tabs-container": "tabs-container",
+    "video-tabs-container": "tabs-container",
+    "teamim-tabs-container": "tabs-container",
+    "teamim-active-reader": "active-reader",
+    "nach-active-part": "active-part",
+    "tanach-active-part": "active-part",
+    "mp-tab-li": "tab-li",
+    "mp-active-tab": "active-tab",
+    "mp-tab-content": "tab-content",
+    "is-active": "active",
+}
+
+
 def normalize_class(name):
     """Strip the hash Gatsby adds to CSS module class names."""
     match = re.match(r"^[A-Za-z]+-module--(.+)--[0-9a-f]{5}$", name)
-    return match.group(1) if match else name
+    name = match.group(1) if match else name
+    return CLASS_ALIASES.get(name, name)
 
 
 def normalize_url(value):
     if value.startswith(CDN):
         value = value[len(CDN) :]
+    if value.startswith("/teachers/"):
+        # The Django pages use one teacher-slug function; Gatsby's links kept
+        # periods and internal spaces in some names. Compare on the common form.
+        value = value.replace(".", "").replace("%20", "-").replace(" ", "-")
     return value
 
 
@@ -196,6 +221,125 @@ def cmd_dom(args):
     return 1 if different else 0
 
 
+def cmd_rendered(args):
+    """Compare the pages after their scripts have run, optionally after clicks.
+
+    The old site builds part tabs and loads the Tanach and Mishna text in the
+    browser, so its static HTML is incomplete. This loads both sites in
+    Chromium, waits for the text, and compares the resulting DOM; with --step
+    it also clicks through the page on both sites and compares after each
+    click. Requests to the CDN's text files are answered from web/data/, and
+    other external requests are blocked, to keep this fast and repeatable.
+    """
+    import asyncio
+
+    from playwright.async_api import async_playwright
+
+    paths = args.paths or load_paths(args)
+    ignore = DEFAULT_IGNORE_SELECTORS + (args.ignore or [])
+    data_dir = Path(__file__).resolve().parents[2] / "web" / "data"
+    text_url = re.compile(
+        r"^https://cdn\.tanachstudy\.com/assets/(tanach|mishna)/([\w.-]+\.json)$"
+    )
+    allowed_hosts = {
+        urllib.parse.urlparse(u).netloc for u in (args.reference, args.base)
+    }
+
+    async def route(route):
+        url = route.request.url
+        match = text_url.match(url)
+        if match and (data_dir / match.group(1) / match.group(2)).exists():
+            await route.fulfill(
+                path=str(data_dir / match.group(1) / match.group(2)),
+                content_type="application/json",
+                headers={"access-control-allow-origin": "*"},
+            )
+        elif urllib.parse.urlparse(url).netloc in allowed_hosts:
+            await route.continue_()
+        else:
+            await route.abort()
+
+    async def snapshot(page):
+        return dump_dom(await page.content(), ignore)
+
+    async def states(browser, base, path):
+        """The DOM after loading the page and after each step."""
+        context = await browser.new_context(viewport={"width": 1280, "height": 900})
+        page = await context.new_page()
+        await page.route("**/*", route)
+        result = []
+        try:
+            await page.goto(base + path, wait_until="domcontentloaded", timeout=60000)
+            if args.wait_for:
+                await page.wait_for_selector(
+                    args.wait_for, timeout=60000, state="attached"
+                )
+            await page.wait_for_timeout(args.settle_ms)
+            result.append(("load", await snapshot(page)))
+            for step in args.step or []:
+                # Only visible elements: the Django pages also contain the
+                # hidden variants (the other parts' tabs, for example)
+                target = page.locator(f"{step} >> visible=true")
+                if await target.count() == 0:
+                    result.append((step, ["no such element"]))
+                    continue
+                await target.first.click(timeout=5000)
+                await page.wait_for_timeout(args.settle_ms)
+                result.append((step, await snapshot(page)))
+        except Exception as error:
+            result.append(
+                ("load", [f"error: {type(error).__name__}: {str(error)[:100]}"])
+            )
+        finally:
+            await context.close()
+        return result
+
+    async def run():
+        semaphore = asyncio.Semaphore(args.workers)
+        async with async_playwright() as playwright:
+            browser = await playwright.chromium.launch(
+                executable_path=args.chromium or None
+            )
+
+            async def compare_page(path):
+                async with semaphore:
+                    ref, new = await asyncio.gather(
+                        states(browser, args.reference, path),
+                        states(browser, args.base, path),
+                    )
+                diffs = []
+                for (name, a), (_, b) in zip(ref, new, strict=False):
+                    if a != b:
+                        diffs.append(
+                            (
+                                name,
+                                list(
+                                    difflib.unified_diff(
+                                        a, b, "reference", "django", lineterm="", n=1
+                                    )
+                                ),
+                            )
+                        )
+                return path, diffs
+
+            results = await asyncio.gather(*(compare_page(p) for p in paths))
+            await browser.close()
+            return results
+
+    results = asyncio.run(run())
+    different = [(p, d) for p, d in results if d]
+    print(f"{len(results) - len(different)} of {len(results)} pages match")
+    for path, diffs in different[: args.show]:
+        for name, diff in diffs[:2]:
+            print(f"\n== {path} (after: {name}; {len(diff)} diff lines)")
+            print("\n".join(diff[: args.lines]))
+    if len(different) > args.show:
+        print(f"\n... and {len(different) - args.show} more differing pages:")
+        for path, _ in different[args.show : args.show + 10]:
+            print(f"  {path}")
+    return 1 if different else 0
+
+
 def cmd_shots(args):
     import asyncio
 
@@ -263,7 +407,7 @@ def build_parser():
     inventory.set_defaults(run=cmd_inventory)
 
     def add_selection(p):
-        p.add_argument("--inventory", required=True)
+        p.add_argument("--inventory", help="the page list from `inventory`")
         p.add_argument("--only", help="only paths starting with this prefix")
         p.add_argument("--limit", type=int, help="check an evenly spaced sample")
         p.add_argument("--workers", type=int, default=8)
@@ -281,6 +425,31 @@ def build_parser():
     dom.add_argument("--ignore", action="append", help="CSS selector to ignore")
     dom.add_argument("--lines", type=int, default=30, help="diff lines per page")
     dom.set_defaults(run=cmd_dom)
+
+    rendered = sub.add_parser(
+        "rendered", help="compare the pages after scripts ran (and after clicks)"
+    )
+    add_selection(rendered)
+    rendered.add_argument(
+        "paths", nargs="*", help="paths to compare (or use --inventory)"
+    )
+    rendered.add_argument("--reference", required=True)
+    rendered.add_argument("--base", required=True)
+    rendered.add_argument("--ignore", action="append", help="CSS selector to ignore")
+    rendered.add_argument(
+        "--wait-for",
+        default="#hebText",
+        help="CSS selector that signals the page is ready",
+    )
+    rendered.add_argument(
+        "--step",
+        action="append",
+        help="Playwright selector to click, in order (repeatable)",
+    )
+    rendered.add_argument("--settle-ms", type=int, default=250)
+    rendered.add_argument("--lines", type=int, default=30)
+    rendered.add_argument("--chromium", help="path to a Chromium executable")
+    rendered.set_defaults(run=cmd_rendered)
 
     shots = sub.add_parser("shots", help="compare full-page screenshots")
     shots.add_argument("--inventory")
