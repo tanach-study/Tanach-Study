@@ -68,6 +68,16 @@
     });
   }
 
+  // Videos are only loaded once they are shown: an iframe holds its address in
+  // data-src until it is in a part of the page that is not hidden.
+  function loadVisibleVideos(root) {
+    each(root.querySelectorAll('iframe[data-src]'), function (frame) {
+      if (!frame.hasAttribute('src') && !frame.closest('[hidden]')) {
+        frame.setAttribute('src', frame.getAttribute('data-src'));
+      }
+    });
+  }
+
   // Clicks on elements marked data-action="<name>" run the matching function.
   // The pages contain every variant of a selection; these only show and hide.
   var actions = {
@@ -122,6 +132,52 @@
       if (tab) {
         showTextPart(viewer, tab, false);
       }
+    },
+
+    // A mishna in the list of a perek shows that mishna's player.
+    'select-mishna': function (el) {
+      var group = el.closest('[data-mishna-group]');
+      var index = el.getAttribute('data-index');
+      var activeClass = group && group.getAttribute('data-active-class');
+      if (!group) {
+        return;
+      }
+      each(group.querySelectorAll('[data-action="select-mishna"]'), function (item) {
+        var selected = item.getAttribute('data-index') === index;
+        item.classList.toggle('active', selected);
+        if (activeClass) {
+          item.classList.toggle(activeClass, selected);
+        }
+      });
+      each(group.querySelectorAll('[data-mishna]'), function (card) {
+        var hide = card.getAttribute('data-mishna') !== index;
+        if (hide) {
+          pauseAudio(card);
+        }
+        card.hidden = hide;
+      });
+      loadVisibleVideos(group);
+    },
+
+    // The Audio / Video tabs of the player. The choice applies to every
+    // mishna of the perek, so it stays when another mishna is picked.
+    'select-media': function (el) {
+      var group = el.closest('[data-mishna-group]');
+      var media = el.getAttribute('data-media');
+      if (!group) {
+        return;
+      }
+      each(group.querySelectorAll('[data-action="select-media"]'), function (tab) {
+        tab.parentNode.classList.toggle('mp-active-tab', tab.getAttribute('data-media') === media);
+      });
+      each(group.querySelectorAll('[data-media-variant]'), function (variant) {
+        var hide = variant.getAttribute('data-media-variant') !== media;
+        if (hide) {
+          pauseAudio(variant);
+        }
+        variant.hidden = hide;
+      });
+      loadVisibleVideos(group);
     },
 
     // A tab above the Torah text shows that part's verses (the audio is not

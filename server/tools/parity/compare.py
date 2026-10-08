@@ -37,7 +37,9 @@ DEFAULT_IGNORE_SELECTORS = [".sefaria-credit"]
 # ("selected" is how an <option> is marked in HTML; React sets the selection as a
 # property after it builds a page in the browser, so the attribute comes and goes
 # without any visible difference)
-IGNORED_ATTRIBUTES = {"id", "tabindex", "style", "hidden", "selected"}
+# ("preload" is set to "none" on the Django pages' audio elements that are not
+# shown, so the browser does not fetch every recording of a perek)
+IGNORED_ATTRIBUTES = {"id", "tabindex", "style", "hidden", "selected", "preload"}
 CDN = "https://cdn.tanachstudy.com"
 
 
@@ -115,6 +117,10 @@ CLASS_ALIASES = {
 # Classes that exist only in the Django markup, to reproduce the look of the
 # old pages, and play no part in the comparison
 IGNORED_CLASSES = {"sponsor-last"}
+# ...and a class the old markup has by accident: the inactive Audio/Video tab
+# of the Mishna player gets the word "false" (a JavaScript expression that was
+# printed into the class list)
+IGNORED_CLASSES |= {"false"}
 
 
 def normalize_class(name):

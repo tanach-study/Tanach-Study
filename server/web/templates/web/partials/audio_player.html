@@ -2,13 +2,13 @@
   <div class="card">
     <div class="card-content">
       <h4 class="grey-text text-darken-4">Now Playing: {{ player.now_playing }}</h4>
-      <h5>{{ player.title }}</h5>
+      <h5>{{ player.title|default_if_none:"" }}</h5>
       <div class="section">
         <div class="row valign-wrapper">
           <img {% if player.image %}src="{{ player.image }}" {% endif %}alt="Profile of {{ player.teacher }}" class="col l3 m3 s3 valign responsive-img circle full-width">
           <div class="col l9 m9 s9 valign">
             <h5>{{ player.teacher }}</h5>
-            {{ player.bio }}
+            {{ player.bio|default_if_none:"" }}
           </div>
         </div>
       </div>
