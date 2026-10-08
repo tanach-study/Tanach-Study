@@ -1,6 +1,6 @@
 # Migration plan: merge the Django repo in, move the UI to Django, retire Gatsby
 
-Status: **draft for review**. Nothing in this document has been implemented.
+Status: Phase 0 (import Django, move CI and the deploy script) is done. Phase 1 is planned in detail in [phase-1-ui-port.md](phase-1-ui-port.md). Phase 2 is not started.
 
 ## Goals
 
