@@ -63,6 +63,10 @@ Gatsby build of the code in this repo against today's data.
 - Gatsby's CSS-module class-name hashes, comments, whitespace, `id`, `style`,
   `tabindex` and `data-*` attributes, scripts and styles.
 - The CDN prefix on URLs (the reference build has relative audio paths).
+- A heading nested inside a heading (invalid HTML that the Gatsby site produces
+  for Parasha Study's multi-line sponsors) is compared as an HTML parser reads
+  it: an empty heading followed by the inner ones. The visible difference
+  between the two is reproduced in CSS (`.sponsor-last`).
 - Elements with the `hidden` attribute. The Django pages contain every variant
   of a selection (part, language, audio/video) and the scripts hide all but one;
   the reference only contains the selected one.

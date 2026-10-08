@@ -1,0 +1,39 @@
+{# The Hebrew, parallel and English layouts of a parasha's chapters. Each chapter heading and verse is tagged; the page script shows only those of the selected part. #}
+<div class="right-align rtl" id="hebText" data-language-variant="heb">
+  {% for chapter in chapters %}
+  <b data-chapter="{{ chapter.number }}"{% if not chapter.visible %} hidden{% endif %}>פרק {{ chapter.hebrew_number }}</b>
+  {% for verse in chapter.verses %}<p data-chapter="{{ chapter.number }}" data-verse="{{ verse.number }}"{% if not verse.visible %} hidden{% endif %}><b>{{ verse.hebrew_number }}. </b>{{ verse.hebrew }}</p>{% endfor %}
+  {% endfor %}
+</div>
+<div id="parText" data-language-variant="par" hidden>
+  {% for chapter in chapters %}
+  <div data-chapter="{{ chapter.number }}"{% if not chapter.visible %} hidden{% endif %}>
+    <div class="row valign-wrapper hide-on-small-only">
+      <div class="col l6 m12 s12 left-align valign"><b>Perek {{ chapter.number }}</b></div>
+      <div class="col l6 m12 s12 rtl right-align valign"><b>פרק {{ chapter.hebrew_number }}</b></div>
+    </div>
+    <div class="hide-on-med-and-up">
+      <div class="row center-align rtl"><b>פרק {{ chapter.hebrew_number }}</b></div>
+      <div class="row center-align"><b>Perek {{ chapter.number }}</b></div>
+    </div>
+  </div>
+  {% for verse in chapter.verses %}
+  <div data-chapter="{{ chapter.number }}" data-verse="{{ verse.number }}"{% if not verse.visible %} hidden{% endif %}>
+    <div class="row valign-wrapper hide-on-small-only">
+      <div class="col l6 m12 s12 left-align valign"><p><b>{{ verse.number }}. </b>{{ verse.english }}</p></div>
+      <div class="col l6 m12 s12 rtl right-align valign"><p><b>{{ verse.hebrew_number }}. </b>{{ verse.hebrew }}</p></div>
+    </div>
+    <div class="hide-on-med-and-up">
+      <div class="row center-align rtl"><p><b>{{ verse.hebrew_number }}. </b>{{ verse.hebrew }}</p></div>
+      <div class="row center-align"><p><b>{{ verse.number }}. </b>{{ verse.english }}</p></div>
+    </div>
+  </div>
+  {% endfor %}
+  {% endfor %}
+</div>
+<div class="left-align" id="engText" data-language-variant="eng" hidden>
+  {% for chapter in chapters %}
+  <b data-chapter="{{ chapter.number }}"{% if not chapter.visible %} hidden{% endif %}>Perek {{ chapter.number }}</b>
+  {% for verse in chapter.verses %}<p data-chapter="{{ chapter.number }}" data-verse="{{ verse.number }}"{% if not verse.visible %} hidden{% endif %}><b>{{ verse.number }}. </b>{{ verse.english }}</p>{% endfor %}
+  {% endfor %}
+</div>

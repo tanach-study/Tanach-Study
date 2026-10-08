@@ -34,7 +34,10 @@ from pathlib import Path
 # Differences that are intended, as CSS selectors removed from both sides
 DEFAULT_IGNORE_SELECTORS = [".sefaria-credit"]
 # Attributes that never take part in the comparison
-IGNORED_ATTRIBUTES = {"id", "tabindex", "style", "hidden"}
+# ("selected" is how an <option> is marked in HTML; React sets the selection as a
+# property after it builds a page in the browser, so the attribute comes and goes
+# without any visible difference)
+IGNORED_ATTRIBUTES = {"id", "tabindex", "style", "hidden", "selected"}
 CDN = "https://cdn.tanachstudy.com"
 
 
@@ -109,6 +112,9 @@ CLASS_ALIASES = {
     "mp-tab-content": "tab-content",
     "is-active": "active",
 }
+# Classes that exist only in the Django markup, to reproduce the look of the
+# old pages, and play no part in the comparison
+IGNORED_CLASSES = {"sponsor-last"}
 
 
 def normalize_class(name):
@@ -139,6 +145,15 @@ def dump_dom(html, ignore_selectors):
     for selector in ignore_selectors:
         for element in body.select(selector):
             element.decompose()
+    # A heading inside a heading is not valid HTML: an HTML parser reads it as
+    # an empty heading followed by the inner ones, but React builds it nested in
+    # the browser. Compare both the way the parser reads it.
+    for outer in body.find_all(re.compile(r"^h[1-6]$")):
+        anchor = outer
+        for inner in outer.find_all(re.compile(r"^h[1-6]$"), recursive=False):
+            inner.extract()
+            anchor.insert_after(inner)
+            anchor = inner
     # Variants that the page scripts show and hide are present in the Django
     # HTML; the reference only contains the selected one
     for element in body.select("[hidden], script, style, noscript"):
@@ -169,7 +184,11 @@ def dump_dom(html, ignore_selectors):
                 walk(child, depth)
                 continue
             flush()
-            classes = sorted(normalize_class(c) for c in child.get("class", []))
+            classes = sorted(
+                normalize_class(c)
+                for c in child.get("class", [])
+                if c not in IGNORED_CLASSES
+            )
             attrs = [
                 f"{key}={normalize_url(' '.join(value) if isinstance(value, list) else value)}"
                 for key, value in sorted(child.attrs.items())

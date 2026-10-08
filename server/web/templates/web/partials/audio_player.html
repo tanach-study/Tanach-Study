@@ -1,4 +1,4 @@
-<div class="col l6 m12 s12"{% if player.hidden %} hidden{% endif %}{% if player.index is not None %} data-part="{{ player.index }}"{% endif %}>
+<div class="{{ columns|default:'col l6 m12 s12' }}"{% if player.hidden %} hidden{% endif %}{% if player.index is not None %} data-part="{{ player.index }}"{% endif %}>
   <div class="card">
     <div class="card-content">
       <h4 class="grey-text text-darken-4">Now Playing: {{ player.now_playing }}</h4>
