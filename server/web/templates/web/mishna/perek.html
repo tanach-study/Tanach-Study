@@ -1,0 +1,32 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="container">
+  {% if division_sponsor %}<h2 class="center">{{ division_sponsor }}</h2>{% endif %}
+  <h3>{{ page_title }}</h3>
+  {% if sponsor %}<h4>{{ sponsor }}</h4>{% endif %}
+  <div class="section row">
+    <div class="col l6 m6 s6">{% if previous_url %}<a href="{{ previous_url }}">Previous Perek</a>{% endif %}</div>
+    <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Perek</a>{% endif %}</div>
+  </div>
+  <section class="row" data-mishna-group data-active-class="{{ program.background_class }}">
+    <ul class="col l6 m6 s12 collection">
+      {% for item in mishnayot %}<li class="collection-item clickable{% if item.selected %} active {{ program.background_class }}{% endif %}" data-action="select-mishna" data-index="{{ item.index }}"><span>{{ item.label }}</span></li>{% endfor %}
+    </ul>
+    {% for item in mishnayot %}
+    {% include "web/partials/combo_player.html" with player=item %}
+    {% endfor %}
+  </section>
+  <section class="row" data-text-viewer>
+    <div>
+      {% include "web/partials/language_selector.html" with button_class="msred" parallel_width="m4" %}
+      <div class="row">
+        <div class="card">
+          <div class="card-content">
+            {% include "web/partials/mishna_text.html" %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

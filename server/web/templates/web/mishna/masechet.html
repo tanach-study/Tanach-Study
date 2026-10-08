@@ -1,0 +1,22 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="container">
+  {% if division_sponsor %}<h3 class="center">{{ division_sponsor }}</h3>{% endif %}
+  <h4>Masechet {{ masechet_title }}</h4>
+  {% if sponsor %}<h5>{{ sponsor }}</h5>{% endif %}
+  {% include "web/partials/teacher_chooser.html" %}
+  <div class="row">
+    {% for unit in units %}
+    <div class="col l4 m6 s12">
+      <a class="perek-link" href="{{ unit.url }}">
+        <div class="card hoverable full-width"><div class="card-content"><p>{{ unit.label }}</p></div></div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="section row">
+    <div class="col l6 m6 s6">{% if previous_url %}<a href="{{ previous_url }}">Previous Masechet</a>{% endif %}</div>
+    <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Masechet</a>{% endif %}</div>
+  </div>
+</div>
+{% endblock %}

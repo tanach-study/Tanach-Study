@@ -1,0 +1,33 @@
+{# The Hebrew, parallel and English layouts of a perek of Mishna. The page script shows one and hides the others. #}
+<div class="right-align rtl" id="hebText" data-language-variant="heb">
+  <b>פרק {{ text.chapter_hebrew }}</b>
+  {% for row in text.rows %}<p><b>{{ row.hebrew_number }}. </b>{{ row.hebrew }}</p>{% endfor %}
+</div>
+<div id="parText" data-language-variant="par" hidden>
+  <div>
+    <div class="row valign-wrapper hide-on-small-only">
+      <div class="col l6 m12 s12 left-align valign"><b>Perek {{ text.chapter }}</b></div>
+      <div class="col l6 m12 s12 rtl right-align valign"><b>פרק {{ text.chapter_hebrew }}</b></div>
+    </div>
+    <div class="hide-on-med-and-up">
+      <div class="row center-align rtl"><b>פרק {{ text.chapter_hebrew }}</b></div>
+      <div class="row center-align"><b>Perek {{ text.chapter }}</b></div>
+    </div>
+  </div>
+  {% for row in text.rows %}
+  <div>
+    <div class="row valign-wrapper hide-on-small-only">
+      <div class="col l6 m12 s12 left-align valign"><p><b>{{ row.number }}. </b>{{ row.english }}</p></div>
+      <div class="col l6 m12 s12 rtl right-align valign"><p><b>{{ row.hebrew_number }}. </b>{{ row.hebrew }}</p></div>
+    </div>
+    <div class="hide-on-med-and-up">
+      <div class="row center-align rtl"><p><b>{{ row.hebrew_number }}. </b>{{ row.hebrew }}</p></div>
+      <div class="row center-align"><p><b>{{ row.number }}. </b>{{ row.english }}</p></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="left-align" id="engText" data-language-variant="eng" hidden>
+  <b>Perek {{ text.chapter }}</b>
+  {% for row in text.rows %}<p><b>{{ row.number }}. </b>{{ row.english }}</p>{% endfor %}
+</div>

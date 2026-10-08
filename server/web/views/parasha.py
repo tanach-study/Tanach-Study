@@ -74,7 +74,7 @@ def parasha_page(request, sefer, parasha):
             {
                 "index": i,
                 "hidden": i != selected,
-                "now_playing": f"{part.part_name} {part.part}",
+                "now_playing": f"{part.part_name or ''} {part.part or ''}",
                 "title": part.part_title,
                 "image": teacher.image_url if teacher else None,
                 "teacher": player_name(*names),

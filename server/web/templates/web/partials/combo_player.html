@@ -1,0 +1,47 @@
+{# The audio/video player of one mishna. Both versions are in the page; the page script shows the one that is picked, for every mishna at once. #}
+<div class="col l6 m6 s12"{% if player.hidden %} hidden{% endif %} data-mishna="{{ player.index }}">
+  <div class="card">
+    <div class="card-tabs">
+      <ul class="tabs">
+        <li class="tab psplusgreen-text col l6 m6 s6 mp-tab-li mp-active-tab"><div class="mp-tab-content" data-action="select-media" data-media="audio">Audio</div></li>
+        <li class="tab psplusgreen-text col l6 m6 s6 mp-tab-li"><div class="mp-tab-content" data-action="select-media" data-media="video">Video</div></li>
+      </ul>
+    </div>
+    <div class="card-content">
+      <div data-media-variant="audio">
+        <h4 class="grey-text text-darken-4">Now Playing: {{ player.now_playing }}</h4>
+        <h5>{{ player.title|default_if_none:"" }}</h5>
+        <div class="section">
+          <div class="row valign-wrapper">
+            <img {% if player.image %}src="{{ player.image }}" {% endif %}alt="Profile of {{ player.teacher }}" class="col l3 m3 s3 valign responsive-img circle full-width">
+            <div class="col l9 m9 s9 valign">
+              <h5>{{ player.teacher }}</h5>
+              {{ player.bio|default_if_none:"" }}
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <audio src="{{ player.audio }}" controls preload="none" class="col l12 m12 s12"></audio>
+        </div>
+        {% include "web/partials/speed_select.html" %}
+      </div>
+      <div data-media-variant="video" hidden>
+        <h4 class="grey-text text-darken-4">Now Playing: {{ player.now_playing }}</h4>
+        <h5>{{ player.title|default_if_none:"" }}</h5>
+        <div class="section">
+          <div class="row valign-wrapper">
+            <img {% if player.image %}src="{{ player.image }}" {% endif %}alt="Profile of {{ player.teacher }}" class="col l3 m3 s3 valign responsive-img circle full-width">
+            <div class="col l9 m9 s9 valign">
+              <h5>{{ player.teacher }}</h5>
+              {{ player.bio|default_if_none:"" }}
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          {# The video is only loaded when it is shown (data-src becomes src), so the page does not load every video of the perek #}
+          <iframe width="560" height="315" {% if player.video is not None %}data-src="{{ player.video }}" {% endif %}allow="autoplay; encrypted-media" allowfullscreen {% if player.title is not None %}title="{{ player.title }}" {% endif %}class="col l12 m12 s12"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
