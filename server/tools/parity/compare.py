@@ -1,0 +1,310 @@
+"""Compare the Django pages with the old Gatsby site.
+
+The reference is a Gatsby build of the current code and data (see
+build_reference.sh), served over HTTP. The Django side is a local server loaded
+with the same data (see load_fixture.py). Subcommands:
+
+  inventory  list every page the reference build contains
+  urls       check that every page of the inventory exists on the Django side
+  dom        compare the HTML structure and text of the pages
+  shots      compare full-page screenshots
+
+Typical run, from server/:
+
+  python tools/parity/compare.py inventory --public /path/to/site/public --out inv.json
+  python tools/parity/compare.py urls --inventory inv.json --base http://localhost:8001
+  python tools/parity/compare.py dom --inventory inv.json \\
+      --reference http://localhost:9000 --base http://localhost:8001
+
+Needs the packages in requirements.txt (beautifulsoup4, lxml; pillow and
+playwright for `shots`).
+"""
+
+import argparse
+import difflib
+import json
+import re
+import sys
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+# Differences that are intended, as CSS selectors removed from both sides
+DEFAULT_IGNORE_SELECTORS = [".sefaria-credit"]
+# Attributes that never take part in the comparison
+IGNORED_ATTRIBUTES = {"id", "tabindex", "style", "hidden"}
+CDN = "https://cdn.tanachstudy.com"
+
+
+def fetch(url, timeout=60):
+    request = urllib.request.Request(url, headers={"User-Agent": "parity-tools"})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.status, response.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as error:
+        return error.code, ""
+    except urllib.error.URLError as error:
+        return 0, str(error)
+
+
+def cmd_inventory(args):
+    public = Path(args.public)
+    paths = []
+    for index in sorted(public.rglob("index.html")):
+        relative = index.parent.relative_to(public).as_posix()
+        path = "/" if relative == "." else f"/{relative}/"
+        # Not compared: Gatsby's own pages, and "/", which only redirects to
+        # www.tanachstudy.com (handled at cutover, not by the ported pages)
+        if path in ("/", "/404/", "/offline-plugin-app-shell-fallback/"):
+            continue
+        paths.append(path)
+    Path(args.out).write_text(json.dumps(paths, indent=1), encoding="utf-8")
+    print(f"{len(paths)} pages written to {args.out}")
+
+
+def load_paths(args):
+    paths = json.loads(Path(args.inventory).read_text(encoding="utf-8"))
+    if args.only:
+        paths = [p for p in paths if p.startswith(args.only)]
+    if args.limit:
+        step = max(1, len(paths) // args.limit)
+        paths = paths[::step][: args.limit]
+    return paths
+
+
+def cmd_urls(args):
+    paths = load_paths(args)
+
+    def check(path):
+        status, _ = fetch(args.base + path)
+        return path, status
+
+    with ThreadPoolExecutor(args.workers) as pool:
+        results = list(pool.map(check, paths))
+    bad = [(p, s) for p, s in results if s != 200]
+    print(f"{len(results) - len(bad)} of {len(results)} pages returned 200")
+    for path, status in bad[: args.show]:
+        print(f"  {status}  {path}")
+    if len(bad) > args.show:
+        print(f"  ... and {len(bad) - args.show} more")
+    return 1 if bad else 0
+
+
+def normalize_class(name):
+    """Strip the hash Gatsby adds to CSS module class names."""
+    match = re.match(r"^[A-Za-z]+-module--(.+)--[0-9a-f]{5}$", name)
+    return match.group(1) if match else name
+
+
+def normalize_url(value):
+    if value.startswith(CDN):
+        value = value[len(CDN) :]
+    return value
+
+
+def dump_dom(html, ignore_selectors):
+    """Reduce a page to a list of lines describing its visible structure."""
+    from bs4 import BeautifulSoup, Comment
+
+    soup = BeautifulSoup(html, "lxml")
+    body = soup.body
+    if body is None:
+        return ["<no body>"]
+    for selector in ignore_selectors:
+        for element in body.select(selector):
+            element.decompose()
+    # Variants that the page scripts show and hide are present in the Django
+    # HTML; the reference only contains the selected one
+    for element in body.select("[hidden], script, style, noscript"):
+        element.decompose()
+    wrapper = body.find(id="gatsby-focus-wrapper")
+    root = wrapper or body
+
+    lines = []
+
+    def walk(node, depth):
+        pending = []
+
+        def flush():
+            text = re.sub(r"\s+", " ", "".join(pending)).strip()
+            if text:
+                lines.append("  " * depth + f'"{text}"')
+            pending.clear()
+
+        for child in node.children:
+            if isinstance(child, Comment):
+                continue
+            if isinstance(child, str):
+                pending.append(child)
+                continue
+            if child.has_attr("data-parity-transparent"):
+                # A wrapper that exists only for the scripts; compare its content
+                flush()
+                walk(child, depth)
+                continue
+            flush()
+            classes = sorted(normalize_class(c) for c in child.get("class", []))
+            attrs = [
+                f"{key}={normalize_url(' '.join(value) if isinstance(value, list) else value)}"
+                for key, value in sorted(child.attrs.items())
+                if key != "class"
+                and key not in IGNORED_ATTRIBUTES
+                and not key.startswith("data-")
+            ]
+            label = child.name
+            if classes:
+                label += " ." + ".".join(classes)
+            if attrs:
+                label += " " + " ".join(attrs)
+            lines.append("  " * depth + f"<{label}>")
+            walk(child, depth + 1)
+        flush()
+
+    walk(root, 0)
+    return lines
+
+
+def cmd_dom(args):
+    paths = load_paths(args)
+    ignore = DEFAULT_IGNORE_SELECTORS + (args.ignore or [])
+
+    def compare(path):
+        ref_status, ref_html = fetch(args.reference + path)
+        new_status, new_html = fetch(args.base + path)
+        if ref_status != 200 or new_status != 200:
+            return path, [f"status: reference={ref_status} django={new_status}"]
+        a = dump_dom(ref_html, ignore)
+        b = dump_dom(new_html, ignore)
+        if a == b:
+            return path, []
+        return path, list(
+            difflib.unified_diff(a, b, "reference", "django", lineterm="", n=1)
+        )
+
+    with ThreadPoolExecutor(args.workers) as pool:
+        results = list(pool.map(compare, paths))
+    different = [(p, d) for p, d in results if d]
+    print(f"{len(results) - len(different)} of {len(results)} pages match")
+    for path, diff in different[: args.show]:
+        print(f"\n== {path} ({len(diff)} diff lines)")
+        print("\n".join(diff[: args.lines]))
+    if len(different) > args.show:
+        print(f"\n... and {len(different) - args.show} more differing pages:")
+        for path, _ in different[args.show : args.show + 10]:
+            print(f"  {path}")
+    return 1 if different else 0
+
+
+def cmd_shots(args):
+    import asyncio
+
+    from PIL import Image, ImageChops
+    from playwright.async_api import async_playwright
+
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    paths = args.paths or load_paths(args)
+
+    async def take(page, url, target, wait_for):
+        await page.goto(url, wait_until="networkidle", timeout=90000)
+        if wait_for:
+            await page.wait_for_selector(wait_for, timeout=60000)
+        await page.wait_for_timeout(args.settle_ms)
+        await page.screenshot(path=str(target), full_page=True)
+
+    async def run():
+        async with async_playwright() as playwright:
+            browser = await playwright.chromium.launch(
+                executable_path=args.chromium or None
+            )
+            rows = []
+            for path in paths:
+                for width in args.widths:
+                    page = await browser.new_page(
+                        viewport={"width": width, "height": 900}
+                    )
+                    slug = (path.strip("/").replace("/", "_") or "root") + f"_{width}"
+                    ref_file = out / f"{slug}_reference.png"
+                    new_file = out / f"{slug}_django.png"
+                    await take(page, args.reference + path, ref_file, args.wait_for)
+                    await take(page, args.base + path, new_file, args.wait_for)
+                    await page.close()
+                    ref = Image.open(ref_file).convert("RGB")
+                    new = Image.open(new_file).convert("RGB")
+                    height = min(ref.height, new.height)
+                    box = (0, 0, min(ref.width, new.width), height)
+                    diff = ImageChops.difference(ref.crop(box), new.crop(box))
+                    red, green, blue = diff.split()
+                    changed = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+                    differing = diff.width * diff.height - changed.histogram()[0]
+                    rows.append(
+                        (path, width, ref.size, new.size, differing, diff.getbbox())
+                    )
+                    print(
+                        f"{path} @{width}: reference={ref.size} django={new.size} "
+                        f"differing_pixels={differing} bbox={diff.getbbox()}"
+                    )
+            await browser.close()
+            return rows
+
+    asyncio.run(run())
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    inventory = sub.add_parser("inventory", help="list the pages of a Gatsby build")
+    inventory.add_argument("--public", required=True, help="the build's public/ dir")
+    inventory.add_argument("--out", required=True)
+    inventory.set_defaults(run=cmd_inventory)
+
+    def add_selection(p):
+        p.add_argument("--inventory", required=True)
+        p.add_argument("--only", help="only paths starting with this prefix")
+        p.add_argument("--limit", type=int, help="check an evenly spaced sample")
+        p.add_argument("--workers", type=int, default=8)
+        p.add_argument("--show", type=int, default=5, help="problems to print")
+
+    urls = sub.add_parser("urls", help="check that every page returns 200")
+    add_selection(urls)
+    urls.add_argument("--base", required=True, help="the Django server's URL")
+    urls.set_defaults(run=cmd_urls)
+
+    dom = sub.add_parser("dom", help="compare the pages' structure and text")
+    add_selection(dom)
+    dom.add_argument("--reference", required=True, help="the Gatsby build's URL")
+    dom.add_argument("--base", required=True, help="the Django server's URL")
+    dom.add_argument("--ignore", action="append", help="CSS selector to ignore")
+    dom.add_argument("--lines", type=int, default=30, help="diff lines per page")
+    dom.set_defaults(run=cmd_dom)
+
+    shots = sub.add_parser("shots", help="compare full-page screenshots")
+    shots.add_argument("--inventory")
+    shots.add_argument("--only")
+    shots.add_argument("--limit", type=int)
+    shots.add_argument("paths", nargs="*", help="paths to compare (or use --inventory)")
+    shots.add_argument("--reference", required=True)
+    shots.add_argument("--base", required=True)
+    shots.add_argument("--out", required=True, help="where to write the screenshots")
+    shots.add_argument("--widths", type=int, nargs="+", default=[1280, 390])
+    shots.add_argument("--wait-for", help="CSS selector to wait for on both pages")
+    shots.add_argument("--settle-ms", type=int, default=600)
+    shots.add_argument("--chromium", help="path to a Chromium executable")
+    shots.set_defaults(run=cmd_shots)
+    return parser
+
+
+def main():
+    args = build_parser().parse_args()
+    if args.command == "shots" and not (args.paths or args.inventory):
+        print("shots needs paths or --inventory", file=sys.stderr)
+        return 2
+    return args.run(args) or 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

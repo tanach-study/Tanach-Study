@@ -1,0 +1,5 @@
+# Only needed to run the parity tools; not dependencies of the Django app.
+beautifulsoup4
+lxml
+pillow
+playwright
