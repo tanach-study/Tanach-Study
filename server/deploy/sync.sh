@@ -1,7 +1,11 @@
 #!/bin/bash
 
 # Simple rsync deployment script
-# Usage: ./deploy/sync.sh [server]
+# Usage: server/deploy/sync.sh [server]
+# Can be run from any directory; it always syncs the contents of server/.
+
+# rsync below uses paths relative to server/, the Django project root
+cd "$(dirname "$0")/.." || exit 1
 
 SERVER="${1}"
 REMOTE_PATH="${REMOTE_PATH:-//srv/site/}"

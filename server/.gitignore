@@ -32,3 +32,7 @@ venv/
 sftp-config.json
 
 .ruff_cache/
+
+# Python / Django
+__pycache__/
+db.sqlite3
