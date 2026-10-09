@@ -39,14 +39,16 @@ def with_teachers(queryset):
     return queryset.select_related("teacher")
 
 
+def teamim_rank():
+    """Each teamim id's position in an unfiltered query, which is the order the
+    old /all API listed readers in. A filtered query can come back in another
+    order (e.g. through an index), so the readers on a page are sorted by this."""
+    return {pk: i for i, pk in enumerate(Teamim.objects.values_list("id", flat=True))}
+
+
 def with_teachers_and_teamim(queryset):
-    # Teamim are deliberately left unordered: the old /all API listed them in
-    # the database's own order, and the readers' order on a page follows it.
     return with_teachers(queryset).prefetch_related(
-        Prefetch(
-            "teamim_set",
-            queryset=Teamim.objects.select_related("reader"),
-        )
+        Prefetch("teamim_set", queryset=Teamim.objects.select_related("reader"))
     )
 
 
