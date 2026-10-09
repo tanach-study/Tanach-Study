@@ -39,10 +39,12 @@ def with_teachers(queryset):
 
 
 def with_teachers_and_teamim(queryset):
+    # Teamim are deliberately left unordered: the old /all API listed them in
+    # the database's own order, and the readers' order on a page follows it.
     return with_teachers(queryset).prefetch_related(
         Prefetch(
             "teamim_set",
-            queryset=Teamim.objects.select_related("reader").order_by("id"),
+            queryset=Teamim.objects.select_related("reader"),
         )
     )
 
