@@ -56,6 +56,7 @@ def perek(request, sefer, perek):
     )
     unit_label = f"{selected.unit_name or 'Perek'} {perek}"
 
+    rank = catalog.teamim_rank()
     many = len(records) > 1
     parts = []
     for i, record in enumerate(records):
@@ -71,7 +72,7 @@ def perek(request, sefer, perek):
                 "tab": f"{item.reader.title} {item.reader.lname}",
                 "src": file_url(item.audio),
             }
-            for item in record.teamim_set.all()
+            for item in sorted(record.teamim_set.all(), key=lambda t: rank[t.id])
             if item.reader is not None
         ]
         parts.append(
