@@ -15,8 +15,10 @@ from .people import display_name, teacher_slug
 
 NACH_DIVISIONS = ("neviim_rishonim", "neviim_aharonim", "tere_assar", "ketuvim")
 
-# gatsby-node.js sorted everything by these, after the API's own ordering
-# (series_sequence, ..., -date) broke ties
+# gatsby-node.js sorted everything by the first four of these, after the API's
+# own ordering (series_sequence, ..., -date) broke ties. Rows that still tie
+# (e.g. two parts with the same part_sequence and date) are left in the
+# database's order, as the API left them.
 RECORD_ORDERING = (
     "division_sequence",
     "section_sequence",
@@ -25,7 +27,6 @@ RECORD_ORDERING = (
     "series_sequence",
     "segment_sequence",
     "-date",
-    "id",
 )
 
 
