@@ -17,16 +17,19 @@ def daf_path(seder, masechet, daf):
 
 
 def talmud_studies():
-    """Talmud recordings in the order the Gatsby site saw them, without test classes."""
-    return (
-        TalmudStudy.objects.exclude(teacher__lname="Testing")
-        .select_related("teacher", "seder_sponsor", "masechet_sponsor", "daf_sponsor")
-        .order_by("daf", "id")
+    """Talmud recordings without test classes, in the database's own order."""
+    return TalmudStudy.objects.exclude(teacher__lname="Testing").select_related(
+        "teacher", "seder_sponsor", "masechet_sponsor", "daf_sponsor"
     )
 
 
+def by_daf(records):
+    """Sort by daf like gatsby-node.js did; ties keep the database's order."""
+    return sorted(records, key=lambda record: record.daf)
+
+
 def masechet_records(seder, masechet):
-    return list(talmud_studies().filter(seder=seder, masechet=masechet))
+    return by_daf(talmud_studies().filter(seder=seder, masechet=masechet))
 
 
 def daf_records(seder, masechet, daf):
@@ -34,7 +37,7 @@ def daf_records(seder, masechet, daf):
         number = int(daf)
     except ValueError:
         return []
-    return list(talmud_studies().filter(seder=seder, masechet=masechet, daf=number))
+    return by_daf(talmud_studies().filter(seder=seder, masechet=masechet, daf=number))
 
 
 def daf_order(seder, masechet):
