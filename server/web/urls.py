@@ -5,6 +5,7 @@ from .views import mishna, pages, parasha, parasha_plus, talmud, tanach, teacher
 # Every public path ends in a trailing slash, like the Gatsby site's. A request
 # without one is redirected by Django's APPEND_SLASH handling.
 urlpatterns = [
+    path("manifest.webmanifest", pages.manifest),
     path("mishna-study/", pages.mishna_parts),
     path("mishna-study/parts/", pages.mishna_parts),
     path("talmud-study/", pages.talmud_parts),
