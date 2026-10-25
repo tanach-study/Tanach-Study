@@ -17,31 +17,28 @@ here. The new EC2 box, CloudFront and so on will be added in later changes.
 
 ## One-time setup
 
-### 1. Don't use the root user
+Terraform will eventually run from GitHub Actions with short-lived credentials,
+so no person needs a permanent AWS login. But something has to create the state
+bucket, the GitHub OIDC provider and the roles first, and that takes human
+credentials once. Do that setup with a temporary IAM user and delete it
+afterwards.
+
+### 1. Temporary credentials (never the root user)
 
 Terraform should not run as root: root can close the account and its keys can't
-be limited. Root is only for account tasks like billing.
+be limited. Root is only for account tasks like billing; turn on **MFA** for it
+(*Security credentials* in the console) if you haven't.
 
-1. Sign in as root > *Security credentials* > turn on **MFA**.
-2. In IAM, create a user for the command line (for example `terraform-admin`):
-   no console access, with the `AdministratorAccess` policy for now (tighten it
-   to a custom policy once the list of resources settles).
-3. On that user: *Security credentials* > *Create access key* > *Command Line
-   Interface*.
-4. On your computer: `aws configure --profile tanach` (paste the key and
+1. In IAM, create a user `terraform-bootstrap`: no console access, with the
+   `AdministratorAccess` policy. On it: *Security credentials* > *Create access
+   key* > *Command Line Interface*.
+2. On your computer: `aws configure --profile tanach` (paste the key and
    secret, region `us-east-1`), then `export AWS_PROFILE=tanach`. Check
-   `aws sts get-caller-identity` shows the new user, not root.
+   `aws sts get-caller-identity` shows `terraform-bootstrap`, not root.
+3. When step 4 below has succeeded, **delete the access key and the user**.
 
-Rules for the access key: keep it only in `~/.aws/credentials` on your own
-machine, never in the repo, GitHub secrets or chat. Deactivate or rotate it
-every few months (IAM shows when it was last used). Do not create access keys
-for root.
-
-Safer option: give the user no permissions except assuming an admin role that
-requires MFA, and set `role_arn` and `mfa_serial` in the CLI profile. Every
-session then asks for an MFA code and uses temporary credentials.
-(IAM Identity Center with `aws sso login` is the other way to get temporary
-credentials, if you ever want it.)
+Keep the key only in `~/.aws/credentials`, never in the repo, GitHub secrets or
+chat. Do not create access keys for root.
 
 ### 2. Create the state bucket (by hand, once)
 
@@ -66,7 +63,7 @@ An AWS account can have only one provider for GitHub.
 If one for `token.actions.githubusercontent.com` is listed, import it before
 applying: `terraform import aws_iam_openid_connect_provider.github <its ARN>`.
 
-### 4. Plan and apply
+### 4. Plan and apply (then delete the temporary user)
 
 Install Terraform (1.10 or newer; `brew install terraform`, or OpenTofu works
 too), then:
@@ -86,6 +83,8 @@ image-build workflow will use.
 
 ## Everyday use
 
-Change a `.tf` file, run `plan`, read the diff, run `apply`. Never edit
+Until Terraform runs in GitHub Actions (planned as a later change), you need
+credentials again for each change: create the temporary user again, or run it
+in AWS CloudShell. Change a `.tf` file, run `plan`, read the diff, run `apply`. Never edit
 resources by hand in the console that Terraform manages, or the next `plan`
 will want to undo your change.
