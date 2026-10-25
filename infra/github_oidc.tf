@@ -1,9 +1,6 @@
-# Lets GitHub Actions in this repo get short-lived AWS credentials without any
-# stored access keys. Only one OIDC provider per URL is allowed in an AWS
-# account; if the account already has one, import it instead (see README.md).
-resource "aws_iam_openid_connect_provider" "github" {
-  url            = "https://token.actions.githubusercontent.com"
-  client_id_list = ["sts.amazonaws.com"]
+# Created by hand in the console; see README.md.
+data "aws_iam_openid_connect_provider" "github" {
+  url = "https://token.actions.githubusercontent.com"
 }
 
 data "aws_iam_policy_document" "github_trust" {
@@ -12,7 +9,7 @@ data "aws_iam_policy_document" "github_trust" {
 
     principals {
       type        = "Federated"
-      identifiers = [aws_iam_openid_connect_provider.github.arn]
+      identifiers = [data.aws_iam_openid_connect_provider.github.arn]
     }
 
     condition {
@@ -21,7 +18,6 @@ data "aws_iam_policy_document" "github_trust" {
       values   = ["sts.amazonaws.com"]
     }
 
-    # Only runs on this repository's master branch can assume the role.
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
@@ -35,7 +31,6 @@ resource "aws_iam_role" "github_ci" {
   assume_role_policy = data.aws_iam_policy_document.github_trust.json
 }
 
-# CI may log in to ECR and push to the one repository, and do nothing else.
 data "aws_iam_policy_document" "push_image" {
   statement {
     actions   = ["ecr:GetAuthorizationToken"]

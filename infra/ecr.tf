@@ -1,9 +1,5 @@
-# Where CI pushes the Docker image and the EC2 box pulls it from.
 resource "aws_ecr_repository" "server" {
-  name = "tanach-study-server"
-
-  # A tag (the commit SHA) can never be overwritten, so a tag always means
-  # the same image.
+  name                 = "tanach-study-server"
   image_tag_mutability = "IMMUTABLE"
 
   image_scanning_configuration {
@@ -15,7 +11,6 @@ resource "aws_ecr_repository" "server" {
   }
 }
 
-# Keep storage at pennies: only the newest images are kept.
 resource "aws_ecr_lifecycle_policy" "server" {
   repository = aws_ecr_repository.server.name
 
