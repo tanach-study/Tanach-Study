@@ -26,17 +26,32 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv("SECRET_KEY")
 
-host = os.getenv("HOST")
+# HOST is one hostname or several, comma-separated
+hosts = [h.strip() for h in os.getenv("HOST", "").split(",") if h.strip()]
 
-ALLOWED_HOSTS = [host]
+ALLOWED_HOSTS = hosts
 
 CSRF_TRUSTED_ORIGINS = [
-    f"https://{host}",
-    f"http://{host}",
+    f"{scheme}://{h}" for h in hosts for scheme in ("https", "http")
 ]
 
+# When a proxy such as CloudFront or a load balancer terminates HTTPS, name the
+# request header it sets to "https" (e.g. HTTP_CLOUDFRONT_FORWARDED_PROTO) so
+# Django knows the request was secure. Leave unset unless every request really
+# goes through that proxy: the header could be spoofed otherwise.
+_proxy_ssl_header = os.getenv("SECURE_PROXY_SSL_HEADER")
+if _proxy_ssl_header:
+    SECURE_PROXY_SSL_HEADER = (_proxy_ssl_header, "https")
+
+
+def _env_flag(name):
+    return os.getenv(name, "").strip().lower() in ("1", "true", "yes", "on")
+
+
 # security.W018
-DEBUG = os.getenv("DEBUG")
+# Only an explicit "1"/"true"/"yes"/"on" turns this on; any other value,
+# including "false", leaves it off.
+DEBUG = _env_flag("DEBUG")
 
 # security.W016
 CSRF_COOKIE_SECURE = os.getenv("CSRF_COOKIE_SECURE")
@@ -56,6 +71,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # serves STATIC_ROOT (and, while DEBUG is on, the apps' static dirs)
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "web.middleware.NoIndexMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -127,7 +144,11 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 # File storage
-DEFAULT_FILE_STORAGE = "storages.backends.s3boto3.S3Boto3Storage"
+# Django 5.1 reads STORAGES, not the old DEFAULT_FILE_STORAGE setting.
+STORAGES = {
+    "default": {"BACKEND": "storages.backends.s3boto3.S3Boto3Storage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID")
 AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY")
 AWS_STORAGE_BUCKET_NAME = os.getenv("AWS_STORAGE_BUCKET_NAME")
