@@ -1,0 +1,13 @@
+output "account_id" {
+  value = data.aws_caller_identity.current.account_id
+}
+
+output "ecr_repository_url" {
+  description = "Image name prefix: <this>:<tag>"
+  value       = aws_ecr_repository.server.repository_url
+}
+
+output "github_ci_role_arn" {
+  description = "The role GitHub Actions assumes (role-to-assume)"
+  value       = aws_iam_role.github_ci.arn
+}
