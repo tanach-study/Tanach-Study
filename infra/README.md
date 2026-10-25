@@ -23,15 +23,25 @@ Terraform should not run as root: root can close the account and its keys can't
 be limited. Root is only for account tasks like billing.
 
 1. Sign in as root > *Security credentials* > turn on **MFA**.
-2. Open **IAM Identity Center** (region us-east-1) > *Enable*. Create a user for
-   yourself, then a permission set (`AdministratorAccess`), and assign the user
-   to your account with it.
-3. Install the AWS CLI v2, then `aws configure sso` (SSO start URL from Identity
-   Center, region us-east-1, profile name `tanach`).
-4. `aws sso login --profile tanach`, then `export AWS_PROFILE=tanach`.
+2. In IAM, create a user for the command line (for example `terraform-admin`):
+   no console access, with the `AdministratorAccess` policy for now (tighten it
+   to a custom policy once the list of resources settles).
+3. On that user: *Security credentials* > *Create access key* > *Command Line
+   Interface*.
+4. On your computer: `aws configure --profile tanach` (paste the key and
+   secret, region `us-east-1`), then `export AWS_PROFILE=tanach`. Check
+   `aws sts get-caller-identity` shows the new user, not root.
 
-Credentials last a few hours and need a new `aws sso login` after that. Do not
-create access keys for root.
+Rules for the access key: keep it only in `~/.aws/credentials` on your own
+machine, never in the repo, GitHub secrets or chat. Deactivate or rotate it
+every few months (IAM shows when it was last used). Do not create access keys
+for root.
+
+Safer option: give the user no permissions except assuming an admin role that
+requires MFA, and set `role_arn` and `mfa_serial` in the CLI profile. Every
+session then asks for an MFA code and uses temporary credentials.
+(IAM Identity Center with `aws sso login` is the other way to get temporary
+credentials, if you ever want it.)
 
 ### 2. Create the state bucket (by hand, once)
 
