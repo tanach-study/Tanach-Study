@@ -1,0 +1,87 @@
+name: Server image
+
+# Builds the Docker image and smoke-tests it. On master (and when run by hand
+# on master) the image is also pushed to ECR, tagged with the commit SHA.
+on:
+  pull_request:
+    paths:
+      - "server/**"
+      - ".github/workflows/server-image.yml"
+  push:
+    branches: [master]
+    paths:
+      - "server/**"
+      - ".github/workflows/server-image.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: server-image-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: tanach-study-server
+  ROLE_ARN: arn:aws:iam::396299985109:role/github-actions-image-push
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: server
+          load: true
+          tags: server:smoke
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test
+        run: |
+          docker run -d --name smoke -p 8000:8000 \
+            -e CI=true -e SECRET_KEY=smoke -e HOST=localhost server:smoke
+          for i in $(seq 1 20); do
+            curl -sf http://localhost:8000/mishna-study/ -o /dev/null && break
+            sleep 1
+          done
+          curl -sf http://localhost:8000/mishna-study/ -o /dev/null
+          curl -sf http://localhost:8000/static/web/css/site.css -o /dev/null
+          curl -sf http://localhost:8000/static/admin/css/base.css -o /dev/null
+          curl -sf http://localhost:8000/manifest.webmanifest -o /dev/null
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs smoke
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        with:
+          role-to-assume: ${{ env.ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        id: ecr
+
+      - name: Push
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          tag="${GITHUB_SHA::12}"
+          image="$REGISTRY/$ECR_REPOSITORY:$tag"
+          if aws ecr describe-images --repository-name "$ECR_REPOSITORY" \
+              --image-ids imageTag="$tag" >/dev/null 2>&1; then
+            echo "$image already exists; not pushing again"
+          else
+            docker tag server:smoke "$image"
+            docker push "$image"
+          fi
+          echo "image: $image" >> "$GITHUB_STEP_SUMMARY"
