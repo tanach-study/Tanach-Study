@@ -1,4 +1,3 @@
-# Created by hand in the console; see README.md.
 data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
 }
