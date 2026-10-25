@@ -36,3 +36,6 @@ sftp-config.json
 # Python / Django
 __pycache__/
 db.sqlite3
+
+# collectstatic output
+/static/
