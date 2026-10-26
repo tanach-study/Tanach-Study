@@ -20,11 +20,7 @@ aws ecr get-login-password --region "$REGION" \
   umask 077
   aws ssm get-parameters-by-path --region "$REGION" --path "$SSM_PATH/" \
     --with-decryption --output json \
-    | python3 -c '
-import json, sys
-for p in json.load(sys.stdin)["Parameters"]:
-    print(p["Name"].rsplit("/", 1)[-1] + "=" + p["Value"])
-' > "$ENV_FILE.new"
+    | jq -r '.Parameters[] | "\(.Name | split("/") | last)=\(.Value)"' > "$ENV_FILE.new"
   mv "$ENV_FILE.new" "$ENV_FILE"
 )
 

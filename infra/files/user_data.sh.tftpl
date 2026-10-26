@@ -4,7 +4,7 @@ exec > >(tee /var/log/tanach-study-init.log) 2>&1
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y ca-certificates curl python3
+apt-get install -y ca-certificates curl jq
 
 # Docker from Docker's own apt repository
 install -m 0755 -d /etc/apt/keyrings
