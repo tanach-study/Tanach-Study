@@ -41,7 +41,7 @@ variable "ssm_parameter_path" {
 }
 
 variable "s3_bucket_names" {
-  description = "Buckets the app server may read and write (the media bucket)"
+  description = "Buckets the app server may read and write (the raw bucket the admin uploads to)"
   type        = list(string)
-  default     = []
+  default     = ["raw.tanachstudy.com"]
 }
