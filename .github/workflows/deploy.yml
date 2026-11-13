@@ -1,13 +1,13 @@
 name: Deploy
 
 # Actions tab > Deploy > Run workflow (the GitHub mobile app works too).
-# Leave "tag" empty to deploy the newest image in ECR; give a tag to deploy an
-# older one (a rollback).
+# Leave "tag" empty to deploy the image tagged "latest" (the newest master build);
+# give a commit tag to deploy an older one (a rollback).
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Image tag (12 characters); empty means the newest image"
+        description: "Commit tag (12 characters) for a rollback; empty means latest"
         required: false
         default: ""
 
@@ -40,12 +40,15 @@ jobs:
         run: |
           tag="$INPUT_TAG"
           if [ -z "$tag" ]; then
-            tag=$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" \
-              --query 'sort_by(imageDetails[?imageTags], &imagePushedAt)[-1].imageTags[0]' \
-              --output text)
+            # "latest" is only ever pushed from master; use the commit tag on the same image
+            tags=$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" \
+              --image-ids imageTag=latest --query 'imageDetails[0].imageTags' --output text)
+            for t in $tags; do
+              if [[ "$t" =~ ^[0-9a-f]{12}$ ]]; then tag="$t"; fi
+            done
           fi
           if ! [[ "$tag" =~ ^[0-9a-f]{12}$ ]]; then
-            echo "Not a valid image tag: '$tag'" >&2
+            echo "No valid image tag found (got '$tag')" >&2
             exit 1
           fi
           echo "TAG=$tag" >> "$GITHUB_ENV"
