@@ -79,9 +79,20 @@ jobs:
           image="$REGISTRY/$ECR_REPOSITORY:$tag"
           if aws ecr describe-images --repository-name "$ECR_REPOSITORY" \
               --image-ids imageTag="$tag" >/dev/null 2>&1; then
-            echo "$image already exists; not pushing again"
+            echo "$image already exists; not pushing it again"
           else
             docker tag server:smoke "$image"
             docker push "$image"
           fi
           echo "image: $image" >> "$GITHUB_STEP_SUMMARY"
+
+          # "latest" means the newest commit on master, and only that. A re-run
+          # of an older commit must not move it backwards.
+          master=$(git ls-remote origin refs/heads/master | cut -f1)
+          if [ "$master" = "$GITHUB_SHA" ]; then
+            docker tag server:smoke "$REGISTRY/$ECR_REPOSITORY:latest"
+            docker push "$REGISTRY/$ECR_REPOSITORY:latest"
+            echo "latest -> $tag" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "master has moved on; leaving latest alone" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
