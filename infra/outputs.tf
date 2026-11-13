@@ -19,3 +19,8 @@ output "app_instance_id" {
 output "app_private_ip" {
   value = aws_instance.app.private_ip
 }
+
+output "github_deploy_role_arn" {
+  description = "The role the Deploy workflow assumes"
+  value       = aws_iam_role.github_deploy.arn
+}

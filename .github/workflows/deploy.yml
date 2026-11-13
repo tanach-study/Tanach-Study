@@ -1,0 +1,93 @@
+name: Deploy
+
+# Actions tab > Deploy > Run workflow (the GitHub mobile app works too).
+# Leave "tag" empty to deploy the newest image in ECR; give a tag to deploy an
+# older one (a rollback).
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag (12 characters); empty means the newest image"
+        required: false
+        default: ""
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: tanach-study-server
+  ROLE_ARN: arn:aws:iam::396299985109:role/github-actions-deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Pick the image
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          tag="$INPUT_TAG"
+          if [ -z "$tag" ]; then
+            tag=$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" \
+              --query 'sort_by(imageDetails[?imageTags], &imagePushedAt)[-1].imageTags[0]' \
+              --output text)
+          fi
+          if ! [[ "$tag" =~ ^[0-9a-f]{12}$ ]]; then
+            echo "Not a valid image tag: '$tag'" >&2
+            exit 1
+          fi
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          echo "Deploying image tag $tag" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Find the server
+        run: |
+          id=$(aws ec2 describe-instances \
+            --filters Name=tag:Name,Values=tanach-study-app Name=instance-state-name,Values=running \
+            --query 'Reservations[].Instances[].InstanceId' --output text)
+          if ! [[ "$id" =~ ^i-[0-9a-f]+$ ]]; then
+            echo "Expected exactly one running tanach-study-app instance, got: '$id'" >&2
+            exit 1
+          fi
+          echo "INSTANCE_ID=$id" >> "$GITHUB_ENV"
+
+      - name: Deploy over SSM
+        run: |
+          script=$(base64 -w0 infra/files/tanach-deploy.sh)
+          jq -n --arg script "$script" --arg tag "$TAG" '{commands: [
+            "echo \($script) | base64 -d > /usr/local/bin/tanach-deploy.new",
+            "chmod 0755 /usr/local/bin/tanach-deploy.new",
+            "mv /usr/local/bin/tanach-deploy.new /usr/local/bin/tanach-deploy",
+            "/usr/local/bin/tanach-deploy \($tag)"
+          ]}' > params.json
+
+          command_id=$(aws ssm send-command \
+            --instance-ids "$INSTANCE_ID" \
+            --document-name AWS-RunShellScript \
+            --comment "deploy $TAG" \
+            --timeout-seconds 600 \
+            --parameters file://params.json \
+            --query Command.CommandId --output text)
+
+          status=Pending
+          for _ in $(seq 1 120); do
+            status=$(aws ssm get-command-invocation --command-id "$command_id" \
+              --instance-id "$INSTANCE_ID" --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in Pending|InProgress|Delayed) sleep 5 ;; *) break ;; esac
+          done
+
+          aws ssm get-command-invocation --command-id "$command_id" --instance-id "$INSTANCE_ID" \
+            --query '[StandardOutputContent, StandardErrorContent]' --output text
+          echo "Command status: $status"
+          [ "$status" = "Success" ]
