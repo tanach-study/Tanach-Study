@@ -11,3 +11,11 @@ output "github_ci_role_arn" {
   description = "The role GitHub Actions assumes (role-to-assume)"
   value       = aws_iam_role.github_ci.arn
 }
+
+output "app_instance_id" {
+  value = aws_instance.app.id
+}
+
+output "app_private_ip" {
+  value = aws_instance.app.private_ip
+}

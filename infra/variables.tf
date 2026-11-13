@@ -15,3 +15,33 @@ variable "ecr_images_to_keep" {
   type        = number
   default     = 10
 }
+
+variable "instance_type" {
+  description = "EC2 instance type for the app server"
+  type        = string
+  default     = "t3.micro"
+}
+
+variable "availability_zone" {
+  description = "Zone for the app server; same as the RDS instance to avoid cross-zone traffic"
+  type        = string
+  default     = "us-east-1a"
+}
+
+variable "rds_security_group_id" {
+  description = "Security group of the RDS instance; gets a rule allowing the app server"
+  type        = string
+  default     = "sg-08992369258d90df5"
+}
+
+variable "ssm_parameter_path" {
+  description = "Parameter Store path prefix holding the app's environment variables"
+  type        = string
+  default     = "/tanach-study/prod"
+}
+
+variable "s3_bucket_names" {
+  description = "Buckets the app server may read and write (the raw bucket the admin uploads to)"
+  type        = list(string)
+  default     = ["raw.tanachstudy.com"]
+}
