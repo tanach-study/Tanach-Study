@@ -122,6 +122,9 @@ else:
             "PASSWORD": os.getenv("DB_PASSWORD"),
             "HOST": os.getenv("DB_HOST"),
             "PORT": os.getenv("DB_PORT"),
+            # keep connections between requests instead of opening one each time
+            "CONN_MAX_AGE": int(os.getenv("DB_CONN_MAX_AGE") or 60),
+            "CONN_HEALTH_CHECKS": True,
         }
     }
 
@@ -187,3 +190,11 @@ NOINDEX_HOSTS = [
 ]
 # Base URL that audio and other uploaded files are served from
 CDN_BASE_URL = os.getenv("CDN_BASE_URL", "https://cdn.tanachstudy.com").rstrip("/")
+# Where "/" goes (what the Gatsby app. site did with its home page)
+ROOT_REDIRECT_URL = os.getenv("ROOT_REDIRECT_URL", "https://tanachstudy.com")
+# How long a CDN may cache the public pages (s-maxage), in seconds; 0 means do
+# not cache. Pages built only from JSON files get the longer time, pages that
+# read the database the shorter one. Browsers keep a page BROWSER_CACHE_SECONDS.
+PAGE_CACHE_SECONDS = int(os.getenv("PAGE_CACHE_SECONDS") or 300)
+STATIC_PAGE_CACHE_SECONDS = int(os.getenv("STATIC_PAGE_CACHE_SECONDS") or 1800)
+BROWSER_CACHE_SECONDS = int(os.getenv("BROWSER_CACHE_SECONDS") or 60)

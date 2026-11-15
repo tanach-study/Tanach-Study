@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.urls import path
+from django.views.generic import RedirectView
 
 from tssite.feeds.all import AtomAllFeed, RSSAllFeed
 from tssite.feeds.nach import AtomNachFeed, PodcastNachFeed, RSSNachFeed
@@ -8,7 +10,7 @@ from tssite.feeds.talmud import AtomTalmudFeed, RSSTalmudFeed
 from . import views
 
 urlpatterns = [
-    path("", views.index, name="index"),
+    path("", RedirectView.as_view(url=settings.ROOT_REDIRECT_URL), name="index"),
     path("all", views.all, name="all"),
     path("feeds/rss/tanach-study", RSSNachFeed()),
     path("feeds/atom/tanach-study", AtomNachFeed()),
