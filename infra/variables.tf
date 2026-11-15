@@ -49,5 +49,5 @@ variable "s3_bucket_names" {
 variable "staging_hostname" {
   description = "Public hostname for the staging site served through CloudFront"
   type        = string
-  default     = "etam.tanachstudy.com"
+  default     = "sorek.tanachstudy.com"
 }
