@@ -1,0 +1,80 @@
+# Infrastructure
+
+Terraform for the new app server (us-east-1). It runs the Docker image that CI
+builds, behind CloudFront. Terraform itself runs from GitHub Actions, so nobody
+needs a terminal or an AWS login on their own machine.
+
+## What Terraform manages
+
+| File | What |
+|---|---|
+| `ecr.tf` | ECR repository `tanach-study-server` (commit tags immutable, `latest` can move, newest 10 images kept) |
+| `github_oidc.tf` | `github-actions-image-push` role: CI on `master` may push images |
+| `github_deploy.tf` | `github-actions-deploy` role: the Deploy workflow may run `tanach-deploy` on the server over SSM |
+| `ec2.tf`, `iam_app.tf` | The app server `tanach-study-app` (t3.micro, Ubuntu 24.04, 10 GB), its security group, its instance role, and the rule letting it reach RDS |
+| `edge.tf` | Elastic IP, the origin port (8080, open to CloudFront only), and the staging certificate |
+| `cloudfront.tf` | CloudFront in front of the server for `sorek.tanachstudy.com` |
+| `files/` | The boot script and `tanach-deploy`, the script that deploys on the server |
+
+Not managed by Terraform: the RDS database, the S3 buckets, the old server
+(`TS-DJ02`), DNS records, and the hand-made pieces below.
+
+## One-time setup (done by hand)
+
+These had to exist before Terraform could run:
+
+1. **State bucket** `tanachstudy-terraform-state` (S3, us-east-1, versioned,
+   all public access blocked, default encryption). State can contain secrets.
+2. **OIDC provider** for GitHub: URL `https://token.actions.githubusercontent.com`
+   (no trailing slash), audience `sts.amazonaws.com`.
+3. **Role `github-actions-terraform`** with `AdministratorAccess`, trusting that
+   provider only for `repo:tanach-study/Tanach-Study:environment:production`
+   and `refs/heads/master`. The Terraform workflow assumes it, so changing who
+   can reach it is the most sensitive edit in the account.
+4. **GitHub environment `production`** limited to the `master` branch. (Required
+   reviewers need a paid plan, so there is no approval click.)
+
+Never use the root user's keys for any of this.
+
+## Workflows
+
+- **Terraform** (`terraform.yml`): format and validate on pull requests that
+  touch `infra/`. *Actions > Terraform > Run workflow* on `master` with `plan`
+  (read it in the run summary), then again with `apply`.
+- **Server image** (`server-image.yml`): builds and smoke-tests the image on
+  pull requests that touch `server/`. On `master` it also pushes the commit tag
+  and moves `latest` (only if the commit is still the head of `master`).
+- **Deploy** (`deploy.yml`): *Actions > Deploy > Run workflow*. An empty tag
+  deploys `latest`; a 12-character commit tag deploys that one (a rollback). It
+  copies the current `tanach-deploy.sh` to the server and runs it over SSM.
+
+## The server
+
+- **Configuration** lives in Parameter Store under `/tanach-study/prod/`, one
+  SecureString per variable: `SECRET_KEY`, `HOST`, `NOINDEX_HOSTS`,
+  `SECURE_PROXY_SSL_HEADER`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`,
+  `DB_PASSWORD`, `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_CUSTOM_DOMAIN`, `AWS_REGION`.
+  The last part of each name becomes the variable name, so no quotes in values.
+  Changes take effect at the next Deploy.
+- **Shell access**: EC2 console > the instance > Connect > Session Manager (no
+  SSH, no open port 22). Useful: `sudo docker logs --tail 50 tanach-study`,
+  `free -m`, `df -h /`, and `/var/log/tanach-study-init.log` for the first boot.
+- **Deploying by hand**: `sudo tanach-deploy <tag>`. It pulls the image, rebuilds
+  the environment from Parameter Store, replaces the container (published on
+  port 8080), checks `/mishna-study/` answers, and rolls back if it doesn't.
+- **Staging**: `https://sorek.tanachstudy.com` through CloudFront. Pages are
+  never cached; static files are cached for 60 seconds.
+- **DNS** is at Squarespace. Two CNAMEs belong to this setup: the certificate
+  validation record (`_<id>.sorek`, keep it so ACM can renew) and `sorek`
+  pointing at the `staging_cloudfront_domain` output.
+
+## Changing infrastructure
+
+Edit `.tf` files in a pull request, merge, then run the Terraform workflow
+(`plan`, read it, `apply`). Don't change Terraform-managed resources in the
+console; the next plan will want to undo it.
+
+## Not done yet
+
+Moving `lachish.` and `app.` to this server, and retiring Gatsby and the old
+server.
