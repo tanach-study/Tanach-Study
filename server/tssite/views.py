@@ -5,10 +5,6 @@ from django.http import HttpResponse, JsonResponse
 from .models import Class, Schedule, TalmudSponsor, TalmudStudy, Teacher, Teamim
 
 
-def index(request):
-    return HttpResponse("<a href='/admin'>Click here for admin page</a>")
-
-
 def all(request):
     values = []
 
