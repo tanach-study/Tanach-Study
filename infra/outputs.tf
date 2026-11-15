@@ -40,3 +40,8 @@ output "staging_certificate_validation_records" {
     }
   ]
 }
+
+output "staging_cloudfront_domain" {
+  description = "Point the staging hostname's CNAME at this"
+  value       = aws_cloudfront_distribution.staging.domain_name
+}
