@@ -74,6 +74,8 @@ MIDDLEWARE = [
     # serves STATIC_ROOT (and, while DEBUG is on, the apps' static dirs)
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "web.middleware.NoIndexMiddleware",
+    "web.middleware.RootRedirectMiddleware",
+    "web.middleware.PageCacheMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -122,6 +124,9 @@ else:
             "PASSWORD": os.getenv("DB_PASSWORD"),
             "HOST": os.getenv("DB_HOST"),
             "PORT": os.getenv("DB_PORT"),
+            # keep connections between requests instead of opening one each time
+            "CONN_MAX_AGE": int(os.getenv("DB_CONN_MAX_AGE") or 60),
+            "CONN_HEALTH_CHECKS": True,
         }
     }
 
@@ -187,3 +192,16 @@ NOINDEX_HOSTS = [
 ]
 # Base URL that audio and other uploaded files are served from
 CDN_BASE_URL = os.getenv("CDN_BASE_URL", "https://cdn.tanachstudy.com").rstrip("/")
+# "/" on these hosts redirects to ROOT_REDIRECT_URL (what the Gatsby app. did)
+ROOT_REDIRECT_HOSTS = [
+    h.strip().lower()
+    for h in os.getenv("ROOT_REDIRECT_HOSTS", "app.tanachstudy.com").split(",")
+    if h.strip()
+]
+ROOT_REDIRECT_URL = os.getenv("ROOT_REDIRECT_URL", "https://tanachstudy.com")
+# How long a CDN may cache the public pages (s-maxage), in seconds; 0 turns it off.
+# Pages built only from JSON files get the longer time, pages that read the
+# database the shorter one. Browsers keep a page only BROWSER_CACHE_SECONDS.
+PAGE_CACHE_SECONDS = int(os.getenv("PAGE_CACHE_SECONDS") or 300)
+STATIC_PAGE_CACHE_SECONDS = int(os.getenv("STATIC_PAGE_CACHE_SECONDS") or 1800)
+BROWSER_CACHE_SECONDS = int(os.getenv("BROWSER_CACHE_SECONDS") or 60)
