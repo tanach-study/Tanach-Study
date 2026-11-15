@@ -13,8 +13,29 @@ NAME=tanach-study
 ENV_FILE=/etc/tanach-study/env
 PREVIOUS_FILE=/etc/tanach-study/previous-image
 
-aws ecr get-login-password --region "$REGION" \
-  | docker login --username AWS --password-stdin "$REGISTRY"
+# Docker gets ECR credentials from the instance role through the credential
+# helper, so no token is written to /root/.docker/config.json. If the helper
+# can't be installed, fall back to a plain docker login so deploys still work.
+ensure_ecr_helper() {
+  if ! command -v docker-credential-ecr-login >/dev/null; then
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -qq >/dev/null 2>&1 || true
+    apt-get install -y -qq amazon-ecr-credential-helper >/dev/null 2>&1 || return 1
+  fi
+  local config=/root/.docker/config.json tmp
+  mkdir -p /root/.docker
+  [ -s "$config" ] || echo '{}' > "$config"
+  tmp=$(mktemp)
+  jq --arg registry "$REGISTRY" \
+    '.credHelpers[$registry] = "ecr-login" | del(.auths[$registry])' \
+    "$config" > "$tmp" && mv "$tmp" "$config"
+}
+
+if ! ensure_ecr_helper; then
+  echo "ECR credential helper unavailable; using docker login" >&2
+  aws ecr get-login-password --region "$REGION" \
+    | docker login --username AWS --password-stdin "$REGISTRY"
+fi
 
 (
   umask 077
