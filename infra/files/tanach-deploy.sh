@@ -39,14 +39,14 @@ fi
 run_container() {
   docker rm -f "$NAME" >/dev/null 2>&1 || true
   docker run -d --name "$NAME" --restart unless-stopped \
-    --env-file "$ENV_FILE" -p 127.0.0.1:8000:8000 "$1" >/dev/null
+    --env-file "$ENV_FILE" -p 8080:8000 "$1" >/dev/null
 }
 
 healthy() {
   local host
   host=$(grep '^HOST=' "$ENV_FILE" | cut -d= -f2- | cut -d, -f1)
   for _ in $(seq 1 30); do
-    if curl -sf -H "Host: $host" http://127.0.0.1:8000/mishna-study/ -o /dev/null; then
+    if curl -sf -H "Host: $host" http://127.0.0.1:8080/mishna-study/ -o /dev/null; then
       return 0
     fi
     sleep 2

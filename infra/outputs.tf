@@ -24,3 +24,19 @@ output "github_deploy_role_arn" {
   description = "The role the Deploy workflow assumes"
   value       = aws_iam_role.github_deploy.arn
 }
+
+output "app_public_dns" {
+  description = "The server's public DNS name; CloudFront's origin"
+  value       = aws_eip.app.public_dns
+}
+
+output "staging_certificate_validation_records" {
+  description = "DNS records to add at the DNS provider to validate the staging certificate"
+  value = [
+    for o in aws_acm_certificate.staging.domain_validation_options : {
+      name  = o.resource_record_name
+      type  = o.resource_record_type
+      value = o.resource_record_value
+    }
+  ]
+}
