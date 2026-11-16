@@ -1,6 +1,6 @@
 # Migration plan: merge the Django repo in, move the UI to Django, retire Gatsby
 
-Status: Phase 0 (import Django, move CI and the deploy script) is done. Phase 1 is planned in detail in [phase-1-ui-port.md](phase-1-ui-port.md). Phase 2 is not started.
+Status: Phases 0 and 1 are done (see [phase-1-ui-port.md](phase-1-ui-port.md)). Phase 2: `app.tanachstudy.com` and `lachish.tanachstudy.com` are now served by the new Django server (Docker on EC2 behind CloudFront), and the Gatsby code has been deleted from the repository (the last commit that has it is `23ca4d5`). Still to do: delete the old Gatsby CloudFront distribution and S3 bucket after the rollback window, and retire the old EC2 box.
 
 ## Goals
 

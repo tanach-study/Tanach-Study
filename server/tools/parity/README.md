@@ -8,6 +8,11 @@ packages (`requirements.txt`).
 The live `app.tanachstudy.com` is a stale build, so the reference is a fresh
 Gatsby build of the code in this repo against today's data.
 
+The Gatsby code has since been deleted from `master`. `build_reference.sh` needs
+it, so run that script from a checkout of commit `23ca4d5` (the last one that
+has it). `compare.py` and `load_fixture.py` don't need Gatsby and work between
+any two servers.
+
 ## Steps
 
 1. **Build the reference site** (needs Node and network access; takes about a
