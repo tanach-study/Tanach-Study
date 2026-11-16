@@ -1,5 +1,5 @@
-resource "aws_acm_certificate_validation" "staging" {
-  certificate_arn = aws_acm_certificate.staging.arn
+resource "aws_acm_certificate_validation" "wildcard" {
+  certificate_arn = aws_acm_certificate.wildcard.arn
 }
 
 data "aws_cloudfront_origin_request_policy" "all_viewer_and_cloudfront" {
@@ -64,7 +64,7 @@ resource "aws_cloudfront_distribution" "staging" {
   }
 
   viewer_certificate {
-    acm_certificate_arn      = aws_acm_certificate_validation.staging.certificate_arn
+    acm_certificate_arn      = aws_acm_certificate_validation.wildcard.certificate_arn
     ssl_support_method       = "sni-only"
     minimum_protocol_version = "TLSv1.2_2021"
   }
