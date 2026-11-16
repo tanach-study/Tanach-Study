@@ -57,3 +57,9 @@ variable "certificate_domain" {
   type        = string
   default     = "*.tanachstudy.com"
 }
+
+variable "additional_hostnames" {
+  description = "More hostnames CloudFront serves (moved here from their old distributions by hand first; see docs)"
+  type        = list(string)
+  default     = ["app.tanachstudy.com"]
+}
