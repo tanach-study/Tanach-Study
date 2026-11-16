@@ -51,3 +51,9 @@ variable "staging_hostname" {
   type        = string
   default     = "sorek.tanachstudy.com"
 }
+
+variable "certificate_domain" {
+  description = "Name on the certificate CloudFront serves; a wildcard covers every hostname under it"
+  type        = string
+  default     = "*.tanachstudy.com"
+}
