@@ -29,14 +29,14 @@ Today `gatsby-node.js` downloads `lachish.../all` at build time and generates ab
 - **Same URLs.** Every `/tanach-study/...`, `/mishna-study/...`, `/talmud-study/...`, `/parasha-study/...`, `/parasha-plus-study/...` and `/teachers/...` path stays the same, because the feeds and podcast clients depend on them. None of them collide with Django's existing routes (`/admin`, `/all`, `/feeds/...`, `/schedule...`).
 - **No frontend build.** Templates plus a small amount of plain JavaScript for the tabs, language selector, player and mobile nav. No React, Node or bundler.
 - **Sefaria credit** stays in the footer.
-- **Django lives in a subdirectory (`server/`)** because Gatsby occupies the repo root today. Hoisting it to the root after Gatsby is gone is optional and can wait.
+- **Django was developed in a subdirectory (`server/`)** because Gatsby occupied the repo root. After Gatsby was deleted it was moved to the repo root (older docs and commits still refer to `server/`).
 
 ## Phase 0: import Django
 
 - Make a throwaway full clone of `ts-files` and scan its history for committed secrets before importing it.
 - Run `git filter-repo --to-subdirectory-filter server` on that clone, then merge it into this repo with `--allow-unrelated-histories`. Only `main` is imported. Merge the PR with a merge commit, not squash or rebase, or the history is flattened.
 - Rewrite `#N` references in the imported commit messages to `tanach-study/ts-files#N`.
-- Move the `ts-files` CI workflow into this repo's root `.github/workflows/`, with `working-directory: server` and a path filter. Point `deploy/sync.sh` at `server/`.
+- Move the `ts-files` CI workflow into this repo's root `.github/workflows/` with a path filter (done; `deploy/sync.sh` has since been removed in favour of the Docker deploy).
 - Archive `ts-files` with a README pointing here. Its open Dependabot PRs and the `temp-hacks` and `restructure` branches stay behind.
 - Nothing about the running Django changes in this phase.
 

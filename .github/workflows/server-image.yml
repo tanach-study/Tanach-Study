@@ -5,12 +5,28 @@ name: Server image
 on:
   pull_request:
     paths:
-      - "server/**"
+      - "tsAdmin/**"
+      - "tssite/**"
+      - "web/**"
+      - "manage.py"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".python-version"
+      - "Dockerfile"
+      - ".dockerignore"
       - ".github/workflows/server-image.yml"
   push:
     branches: [master]
     paths:
-      - "server/**"
+      - "tsAdmin/**"
+      - "tssite/**"
+      - "web/**"
+      - "manage.py"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".python-version"
+      - "Dockerfile"
+      - ".dockerignore"
       - ".github/workflows/server-image.yml"
   workflow_dispatch:
 
@@ -37,7 +53,7 @@ jobs:
       - name: Build
         uses: docker/build-push-action@v7
         with:
-          context: server
+          context: .
           load: true
           tags: server:smoke
           cache-from: type=gha

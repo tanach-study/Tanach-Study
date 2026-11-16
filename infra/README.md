@@ -42,7 +42,7 @@ Never use the root user's keys for any of this.
   touch `infra/`. *Actions > Terraform > Run workflow* on `master` with `plan`
   (read it in the run summary), then again with `apply`.
 - **Server image** (`server-image.yml`): builds and smoke-tests the image on
-  pull requests that touch `server/`. On `master` it also pushes the commit tag
+  pull requests that touch the Django app or the Dockerfile. On `master` it also pushes the commit tag
   and moves `latest` (only if the commit is still the head of `master`).
 - **Deploy** (`deploy.yml`): *Actions > Deploy > Run workflow*. An empty tag
   deploys `latest`; a 12-character commit tag deploys that one (a rollback). It
