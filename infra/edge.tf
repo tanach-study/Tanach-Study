@@ -20,15 +20,6 @@ resource "aws_vpc_security_group_ingress_rule" "app_from_cloudfront" {
   description       = "App from CloudFront only"
 }
 
-resource "aws_acm_certificate" "staging" {
-  domain_name       = var.staging_hostname
-  validation_method = "DNS"
-
-  lifecycle {
-    create_before_destroy = true
-  }
-}
-
 resource "aws_acm_certificate" "wildcard" {
   domain_name       = var.certificate_domain
   validation_method = "DNS"
