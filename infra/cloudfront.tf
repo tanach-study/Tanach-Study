@@ -36,7 +36,7 @@ resource "aws_cloudfront_distribution" "staging" {
   is_ipv6_enabled = true
   http_version    = "http2and3"
   price_class     = "PriceClass_All"
-  aliases         = [var.staging_hostname]
+  aliases         = concat([var.staging_hostname], var.additional_hostnames)
   comment         = "tanach-study staging"
 
   origin {
