@@ -17,7 +17,10 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-COPY . .
+COPY manage.py ./
+COPY tsAdmin ./tsAdmin
+COPY tssite ./tssite
+COPY web ./web
 RUN CI=true SECRET_KEY=build /opt/venv/bin/python manage.py collectstatic --noinput
 
 

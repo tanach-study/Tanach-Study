@@ -2,13 +2,9 @@ name: Server CI
 
 on:
   push:
-    paths:
-      - 'server/**'
-      - '.github/workflows/server-ci.yml'
-
-defaults:
-  run:
-    working-directory: server
+    paths-ignore:
+      - 'infra/**'
+      - 'docs/**'
 
 jobs:
   lint-and-migrate:
@@ -23,12 +19,12 @@ jobs:
       with:
         version: "latest"
         enable-cache: true
-        cache-dependency-glob: server/uv.lock
+        cache-dependency-glob: uv.lock
 
     - name: "Set up Python"
       uses: actions/setup-python@v6
       with:
-        python-version-file: "server/.python-version"
+        python-version-file: ".python-version"
 
     - name: Install dependencies
       run: uv sync --locked --all-extras --dev
