@@ -1,0 +1,59 @@
+# Tanach Study
+
+The Django application behind Tanach Study: the public study pages, the admin,
+the `/all` JSON endpoint and the RSS/Atom/podcast feeds. It runs as a Docker
+container on EC2 behind CloudFront.
+
+| Hostname | What it serves |
+|---|---|
+| `app.tanachstudy.com` | The public site (`/` redirects to `https://tanachstudy.com`); the only hostname search engines may index |
+| `lachish.tanachstudy.com` | The same application (admin, feeds, `/all`) |
+| `sorek.tanachstudy.com` | The same application, used for testing |
+| `cdn.tanachstudy.com` | Audio, images and static text (S3 + CloudFront, not part of this repo) |
+| `www.tanachstudy.com` | The Squarespace marketing site |
+
+## Layout
+
+| Path | What |
+|---|---|
+| `manage.py`, `tsAdmin/` | Django project: settings, URLs, WSGI |
+| `tssite/` | Models, the admin, `/all`, feeds and schedules |
+| `web/` | The public pages: views, templates, static files and the data layer |
+| `web/data/` | JSON files the pages render (Tanach and Mishna text, part lists) |
+| `Dockerfile`, `.dockerignore` | The production image |
+| `infra/` | Terraform for the server, CloudFront and CI roles (see [infra/README.md](infra/README.md)) |
+| `.github/workflows/` | CI, image build, deploy and Terraform workflows |
+| `docs/` | Architecture notes (see [docs/architecture.md](docs/architecture.md)) |
+
+## Running locally
+
+Requires [uv](https://docs.astral.sh/uv/) and `libpq` headers (for `psycopg2`).
+
+```
+uv sync
+CI=true SECRET_KEY=dev DEBUG=1 HOST=localhost uv run python manage.py migrate
+CI=true SECRET_KEY=dev DEBUG=1 HOST=localhost uv run python manage.py runserver
+```
+
+`CI=true` makes Django use a local SQLite file (`db.sqlite3`) instead of
+PostgreSQL. The public pages read the database, so most pages need data; load
+it from a database dump or point `DB_*` at a PostgreSQL database instead.
+
+Checks that CI runs on every push:
+
+```
+uv run ruff check .
+uv run ruff format --check .
+uv run python manage.py makemigrations --check --dry-run
+```
+
+## Deploying
+
+1. Merge to `master`. The **Server image** workflow builds the image, smoke-tests
+   it and pushes it to ECR as `latest` (and under the 12-character commit tag).
+2. Wait for that workflow to finish, then run **Actions > Deploy > Run workflow**.
+   An empty tag deploys `latest`; a commit tag deploys that image (a rollback).
+
+Configuration lives in AWS Parameter Store, not in the repository. Infrastructure
+changes go through the **Terraform** workflow. Details are in
+[infra/README.md](infra/README.md).

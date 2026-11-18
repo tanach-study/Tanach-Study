@@ -47,7 +47,7 @@ variable "s3_bucket_names" {
 }
 
 variable "staging_hostname" {
-  description = "Public hostname for the staging site served through CloudFront"
+  description = "The test hostname served through CloudFront (indexing disabled by NOINDEX_HOSTS)"
   type        = string
   default     = "sorek.tanachstudy.com"
 }
@@ -59,7 +59,7 @@ variable "certificate_domain" {
 }
 
 variable "additional_hostnames" {
-  description = "More hostnames CloudFront serves (moved here from their old distributions by hand first; see docs)"
+  description = "More hostnames CloudFront serves; each also needs a CNAME at the DNS provider and an entry in HOST"
   type        = list(string)
   default     = ["app.tanachstudy.com", "lachish.tanachstudy.com"]
 }
