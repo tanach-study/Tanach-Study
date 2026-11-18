@@ -1,6 +1,6 @@
 # Infrastructure
 
-Terraform for the new app server (us-east-1). It runs the Docker image that CI
+Terraform for the app server (us-east-1). It runs the Docker image that CI
 builds, behind CloudFront. Terraform itself runs from GitHub Actions, so nobody
 needs a terminal or an AWS login on their own machine.
 
@@ -12,12 +12,12 @@ needs a terminal or an AWS login on their own machine.
 | `github_oidc.tf` | `github-actions-image-push` role: CI on `master` may push images |
 | `github_deploy.tf` | `github-actions-deploy` role: the Deploy workflow may run `tanach-deploy` on the server over SSM |
 | `ec2.tf`, `iam_app.tf` | The app server `tanach-study-app` (t3.micro, Ubuntu 24.04, 10 GB), its security group, its instance role, and the rule letting it reach RDS |
-| `edge.tf` | Elastic IP, the origin port (8080, open to CloudFront only), and the staging certificate |
-| `cloudfront.tf` | CloudFront in front of the server for `sorek.tanachstudy.com` |
+| `edge.tf` | Elastic IP, the origin port (8080, open to CloudFront only), and the wildcard certificate `*.tanachstudy.com` |
+| `cloudfront.tf` | The CloudFront distribution (Terraform name `staging`) serving `sorek.`, `app.` and `lachish.tanachstudy.com` |
 | `files/` | The boot script and `tanach-deploy`, the script that deploys on the server |
 
-Not managed by Terraform: the RDS database, the S3 buckets, the old server
-(`TS-DJ02`), DNS records, and the hand-made pieces below.
+Not managed by Terraform: the RDS database, the S3 buckets, DNS records, and
+the hand-made pieces below.
 
 ## One-time setup (done by hand)
 
@@ -62,19 +62,24 @@ Never use the root user's keys for any of this.
 - **Deploying by hand**: `sudo tanach-deploy <tag>`. It pulls the image, rebuilds
   the environment from Parameter Store, replaces the container (published on
   port 8080), checks `/mishna-study/` answers, and rolls back if it doesn't.
-- **Staging**: `https://sorek.tanachstudy.com` through CloudFront. Pages are
-  never cached; static files are cached for 60 seconds.
-- **DNS** is at Squarespace. Two CNAMEs belong to this setup: the certificate
-  validation record (`_<id>.sorek`, keep it so ACM can renew) and `sorek`
-  pointing at the `staging_cloudfront_domain` output.
+- **Hostnames**: `sorek.`, `app.` and `lachish.tanachstudy.com` all go through
+  the one CloudFront distribution. Pages are cached as the application marks
+  them (see [../docs/architecture.md](../docs/architecture.md)); the admin is
+  never cached. `HOST` in Parameter Store must list every hostname.
+- **DNS** is at Squarespace. Each hostname is a CNAME to the
+  `staging_cloudfront_domain` output (`*.cloudfront.net`): `app`, `lachish` and
+  `sorek`. The wildcard certificate's validation CNAME (see the
+  `wildcard_certificate_validation_records` output) must stay in place so ACM
+  can renew it.
+- **Adding a hostname**: add it to `additional_hostnames` in `variables.tf`
+  (the wildcard certificate already covers any name under `tanachstudy.com`),
+  add it to `HOST` in Parameter Store, merge and apply Terraform, run Deploy,
+  then add its CNAME at Squarespace.
+- **Elastic IP**: CloudFront's origin is the server's Elastic IP, so keep it
+  attached; releasing it breaks the site.
 
 ## Changing infrastructure
 
 Edit `.tf` files in a pull request, merge, then run the Terraform workflow
 (`plan`, read it, `apply`). Don't change Terraform-managed resources in the
 console; the next plan will want to undo it.
-
-## Not done yet
-
-Moving `lachish.` and `app.` to this server, and retiring Gatsby and the old
-server.

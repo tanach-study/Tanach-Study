@@ -1,0 +1,48 @@
+# Notes for coding agents
+
+Django application (Python 3.13, managed with uv) deployed as a Docker image to
+one EC2 server behind CloudFront. Read [README.md](README.md) for the layout,
+[docs/architecture.md](docs/architecture.md) for how requests, caching and
+configuration work, and [infra/README.md](infra/README.md) for the AWS side.
+
+## Before you push
+
+Run what CI runs:
+
+```
+uv sync --all-extras --dev
+uv run ruff check .
+uv run ruff format --check .
+CI=true SECRET_KEY=x uv run python manage.py makemigrations --check --dry-run
+```
+
+`CI=true` switches Django to SQLite. CI also builds the Docker image and
+smoke-tests it, so keep `Dockerfile` and `.dockerignore` in step with new
+top-level directories (the Dockerfile copies `manage.py`, `tsAdmin`, `tssite`
+and `web` explicitly).
+
+## Conventions
+
+- Public page URLs end in a slash. Register new `web/` routes in `web/urls.py`
+  wrapped in `static_page(...)` (JSON-only pages) or `db_page(...)` (pages that
+  read the database); anything else must not be cached by CloudFront.
+- Settings come from environment variables (`tsAdmin/settings.py`); production
+  values live in AWS Parameter Store under `/tanach-study/prod/`. Never commit
+  secrets or AWS keys, and never put them in the image.
+- Model changes need a migration (`makemigrations`); CI fails on a missing one.
+- Media URLs are absolute (`CDN_BASE_URL`); don't serve audio from the app.
+
+## Infrastructure
+
+- Terraform in `infra/` runs only through the **Terraform** GitHub workflow
+  (`plan`, then `apply`, both from `master`). Don't run it locally and don't
+  change Terraform-managed resources in the console.
+- Deploys are manual: after the **Server image** workflow finishes on `master`,
+  run the **Deploy** workflow. Config changes in Parameter Store also need a
+  Deploy to take effect.
+- Don't release or detach the server's Elastic IP; it is CloudFront's origin.
+
+## Pull requests
+
+Use a branch per change. Keep documentation (README, `docs/`, `infra/README.md`)
+in step with the change.
