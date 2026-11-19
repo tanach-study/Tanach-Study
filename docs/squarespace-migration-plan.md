@@ -1,6 +1,11 @@
 # Plan: move the Squarespace site into Django
 
-Status: **draft for review.** Nothing in this plan has been built or deployed.
+Status: **built, not yet deployed.** The phases below are in pull requests, in
+order: #208 (framework and tools), #209 (core pages), #210 (landing pages), #211
+(remaining pages), #212 (robots.txt, sitemap, links), #213 (cutover
+preparation) and the one that updates the docs. Left to do: upload the 51
+images that the first scan missed (the CDN needs `assets/marketing/`'s full
+set), deploy and review on `sorek.`, then the DNS change in `infra/README.md`.
 
 ## Goal
 
