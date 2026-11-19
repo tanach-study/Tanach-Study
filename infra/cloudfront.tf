@@ -21,8 +21,15 @@ resource "aws_cloudfront_cache_policy" "origin_driven" {
       cookie_behavior = "none"
     }
 
+    # Every hostname shares this cache. Pages and robots.txt name their own
+    # hostname (canonical URL, sitemap, noindex), so the cache keeps one copy
+    # per hostname.
     headers_config {
-      header_behavior = "none"
+      header_behavior = "whitelist"
+
+      headers {
+        items = ["Host"]
+      }
     }
 
     query_strings_config {
