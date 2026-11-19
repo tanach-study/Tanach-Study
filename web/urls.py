@@ -42,7 +42,6 @@ urlpatterns = [
     # The Squarespace site's address for the home page
     path("home/", RedirectView.as_view(url="/", permanent=True)),
     path("manifest.webmanifest", static_page(pages.manifest)),
-    path("mishna-study/", static_page(pages.mishna_parts)),
     path("mishna-study/parts/", static_page(pages.mishna_parts)),
     path("talmud-study/", static_page(pages.talmud_parts)),
     path("talmud-study/parts/", static_page(pages.talmud_parts)),

@@ -35,3 +35,20 @@ class MarketingPagesTests(SimpleTestCase):
         self.assertRedirects(
             response, "/", status_code=301, fetch_redirect_response=False
         )
+
+    def test_program_landing_pages_sit_at_the_prefix_roots(self):
+        for path in (
+            "/tanach-study/",
+            "/parasha-study/",
+            "/parasha-plus-study/",
+            "/mishna-study/",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 200)
+
+    def test_mishna_landing_replaced_the_parts_list_at_its_root(self):
+        # The Sedarim grid that used to be here lives at /mishna-study/parts/
+        response = self.client.get("/mishna-study/")
+        self.assertNotContains(response, "msred")
+        self.assertContains(response, 'href="/mishna-study/parts/"')
+        self.assertContains(self.client.get("/mishna-study/parts/"), "Sedarim")
