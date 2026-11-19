@@ -1,0 +1,713 @@
+{% extends "marketing/base.html" %}
+{% block head_styles %}
+<style>@keyframes fonts-loading { 0%, 99% { color: transparent; } } html.wf-loading * { animation: fonts-loading 3s; }</style>
+<style>
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+.custom-social-icons {
+  width: 100%;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-around;
+}
+.custom-social-icons .custom-icon {
+  font-size: 2rem;
+  text-align: center;
+}
+</style>
+{% endblock %}
+{% block content %}
+
+<article class="sections" data-page-sections="5f03da5a534f58054e8d3725" id="sections">
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--medium horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+"video": {
+"playbackSpeed": 0.5,
+"filter": 1,
+"filterStrength": 0,
+"zoom": 0,
+"videoSourceProvider": "none"
+},
+"backgroundImageId": null,
+"backgroundMediaEffect": null,
+"divider": null,
+"typeName": "events-stacked"
+}' data-section-id="5f03da5a534f58054e8d3727" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5f03da5a534f58054e8d3727"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="b7afc36d678564952b98" id="block-b7afc36d678564952b98"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h2 style="text-align:center;white-space:pre-wrap;">Tanach Study Events</h2><p class="sqsrte-large" style="text-align:center;white-space:pre-wrap;">Check out upcoming and past events below! All recordings can be found on our YouTube channel</p></div>
+<style id="container-styles">#block-b7afc36d678564952b98 {
+    
+    
+    
+  }
+
+  #block-b7afc36d678564952b98 .sqs-html-content {
+    
+    }
+
+  #block-b7afc36d678564952b98 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-b7afc36d678564952b98 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-b7afc36d678564952b98 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section cdk-section full-bleed-section white" data-definition-name="website.components.eventsList" data-section-id="6a98661cc8ca6c6fc62313b4" data-section-theme="white" data-sqsp-section="events-list" data-temporary-legacy-id="5f03da5a534f58054e8d3729" data-test="page-section" data-website-component-id="6a98661cc8ca6c6fc62313b4">
+<div class="section-border" style="pointer-events:none;"><div class="sqs-section-background" style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:0;overflow:hidden;pointer-events:none;"></div></div>
+<div class="content-wrapper">
+<div class="content">
+<div class="sqs-events-collection-list events events-list events-stacked event-thumbnails event-show-past-events event-date-label event-list-address event-list-icalgcal-links event-excerpts event-thumbnail-size-11-square" data-block-id="" data-height="small" data-width="inset" style="--event-custom-height: 50;">
+
+
+<div class="eventlist eventlist--past">
+<hr class="eventlist-past-upcoming-divider"/>
+<article class="eventlist-event eventlist-event--past eventlist-event--hasimg eventlist-hasimg">
+<a class="eventlist-column-thumbnail content-fill" data-animation-role="image" href="/events/rosh-hashana/">
+<img alt="Rosh Hashana" class="eventlist-thumbnail loaded" data-image="{{ cdn_base_url }}/assets/marketing/515b27be-RH-educators.PNG" data-image-component="1.0.1" data-image-dimensions="910x910" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" elementtiming="cdk-events-stacked" height="910" src="{{ cdn_base_url }}/assets/marketing/515b27be-RH-educators.PNG" style="display:block;object-position: 50% 50%" width="910"/>
+</a>
+<div class="eventlist-column-date">
+<div class="eventlist-datetag">
+<div class="eventlist-datetag-inner">
+<div class="eventlist-datetag-startdate eventlist-datetag-startdate--month">Sep</div>
+<div class="eventlist-datetag-startdate eventlist-datetag-startdate--day">13</div>
+<div class="eventlist-datetag-status"></div>
+</div>
+</div>
+</div>
+<div class="eventlist-column-info">
+<h1 class="eventlist-title"><a class="eventlist-title-link" href="/events/rosh-hashana/">Rosh Hashana</a></h1>
+<ul class="eventlist-meta event-meta" data-animation-role="date">
+<li class="eventlist-meta-item eventlist-meta-date event-meta-item">
+<time class="event-date" datetime="2020-09-13">Sunday, September 13, 2020</time>
+</li>
+<li class="eventlist-meta-item eventlist-meta-time event-meta-item">
+<span class="event-time-localized">
+<time class="event-time-localized-start" datetime="2020-09-13">8:00 AM</time>
+<span class="event-datetime-divider"></span>
+<time class="event-time-localized-end" datetime="2020-09-13">10:00 PM</time>
+</span>
+</li>
+<li class="eventlist-meta-item eventlist-meta-export event-meta-item">
+<a class="eventlist-meta-export-google" href="http://www.google.com/calendar/event?action=TEMPLATE&amp;text=Rosh%20Hashana&amp;dates=20200913T120000Z/20200914T020000Z">Google Calendar</a>
+<span class="eventlist-meta-export-divider"></span>
+<a class="eventlist-meta-export-ical" href="/events/rosh-hashana/?format=ical">ICS</a>
+</li>
+</ul>
+<div class="eventlist-description"><div class="sqs-layout sqs-grid-12 columns-12" data-layout-label="Post Body" data-type="item" id="item-5f5bbab50d00e67a3eb88f8c"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="4175e7a8799750ec0fcc" id="block-4175e7a8799750ec0fcc"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.336585s;">Join us this Sunday as we prepare for Rosh Hashana with a full day of learning.</p></div>
+<style id="container-styles">#block-4175e7a8799750ec0fcc {
+    
+    
+    
+  }
+
+  #block-4175e7a8799750ec0fcc .sqs-html-content {
+    
+    }
+
+  #block-4175e7a8799750ec0fcc {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-4175e7a8799750ec0fcc {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-4175e7a8799750ec0fcc .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div></div></div>
+<a class="eventlist-button sqs-editable-button sqs-button-element--primary" href="/events/rosh-hashana/">
+            View Event →
+          </a>
+</div>
+<div class="clear"></div>
+</article>
+<article class="eventlist-event eventlist-event--past eventlist-event--hasimg eventlist-hasimg">
+<a class="eventlist-column-thumbnail content-fill" data-animation-role="image" href="/events/17-tamuz-day-of-learning/">
+<img alt="17 Tamuz Day of Learning" class="eventlist-thumbnail loaded" data-image="{{ cdn_base_url }}/assets/marketing/a2cbf65e-17-Tamuz-2020.jpeg" data-image-component="1.0.1" data-image-dimensions="1200x1200" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" elementtiming="cdk-events-stacked" height="1200" src="{{ cdn_base_url }}/assets/marketing/a2cbf65e-17-Tamuz-2020.jpeg" style="display:block;object-position: 50% 50%" width="1200"/>
+</a>
+<div class="eventlist-column-date">
+<div class="eventlist-datetag">
+<div class="eventlist-datetag-inner">
+<div class="eventlist-datetag-startdate eventlist-datetag-startdate--month">Jul</div>
+<div class="eventlist-datetag-startdate eventlist-datetag-startdate--day">9</div>
+<div class="eventlist-datetag-status"></div>
+</div>
+</div>
+</div>
+<div class="eventlist-column-info">
+<h1 class="eventlist-title"><a class="eventlist-title-link" href="/events/17-tamuz-day-of-learning/">17 Tamuz Day of Learning</a></h1>
+<ul class="eventlist-meta event-meta" data-animation-role="date">
+<li class="eventlist-meta-item eventlist-meta-date event-meta-item">
+<time class="event-date" datetime="2020-07-09">Thursday, July 9, 2020</time>
+</li>
+<li class="eventlist-meta-item eventlist-meta-time event-meta-item">
+<span class="event-time-localized">
+<time class="event-time-localized-start" datetime="2020-07-09">9:00 AM</time>
+<span class="event-datetime-divider"></span>
+<time class="event-time-localized-end" datetime="2020-07-09">9:00 PM</time>
+</span>
+</li>
+<li class="eventlist-meta-item eventlist-meta-export event-meta-item">
+<a class="eventlist-meta-export-google" href="http://www.google.com/calendar/event?action=TEMPLATE&amp;text=17%20Tamuz%20Day%20of%20Learning&amp;dates=20200709T130000Z/20200710T010000Z">Google Calendar</a>
+<span class="eventlist-meta-export-divider"></span>
+<a class="eventlist-meta-export-ical" href="/events/17-tamuz-day-of-learning/?format=ical">ICS</a>
+</li>
+</ul>
+<div class="eventlist-description"><div class="sqs-layout sqs-grid-12 columns-12" data-layout-label="Post Body" data-type="item" id="item-5f03dae15b6cfa0aa7b38dcf"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="yui_3_17_2_1_1594088442833_1956" id="block-yui_3_17_2_1_1594088442833_1956"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><p class="" style="white-space:pre-wrap;">Join us as we partner <a href="https://scatorah.org" target="_blank">with the SCA</a> to bring you our 5th annual day of learning! Classes will be given by world renowned educators that Tanach Study listeners will be familiar with, including many educators from within our community. All classes will be broadcast over Zoom (links can be found on <a href="https://www.scatorah.org" target="_blank">the SCA’s site</a>), and some will be open for limited live attendance.</p></div>
+<style id="container-styles">#block-yui_3_17_2_1_1594088442833_1956 {
+    
+    
+    
+  }
+
+  #block-yui_3_17_2_1_1594088442833_1956 .sqs-html-content {
+    
+    }
+
+  #block-yui_3_17_2_1_1594088442833_1956 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-yui_3_17_2_1_1594088442833_1956 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-yui_3_17_2_1_1594088442833_1956 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-button button-block" data-block-type="1337" data-definition-name="website.components.button" data-sqsp-block="button" data-website-component-id="yui_3_17_2_1_1594088442833_5917" id="block-yui_3_17_2_1_1594088442833_5917"><div class="sqs-block-content">
+<div class="sqs-block-button-container sqs-button-block-container-system_desktop sqs-block-button-container--center" data-animation-role="button" data-button-size="medium" data-button-type="primary">
+<a class="sqs-block-button-element--medium sqs-button-element--primary sqs-block-button-element" data-sqsp-button="" href="https://scatorah.org" target="_blank">
+    Class Links
+  </a>
+</div>
+<style>
+  #block-yui_3_17_2_1_1594088442833_5917 {
+    --sqs-block-content-flex: 0;
+  }
+
+  
+  
+    
+      
+      
+    
+      
+      
+        
+      
+    
+  
+</style>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div></div></div></div>
+<a class="eventlist-button sqs-editable-button sqs-button-element--primary" href="/events/17-tamuz-day-of-learning/">
+            View Event →
+          </a>
+</div>
+<div class="clear"></div>
+</article>
+<article class="eventlist-event eventlist-event--past eventlist-event--hasimg eventlist-hasimg eventlist-event--multiday">
+<a class="eventlist-column-thumbnail content-fill" data-animation-role="image" href="/events/3-nights-of-preparation/">
+<img alt="3 Nights of Preparation" class="eventlist-thumbnail loaded" data-image="{{ cdn_base_url }}/assets/marketing/f23feccf-3-Nights-of-Preparation-2020.jpeg" data-image-component="1.0.1" data-image-dimensions="1200x1200" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" elementtiming="cdk-events-stacked" height="1200" src="{{ cdn_base_url }}/assets/marketing/f23feccf-3-Nights-of-Preparation-2020.jpeg" style="display:block;object-position: 50% 50%" width="1200"/>
+</a>
+<div class="eventlist-column-date">
+<div class="eventlist-datetag">
+<div class="eventlist-datetag-inner">
+<div class="eventlist-datetag-startdate eventlist-datetag-startdate--month">May</div>
+<div class="eventlist-datetag-startdate eventlist-datetag-startdate--day">25</div>
+<div class="eventlist-datetag-enddate">to May 27</div>
+<div class="eventlist-datetag-status"></div>
+</div>
+</div>
+</div>
+<div class="eventlist-column-info">
+<h1 class="eventlist-title"><a class="eventlist-title-link" href="/events/3-nights-of-preparation/">3 Nights of Preparation</a></h1>
+<ul class="eventlist-meta event-meta" data-animation-role="date">
+<li class="eventlist-meta-item eventlist-meta-date event-meta-item">
+<time class="event-date" datetime="2020-05-25">Mon, May 25, 2020</time>
+<span class="eventlist-meta-time">
+<time class="event-time-localized" datetime="2020-05-25">7:00 PM</time>
+</span>
+<span class="event-datetime-divider"></span>
+<time class="event-date" datetime="2020-05-27">Wed, May 27, 2020</time>
+<span class="eventlist-meta-time">
+<time class="event-time-localized" datetime="2020-05-27">8:00 PM</time>
+</span>
+</li>
+<li class="eventlist-meta-item eventlist-meta-export event-meta-item">
+<a class="eventlist-meta-export-google" href="http://www.google.com/calendar/event?action=TEMPLATE&amp;text=3%20Nights%20of%20Preparation&amp;dates=20200525T230000Z/20200528T000000Z">Google Calendar</a>
+<span class="eventlist-meta-export-divider"></span>
+<a class="eventlist-meta-export-ical" href="/events/3-nights-of-preparation/?format=ical">ICS</a>
+</li>
+</ul>
+<div class="eventlist-description"><div class="sqs-layout sqs-grid-12 columns-12" data-layout-label="Post Body" data-type="item" id="item-5f03dd398e53972d046fad1f"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="b1648d51dcd4147897c1" id="block-b1648d51dcd4147897c1"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><p class="" style="white-space:pre-wrap;">In conjunction with the SCA, we’re proud to bring you 3 Nights of Preparation! We’ll be having classes broadcast over Zoom every night, featuring a wide variety of educators. With something for everyone, these classes are designed to enhance your connection to the upcoming holiday of Shavuot, and will bring more meaning to the holiday.</p></div>
+<style id="container-styles">#block-b1648d51dcd4147897c1 {
+    
+    
+    
+  }
+
+  #block-b1648d51dcd4147897c1 .sqs-html-content {
+    
+    }
+
+  #block-b1648d51dcd4147897c1 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-b1648d51dcd4147897c1 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-b1648d51dcd4147897c1 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-button button-block" data-block-type="1337" data-definition-name="website.components.button" data-sqsp-block="button" data-website-component-id="yui_3_17_2_1_1594088764234_6339" id="block-yui_3_17_2_1_1594088764234_6339"><div class="sqs-block-content">
+<div class="sqs-block-button-container sqs-button-block-container-system_desktop sqs-block-button-container--center" data-animation-role="button" data-button-size="medium" data-button-type="primary">
+<a class="sqs-block-button-element--medium sqs-button-element--primary sqs-block-button-element" data-sqsp-button="" href="https://www.youtube.com/channel/UC0b52aDc7f8VTtxT-Ktfb6Q/videos" target="_blank">
+    Recordings on YouTube
+  </a>
+</div>
+<style>
+  #block-yui_3_17_2_1_1594088764234_6339 {
+    --sqs-block-content-flex: 0;
+  }
+
+  
+  
+    
+      
+      
+    
+      
+      
+        
+      
+    
+  
+</style>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div></div></div></div>
+<a class="eventlist-button sqs-editable-button sqs-button-element--primary" href="/events/3-nights-of-preparation/">
+            View Event →
+          </a>
+</div>
+<div class="clear"></div>
+</article>
+</div>
+</div>
+</div>
+</div>
+</section>
+</article>
+
+{% endblock %}

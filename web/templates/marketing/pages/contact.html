@@ -1,0 +1,582 @@
+{% extends "marketing/base.html" %}
+{% block head_styles %}
+<style>@keyframes fonts-loading { 0%, 99% { color: transparent; } } html.wf-loading * { animation: fonts-loading 3s; }</style>
+<style>
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+</style>
+<style>
+.custom-social-icons {
+  width: 100%;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-around;
+}
+.custom-social-icons .custom-icon {
+  font-size: 2rem;
+  text-align: center;
+}
+</style>
+{% endblock %}
+{% block content %}
+
+<article class="page-regions" data-collection-id="5ebdf307cf15517d41594154" data-item-id="" data-regions-source="collection" id="page-regions">
+<section class="region" data-region-id="1273c68c49448d54d56e7ab1" data-region-source="collection">
+<section class="page-section layout-engine-section background-width--full-bleed section-height--medium content-width--medium horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+                                                                                                                                                                                                                            "video": {
+                                                                                                                                                                                                                              "playbackSpeed": 0.5,
+                                                                                                                                                                                                                              "filter": 2,
+                                                                                                                                                                                                                              "filterStrength": 0,
+                                                                                                                                                                                                                              "zoom": 0,
+                                                                                                                                                                                                                              "videoSourceProvider": "none"
+                                                                                                                                                                                                                            },
+                                                                                                                                                                                                                            "backgroundImageId": null,
+                                                                                                                                                                                                                            "backgroundMediaEffect": null,
+                                                                                                                                                                                                                            "divider": null,
+                                                                                                                                                                                                                            "typeName": "page"
+                                                                                                                                                                                                                          }' data-section-id="5ebdf307cf15517d41594156" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5ebdf307cf15517d41594156"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="row sqs-row"><div class="col sqs-col-6 span-6"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="1f97612ecaf6e4438f60" id="block-1f97612ecaf6e4438f60"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="d2ca54e5746acd90fb3d" id="block-d2ca54e5746acd90fb3d"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h2 style="white-space:pre-wrap;">Contact</h2><p class="" style="white-space:pre-wrap;">We love to hear feedback! Please send us a message through our form, or feel free to reach out via our email or social media below.</p><p class="" data-rte-preserve-empty="true" style="white-space:pre-wrap;"></p><p class="" style="white-space:pre-wrap;">Email: info@tanachstudy.com</p><p class="" style="white-space:pre-wrap;">2031 East 21st Street<br/>Brooklyn, NY, 11229</p></div>
+<style id="container-styles">#block-d2ca54e5746acd90fb3d {
+    
+    
+    
+  }
+
+  #block-d2ca54e5746acd90fb3d .sqs-html-content {
+    
+    }
+
+  #block-d2ca54e5746acd90fb3d {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-d2ca54e5746acd90fb3d {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-d2ca54e5746acd90fb3d .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div><div class="col sqs-col-6 span-6"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590372104273_10194" id="block-yui_3_17_2_1_1590372104273_10194"><div class="sqs-block-content"> </div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-form form-block" data-block-type="1337" data-definition-name="website.components.form" data-sqsp-block="form" data-website-component-id="yui_3_17_2_1_1589509989869_6577" id="block-yui_3_17_2_1_1589509989869_6577"><div class="sqs-block-content"><div class="sqs-site-style-form">
+
+
+
+<div class="sqs-form-block-submission-html" data-submission-html="" id="form-submission-html-5ebdff7449d4cd56de9f4f4c"></div>
+<style id="container-styles">#block-yui_3_17_2_1_1589509989869_6577 {
+    
+    
+    
+  }
+
+  #block-yui_3_17_2_1_1589509989869_6577 .form-wrapper {
+    
+    }
+
+  #block-yui_3_17_2_1_1589509989869_6577 {
+      mix-blend-mode: var(--form-block-blend-mode
+    );
+      border-radius: var(--form-block-border-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-yui_3_17_2_1_1589509989869_6577 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-yui_3_17_2_1_1589509989869_6577 .form-wrapper {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<div class="form-wrapper"><form autocomplete="on" class="react-form-contents" data-mailto="info@tanachstudy.com" data-success-redirect="" novalidate=""><div tabindex="-1"></div><div class="field-list"><fieldset class="form-item fields Dvz7hGDGST0ttUYu name" data-dynamic-strings="" id="name-yui_3_17_2_1_1589509989869_6582"><legend id="name-yui_3_17_2_1_1589509989869_6582-field-wrapper"><div class="title"><div class="s9aw5DV2uY72CSBH" style="white-space: nowrap;"><span>Name</span></div></div></legend><div class="field first-name"><label class="Jr20Ov74P4k3VW22 caption" for="name-yui_3_17_2_1_1589509989869_6582-fname-field"><div class="EdVesee9jAEAfynd"><div class="caption-text ryFh_rqF4tQDtSkj">First Name<span class="description required">(required)</span></div></div></label><input aria-invalid="false" aria-required="true" autocomplete="given-name" class="ngonnDl0lqs7ZArA" id="name-yui_3_17_2_1_1589509989869_6582-fname-field" name="fname" type="text" value=""/><span aria-hidden="true" class="V60Xg8ZMr2Q9qLks form-input-effects"><span class="form-input-effects-border"></span></span></div><div class="field last-name"><label class="Jr20Ov74P4k3VW22 caption" for="name-yui_3_17_2_1_1589509989869_6582-lname-field"><div class="EdVesee9jAEAfynd"><div class="caption-text ryFh_rqF4tQDtSkj">Last Name<span class="description required">(required)</span></div></div></label><input aria-invalid="false" aria-required="true" autocomplete="family-name" class="ngonnDl0lqs7ZArA" id="name-yui_3_17_2_1_1589509989869_6582-lname-field" name="lname" type="text" value=""/><span aria-hidden="true" class="V60Xg8ZMr2Q9qLks form-input-effects"><span class="form-input-effects-border"></span></span></div></fieldset><div class="form-item field email required" data-dynamic-strings="" id="email-yui_3_17_2_1_1589509989869_6583"><label class="title YB_rseKyzcQ64VtF" for="email-yui_3_17_2_1_1589509989869_6583-field"><div class="KBeHkQJXlg4N1Ujt"><div class="SP08ZLkhAnk2Rqaf"><span>Email</span><span class="description required">(required)</span></div></div></label><input aria-invalid="false" aria-required="true" autocomplete="false" class="ngonnDl0lqs7ZArA" id="email-yui_3_17_2_1_1589509989869_6583-field" placeholder="" type="email" value=""/><span aria-hidden="true" class="V60Xg8ZMr2Q9qLks form-input-effects"><span class="form-input-effects-border"></span></span></div><div class="form-item field text required" data-dynamic-strings="" id="text-yui_3_17_2_1_1589509989869_6584"><label class="title YB_rseKyzcQ64VtF" for="text-yui_3_17_2_1_1589509989869_6584-field"><div class="KBeHkQJXlg4N1Ujt"><div class="SP08ZLkhAnk2Rqaf"><span>Subject</span><span class="description required">(required)</span></div></div></label><input aria-invalid="false" aria-required="true" autocomplete="false" class="ngonnDl0lqs7ZArA" id="text-yui_3_17_2_1_1589509989869_6584-field" placeholder="" type="text" value=""/><span aria-hidden="true" class="V60Xg8ZMr2Q9qLks form-input-effects"><span class="form-input-effects-border"></span></span></div><div class="form-item field textarea required" data-dynamic-strings="" id="textarea-yui_3_17_2_1_1589509989869_6585"><label class="title YB_rseKyzcQ64VtF" for="textarea-yui_3_17_2_1_1589509989869_6585-field"><div class="KBeHkQJXlg4N1Ujt"><div class="SP08ZLkhAnk2Rqaf"><span>Message</span><span class="description required">(required)</span></div></div></label><textarea aria-invalid="false" aria-required="true" class="qj2U4ppWTRohr5rP" id="textarea-yui_3_17_2_1_1589509989869_6585-field" placeholder=""></textarea><span aria-hidden="true" class="V60Xg8ZMr2Q9qLks form-input-effects"><span class="form-input-effects-border"></span></span></div><div aria-hidden="true" class="btIyKrvyA6dTrftg"><input aria-invalid="false" aria-required="false" autocomplete="new-password" class="ngonnDl0lqs7ZArA" id="message-field" name="message-yui_57d8d795-187a-4967-9ff7-09db6a7b25d7-field" tabindex="-1" type="text" value=""/><span aria-hidden="true" class="V60Xg8ZMr2Q9qLks form-input-effects"><span class="form-input-effects-border"></span></span></div></div><div class="form-button-wrapper form-button-wrapper--align-center"><button class="button sqs-system-button sqs-editable-button form-submit-button sqs-button-element--primary none vj3vrvqNhcUOo_Bm" data-dynamic-strings="true" data-sqsp-button="true" type="submit"><span class="form-submit-button-label">Submit</span><span aria-label="Submit" class="LiqISyL3YVgi1SgG form-submit-button-state"><span aria-hidden="true">Submit</span><span aria-hidden="true"><span></span></span><span aria-hidden="true"><span></span></span></span></button></div></form></div>
+<style>
+      #block-yui_3_17_2_1_1589509989869_6577 .form-wrapper {
+        display: grid;
+      }
+
+      #block-yui_3_17_2_1_1589509989869_6577 .lightbox-handle-wrapper {
+        display: none;
+      }
+
+      #block-yui_3_17_2_1_1589509989869_6577 .lightbox-handle-wrapper-system_desktop {
+        display: block;
+      }
+    </style>
+<style class="overrides-vars">
+</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-socialaccountlinks social-account-links-block social-account-links-v2-block" data-block-type="1337" data-definition-name="website.components.socialLinks" data-sqsp-block="social-links" data-website-component-id="716a7ac3aed4e2f28db7" id="block-716a7ac3aed4e2f28db7"><div class="sqs-block-content">
+<div class="sqs-block-socialaccountlinks-content">
+<div class="sqs-svg-icon--outer social-icon-alignment-left social-icons-color-white social-icons-size-small social-icons-style-regular">
+<style>
+      
+      #block-716a7ac3aed4e2f28db7 {
+        --social-icons-justify-content: flex-start;
+        --social-icons-dimension: 20px;--social-icons-gap: 12px;
+        
+      }
+
+      
+      #block-716a7ac3aed4e2f28db7 .sqs-svg-icon--wrapper {
+        --si-border-radius: 0;--si-scale: 2;--si-box-shadow: none;--si-fill-icon: var(--si-primary);--si-fill-icon-fade: var(--si-primary-faded);--si-fill-icon-hover: var(--si-primary);--si-fill-mask: transparent;--si-fill-mask-fade: transparent;--si-fill-mask-hover: transparent;--si-bg: transparent;--si-bg-fade: transparent;--si-bg-hover: transparent;
+      }
+
+      
+      #block-716a7ac3aed4e2f28db7 .sqs-svg-icon--list {
+        justify-content: var(--social-icons-justify-content, center);
+        column-gap: var(--social-icons-gap, 12px);
+        row-gap: var(--social-icons-gap, 12px);
+      }
+      #block-716a7ac3aed4e2f28db7 .sqs-svg-icon--wrapper {
+        width: var(--social-icons-dimension, 20px);
+        height: var(--social-icons-dimension, 20px);
+        margin: 0;
+        border: none; 
+        background-color: var(--si-bg, transparent);
+        box-shadow: var(--si-box-shadow, none);
+        border-radius: var(--si-border-radius, 0);
+      }
+      #block-716a7ac3aed4e2f28db7 .sqs-svg-icon--wrapper > div {
+        transform: scale(var(--si-scale, 1));
+      }
+      #block-716a7ac3aed4e2f28db7 .sqs-use--icon {
+        fill: var(--si-fill-icon, transparent);
+      }
+      #block-716a7ac3aed4e2f28db7 .sqs-use--mask {
+        fill: var(--si-fill-mask, transparent);
+      }
+      #block-716a7ac3aed4e2f28db7 .sqs-svg-icon--list:hover .sqs-svg-icon--wrapper {
+        background-color: var(--si-bg-fade, var(--si-bg, transparent));
+      }
+      #block-716a7ac3aed4e2f28db7 .sqs-svg-icon--list:hover .sqs-svg-icon--wrapper .sqs-use--icon {
+        fill: var(--si-fill-icon-fade, var(--si-fill-icon, transparent));
+      }
+      #block-716a7ac3aed4e2f28db7 .sqs-svg-icon--list:hover .sqs-svg-icon--wrapper .sqs-use--mask {
+        fill: var(--si-fill-mask-fade, var(--si-fill-mask, transparent));
+      }
+      #block-716a7ac3aed4e2f28db7 .sqs-svg-icon--list:hover .sqs-svg-icon--wrapper:hover {
+        background-color: var(--si-bg-hover, var(--si-bg, transparent));
+      }
+      #block-716a7ac3aed4e2f28db7 .sqs-svg-icon--list:hover .sqs-svg-icon--wrapper:hover .sqs-use--icon {
+        fill: var(--si-fill-icon-hover, var(--si-fill-icon, transparent));
+      }
+      #block-716a7ac3aed4e2f28db7 .sqs-svg-icon--list:hover .sqs-svg-icon--wrapper:hover .sqs-use--mask {
+        fill: var(--si-fill-mask-hover, var(--si-fill-mask, transparent));
+      }
+    </style>
+<nav class="sqs-svg-icon--list">
+<a aria-label="facebook-unauth" class="sqs-svg-icon--wrapper facebook-unauth" href="https://facebook.com/tanach-study" target="_blank">
+<div>
+<svg class="sqs-svg-icon--social" viewbox="0 0 64 64">
+<use class="sqs-use--icon" xlink:href="#facebook-unauth-icon"></use>
+<use class="sqs-use--mask" xlink:href="#facebook-unauth-mask"></use>
+</svg>
+</div>
+</a>
+<a aria-label="instagram-unauth" class="sqs-svg-icon--wrapper instagram-unauth" href="https://instagram.com/tanachstudy" target="_blank">
+<div>
+<svg class="sqs-svg-icon--social" viewbox="0 0 64 64">
+<use class="sqs-use--icon" xlink:href="#instagram-unauth-icon"></use>
+<use class="sqs-use--mask" xlink:href="#instagram-unauth-mask"></use>
+</svg>
+</div>
+</a>
+<a aria-label="YouTube" class="sqs-svg-icon--wrapper youtube-unauth" href="https://www.youtube.com/channel/UC0b52aDc7f8VTtxT-Ktfb6Q/videos" target="_blank">
+<div>
+<svg class="sqs-svg-icon--social" viewbox="0 0 64 64">
+<use class="sqs-use--icon" xlink:href="#youtube-unauth-icon"></use>
+<use class="sqs-use--mask" xlink:href="#youtube-unauth-mask"></use>
+</svg>
+</div>
+</a>
+</nav>
+</div>
+<style id="container-styles">#block-716a7ac3aed4e2f28db7 {
+    
+    
+    
+  }
+
+  #block-716a7ac3aed4e2f28db7 .sqs-block-socialaccountlinks-content {
+    
+    }
+
+  #block-716a7ac3aed4e2f28db7 {
+      mix-blend-mode: var(--tweak-social-links-block-blend);
+      border-radius: var(--tweak-social-links-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-716a7ac3aed4e2f28db7 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-716a7ac3aed4e2f28db7 .sqs-block-socialaccountlinks-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div></div>
+</div>
+</div>
+</section>
+</section>
+</article>
+
+{% endblock %}

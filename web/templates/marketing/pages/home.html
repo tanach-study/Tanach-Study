@@ -1,0 +1,1307 @@
+{% extends "marketing/base.html" %}
+{% block head_styles %}
+<style>@keyframes fonts-loading { 0%, 99% { color: transparent; } } html.wf-loading * { animation: fonts-loading 3s; }</style>
+<style>
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+</style>
+<style>
+.custom-social-icons {
+  width: 100%;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-around;
+}
+.custom-social-icons .custom-icon {
+  font-size: 2rem;
+  text-align: center;
+}
+</style>
+{% endblock %}
+{% block content %}
+
+<article class="page-regions" data-collection-id="5ebdf2f7f36c112d6cf77dd5" data-item-id="" data-regions-source="collection" id="page-regions">
+<section class="region" data-region-id="e2a20f1898f3d093187c87ed" data-region-source="collection">
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--center vertical-alignment--top white-bold" data-animation="none" data-current-context='{
+                                                                                                                  "video": {
+                                                                                                                    "playbackSpeed": 0.5,
+                                                                                                                    "filter": 1,
+                                                                                                                    "filterStrength": 0,
+                                                                                                                    "zoom": 0,
+                                                                                                                    "videoSourceProvider": "none"
+                                                                                                                  },
+                                                                                                                  "backgroundImageId": null,
+                                                                                                                  "backgroundMediaEffect": null,
+                                                                                                                  "divider": null,
+                                                                                                                  "typeName": "page"
+                                                                                                                }' data-section-id="5ebdf4e77ea2534d58b5c13b" data-section-theme="white-bold" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5ebdf4e77ea2534d58b5c13b"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="row sqs-row"><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590115942391_31114" id="block-yui_3_17_2_1_1590115942391_31114"><div class="sqs-block-content"> </div></div></div><div class="col sqs-col-5 span-5"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-code code-block" data-block-type="1337" data-definition-name="website.components.code" data-sqsp-block="code" data-website-component-id="yui_3_17_2_1_1590118896720_20055" id="block-yui_3_17_2_1_1590118896720_20055"><div class="sqs-block-content"><div class="sqs-code-container" data-localized="{&quot;enableSafeModeButton&quot;:&quot;Preview in safe mode&quot;,&quot;enableSafeModeText&quot;:&quot;This block contains embedded scripts. Embedded scripts are disabled while you're logged in and editing your site.&quot;,&quot;enableSafeModeTitle&quot;:&quot;Embedded Scripts&quot;,&quot;exitSafeModeButton&quot;:&quot;Exit safe preview&quot;,&quot;exitSafeModeText&quot;:&quot;Please view the page after logging out for accurate rendering.&quot;,&quot;exitSafeModeTitle&quot;:&quot;Safe Preview&quot;,&quot;globalSafeMode&quot;:&quot;Embedded Code: This block contains embedded code that has been disabled.&quot;,&quot;scriptDisabled&quot;:&quot;Script Disabled&quot;}">
+
+<svg height="100%" id="Layer_1" style="enable-background:new 0 0 439.08 177.34;" version="1.1" viewbox="0 0 439.08 177.34" width="100%" x="0px" xml:space="preserve" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" y="0px">
+<style type="text/css">
+  .st0{fill:#414042;stroke:#414042;stroke-width:3;stroke-miterlimit:10;}
+  .st1{fill:#009FC1;stroke:#009FC1;stroke-width:3;stroke-miterlimit:10;}
+</style>
+<path class="st0 svg-elem-1" d="M95.2,172.19H73.64V24.9H15.01V5.46h129.94V24.9H95.2V172.19z"></path>
+<path class="st0 svg-elem-2" d="M179.09,85.26h-22.28l-1.6-10.13h-14.52l-1.76,10.13h-22.28l19.18-79.81h26.36L179.09,85.26z M152.68,58.33
+  l-1.4-9.31c-0.03-0.03-0.1-0.5-0.21-1.39c-0.07-0.76-0.43-3.76-1.08-8.99c-0.07-0.59-0.15-1.39-0.26-2.41
+  c-0.1-1.01-0.24-2.3-0.41-3.85l-0.67-7.55c-0.07,0.72-0.16,1.53-0.28,2.43c-0.12,0.9-0.25,1.88-0.39,2.95
+  c-0.24,2.14-0.41,3.62-0.52,4.45c-0.1,0.83-0.17,1.33-0.2,1.5l-1.5,9.67l-2.17,12.51H152.68z"></path>
+<path class="st0 svg-elem-3" d="M318.8,85.26h-22.28l-1.6-10.13H280.4l-1.76,10.13h-22.28l19.18-79.81h26.36L318.8,85.26z M292.39,58.33
+  l-1.39-9.31c-0.03-0.03-0.1-0.5-0.21-1.39c-0.07-0.76-0.43-3.76-1.09-8.99c-0.07-0.59-0.15-1.39-0.26-2.41
+  c-0.1-1.01-0.24-2.3-0.41-3.85l-0.68-7.55c-0.07,0.72-0.17,1.53-0.28,2.43c-0.12,0.9-0.25,1.88-0.39,2.95
+  c-0.24,2.14-0.41,3.62-0.52,4.45c-0.1,0.83-0.18,1.33-0.21,1.5l-1.5,9.67l-2.17,12.51H292.39z"></path>
+<path class="st0 svg-elem-4" d="M368.91,60.97l-1.24,21.63c-4.79,1.78-9.08,2.66-12.87,2.66c-8.92,0-16.44-3.16-22.54-9.48
+  c-6.82-7.09-10.23-17.12-10.23-30.1c0-12.15,3.21-21.89,9.61-29.25c6.41-7.32,14.97-10.98,25.69-10.98c3.48,0,7.03,0.63,10.65,1.88
+  v22.05c-3.2-3.2-6.5-4.81-9.88-4.81c-4.4,0-7.85,1.86-10.33,5.59c-2.48,3.76-3.73,8.95-3.73,15.58c0,3.21,0.31,6.08,0.93,8.61
+  c0.62,2.53,1.51,4.66,2.66,6.41c1.15,1.74,2.57,3.07,4.27,4c1.69,0.92,3.62,1.38,5.79,1.38C361.41,66.14,365.15,64.42,368.91,60.97z
+  "></path>
+<path class="st0 svg-elem-5" d="M435.54,85.26h-21.55v-32.1H403.7v32.1h-21.56V5.46h21.56v28.58h10.29V5.46h21.55V85.26z"></path>
+<path class="st1 svg-elem-6" d="M59.57,93L48.42,99.6c-2.08-3.62-4.07-5.98-5.96-7.08c-1.97-1.26-4.5-1.89-7.61-1.89
+  c-3.81,0-6.98,1.08-9.5,3.25c-2.52,2.13-3.77,4.8-3.77,8.03c0,4.45,3.3,8.02,9.91,10.74l9.08,3.72c7.39,2.99,12.8,6.64,16.22,10.95
+  c3.42,4.31,5.13,9.59,5.13,15.85c0,8.38-2.79,15.31-8.37,20.77c-5.63,5.51-12.6,8.26-20.94,8.26c-7.91,0-14.43-2.35-19.58-7.05
+  c-5.07-4.69-8.24-11.29-9.5-19.78l13.92-3.07c0.63,5.35,1.73,9.05,3.3,11.09c2.83,3.93,6.96,5.9,12.38,5.9
+  c4.28,0,7.84-1.44,10.68-4.3c2.83-2.87,4.25-6.5,4.25-10.9c0-1.77-0.25-3.39-0.74-4.86c-0.49-1.47-1.26-2.83-2.3-4.07
+  c-1.04-1.24-2.39-2.4-4.04-3.48c-1.65-1.08-3.62-2.11-5.9-3.1l-8.79-3.66c-12.47-5.26-18.7-12.96-18.7-23.1
+  c0-6.84,2.61-12.55,7.84-17.15c5.23-4.64,11.74-6.96,19.52-6.96C45.47,77.72,53.67,82.82,59.57,93z"></path>
+<path class="st1 svg-elem-7" d="M129.75,90.95v48.04c0,6.85,1.25,11.86,3.74,15.03c3.72,4.58,8.95,6.87,15.7,6.87c6.79,0,12.04-2.29,15.76-6.87
+  c2.49-3.06,3.74-8.08,3.74-15.03V90.95h13.4v51.38c0,8.41-2.92,15.34-8.74,20.78c-6.56,6.07-14.61,9.1-24.16,9.1
+  c-9.55,0-17.58-3.03-24.1-9.1c-5.83-5.44-8.74-12.37-8.74-20.78V90.95H129.75z"></path>
+<path class="st1 svg-elem-8" d="M193.13,172.32V91.49h16.75c8.03,0,14.37,0.81,19.02,2.41c4.99,1.57,9.53,4.24,13.59,8.01
+  c8.23,7.61,12.35,17.61,12.35,30c0,12.42-4.29,22.48-12.87,30.15c-4.31,3.84-8.82,6.51-13.54,8.01c-4.41,1.5-10.66,2.25-18.76,2.25
+  H193.13z M205.17,160.85h5.43c5.41,0,9.91-0.58,13.49-1.73c3.58-1.22,6.82-3.16,9.72-5.81c5.93-5.48,8.89-12.61,8.89-21.41
+  c0-8.86-2.93-16.05-8.79-21.57c-5.27-4.92-13.04-7.38-23.31-7.38h-5.43V160.85z"></path>
+<path class="st1 svg-elem-9" d="M280.99,137.4l-26.05-45.91h13.85l18.25,32.3l18.3-32.3h13.85l-26.16,45.91v34.91h-12.04V137.4z"></path>
+<polygon class="st0 svg-elem-10" points="245.83,85.26 225.05,85.29 208.24,40.82 210.22,85.3 189.37,85.32 189.37,5.02 210.03,5.18 
+  227.48,53.58 225.05,5.46 245.83,5.46 "></polygon>
+</svg>
+<style>
+/***************************************************
+ * Generated by SVG Artista on 5/21/2020, 11:55:47 PM
+ * MIT license (https://opensource.org/licenses/MIT)
+ * W. https://svgartista.net
+ **************************************************/
+
+@-webkit-keyframes animate-svg-stroke-1{0%{stroke-dashoffset:595.3400268554688px;stroke-dasharray:595.3400268554688px}100%{stroke-dashoffset:0}}@keyframes animate-svg-stroke-1{0%{stroke-dashoffset:595.3400268554688px;stroke-dasharray:595.3400268554688px}100%{stroke-dashoffset:0}}@-webkit-keyframes animate-svg-fill-1{0%{fill:transparent}100%{fill:rgb(65,64,66)}}@keyframes animate-svg-fill-1{0%{fill:transparent}100%{fill:rgb(65,64,66)}}.svg-elem-1{-webkit-animation:animate-svg-stroke-1 3s cubic-bezier(0.215,0.61,0.355,1) 0s both,animate-svg-fill-1 3s ease-in 3s both;animation:animate-svg-stroke-1 3s cubic-bezier(0.215,0.61,0.355,1) 0s both,animate-svg-fill-1 3s ease-in 3s both}@-webkit-keyframes animate-svg-stroke-2{0%{stroke-dashoffset:348.3897705078125px;stroke-dasharray:348.3897705078125px}100%{stroke-dashoffset:0}}@keyframes animate-svg-stroke-2{0%{stroke-dashoffset:348.3897705078125px;stroke-dasharray:348.3897705078125px}100%{stroke-dashoffset:0}}@-webkit-keyframes animate-svg-fill-2{0%{fill:transparent}100%{fill:rgb(65,64,66)}}@keyframes animate-svg-fill-2{0%{fill:transparent}100%{fill:rgb(65,64,66)}}.svg-elem-2{-webkit-animation:animate-svg-stroke-2 3s cubic-bezier(0.215,0.61,0.355,1) 0.25s both,animate-svg-fill-2 3s ease-in 3.1s both;animation:animate-svg-stroke-2 3s cubic-bezier(0.215,0.61,0.355,1) 0.25s both,animate-svg-fill-2 3s ease-in 3.1s both}@-webkit-keyframes animate-svg-stroke-3{0%{stroke-dashoffset:348.4117736816406px;stroke-dasharray:348.4117736816406px}100%{stroke-dashoffset:0}}@keyframes animate-svg-stroke-3{0%{stroke-dashoffset:348.4117736816406px;stroke-dasharray:348.4117736816406px}100%{stroke-dashoffset:0}}@-webkit-keyframes animate-svg-fill-3{0%{fill:transparent}100%{fill:rgb(65,64,66)}}@keyframes animate-svg-fill-3{0%{fill:transparent}100%{fill:rgb(65,64,66)}}.svg-elem-3{-webkit-animation:animate-svg-stroke-3 3s cubic-bezier(0.215,0.61,0.355,1) 0.5s both,animate-svg-fill-3 3s ease-in 3.2s both;animation:animate-svg-stroke-3 3s cubic-bezier(0.215,0.61,0.355,1) 0.5s both,animate-svg-fill-3 3s ease-in 3.2s both}@-webkit-keyframes animate-svg-stroke-4{0%{stroke-dashoffset:267.9520263671875px;stroke-dasharray:267.9520263671875px}100%{stroke-dashoffset:0}}@keyframes animate-svg-stroke-4{0%{stroke-dashoffset:267.9520263671875px;stroke-dasharray:267.9520263671875px}100%{stroke-dashoffset:0}}@-webkit-keyframes animate-svg-fill-4{0%{fill:transparent}100%{fill:rgb(65,64,66)}}@keyframes animate-svg-fill-4{0%{fill:transparent}100%{fill:rgb(65,64,66)}}.svg-elem-4{-webkit-animation:animate-svg-stroke-4 3s cubic-bezier(0.215,0.61,0.355,1) 0.75s both,animate-svg-fill-4 3s ease-in 3.3s both;animation:animate-svg-stroke-4 3s cubic-bezier(0.215,0.61,0.355,1) 0.75s both,animate-svg-fill-4 3s ease-in 3.3s both}@-webkit-keyframes animate-svg-stroke-5{0%{stroke-dashoffset:389.760009765625px;stroke-dasharray:389.760009765625px}100%{stroke-dashoffset:0}}@keyframes animate-svg-stroke-5{0%{stroke-dashoffset:389.760009765625px;stroke-dasharray:389.760009765625px}100%{stroke-dashoffset:0}}@-webkit-keyframes animate-svg-fill-5{0%{fill:transparent}100%{fill:rgb(65,64,66)}}@keyframes animate-svg-fill-5{0%{fill:transparent}100%{fill:rgb(65,64,66)}}.svg-elem-5{-webkit-animation:animate-svg-stroke-5 3s cubic-bezier(0.215,0.61,0.355,1) 1s both,animate-svg-fill-5 3s ease-in 3.4s both;animation:animate-svg-stroke-5 3s cubic-bezier(0.215,0.61,0.355,1) 1s both,animate-svg-fill-5 3s ease-in 3.4s both}@-webkit-keyframes animate-svg-stroke-6{0%{stroke-dashoffset:401.8468322753906px;stroke-dasharray:401.8468322753906px}100%{stroke-dashoffset:0}}@keyframes animate-svg-stroke-6{0%{stroke-dashoffset:401.8468322753906px;stroke-dasharray:401.8468322753906px}100%{stroke-dashoffset:0}}@-webkit-keyframes animate-svg-fill-6{0%{fill:transparent}100%{fill:rgb(0,159,193)}}@keyframes animate-svg-fill-6{0%{fill:transparent}100%{fill:rgb(0,159,193)}}.svg-elem-6{-webkit-animation:animate-svg-stroke-6 3s cubic-bezier(0.215,0.61,0.355,1) 1.25s both,animate-svg-fill-6 3s ease-in 3.5s both;animation:animate-svg-stroke-6 3s cubic-bezier(0.215,0.61,0.355,1) 1.25s both,animate-svg-fill-6 3s ease-in 3.5s both}@-webkit-keyframes animate-svg-stroke-7{0%{stroke-dashoffset:394.08477783203125px;stroke-dasharray:394.08477783203125px}100%{stroke-dashoffset:0}}@keyframes animate-svg-stroke-7{0%{stroke-dashoffset:394.08477783203125px;stroke-dasharray:394.08477783203125px}100%{stroke-dashoffset:0}}@-webkit-keyframes animate-svg-fill-7{0%{fill:transparent}100%{fill:rgb(0,159,193)}}@keyframes animate-svg-fill-7{0%{fill:transparent}100%{fill:rgb(0,159,193)}}.svg-elem-7{-webkit-animation:animate-svg-stroke-7 3s cubic-bezier(0.215,0.61,0.355,1) 1.5s both,animate-svg-fill-7 3s ease-in 3.6s both;animation:animate-svg-stroke-7 3s cubic-bezier(0.215,0.61,0.355,1) 1.5s both,animate-svg-fill-7 3s ease-in 3.6s both}@-webkit-keyframes animate-svg-stroke-8{0%{stroke-dashoffset:420.14239501953125px;stroke-dasharray:420.14239501953125px}100%{stroke-dashoffset:0}}@keyframes animate-svg-stroke-8{0%{stroke-dashoffset:420.14239501953125px;stroke-dasharray:420.14239501953125px}100%{stroke-dashoffset:0}}@-webkit-keyframes animate-svg-fill-8{0%{fill:transparent}100%{fill:rgb(0,159,193)}}@keyframes animate-svg-fill-8{0%{fill:transparent}100%{fill:rgb(0,159,193)}}.svg-elem-8{-webkit-animation:animate-svg-stroke-8 3s cubic-bezier(0.215,0.61,0.355,1) 1.75s both,animate-svg-fill-8 3s ease-in 3.7s both;animation:animate-svg-stroke-8 3s cubic-bezier(0.215,0.61,0.355,1) 1.75s both,animate-svg-fill-8 3s ease-in 3.7s both}@-webkit-keyframes animate-svg-stroke-9{0%{stroke-dashoffset:291.4089050292969px;stroke-dasharray:291.4089050292969px}100%{stroke-dashoffset:0}}@keyframes animate-svg-stroke-9{0%{stroke-dashoffset:291.4089050292969px;stroke-dasharray:291.4089050292969px}100%{stroke-dashoffset:0}}@-webkit-keyframes animate-svg-fill-9{0%{fill:transparent}100%{fill:rgb(0,159,193)}}@keyframes animate-svg-fill-9{0%{fill:transparent}100%{fill:rgb(0,159,193)}}.svg-elem-9{-webkit-animation:animate-svg-stroke-9 3s cubic-bezier(0.215,0.61,0.355,1) 2s both,animate-svg-fill-9 3s ease-in 3.8s both;animation:animate-svg-stroke-9 3s cubic-bezier(0.215,0.61,0.355,1) 2s both,animate-svg-fill-9 3s ease-in 3.8s both}@-webkit-keyframes animate-svg-stroke-10{0%{stroke-dashoffset:436.86676025390625px;stroke-dasharray:436.86676025390625px}100%{stroke-dashoffset:0}}@keyframes animate-svg-stroke-10{0%{stroke-dashoffset:436.86676025390625px;stroke-dasharray:436.86676025390625px}100%{stroke-dashoffset:0}}@-webkit-keyframes animate-svg-fill-10{0%{fill:transparent}100%{fill:rgb(65,64,66)}}@keyframes animate-svg-fill-10{0%{fill:transparent}100%{fill:rgb(65,64,66)}}.svg-elem-10{-webkit-animation:animate-svg-stroke-10 3s cubic-bezier(0.215,0.61,0.355,1) 2.25s both,animate-svg-fill-10 3s ease-in 3.9s both;animation:animate-svg-stroke-10 3s cubic-bezier(0.215,0.61,0.355,1) 2.25s both,animate-svg-fill-10 3s ease-in 3.9s both}
+</style>
+</div>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590115942391_32718" id="block-yui_3_17_2_1_1590115942391_32718"><div class="sqs-block-content"> </div></div></div></div><div class="row sqs-row"><div class="col sqs-col-7 span-7"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="1a4b34a56c5c3fc0d0af" id="block-1a4b34a56c5c3fc0d0af"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h2 style="text-align:right;white-space:pre-wrap;">Fusing Modern Technologies<br/>With Ancient Texts.</h2></div>
+<style id="container-styles">#block-1a4b34a56c5c3fc0d0af {
+    
+    
+    
+  }
+
+  #block-1a4b34a56c5c3fc0d0af .sqs-html-content {
+    
+    }
+
+  #block-1a4b34a56c5c3fc0d0af {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-1a4b34a56c5c3fc0d0af {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-1a4b34a56c5c3fc0d0af .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-button button-block" data-block-type="1337" data-definition-name="website.components.button" data-sqsp-block="button" data-website-component-id="yui_3_17_2_1_1590115942391_12478" id="block-yui_3_17_2_1_1590115942391_12478"><div class="sqs-block-content">
+<div class="sqs-block-button-container sqs-button-block-container-system_desktop sqs-block-button-container--right" data-animation-role="button" data-button-size="medium" data-button-type="primary">
+<a class="sqs-block-button-element--medium sqs-button-element--primary sqs-block-button-element" data-sqsp-button="" href="/signup/" target="_blank">
+    Sign Up
+  </a>
+</div>
+<style>
+  #block-yui_3_17_2_1_1590115942391_12478 {
+    --sqs-block-content-flex: 0;
+  }
+
+  
+  
+    
+      
+      
+    
+      
+      
+        
+      
+    
+  
+</style>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div><div class="col sqs-col-5 span-5"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590370308056_28205" id="block-yui_3_17_2_1_1590370308056_28205"><div class="sqs-block-content"> </div></div></div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--custom content-width--wide horizontal-alignment--left vertical-alignment--middle white" data-animation="none" data-current-context='{
+                                                                                                                  "video": {
+                                                                                                                    "playbackSpeed": 0.5,
+                                                                                                                    "filter": 1,
+                                                                                                                    "filterStrength": 0,
+                                                                                                                    "zoom": 0,
+                                                                                                                    "videoSourceProvider": "none"
+                                                                                                                  },
+                                                                                                                  "backgroundImageId": null,
+                                                                                                                  "backgroundMediaEffect": null,
+                                                                                                                  "divider": null,
+                                                                                                                  "typeName": "page"
+                                                                                                                }' data-section-id="5ebdf6b794f87f7f3841f2a9" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+          
+          padding-top: calc(vmax / 10); padding-bottom: calc(vmax / 10);
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5ebdf6b794f87f7f3841f2a9"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="yui_3_17_2_1_1590115942391_64889" id="block-yui_3_17_2_1_1590115942391_64889"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="row sqs-row"><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590115942391_44815" id="block-yui_3_17_2_1_1590115942391_44815"><div class="sqs-block-content"> </div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-code code-block" data-block-type="1337" data-definition-name="website.components.code" data-sqsp-block="code" data-website-component-id="yui_3_17_2_1_1590625421943_29606" id="block-yui_3_17_2_1_1590625421943_29606"><div class="sqs-block-content"><div class="sqs-code-container" data-localized="{&quot;enableSafeModeButton&quot;:&quot;Preview in safe mode&quot;,&quot;enableSafeModeText&quot;:&quot;This block contains embedded scripts. Embedded scripts are disabled while you're logged in and editing your site.&quot;,&quot;enableSafeModeTitle&quot;:&quot;Embedded Scripts&quot;,&quot;exitSafeModeButton&quot;:&quot;Exit safe preview&quot;,&quot;exitSafeModeText&quot;:&quot;Please view the page after logging out for accurate rendering.&quot;,&quot;exitSafeModeTitle&quot;:&quot;Safe Preview&quot;,&quot;globalSafeMode&quot;:&quot;Embedded Code: This block contains embedded code that has been disabled.&quot;,&quot;scriptDisabled&quot;:&quot;Script Disabled&quot;}">
+<div class="custom-social-icons">
+<a href="https://podcasts.apple.com/us/podcast/parasha-study/id1459797702" target="blank">
+<i class="custom-icon fas fa-podcast"></i>
+</a>
+<a href="https://open.spotify.com/show/7uFuDQ3Zkyc8JNsjlNYQCo" target="blank">
+<i class="custom-icon fab fa-spotify"></i>
+</a>
+<a href="https://playmusic.app.goo.gl/?apn=com.google.android.music&amp;ibi=com.google.PlayMusic&amp;isi=691797987&amp;ius=googleplaymusic&amp;link=https%3A%2F%2Fplay.google.com%2Fmusic%2Fm%2FIzdngdzxalqvc5uqizk4gnezj6m%3Ft%3DParasha_Study%26pcampaignid%3DMKT-na-all-co-pr-mu-pod-16" target="blank">
+<i class="custom-icon fab fa-google-play"></i>
+</a>
+</div>
+</div>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1589507107510_48031" id="block-yui_3_17_2_1_1589507107510_48031"><div class="sqs-block-content">
+<div class="image-block-outer-wrapper layout-caption-below design-layout-inline combination-animation-tilt-up individual-animation-site-default individual-text-animation-site-default" data-sqsp-image-classic-block-layout="inline" data-test="image-block-inline-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: cover;">
+<figure class="sqs-block-image-figure intrinsic" style="max-width:2009px;">
+<div class="image-block-wrapper" data-animation-override="" data-animation-role="image">
+<div class="sqs-image-shape-container-element js-image-container" data-sqsp-image-classic-block-image-container="" style="
+            position: relative;
+            padding-bottom:31.458436965942383%;
+            overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+          ">
+<img alt="ParashaStudy.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/21a36788-ParashaStudy.png" data-image-component="1.0.1" data-image-dimensions="2009x632" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="auto" elementtiming="system-image-block" height="632" src="{{ cdn_base_url }}/assets/marketing/21a36788-ParashaStudy.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2009"/>
+</div>
+</div>
+<figcaption class="image-caption-wrapper" data-sqsp-image-classic-block-caption-container="">
+<div class="image-caption"></div>
+</figcaption>
+</figure>
+</div>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block" data-aspect-ratio="6.046511627906977" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1589507107510_59958" id="block-yui_3_17_2_1_1589507107510_59958"><div class="sqs-block-content"> </div></div><div class="row sqs-row"><div class="col sqs-col-1 span-1"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590115942391_87922" id="block-yui_3_17_2_1_1590115942391_87922"><div class="sqs-block-content"> </div></div></div><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-button button-block" data-block-type="1337" data-definition-name="website.components.button" data-sqsp-block="button" data-website-component-id="yui_3_17_2_1_1589507107510_63597" id="block-yui_3_17_2_1_1589507107510_63597"><div class="sqs-block-content">
+<div class="sqs-block-button-container sqs-button-block-container-system_desktop sqs-block-button-container--center" data-animation-role="button" data-button-size="large" data-button-type="secondary">
+<a class="sqs-block-button-element--large sqs-button-element--secondary sqs-block-button-element" data-sqsp-button="" href="/parasha-study/">
+    Learn Parasha
+  </a>
+</div>
+<style>
+  #block-yui_3_17_2_1_1589507107510_63597 {
+    --sqs-block-content-flex: 0;
+  }
+
+  
+  
+    
+      
+      
+    
+      
+      
+        
+      
+    
+  
+</style>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+                                                                                                                  "video": {
+                                                                                                                    "playbackSpeed": 0.5,
+                                                                                                                    "filter": 1,
+                                                                                                                    "filterStrength": 0,
+                                                                                                                    "zoom": 0,
+                                                                                                                    "videoSourceProvider": "none"
+                                                                                                                  },
+                                                                                                                  "backgroundImageId": null,
+                                                                                                                  "backgroundMediaEffect": null,
+                                                                                                                  "divider": null,
+                                                                                                                  "typeName": "page"
+                                                                                                                }' data-section-id="5ecac69e95a4d74aea2891fa" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5ecac69e95a4d74aea2891fa"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="yui_3_17_2_1_1590359146053_35624" id="block-yui_3_17_2_1_1590359146053_35624"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="row sqs-row"><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590347343075_26181" id="block-yui_3_17_2_1_1590347343075_26181"><div class="sqs-block-content"> </div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-code code-block" data-block-type="1337" data-definition-name="website.components.code" data-sqsp-block="code" data-website-component-id="yui_3_17_2_1_1590462657697_28637" id="block-yui_3_17_2_1_1590462657697_28637"><div class="sqs-block-content"><div class="sqs-code-container" data-localized="{&quot;enableSafeModeButton&quot;:&quot;Preview in safe mode&quot;,&quot;enableSafeModeText&quot;:&quot;This block contains embedded scripts. Embedded scripts are disabled while you're logged in and editing your site.&quot;,&quot;enableSafeModeTitle&quot;:&quot;Embedded Scripts&quot;,&quot;exitSafeModeButton&quot;:&quot;Exit safe preview&quot;,&quot;exitSafeModeText&quot;:&quot;Please view the page after logging out for accurate rendering.&quot;,&quot;exitSafeModeTitle&quot;:&quot;Safe Preview&quot;,&quot;globalSafeMode&quot;:&quot;Embedded Code: This block contains embedded code that has been disabled.&quot;,&quot;scriptDisabled&quot;:&quot;Script Disabled&quot;}">
+<div class="custom-social-icons">
+<a href="https://podcasts.apple.com/us/podcast/parasha-study-plus/id1483716454" target="blank">
+<i class="custom-icon fas fa-podcast"></i>
+</a>
+<a href="https://open.spotify.com/show/0uTboxY5JH53Re82k7AdoS" target="blank">
+<i class="custom-icon fab fa-spotify"></i>
+</a>
+<a href="https://playmusic.app.goo.gl/?apn=com.google.android.music&amp;ibi=com.google.PlayMusic&amp;isi=691797987&amp;ius=googleplaymusic&amp;link=https%3A%2F%2Fplay.google.com%2Fmusic%2Fm%2FIpsjyrk362rztydo7yshy3754ha%3Ft%3DParasha_Study_Plus%26pcampaignid%3DMKT-na-all-co-pr-mu-pod-16" target="blank">
+<i class="custom-icon fab fa-google-play"></i>
+</a>
+</div>
+</div>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div><div class="col sqs-col-8 span-8"><div class="row sqs-row"><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1590347343075_23927" id="block-yui_3_17_2_1_1590347343075_23927"><div class="sqs-block-content">
+<div class="image-block-outer-wrapper layout-caption-below design-layout-inline combination-animation-site-default individual-animation-site-default individual-text-animation-site-default" data-sqsp-image-classic-block-layout="inline" data-test="image-block-inline-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: cover;">
+<figure class="sqs-block-image-figure intrinsic" style="max-width:2009px;">
+<div class="image-block-wrapper" data-animation-role="image">
+<div class="sqs-image-shape-container-element js-image-container" data-sqsp-image-classic-block-image-container="" style="
+            position: relative;
+            padding-bottom:31.50821304321289%;
+            overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+          ">
+<img alt="ParashaStudyPlus.jpg" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/44a84ea9-ParashaStudyPlus.jpg" data-image-component="1.0.1" data-image-dimensions="2009x633" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="633" src="{{ cdn_base_url }}/assets/marketing/44a84ea9-ParashaStudyPlus.jpg" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2009"/>
+</div>
+</div>
+<figcaption class="image-caption-wrapper" data-sqsp-image-classic-block-caption-container="">
+<div class="image-caption"></div>
+</figcaption>
+</figure>
+</div>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590347343075_29474" id="block-yui_3_17_2_1_1590347343075_29474"><div class="sqs-block-content"> </div></div><div class="row sqs-row"><div class="col sqs-col-1 span-1"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590347343075_31975" id="block-yui_3_17_2_1_1590347343075_31975"><div class="sqs-block-content"> </div></div></div><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-button button-block" data-block-type="1337" data-definition-name="website.components.button" data-sqsp-block="button" data-website-component-id="yui_3_17_2_1_1590347343075_33357" id="block-yui_3_17_2_1_1590347343075_33357"><div class="sqs-block-content">
+<div class="sqs-block-button-container sqs-button-block-container-system_desktop sqs-block-button-container--center" data-animation-role="button" data-button-size="large" data-button-type="secondary">
+<a class="sqs-block-button-element--large sqs-button-element--secondary sqs-block-button-element" data-sqsp-button="" href="/parasha-plus-study/">
+    Learn Parasha Plus
+  </a>
+</div>
+<style>
+  #block-yui_3_17_2_1_1590347343075_33357 {
+    --sqs-block-content-flex: 0;
+  }
+
+  
+  
+    
+      
+      
+    
+      
+      
+        
+      
+    
+  
+</style>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div></div></div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--left vertical-alignment--middle white" data-animation="none" data-current-context='{
+                                                                                                                  "video": {
+                                                                                                                    "playbackSpeed": 0.5,
+                                                                                                                    "filter": 1,
+                                                                                                                    "filterStrength": 0,
+                                                                                                                    "zoom": 0,
+                                                                                                                    "videoSourceProvider": "none"
+                                                                                                                  },
+                                                                                                                  "backgroundImageId": null,
+                                                                                                                  "backgroundMediaEffect": null,
+                                                                                                                  "divider": null,
+                                                                                                                  "typeName": "page"
+                                                                                                                }' data-section-id="5ebdfcf8d34cf503a628763e" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5ebdfcf8d34cf503a628763e"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="yui_3_17_2_1_1590359146053_38099" id="block-yui_3_17_2_1_1590359146053_38099"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div><div class="row sqs-row"><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590115942391_57061" id="block-yui_3_17_2_1_1590115942391_57061"><div class="sqs-block-content"> </div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-code code-block" data-block-type="1337" data-definition-name="website.components.code" data-sqsp-block="code" data-website-component-id="yui_3_17_2_1_1590625505567_30690" id="block-yui_3_17_2_1_1590625505567_30690"><div class="sqs-block-content"><div class="sqs-code-container" data-localized="{&quot;enableSafeModeButton&quot;:&quot;Preview in safe mode&quot;,&quot;enableSafeModeText&quot;:&quot;This block contains embedded scripts. Embedded scripts are disabled while you're logged in and editing your site.&quot;,&quot;enableSafeModeTitle&quot;:&quot;Embedded Scripts&quot;,&quot;exitSafeModeButton&quot;:&quot;Exit safe preview&quot;,&quot;exitSafeModeText&quot;:&quot;Please view the page after logging out for accurate rendering.&quot;,&quot;exitSafeModeTitle&quot;:&quot;Safe Preview&quot;,&quot;globalSafeMode&quot;:&quot;Embedded Code: This block contains embedded code that has been disabled.&quot;,&quot;scriptDisabled&quot;:&quot;Script Disabled&quot;}">
+<div class="custom-social-icons">
+<a href="https://podcasts.apple.com/us/podcast/tanach-study/id930200652" target="blank">
+<i class="custom-icon fas fa-podcast"></i>
+</a>
+<a href="https://open.spotify.com/show/7IHjWzEf0QewpprLaWzKE2" target="blank">
+<i class="custom-icon fab fa-spotify"></i>
+</a>
+<a href="https://playmusic.app.goo.gl/?apn=com.google.android.music&amp;ibi=com.google.PlayMusic&amp;isi=691797987&amp;ius=googleplaymusic&amp;link=https%3A%2F%2Fplay.google.com%2Fmusic%2Fm%2FIxfgmwqhbkczo2br6wfia7uzanm%3Ft%3DTanach_Study%26pcampaignid%3DMKT-na-all-co-pr-mu-pod-16" target="blank">
+<i class="custom-icon fab fa-google-play"></i>
+</a>
+</div>
+</div>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1589507107510_73694" id="block-yui_3_17_2_1_1589507107510_73694"><div class="sqs-block-content">
+<div class="image-block-outer-wrapper layout-caption-below design-layout-inline combination-animation-site-default individual-animation-site-default individual-text-animation-site-default" data-sqsp-image-classic-block-layout="inline" data-test="image-block-inline-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: cover;">
+<figure class="sqs-block-image-figure intrinsic" style="max-width:808px;">
+<div class="image-block-wrapper" data-animation-role="image">
+<div class="sqs-image-shape-container-element js-image-container" data-sqsp-image-classic-block-image-container="" style="
+            position: relative;
+            padding-bottom:38.73762512207031%;
+            overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+          ">
+<img alt="TanachStudy.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/50568865-TanachStudy.png" data-image-component="1.0.1" data-image-dimensions="808x313" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="313" src="{{ cdn_base_url }}/assets/marketing/50568865-TanachStudy.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="808"/>
+</div>
+</div>
+<figcaption class="image-caption-wrapper" data-sqsp-image-classic-block-caption-container="">
+<div class="image-caption"></div>
+</figcaption>
+</figure>
+</div>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1589507107510_75433" id="block-yui_3_17_2_1_1589507107510_75433"><div class="sqs-block-content"> </div></div><div class="row sqs-row"><div class="col sqs-col-1 span-1"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590115942391_92912" id="block-yui_3_17_2_1_1590115942391_92912"><div class="sqs-block-content"> </div></div></div><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-button button-block" data-block-type="1337" data-definition-name="website.components.button" data-sqsp-block="button" data-website-component-id="yui_3_17_2_1_1589507107510_77316" id="block-yui_3_17_2_1_1589507107510_77316"><div class="sqs-block-content">
+<div class="sqs-block-button-container sqs-button-block-container-system_desktop sqs-block-button-container--center" data-animation-role="button" data-button-size="large" data-button-type="secondary">
+<a class="sqs-block-button-element--large sqs-button-element--secondary sqs-block-button-element" data-sqsp-button="" href="/tanach-study/">
+    Learn Tanach
+  </a>
+</div>
+<style>
+  #block-yui_3_17_2_1_1589507107510_77316 {
+    --sqs-block-content-flex: 0;
+  }
+
+  
+  
+    
+      
+      
+    
+      
+      
+        
+      
+    
+  
+</style>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div></div></div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--left vertical-alignment--middle white" data-animation="none" data-current-context='{
+                                                                                                                  "video": {
+                                                                                                                    "playbackSpeed": 0.5,
+                                                                                                                    "filter": 1,
+                                                                                                                    "filterStrength": 0,
+                                                                                                                    "zoom": 0,
+                                                                                                                    "videoSourceProvider": "none"
+                                                                                                                  },
+                                                                                                                  "backgroundImageId": null,
+                                                                                                                  "backgroundMediaEffect": null,
+                                                                                                                  "divider": null,
+                                                                                                                  "typeName": "page"
+                                                                                                                }' data-section-id="5fa9ed834f8f02449a0c782a" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5fa9ed834f8f02449a0c782a"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="bf2db8809166dc7ec540" id="block-bf2db8809166dc7ec540"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div><div class="row sqs-row"><div class="col sqs-col-8 span-8"><div class="row sqs-row"><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block" data-aspect-ratio="46.57534246575342" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="0be2d3112d4c611fa5b8" id="block-0be2d3112d4c611fa5b8"><div class="sqs-block-content"> </div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-aspect-ratio="52.94117647058824" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="9fb0d0dd3c69e5a55239" id="block-9fb0d0dd3c69e5a55239"><div class="sqs-block-content">
+<div class="image-block-outer-wrapper layout-caption-below design-layout-inline combination-animation-site-default individual-animation-site-default individual-text-animation-site-default" data-sqsp-image-classic-block-layout="inline" data-test="image-block-inline-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: cover;">
+<figure class="sqs-block-image-figure intrinsic" style="max-width:655px;">
+<div class="image-block-wrapper" data-animation-role="image">
+<div class="sqs-image-shape-container-element js-image-container has-aspect-ratio" data-sqsp-image-classic-block-image-container="" style="
+            position: relative;
+            padding-bottom:52.94117736816406%;
+            overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+          ">
+<img alt="TanachStudy.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/3e07bd69-TanachStudy.png" data-image-component="1.0.1" data-image-dimensions="655x348" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="348" src="{{ cdn_base_url }}/assets/marketing/3e07bd69-TanachStudy.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="655"/>
+</div>
+</div>
+<figcaption class="image-caption-wrapper" data-sqsp-image-classic-block-caption-container="">
+<div class="image-caption"></div>
+</figcaption>
+</figure>
+</div>
+</div></div></div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="a955c24319473a85babb" id="block-a955c24319473a85babb"><div class="sqs-block-content"> </div></div><div class="row sqs-row"><div class="col sqs-col-1 span-1"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1604978420673_39240" id="block-yui_3_17_2_1_1604978420673_39240"><div class="sqs-block-content"> </div></div></div><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-button button-block" data-block-type="1337" data-definition-name="website.components.button" data-sqsp-block="button" data-website-component-id="b4b408d810ce967fc1c8" id="block-b4b408d810ce967fc1c8"><div class="sqs-block-content">
+<div class="sqs-block-button-container sqs-button-block-container-system_desktop sqs-block-button-container--center" data-animation-role="button" data-button-size="large" data-button-type="secondary">
+<a class="sqs-block-button-element--large sqs-button-element--secondary sqs-block-button-element" data-sqsp-button="" href="/sefer-study/">
+    Learn a Sefer
+  </a>
+</div>
+<style>
+  #block-b4b408d810ce967fc1c8 {
+    --sqs-block-content-flex: 0;
+  }
+
+  
+  
+    
+      
+      
+    
+      
+      
+        
+      
+    
+  
+</style>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div></div></div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+                                                                                                                  "video": {
+                                                                                                                    "playbackSpeed": 0.5,
+                                                                                                                    "filter": 1,
+                                                                                                                    "filterStrength": 0,
+                                                                                                                    "zoom": 0,
+                                                                                                                    "videoSourceProvider": "none"
+                                                                                                                  },
+                                                                                                                  "backgroundImageId": null,
+                                                                                                                  "backgroundMediaEffect": null,
+                                                                                                                  "divider": null,
+                                                                                                                  "typeName": "page"
+                                                                                                                }' data-section-id="5ecac7406dad0e25fa9f9cc7" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5ecac7406dad0e25fa9f9cc7"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="yui_3_17_2_1_1590359146053_40468" id="block-yui_3_17_2_1_1590359146053_40468"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="row sqs-row"><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590347343075_48662" id="block-yui_3_17_2_1_1590347343075_48662"><div class="sqs-block-content"> </div></div></div><div class="col sqs-col-8 span-8"><div class="row sqs-row"><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1590347343075_47228" id="block-yui_3_17_2_1_1590347343075_47228"><div class="sqs-block-content">
+<div class="image-block-outer-wrapper layout-caption-below design-layout-inline combination-animation-site-default individual-animation-site-default individual-text-animation-site-default" data-sqsp-image-classic-block-layout="inline" data-test="image-block-inline-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: cover;">
+<figure class="sqs-block-image-figure intrinsic" style="max-width:898px;">
+<div class="image-block-wrapper" data-animation-role="image">
+<div class="sqs-image-shape-container-element js-image-container" data-sqsp-image-classic-block-image-container="" style="
+            position: relative;
+            padding-bottom:37.75055694580078%;
+            overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+          ">
+<img alt="Tehillim Study.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/a97c6966-Tehillim-Study.png" data-image-component="1.0.1" data-image-dimensions="898x339" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="339" src="{{ cdn_base_url }}/assets/marketing/a97c6966-Tehillim-Study.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="898"/>
+</div>
+</div>
+<figcaption class="image-caption-wrapper" data-sqsp-image-classic-block-caption-container="">
+<div class="image-caption"></div>
+</figcaption>
+</figure>
+</div>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590347343075_53665" id="block-yui_3_17_2_1_1590347343075_53665"><div class="sqs-block-content"> </div></div><div class="row sqs-row"><div class="col sqs-col-1 span-1"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590347343075_58567" id="block-yui_3_17_2_1_1590347343075_58567"><div class="sqs-block-content"> </div></div></div><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-button button-block" data-block-type="1337" data-definition-name="website.components.button" data-sqsp-block="button" data-website-component-id="yui_3_17_2_1_1590347343075_57124" id="block-yui_3_17_2_1_1590347343075_57124"><div class="sqs-block-content">
+<div class="sqs-block-button-container sqs-button-block-container-system_desktop sqs-block-button-container--center" data-animation-role="button" data-button-size="large" data-button-type="secondary">
+<a class="sqs-block-button-element--large sqs-button-element--secondary sqs-block-button-element" data-sqsp-button="" href="/tanach-study/sefarim/tehillim/">
+    Learn Tehillim
+  </a>
+</div>
+<style>
+  #block-yui_3_17_2_1_1590347343075_57124 {
+    --sqs-block-content-flex: 0;
+  }
+
+  
+  
+    
+      
+      
+    
+      
+      
+        
+      
+    
+  
+</style>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div></div></div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--right vertical-alignment--middle white" data-animation="none" data-current-context='{
+                                                                                                                  "video": {
+                                                                                                                    "playbackSpeed": 0.5,
+                                                                                                                    "filter": 1,
+                                                                                                                    "filterStrength": 0,
+                                                                                                                    "zoom": 0,
+                                                                                                                    "videoSourceProvider": "none"
+                                                                                                                  },
+                                                                                                                  "backgroundImageId": null,
+                                                                                                                  "backgroundMediaEffect": null,
+                                                                                                                  "divider": null,
+                                                                                                                  "typeName": "page"
+                                                                                                                }' data-section-id="5ebdf9a555c4026a6671a155" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5ebdf9a555c4026a6671a155"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="yui_3_17_2_1_1590359146053_42854" id="block-yui_3_17_2_1_1590359146053_42854"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="row sqs-row"><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1589507107510_65142" id="block-yui_3_17_2_1_1589507107510_65142"><div class="sqs-block-content"> </div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-code code-block" data-block-type="1337" data-definition-name="website.components.code" data-sqsp-block="code" data-website-component-id="yui_3_17_2_1_1590625556013_30579" id="block-yui_3_17_2_1_1590625556013_30579"><div class="sqs-block-content"><div class="sqs-code-container" data-localized="{&quot;enableSafeModeButton&quot;:&quot;Preview in safe mode&quot;,&quot;enableSafeModeText&quot;:&quot;This block contains embedded scripts. Embedded scripts are disabled while you're logged in and editing your site.&quot;,&quot;enableSafeModeTitle&quot;:&quot;Embedded Scripts&quot;,&quot;exitSafeModeButton&quot;:&quot;Exit safe preview&quot;,&quot;exitSafeModeText&quot;:&quot;Please view the page after logging out for accurate rendering.&quot;,&quot;exitSafeModeTitle&quot;:&quot;Safe Preview&quot;,&quot;globalSafeMode&quot;:&quot;Embedded Code: This block contains embedded code that has been disabled.&quot;,&quot;scriptDisabled&quot;:&quot;Script Disabled&quot;}">
+<div class="custom-social-icons">
+<a href="https://podcasts.apple.com/us/podcast/mishna-study/id1458633885" target="blank">
+<i class="custom-icon fas fa-podcast"></i>
+</a>
+<a href="https://open.spotify.com/show/58nR0vltuVGVVyG1k6kvrV" target="blank">
+<i class="custom-icon fab fa-spotify"></i>
+</a>
+<a href="https://playmusic.app.goo.gl/?apn=com.google.android.music&amp;ibi=com.google.PlayMusic&amp;isi=691797987&amp;ius=googleplaymusic&amp;link=https%3A%2F%2Fplay.google.com%2Fmusic%2Fm%2FIe5cx7dsehi7zpmulr5623neoba%3Ft%3DMishna_Study%26pcampaignid%3DMKT-na-all-co-pr-mu-pod-16" target="blank">
+<i class="custom-icon fab fa-google-play"></i>
+</a>
+</div>
+</div>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1589507107510_56861" id="block-yui_3_17_2_1_1589507107510_56861"><div class="sqs-block-content">
+<div class="image-block-outer-wrapper layout-caption-below design-layout-inline combination-animation-reveal individual-animation-site-default individual-text-animation-site-default" data-sqsp-image-classic-block-layout="inline" data-test="image-block-inline-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: cover;">
+<figure class="sqs-block-image-figure intrinsic" style="max-width:925px;">
+<div class="image-block-wrapper" data-animation-override="" data-animation-role="image">
+<div class="sqs-image-shape-container-element js-image-container" data-sqsp-image-classic-block-image-container="" style="
+            position: relative;
+            padding-bottom:37.621620178222656%;
+            overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+          ">
+<img alt="MishnaStudy.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/a59a67cc-MishnaStudy.png" data-image-component="1.0.1" data-image-dimensions="925x348" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="348" src="{{ cdn_base_url }}/assets/marketing/a59a67cc-MishnaStudy.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="925"/>
+</div>
+</div>
+<figcaption class="image-caption-wrapper" data-sqsp-image-classic-block-caption-container="">
+<div class="image-caption"></div>
+</figcaption>
+</figure>
+</div>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590115942391_54957" id="block-yui_3_17_2_1_1590115942391_54957"><div class="sqs-block-content"> </div></div><div class="row sqs-row"><div class="col sqs-col-1 span-1"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590115942391_90346" id="block-yui_3_17_2_1_1590115942391_90346"><div class="sqs-block-content"> </div></div></div><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-button button-block" data-block-type="1337" data-definition-name="website.components.button" data-sqsp-block="button" data-website-component-id="yui_3_17_2_1_1589507107510_68506" id="block-yui_3_17_2_1_1589507107510_68506"><div class="sqs-block-content">
+<div class="sqs-block-button-container sqs-button-block-container-system_desktop sqs-block-button-container--center" data-animation-role="button" data-button-size="large" data-button-type="secondary">
+<a class="sqs-block-button-element--large sqs-button-element--secondary sqs-block-button-element" data-sqsp-button="" href="/mishna-study/">
+    Learn Mishna
+  </a>
+</div>
+<style>
+  #block-yui_3_17_2_1_1589507107510_68506 {
+    --sqs-block-content-flex: 0;
+  }
+
+  
+  
+    
+      
+      
+    
+      
+      
+        
+      
+    
+  
+</style>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+                                                                                                                  "video": {
+                                                                                                                    "playbackSpeed": 0.5,
+                                                                                                                    "filter": 1,
+                                                                                                                    "filterStrength": 0,
+                                                                                                                    "zoom": 0,
+                                                                                                                    "videoSourceProvider": "none"
+                                                                                                                  },
+                                                                                                                  "backgroundImageId": null,
+                                                                                                                  "backgroundMediaEffect": null,
+                                                                                                                  "divider": null,
+                                                                                                                  "typeName": "page"
+                                                                                                                }' data-section-id="5ecac799e7d73d6dee1c9913" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5ecac799e7d73d6dee1c9913"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="yui_3_17_2_1_1590359146053_45203" id="block-yui_3_17_2_1_1590359146053_45203"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="row sqs-row"><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590347343075_67714" id="block-yui_3_17_2_1_1590347343075_67714"><div class="sqs-block-content"> </div></div></div><div class="col sqs-col-8 span-8"><div class="row sqs-row"><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1590347343075_66226" id="block-yui_3_17_2_1_1590347343075_66226"><div class="sqs-block-content">
+<div class="image-block-outer-wrapper layout-caption-below design-layout-inline combination-animation-site-default individual-animation-site-default individual-text-animation-site-default" data-sqsp-image-classic-block-layout="inline" data-test="image-block-inline-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: cover;">
+<figure class="sqs-block-image-figure intrinsic" style="max-width:811px;">
+<div class="image-block-wrapper" data-animation-role="image">
+<div class="sqs-image-shape-container-element js-image-container" data-sqsp-image-classic-block-image-container="" style="
+            position: relative;
+            padding-bottom:38.71763229370117%;
+            overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+          ">
+<img alt="TalmudStudy.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/af1a65a7-TalmudStudy.png" data-image-component="1.0.1" data-image-dimensions="811x314" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="314" src="{{ cdn_base_url }}/assets/marketing/af1a65a7-TalmudStudy.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="811"/>
+</div>
+</div>
+<figcaption class="image-caption-wrapper" data-sqsp-image-classic-block-caption-container="">
+<div class="image-caption"></div>
+</figcaption>
+</figure>
+</div>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590347343075_70860" id="block-yui_3_17_2_1_1590347343075_70860"><div class="sqs-block-content"> </div></div><div class="row sqs-row"><div class="col sqs-col-1 span-1"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590347343075_76472" id="block-yui_3_17_2_1_1590347343075_76472"><div class="sqs-block-content"> </div></div></div><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-button button-block" data-block-type="1337" data-definition-name="website.components.button" data-sqsp-block="button" data-website-component-id="yui_3_17_2_1_1590347343075_75469" id="block-yui_3_17_2_1_1590347343075_75469"><div class="sqs-block-content">
+<div class="sqs-block-button-container sqs-button-block-container-system_desktop sqs-block-button-container--center" data-animation-role="button" data-button-size="large" data-button-type="secondary">
+<a class="sqs-block-button-element--large sqs-button-element--secondary sqs-block-button-element" data-sqsp-button="" href="/talmud-study/">
+    Learn Talmud
+  </a>
+</div>
+<style>
+  #block-yui_3_17_2_1_1590347343075_75469 {
+    --sqs-block-content-flex: 0;
+  }
+
+  
+  
+    
+      
+      
+    
+      
+      
+        
+      
+    
+  
+</style>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div></div></div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+                                                                                                                  "video": {
+                                                                                                                    "playbackSpeed": 0.5,
+                                                                                                                    "filter": 1,
+                                                                                                                    "filterStrength": 0,
+                                                                                                                    "zoom": 0,
+                                                                                                                    "videoSourceProvider": "none"
+                                                                                                                  },
+                                                                                                                  "backgroundImageId": null,
+                                                                                                                  "backgroundMediaEffect": null,
+                                                                                                                  "divider": null,
+                                                                                                                  "typeName": "page"
+                                                                                                                }' data-section-id="60be3ec4f6d8335f72ce6163" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-60be3ec4f6d8335f72ce6163"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="2bc20c7ccbad000dcb7d" id="block-2bc20c7ccbad000dcb7d"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="row sqs-row"><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="1deac6145ef3102437ef" id="block-1deac6145ef3102437ef"><div class="sqs-block-content"> </div></div></div><div class="col sqs-col-8 span-8"><div class="row sqs-row"><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="e7335495e103604425e0" id="block-e7335495e103604425e0"><div class="sqs-block-content">
+<div class="image-block-outer-wrapper layout-caption-below design-layout-inline combination-animation-site-default individual-animation-site-default individual-text-animation-site-default" data-sqsp-image-classic-block-layout="inline" data-test="image-block-inline-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: cover;">
+<figure class="sqs-block-image-figure intrinsic" style="max-width:2000px;">
+<div class="image-block-wrapper" data-animation-role="image">
+<div class="sqs-image-shape-container-element js-image-container" data-sqsp-image-classic-block-image-container="" style="
+            position: relative;
+            padding-bottom:48.150001525878906%;
+            overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+          ">
+<img alt="Emunah_Study.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/8cd6f33c-Emunah_Study.png" data-image-component="1.0.1" data-image-dimensions="2000x963" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="963" src="{{ cdn_base_url }}/assets/marketing/8cd6f33c-Emunah_Study.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2000"/>
+</div>
+</div>
+<figcaption class="image-caption-wrapper" data-sqsp-image-classic-block-caption-container="">
+<div class="image-caption"></div>
+</figcaption>
+</figure>
+</div>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="fe5b79ddab1fc19dc1c1" id="block-fe5b79ddab1fc19dc1c1"><div class="sqs-block-content"> </div></div><div class="row sqs-row"><div class="col sqs-col-1 span-1"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="e9506fba91d7a59e815d" id="block-e9506fba91d7a59e815d"><div class="sqs-block-content"> </div></div></div><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-button button-block" data-block-type="1337" data-definition-name="website.components.button" data-sqsp-block="button" data-website-component-id="734111c8629d7c4b2ca4" id="block-734111c8629d7c4b2ca4"><div class="sqs-block-content">
+<div class="sqs-block-button-container sqs-button-block-container-system_desktop sqs-block-button-container--center" data-animation-role="button" data-button-size="large" data-button-type="secondary">
+<a class="sqs-block-button-element--large sqs-button-element--secondary sqs-block-button-element" data-sqsp-button="" href="/emunah-study/">
+    Learn Emunah
+  </a>
+</div>
+<style>
+  #block-734111c8629d7c4b2ca4 {
+    --sqs-block-content-flex: 0;
+  }
+
+  
+  
+    
+      
+      
+    
+      
+      
+        
+      
+    
+  
+</style>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div></div></div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+                                                                                                                  "video": {
+                                                                                                                    "playbackSpeed": 0.5,
+                                                                                                                    "filter": 1,
+                                                                                                                    "filterStrength": 0,
+                                                                                                                    "zoom": 0,
+                                                                                                                    "videoSourceProvider": "none"
+                                                                                                                  },
+                                                                                                                  "backgroundImageId": null,
+                                                                                                                  "backgroundMediaEffect": null,
+                                                                                                                  "divider": null,
+                                                                                                                  "typeName": "page"
+                                                                                                                }' data-section-id="5ec74141e60b116c8868d015" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5ec74141e60b116c8868d015"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="yui_3_17_2_1_1590359090135_31463" id="block-yui_3_17_2_1_1590359090135_31463"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="yui_3_17_2_1_1590359090135_29498" id="block-yui_3_17_2_1_1590359090135_29498"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h2 style="white-space:pre-wrap;">Instagram</h2></div>
+<style id="container-styles">#block-yui_3_17_2_1_1590359090135_29498 {
+    
+    
+    
+  }
+
+  #block-yui_3_17_2_1_1590359090135_29498 .sqs-html-content {
+    
+    }
+
+  #block-yui_3_17_2_1_1590359090135_29498 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-yui_3_17_2_1_1590359090135_29498 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-yui_3_17_2_1_1590359090135_29498 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div><div class="sqs-block instagram-block sqs-block-instagram" data-block-json='{"title":true,"thumbnail":true,"excerpt":true,"pageSize":12,"filter":{},"hSize":null,"floatDir":null,"pageCollectionId":null,"containingItemId":null,"search-deprecated-warning":null,"connectedAccountId":"5ec7417b805b3e58bfa710a1","enable-search":false,"enable-search-disabled":null,"socialCollectionId":"","previewCollectionId":"","status":"","searchId":"","searchTerm":"","refresh":null,"newWindow":true,"unsafeSearch":null,"active-alignment":"center","aspect-ratio":"square","aspectRatio":null,"auto-crop":true,"autoplay":false,"autoplay-duration":5,"blockAnimation":"none","collectionId":"5ec7417b805b3e58bfa710a1","controls":true,"design":"grid","lightbox":true,"lightboxTheme":"light","padding":20,"show-meta":true,"show-meta-basic":true,"show-meta-only-title":false,"show-meta-only-description":false,"square-thumbs":true,"thumbnails-per-row":4,"vSize":null}' data-block-type="25" id="block-yui_3_17_2_1_1590116609080_22286"><div class="sqs-block-content">
+<div class="sqs-gallery-container sqs-gallery-block-grid sqs-gallery-aspect-ratio-square sqs-gallery-thumbnails-per-row-4 sqs-gallery-has-controls sqs-gallery-block-show-meta block-animation-none clear" data-async-rendering-enabled="true">
+<div class="sqs-gallery">
+<div class="slide" data-animation-role="image" data-type="image">
+<div class="margin-wrapper">
+<a aria-label="" class="image-slide-anchor js-gallery-lightbox-opener content-fill" data-description="" data-lightbox-theme="light" data-title="" href="{{ cdn_base_url }}/assets/marketing/6513d43e-image-asset.jpeg" role="button">
+<span class="v6-visually-hidden">View fullsize</span>
+<img alt="" class="thumb-image loaded" data-image="{{ cdn_base_url }}/assets/marketing/6513d43e-image-asset.jpeg" data-image-dimensions="1200x1200" data-image-focal-point="0.5,0.5" data-image-id="5f067f7fe0b23b613464a883" data-type="image" elementtiming="system-gallery-block-grid" src="{{ cdn_base_url }}/assets/marketing/6513d43e-image-asset.jpeg" style="object-position: 50% 50%"/>
+</a>
+</div>
+</div>
+<div class="slide" data-animation-role="image" data-type="image">
+<div class="margin-wrapper">
+<a aria-label="" class="image-slide-anchor js-gallery-lightbox-opener content-fill" data-description="" data-lightbox-theme="light" data-title="" href="{{ cdn_base_url }}/assets/marketing/dd29b93b-image-asset.jpeg" role="button">
+<span class="v6-visually-hidden">View fullsize</span>
+<img alt="" class="thumb-image loaded" data-image="{{ cdn_base_url }}/assets/marketing/dd29b93b-image-asset.jpeg" data-image-dimensions="1200x1200" data-image-focal-point="0.5,0.5" data-image-id="5f067f7fe0b23b613464a884" data-type="image" elementtiming="system-gallery-block-grid" src="{{ cdn_base_url }}/assets/marketing/dd29b93b-image-asset.jpeg" style="object-position: 50% 50%"/>
+</a>
+</div>
+</div>
+<div class="slide" data-animation-role="image" data-type="image">
+<div class="margin-wrapper">
+<a aria-label="" class="image-slide-anchor js-gallery-lightbox-opener content-fill" data-description="" data-lightbox-theme="light" data-title="" href="{{ cdn_base_url }}/assets/marketing/07564199-image-asset.jpeg" role="button">
+<span class="v6-visually-hidden">View fullsize</span>
+<img alt="" class="thumb-image loaded" data-image="{{ cdn_base_url }}/assets/marketing/07564199-image-asset.jpeg" data-image-dimensions="1440x1440" data-image-focal-point="0.5,0.5" data-image-id="5f067f7fe0b23b613464a885" data-type="image" elementtiming="system-gallery-block-grid" src="{{ cdn_base_url }}/assets/marketing/07564199-image-asset.jpeg" style="object-position: 50% 50%"/>
+</a>
+</div>
+</div>
+<div class="slide" data-animation-role="image" data-type="image">
+<div class="margin-wrapper">
+<a aria-label="" class="image-slide-anchor js-gallery-lightbox-opener content-fill" data-description="" data-lightbox-theme="light" data-title="" href="{{ cdn_base_url }}/assets/marketing/9b377c36-image-asset.jpeg" role="button">
+<span class="v6-visually-hidden">View fullsize</span>
+<img alt="" class="thumb-image loaded" data-image="{{ cdn_base_url }}/assets/marketing/9b377c36-image-asset.jpeg" data-image-dimensions="1440x1440" data-image-focal-point="0.5,0.5" data-image-id="5f067f7fe0b23b613464a886" data-type="image" elementtiming="system-gallery-block-grid" src="{{ cdn_base_url }}/assets/marketing/9b377c36-image-asset.jpeg" style="object-position: 50% 50%"/>
+</a>
+</div>
+</div>
+<div class="slide" data-animation-role="image" data-type="image">
+<div class="margin-wrapper">
+<a aria-label="" class="image-slide-anchor js-gallery-lightbox-opener content-fill" data-description="" data-lightbox-theme="light" data-title="" href="{{ cdn_base_url }}/assets/marketing/5918b69a-image-asset.jpeg" role="button">
+<span class="v6-visually-hidden">View fullsize</span>
+<img alt="" class="thumb-image loaded" data-image="{{ cdn_base_url }}/assets/marketing/5918b69a-image-asset.jpeg" data-image-dimensions="1440x1440" data-image-focal-point="0.5,0.5" data-image-id="5f067f7fe0b23b613464a887" data-type="image" elementtiming="system-gallery-block-grid" src="{{ cdn_base_url }}/assets/marketing/5918b69a-image-asset.jpeg" style="object-position: 50% 50%"/>
+</a>
+</div>
+</div>
+<div class="slide" data-animation-role="image" data-type="image">
+<div class="margin-wrapper">
+<a aria-label="" class="image-slide-anchor js-gallery-lightbox-opener content-fill" data-description="" data-lightbox-theme="light" data-title="" href="{{ cdn_base_url }}/assets/marketing/81c982a3-image-asset.jpeg" role="button">
+<span class="v6-visually-hidden">View fullsize</span>
+<img alt="" class="thumb-image loaded" data-image="{{ cdn_base_url }}/assets/marketing/81c982a3-image-asset.jpeg" data-image-dimensions="1440x1440" data-image-focal-point="0.5,0.5" data-image-id="5f067f7fe0b23b613464a888" data-type="image" elementtiming="system-gallery-block-grid" src="{{ cdn_base_url }}/assets/marketing/81c982a3-image-asset.jpeg" style="object-position: 50% 50%"/>
+</a>
+</div>
+</div>
+<div class="slide" data-animation-role="image" data-type="image">
+<div class="margin-wrapper">
+<a aria-label="" class="image-slide-anchor js-gallery-lightbox-opener content-fill" data-description="" data-lightbox-theme="light" data-title="" href="{{ cdn_base_url }}/assets/marketing/dcdb11c3-image-asset.jpeg" role="button">
+<span class="v6-visually-hidden">View fullsize</span>
+<img alt="" class="thumb-image loaded" data-image="{{ cdn_base_url }}/assets/marketing/dcdb11c3-image-asset.jpeg" data-image-dimensions="1440x1440" data-image-focal-point="0.5,0.5" data-image-id="5f067f7fe0b23b613464a889" data-type="image" elementtiming="system-gallery-block-grid" src="{{ cdn_base_url }}/assets/marketing/dcdb11c3-image-asset.jpeg" style="object-position: 50% 50%"/>
+</a>
+</div>
+</div>
+<div class="slide" data-animation-role="image" data-type="image">
+<div class="margin-wrapper">
+<a aria-label="" class="image-slide-anchor js-gallery-lightbox-opener content-fill" data-description="" data-lightbox-theme="light" data-title="" href="{{ cdn_base_url }}/assets/marketing/459df344-image-asset.jpeg" role="button">
+<span class="v6-visually-hidden">View fullsize</span>
+<img alt="" class="thumb-image loaded" data-image="{{ cdn_base_url }}/assets/marketing/459df344-image-asset.jpeg" data-image-dimensions="1440x1440" data-image-focal-point="0.5,0.5" data-image-id="5f067f7fe0b23b613464a88a" data-type="image" elementtiming="system-gallery-block-grid" src="{{ cdn_base_url }}/assets/marketing/459df344-image-asset.jpeg" style="object-position: 50% 50%"/>
+</a>
+</div>
+</div>
+<div class="slide" data-animation-role="image" data-type="image">
+<div class="margin-wrapper">
+<a aria-label="" class="image-slide-anchor js-gallery-lightbox-opener content-fill" data-description="" data-lightbox-theme="light" data-title="" href="{{ cdn_base_url }}/assets/marketing/bfa20a2f-image-asset.jpeg" role="button">
+<span class="v6-visually-hidden">View fullsize</span>
+<img alt="" class="thumb-image loaded" data-image="{{ cdn_base_url }}/assets/marketing/bfa20a2f-image-asset.jpeg" data-image-dimensions="1440x1440" data-image-focal-point="0.5,0.5" data-image-id="5f067f7fe0b23b613464a88b" data-type="image" elementtiming="system-gallery-block-grid" src="{{ cdn_base_url }}/assets/marketing/bfa20a2f-image-asset.jpeg" style="object-position: 50% 50%"/>
+</a>
+</div>
+</div>
+<div class="slide" data-animation-role="image" data-type="image">
+<div class="margin-wrapper">
+<a aria-label="" class="image-slide-anchor js-gallery-lightbox-opener content-fill" data-description="" data-lightbox-theme="light" data-title="" href="{{ cdn_base_url }}/assets/marketing/d22b13fb-image-asset.jpeg" role="button">
+<span class="v6-visually-hidden">View fullsize</span>
+<img alt="" class="thumb-image loaded" data-image="{{ cdn_base_url }}/assets/marketing/d22b13fb-image-asset.jpeg" data-image-dimensions="1440x1440" data-image-focal-point="0.5,0.5" data-image-id="5f067f7fe0b23b613464a88c" data-type="image" elementtiming="system-gallery-block-grid" src="{{ cdn_base_url }}/assets/marketing/d22b13fb-image-asset.jpeg" style="object-position: 50% 50%"/>
+</a>
+</div>
+</div>
+<div class="slide" data-animation-role="image" data-type="image">
+<div class="margin-wrapper">
+<a aria-label="" class="image-slide-anchor js-gallery-lightbox-opener content-fill" data-description="" data-lightbox-theme="light" data-title="" href="{{ cdn_base_url }}/assets/marketing/929ae39a-image-asset.jpeg" role="button">
+<span class="v6-visually-hidden">View fullsize</span>
+<img alt="" class="thumb-image loaded" data-image="{{ cdn_base_url }}/assets/marketing/929ae39a-image-asset.jpeg" data-image-dimensions="1440x1440" data-image-focal-point="0.5,0.5" data-image-id="5f067f7fe0b23b613464a88d" data-type="image" elementtiming="system-gallery-block-grid" src="{{ cdn_base_url }}/assets/marketing/929ae39a-image-asset.jpeg" style="object-position: 50% 50%"/>
+</a>
+</div>
+</div>
+<div class="slide" data-animation-role="image" data-type="image">
+<div class="margin-wrapper">
+<a aria-label="" class="image-slide-anchor js-gallery-lightbox-opener content-fill" data-description="" data-lightbox-theme="light" data-title="" href="{{ cdn_base_url }}/assets/marketing/f3b1b7e8-image-asset.jpeg" role="button">
+<span class="v6-visually-hidden">View fullsize</span>
+<img alt="" class="thumb-image loaded" data-image="{{ cdn_base_url }}/assets/marketing/f3b1b7e8-image-asset.jpeg" data-image-dimensions="1440x1440" data-image-focal-point="0.5,0.5" data-image-id="5f067f7fe0b23b613464a88e" data-type="image" elementtiming="system-gallery-block-grid" src="{{ cdn_base_url }}/assets/marketing/f3b1b7e8-image-asset.jpeg" style="object-position: 50% 50%"/>
+</a>
+</div>
+</div>
+</div>
+<div class="sqs-gallery-meta-container">
+</div> 
+</div>
+<style id="design-grid-css" type="text/css">
+#block-yui_3_17_2_1_1590116609080_22286 .sqs-gallery-block-grid .sqs-gallery-design-grid { margin-right: -20px; }
+#block-yui_3_17_2_1_1590116609080_22286 .sqs-gallery-block-grid .sqs-gallery-design-grid-slide .margin-wrapper { margin-right: 20px; margin-bottom: 20px; }
+</style>
+</div></div></div></div></div>
+</div>
+</div>
+</section>
+</section>
+</article>
+
+{% endblock %}

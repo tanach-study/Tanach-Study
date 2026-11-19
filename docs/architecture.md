@@ -27,7 +27,7 @@ browser -> cdn.tanachstudy.com (S3 + CloudFront): audio and images
 `HOST` (comma-separated) lists every hostname Django accepts; it also sets the
 allowed CSRF origins. `NOINDEX_HOSTS` lists the hostnames that get
 `X-Robots-Tag: noindex`; `app.` is not among them. On every hostname `/`
-redirects to `ROOT_REDIRECT_URL` (default `https://tanachstudy.com`).
+serves the marketing home page.
 CloudFront adds `CloudFront-Forwarded-Proto`, which Django trusts through
 `SECURE_PROXY_SSL_HEADER`.
 
@@ -40,6 +40,7 @@ CloudFront adds `CloudFront-Forwarded-Proto`, which Django trusts through
 | `/feeds/rss/...`, `/feeds/atom/...`, `/feeds/podcast/...` | Feeds (`tssite/feeds/`) |
 | `/schedules`, `/schedule/<id>` | Schedules |
 | `/tanach-study/...`, `/parasha-study/...`, `/mishna-study/...`, `/parasha-plus-study/...`, `/talmud-study/...`, `/yerushalmi/`, `/teachers/...` | Public pages (`web/`) |
+| `/`, `/about/`, `/events/`, `/signup/`, `/donate/`, `/contact/`, `/map/` | Marketing pages (`web/templates/marketing/`, listed in `web/data/marketing/pages.json`) |
 | `/manifest.webmanifest` | Web app manifest |
 
 Public page URLs end in a slash; a request without one is redirected
@@ -82,7 +83,7 @@ Set in Parameter Store under `/tanach-study/prod/` (one SecureString each):
 | `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_CUSTOM_DOMAIN`, `AWS_REGION` | Where the admin stores uploads |
 
 Optional: `DB_CONN_MAX_AGE` (default 60 seconds), `CDN_BASE_URL`,
-`ROOT_REDIRECT_URL`, `PAGE_CACHE_SECONDS`, `STATIC_PAGE_CACHE_SECONDS`,
+`PAGE_CACHE_SECONDS`, `STATIC_PAGE_CACHE_SECONDS`,
 `BROWSER_CACHE_SECONDS`, `DEBUG`. The server has no AWS access keys; it uses its
 instance role.
 
