@@ -1,0 +1,9 @@
+{
+  "name": "marketing-tools",
+  "private": true,
+  "description": "Screenshot capture and pixel diff for the Squarespace migration",
+  "dependencies": {
+    "pixelmatch": "^7.1.0",
+    "pngjs": "^7.0.0"
+  }
+}

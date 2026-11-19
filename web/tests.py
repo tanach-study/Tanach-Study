@@ -1,0 +1,21 @@
+from django.test import SimpleTestCase
+
+from web.views.common import load_data
+
+
+class MarketingPagesTests(SimpleTestCase):
+    def test_every_marketing_page_renders(self):
+        for key, page in load_data("marketing/pages.json").items():
+            with self.subTest(path=page["path"]):
+                response = self.client.get(page["path"])
+                self.assertEqual(response.status_code, 200, key)
+                self.assertContains(response, "<title>")
+                self.assertNotContains(response, "squarespace.com")
+
+    def test_slashless_url_redirects(self):
+        response = self.client.get("/about")
+        self.assertRedirects(response, "/about/", status_code=301)
+
+    def test_nav_marks_the_current_page(self):
+        response = self.client.get("/about/")
+        self.assertContains(response, 'href="/about/" aria-current="page"')

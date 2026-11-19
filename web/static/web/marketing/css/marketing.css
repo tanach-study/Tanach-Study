@@ -1,0 +1,24 @@
+/* Overrides on top of the Squarespace stylesheets.
+ *
+ * Headings were set in Adobe's Futura PT, which is licensed through Squarespace.
+ * Jost (Google Fonts) is the closest free match but runs wider and heavier, so
+ * the weight and tracking are nudged to keep the lines wrapping alike.
+ */
+:root {
+  --heading-font-font-weight: 400;
+  --heading-font-letter-spacing: -0.03em;
+}
+
+/* Before marketing.js measures the header (see there), assume the desktop
+ * height so the first section does not jump. */
+:root {
+  --header-height: 133px;
+}
+
+/* Squarespace fades blocks in as they scroll into view, with a script. We do not
+ * load that script, so show everything at once. */
+[data-animation-role] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}

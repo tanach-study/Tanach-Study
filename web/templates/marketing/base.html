@@ -1,0 +1,33 @@
+{% load static %}<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title }}</title>
+  {% if page.description %}<meta name="description" content="{{ page.description }}">{% endif %}
+  <link rel="canonical" href="{{ canonical_url }}">
+  <link rel="icon" href="{{ cdn_base_url }}/assets/marketing/f2c1c93c-favicon.ico">
+  <meta property="og:url" content="{{ canonical_url }}">
+  {% for name, value in page.og.items %}<meta property="og:{{ name }}" content="{{ value }}">
+  {% endfor %}{% if page.og_image %}<meta property="og:image" content="{{ cdn_base_url }}/{{ page.og_image }}">{% endif %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Jost:wght@400..700&family=Poppins:wght@100;200;300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="{{ cdn_base_url }}/assets/fonts/fontawesome/css/all.min.css" rel="stylesheet">
+  {% for name in page.css %}<link rel="stylesheet" href="{% static 'web/marketing/css/'|add:name %}">
+  {% endfor %}
+  <link rel="stylesheet" href="{% static 'web/marketing/css/marketing.css' %}">
+  {% block head_styles %}{% endblock %}
+</head>
+<body id="{{ page.body_id }}" class="{{ page.body_class }}" tabindex="-1">
+<div class="clearfix site-wrapper" id="siteWrapper">
+{% include "marketing/partials/header.html" %}
+<main class="container" id="page" role="main">
+{% block content %}{% endblock %}
+</main>
+{% include "marketing/partials/footer.html" %}
+</div>
+{% include "marketing/partials/sprite.html" %}
+<script src="{% static 'web/marketing/js/marketing.js' %}" defer></script>
+</body>
+</html>

@@ -1,8 +1,20 @@
+from functools import partial
+
 from django.conf import settings
 from django.urls import path
 from django.views.decorators.cache import cache_control
 
-from .views import mishna, pages, parasha, parasha_plus, talmud, tanach, teachers
+from .views import (
+    marketing,
+    mishna,
+    pages,
+    parasha,
+    parasha_plus,
+    talmud,
+    tanach,
+    teachers,
+)
+from .views.common import load_data
 
 
 def cdn(view, seconds):
@@ -58,3 +70,14 @@ urlpatterns = [
     path("teachers/", db_page(teachers.teacher_list)),
     path("teachers/<str:slug>/", db_page(teachers.teacher_page)),
 ]
+
+
+# The marketing pages: one route per entry in web/data/marketing/pages.json
+for _key, _page in load_data("marketing/pages.json").items():
+    urlpatterns.append(
+        path(
+            _page["path"].lstrip("/"),
+            static_page(partial(marketing.marketing_page, key=_key)),
+            name=f"marketing-{_key}",
+        )
+    )
