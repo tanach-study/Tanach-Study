@@ -39,6 +39,8 @@ def db_page(view):
 # Every public path ends in a trailing slash, like the Gatsby site's. A request
 # without one is redirected by Django's APPEND_SLASH handling.
 urlpatterns = [
+    path("robots.txt", static_page(marketing.robots_txt)),
+    path("sitemap.xml", static_page(marketing.sitemap_xml)),
     # The Squarespace site's address for the home page
     path("home/", RedirectView.as_view(url="/", permanent=True)),
     path("manifest.webmanifest", static_page(pages.manifest)),

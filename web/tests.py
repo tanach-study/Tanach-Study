@@ -1,4 +1,4 @@
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 
 from web.views.common import load_data
 
@@ -60,3 +60,22 @@ class MarketingPagesTests(SimpleTestCase):
         self.assertContains(episode, 'href="/emunah-study/episode-7/"')
         self.assertContains(episode, 'href="/emunah-study/episode-9/"')
         self.assertContains(episode, "youtube.com/embed/")
+
+    def test_robots_and_sitemap(self):
+        robots = self.client.get("/robots.txt")
+        self.assertContains(robots, "Sitemap: http://testserver/sitemap.xml")
+        sitemap = self.client.get("/sitemap.xml")
+        self.assertContains(sitemap, "<loc>http://testserver/about/</loc>")
+        self.assertContains(sitemap, "<loc>http://testserver/</loc>")
+
+    @override_settings(NOINDEX_HOSTS=["testserver"])
+    def test_robots_blocks_noindex_hosts(self):
+        self.assertContains(self.client.get("/robots.txt"), "Disallow: /")
+
+
+class StudyPageLinkTests(SimpleTestCase):
+    def test_nav_and_footer_stay_on_this_site(self):
+        response = self.client.get("/mishna-study/parts/")
+        self.assertNotContains(response, "https://tanachstudy.com")
+        self.assertContains(response, 'href="/about/"')
+        self.assertContains(response, 'href="/contact/"')
