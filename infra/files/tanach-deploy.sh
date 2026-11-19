@@ -67,7 +67,7 @@ healthy() {
   local host
   host=$(grep '^HOST=' "$ENV_FILE" | cut -d= -f2- | cut -d, -f1)
   for _ in $(seq 1 30); do
-    if curl -sf -H "Host: $host" http://127.0.0.1:8080/mishna-study/ -o /dev/null; then
+    if curl -sf -H "Host: $host" http://127.0.0.1:8080/mishna-study/parts/ -o /dev/null; then
       return 0
     fi
     sleep 2

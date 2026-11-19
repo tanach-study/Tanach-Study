@@ -1,0 +1,455 @@
+{% extends "marketing/base.html" %}
+{% block head_styles %}
+<style>@keyframes fonts-loading { 0%, 99% { color: transparent; } } html.wf-loading * { animation: fonts-loading 3s; }</style>
+<style>
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+.custom-social-icons {
+  width: 100%;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-around;
+}
+.custom-social-icons .custom-icon {
+  font-size: 2rem;
+  text-align: center;
+}
+</style>
+{% endblock %}
+{% block content %}
+
+<article class="page-regions" data-collection-id="5ed86fcf4a80dc4a5cf84cd3" data-item-id="" data-regions-source="collection" id="page-regions">
+<section class="region" data-region-id="5358a46098da163cdc20c55f" data-region-source="collection">
+<section class="page-section layout-engine-section background-width--full-bleed section-height--medium content-width--medium horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+          "video": {
+            "playbackSpeed": 0.5,
+            "filter": 1,
+            "filterStrength": 0,
+            "zoom": 0,
+            "videoSourceProvider": "none"
+          },
+          "backgroundImageId": null,
+          "backgroundMediaEffect": null,
+          "divider": null,
+          "typeName": "page"
+        }' data-section-id="5ed86fcf4a80dc4a5cf84cd7" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5ed86fcf4a80dc4a5cf84cd7"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="row sqs-row"><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1591245025180_5801" id="block-yui_3_17_2_1_1591245025180_5801"><div class="sqs-block-content"> </div></div></div><div class="col sqs-col-6 span-6"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1591244826783_5805" id="block-yui_3_17_2_1_1591244826783_5805"><div class="sqs-block-content">
+<div class="image-block-outer-wrapper layout-caption-below design-layout-inline combination-animation-site-default individual-animation-site-default individual-text-animation-site-default" data-sqsp-image-classic-block-layout="inline" data-test="image-block-inline-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: cover;">
+<figure class="sqs-block-image-figure intrinsic" style="max-width:898px;">
+<div class="image-block-wrapper" data-animation-role="image">
+<div class="sqs-image-shape-container-element js-image-container" data-sqsp-image-classic-block-image-container="" style="
+            position: relative;
+            padding-bottom:37.75055694580078%;
+            overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+          ">
+<img alt="Tehillim Study-Purple.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/63ff12db-Tehillim-Study-Purple.png" data-image-component="1.0.1" data-image-dimensions="898x339" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="auto" elementtiming="system-image-block" height="339" src="{{ cdn_base_url }}/assets/marketing/63ff12db-Tehillim-Study-Purple.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="898"/>
+</div>
+</div>
+<figcaption class="image-caption-wrapper" data-sqsp-image-classic-block-caption-container="">
+<div class="image-caption"></div>
+</figcaption>
+</figure>
+</div>
+</div></div></div><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1591245025180_6615" id="block-yui_3_17_2_1_1591245025180_6615"><div class="sqs-block-content"> </div></div></div></div><div class="row sqs-row"><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-code code-block" data-block-type="1337" data-definition-name="website.components.code" data-sqsp-block="code" data-website-component-id="yui_3_17_2_1_1591245236028_7046" id="block-yui_3_17_2_1_1591245236028_7046"><div class="sqs-block-content"><div class="sqs-code-container" data-localized="{&quot;enableSafeModeButton&quot;:&quot;Preview in safe mode&quot;,&quot;enableSafeModeText&quot;:&quot;This block contains embedded scripts. Embedded scripts are disabled while you're logged in and editing your site.&quot;,&quot;enableSafeModeTitle&quot;:&quot;Embedded Scripts&quot;,&quot;exitSafeModeButton&quot;:&quot;Exit safe preview&quot;,&quot;exitSafeModeText&quot;:&quot;Please view the page after logging out for accurate rendering.&quot;,&quot;exitSafeModeTitle&quot;:&quot;Safe Preview&quot;,&quot;globalSafeMode&quot;:&quot;Embedded Code: This block contains embedded code that has been disabled.&quot;,&quot;scriptDisabled&quot;:&quot;Script Disabled&quot;}">
+<div class="custom-social-icons">
+<a href="https://https://podcasts.apple.com/us/podcast/tanach-study/id930200652" target="blank">
+<i class="custom-icon fas fa-podcast"></i>
+</a>
+<a href="https://open.spotify.com/show/7IHjWzEf0QewpprLaWzKE2" target="blank">
+<i class="custom-icon fab fa-spotify"></i>
+</a>
+<a href="https://playmusic.app.goo.gl/?apn=com.google.android.music&amp;ibi=com.google.PlayMusic&amp;isi=691797987&amp;ius=googleplaymusic&amp;link=https%3A%2F%2Fplay.google.com%2Fmusic%2Fm%2FIxfgmwqhbkczo2br6wfia7uzanm%3Ft%3DTanach_Study%26pcampaignid%3DMKT-na-all-co-pr-mu-pod-16" target="blank">
+<i class="custom-icon fab fa-google-play"></i>
+</a>
+</div>
+</div>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div><div class="col sqs-col-9 span-9"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="d2c3b5bf6972aa5402b9" id="block-d2c3b5bf6972aa5402b9"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><p class="sqsrte-large" style="white-space:pre-wrap;">Tehillim Study is the in depth study of every psalm in Tehillim, giving each individual the opportunity to relate to God through the song and emotions conveyed in each psalm.</p></div>
+<style id="container-styles">#block-d2c3b5bf6972aa5402b9 {
+    
+    
+    
+  }
+
+  #block-d2c3b5bf6972aa5402b9 .sqs-html-content {
+    
+    }
+
+  #block-d2c3b5bf6972aa5402b9 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-d2c3b5bf6972aa5402b9 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-d2c3b5bf6972aa5402b9 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--medium content-width--wide horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+          "video": {
+            "playbackSpeed": 0.5,
+            "filter": 2,
+            "filterStrength": 0,
+            "zoom": 0,
+            "videoSourceProvider": "none"
+          },
+          "backgroundImageId": null,
+          "backgroundMediaEffect": null,
+          "divider": null,
+          "typeName": "page"
+        }' data-section-id="5ed86fcf4a80dc4a5cf84cd9" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5ed86fcf4a80dc4a5cf84cd9"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-aspect-ratio="117.43295019157087" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="f11b082587153b698b2d" id="block-f11b082587153b698b2d"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-card combination-animation-none individual-animation-none individual-text-animation-none image-position-right image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="card" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="TS Icons - Tehillim Study.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/b8c4dd17-TS-Icons---Tehillim-Study.png" data-image-component="1.0.1" data-image-dimensions="2500x2500" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="auto" elementtiming="system-image-block" height="2500" src="{{ cdn_base_url }}/assets/marketing/b8c4dd17-TS-Icons---Tehillim-Study.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h1 style="white-space:pre-wrap;">Tehillim</h1></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;"><em>Sefer Tehillim</em> (Psalms) praises God through 150 individual psalms, reflecting on wide range of emotions of thanks, joy, happiness, sadness and bitterness, as they relate to God.</h3></div>
+</div>
+<div class="image-button-wrapper">
+<div class="image-button sqs-cdk-dynamic-text">
+<div class="image-button-inner">
+<a class="sqs-button-element--primary" data-sqsp-image-classic-block-link-button="" href="/tanach-study/sefarim/tehillim/">Learn Tehillim</a>
+</div>
+</div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div></div></div>
+</div>
+</div>
+</section>
+</section>
+</article>
+
+{% endblock %}

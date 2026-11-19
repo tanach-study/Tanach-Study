@@ -39,8 +39,8 @@ CloudFront adds `CloudFront-Forwarded-Proto`, which Django trusts through
 | `/all` | JSON of all classes |
 | `/feeds/rss/...`, `/feeds/atom/...`, `/feeds/podcast/...` | Feeds (`tssite/feeds/`) |
 | `/schedules`, `/schedule/<id>` | Schedules |
-| `/tanach-study/...`, `/parasha-study/...`, `/mishna-study/...`, `/parasha-plus-study/...`, `/talmud-study/...`, `/yerushalmi/`, `/teachers/...` | Public pages (`web/`) |
-| `/`, `/about/`, `/events/`, `/signup/`, `/donate/`, `/contact/`, `/map/` | Marketing pages (`web/templates/marketing/`, listed in `web/data/marketing/pages.json`) |
+| `/tanach-study/...`, `/parasha-study/...`, `/mishna-study/parts/`, `/mishna-study/masechet/...`, `/parasha-plus-study/...`, `/talmud-study/...`, `/yerushalmi/`, `/teachers/...` | Public pages (`web/`) |
+| `/`, `/about/`, `/events/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/sefer-study/` | Marketing pages (`web/templates/marketing/`, listed in `web/data/marketing/pages.json`) |
 | `/manifest.webmanifest` | Web app manifest |
 
 Public page URLs end in a slash; a request without one is redirected

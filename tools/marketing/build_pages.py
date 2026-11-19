@@ -126,6 +126,10 @@ def local_link(href):
         return href
     if path == "/home":
         path = "/"
+    # On Squarespace these pointed at the Django app's Sedarim list, which is
+    # now /mishna-study/parts/ ("/mishna-study/" is the landing page)
+    if path.rstrip("/") == "/mishna-study" and m and "app.tanachstudy.com" in href:
+        path = "/mishna-study/parts/"
     if not path.endswith("/") and "." not in path.rsplit("/", 1)[-1]:
         path += "/"
     return path + rest
@@ -503,7 +507,10 @@ def main():
     if args.only:
         paths = [p for p in paths if p in args.only]
     shared = {}
-    pages = {}
+    # With --only, keep the entries of the pages that are not rebuilt
+    pages = (
+        json.loads(DATA_FILE.read_text()) if args.only and DATA_FILE.exists() else {}
+    )
     # The home page first: it supplies the shared header and footer
     paths.sort(key=lambda p: p != "/home")
     for path in paths:

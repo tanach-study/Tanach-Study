@@ -1,0 +1,1608 @@
+{% extends "marketing/base.html" %}
+{% block head_styles %}
+<style>@keyframes fonts-loading { 0%, 99% { color: transparent; } } html.wf-loading * { animation: fonts-loading 3s; }</style>
+<style>
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+</style>
+<style>
+.custom-social-icons {
+  width: 100%;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-around;
+}
+.custom-social-icons .custom-icon {
+  font-size: 2rem;
+  text-align: center;
+}
+</style>
+{% endblock %}
+{% block content %}
+
+<article class="page-regions" data-collection-id="5ecb2889250a6a0b1a936c59" data-item-id="" data-regions-source="collection" id="page-regions">
+<section class="region" data-region-id="f2d42aa7b4431c45ebcb7411" data-region-source="collection">
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--medium horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+                                                                                                "video": {
+                                                                                                  "playbackSpeed": 0.5,
+                                                                                                  "filter": 1,
+                                                                                                  "filterStrength": 0,
+                                                                                                  "zoom": 0,
+                                                                                                  "videoSourceProvider": "none"
+                                                                                                },
+                                                                                                "backgroundImageId": null,
+                                                                                                "backgroundMediaEffect": null,
+                                                                                                "divider": null,
+                                                                                                "typeName": "page"
+                                                                                              }' data-section-id="5ecb2ca60d634c6b2a7b327a" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5ecb2ca60d634c6b2a7b327a"><div class="row sqs-row"><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590374060703_19796" id="block-yui_3_17_2_1_1590374060703_19796"><div class="sqs-block-content"> </div></div></div><div class="col sqs-col-6 span-6"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1590373676598_21821" id="block-yui_3_17_2_1_1590373676598_21821"><div class="sqs-block-content">
+<div class="image-block-outer-wrapper layout-caption-below design-layout-inline combination-animation-site-default individual-animation-site-default individual-text-animation-site-default" data-sqsp-image-classic-block-layout="inline" data-test="image-block-inline-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: cover;">
+<figure class="sqs-block-image-figure intrinsic" style="max-width:2009px;">
+<div class="image-block-wrapper" data-animation-role="image">
+<div class="sqs-image-shape-container-element js-image-container" data-sqsp-image-classic-block-image-container="" style="
+            position: relative;
+            padding-bottom:35.540069580078125%;
+            overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+          ">
+<img alt="ParashaStudyPlus-Teal.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/b432c48f-ParashaStudyPlus-Teal.png" data-image-component="1.0.1" data-image-dimensions="2009x714" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="auto" elementtiming="system-image-block" height="714" src="{{ cdn_base_url }}/assets/marketing/b432c48f-ParashaStudyPlus-Teal.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2009"/>
+</div>
+</div>
+<figcaption class="image-caption-wrapper" data-sqsp-image-classic-block-caption-container="">
+<div class="image-caption"></div>
+</figcaption>
+</figure>
+</div>
+</div></div></div><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1590374060703_25330" id="block-yui_3_17_2_1_1590374060703_25330"><div class="sqs-block-content"> </div></div></div></div><div class="row sqs-row"><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-code code-block" data-block-type="1337" data-definition-name="website.components.code" data-sqsp-block="code" data-website-component-id="yui_3_17_2_1_1590450627842_14311" id="block-yui_3_17_2_1_1590450627842_14311"><div class="sqs-block-content"><div class="sqs-code-container" data-localized="{&quot;enableSafeModeButton&quot;:&quot;Preview in safe mode&quot;,&quot;enableSafeModeText&quot;:&quot;This block contains embedded scripts. Embedded scripts are disabled while you're logged in and editing your site.&quot;,&quot;enableSafeModeTitle&quot;:&quot;Embedded Scripts&quot;,&quot;exitSafeModeButton&quot;:&quot;Exit safe preview&quot;,&quot;exitSafeModeText&quot;:&quot;Please view the page after logging out for accurate rendering.&quot;,&quot;exitSafeModeTitle&quot;:&quot;Safe Preview&quot;,&quot;globalSafeMode&quot;:&quot;Embedded Code: This block contains embedded code that has been disabled.&quot;,&quot;scriptDisabled&quot;:&quot;Script Disabled&quot;}">
+<div class="custom-social-icons">
+<a href="https://podcasts.apple.com/us/podcast/parasha-study-plus/id1483716454" target="blank">
+<i class="custom-icon fas fa-podcast"></i>
+</a>
+<a href="https://open.spotify.com/show/0uTboxY5JH53Re82k7AdoS" target="blank">
+<i class="custom-icon fab fa-spotify"></i>
+</a>
+<a href="https://playmusic.app.goo.gl/?apn=com.google.android.music&amp;ibi=com.google.PlayMusic&amp;isi=691797987&amp;ius=googleplaymusic&amp;link=https%3A%2F%2Fplay.google.com%2Fmusic%2Fm%2FIpsjyrk362rztydo7yshy3754ha%3Ft%3DParasha_Study_Plus%26pcampaignid%3DMKT-na-all-co-pr-mu-pod-16" target="blank">
+<i class="custom-icon fab fa-google-play"></i>
+</a>
+</div>
+</div>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div><div class="col sqs-col-9 span-9"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="c340df791d1b27595cc9" id="block-c340df791d1b27595cc9"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><p class="sqsrte-large" style="white-space:pre-wrap;">Parasha Plus Study is a weekly exploration providing listeners with fresh, compelling ideas on the parasha. Parasha Plus Study utilizes several distinct approaches to enhance and deepen the meaning of the text.</p><p class="" style="white-space:pre-wrap;"> </p></div>
+<style id="container-styles">#block-c340df791d1b27595cc9 {
+    
+    
+    
+  }
+
+  #block-c340df791d1b27595cc9 .sqs-html-content {
+    
+    }
+
+  #block-c340df791d1b27595cc9 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-c340df791d1b27595cc9 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-c340df791d1b27595cc9 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--medium horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+                                                                                                "video": {
+                                                                                                  "playbackSpeed": 0.5,
+                                                                                                  "filter": 1,
+                                                                                                  "filterStrength": 0,
+                                                                                                  "zoom": 0,
+                                                                                                  "videoSourceProvider": "none"
+                                                                                                },
+                                                                                                "backgroundImageId": null,
+                                                                                                "backgroundMediaEffect": null,
+                                                                                                "divider": null,
+                                                                                                "typeName": "page"
+                                                                                              }' data-section-id="5ecb290ba81cd4417d8f18a1" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5ecb290ba81cd4417d8f18a1"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="row sqs-row"><div class="col sqs-col-6 span-6"><div class="row sqs-row"><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="yui_3_17_2_1_1590374373156_13559" id="block-yui_3_17_2_1_1590374373156_13559"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="yui_3_17_2_1_1590372715147_26047" id="block-yui_3_17_2_1_1590372715147_26047"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h3 style="white-space:pre-wrap;">Archaeology</h3></div>
+<style id="container-styles">#block-yui_3_17_2_1_1590372715147_26047 {
+    
+    
+    
+  }
+
+  #block-yui_3_17_2_1_1590372715147_26047 .sqs-html-content {
+    
+    }
+
+  #block-yui_3_17_2_1_1590372715147_26047 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-yui_3_17_2_1_1590372715147_26047 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-yui_3_17_2_1_1590372715147_26047 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="e67b2f406e889b0e7a36" id="block-e67b2f406e889b0e7a36"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-card combination-animation-site-default individual-animation-none individual-text-animation-none image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="card" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="Mr_Nachliel_Selavan.jpg" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/2bbe45ce-Mr_Nachliel_Selavan.jpg" data-image-component="1.0.1" data-image-dimensions="300x300" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="auto" elementtiming="system-image-block" height="300" src="{{ cdn_base_url }}/assets/marketing/2bbe45ce-Mr_Nachliel_Selavan.jpg" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="300"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><p class="" style="white-space:pre-wrap;"><strong>Mr. Nachliel Selavan</strong></p></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="3fb53f545d21799ec20c" id="block-3fb53f545d21799ec20c"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><p class="" style="text-align:center;white-space:pre-wrap;">Get an insight into the parasha with master storyteller Nachliel Selavan. Nachliel interweaves modern day archaeology with the stories of the parasha, bringing to life the text in a new, engaging way.</p><p class="" style="text-align:center;white-space:pre-wrap;"><a href="/parasha-plus-study/sefarim/archaeology/bereshit/">Bereshit</a> | <a href="/parasha-plus-study/sefarim/archaeology/shemot/">Shemot</a> | <a href="/parasha-plus-study/sefarim/archaeology/vayikra/">Vayikra</a> | <a href="/parasha-plus-study/sefarim/archaeology/bemidbar/">Bemidbar</a> | <a href="/parasha-plus-study/sefarim/archaeology/devarim/">Devarim</a></p></div>
+<style id="container-styles">#block-3fb53f545d21799ec20c {
+    
+    
+    
+  }
+
+  #block-3fb53f545d21799ec20c .sqs-html-content {
+    
+    }
+
+  #block-3fb53f545d21799ec20c {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-3fb53f545d21799ec20c {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-3fb53f545d21799ec20c .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div><div class="col sqs-col-6 span-6"><div class="row sqs-row"><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="yui_3_17_2_1_1590374373156_88269" id="block-yui_3_17_2_1_1590374373156_88269"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="yui_3_17_2_1_1590372715147_26738" id="block-yui_3_17_2_1_1590372715147_26738"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h3 style="white-space:pre-wrap;">Literary Analysis</h3></div>
+<style id="container-styles">#block-yui_3_17_2_1_1590372715147_26738 {
+    
+    
+    
+  }
+
+  #block-yui_3_17_2_1_1590372715147_26738 .sqs-html-content {
+    
+    }
+
+  #block-yui_3_17_2_1_1590372715147_26738 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-yui_3_17_2_1_1590372715147_26738 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-yui_3_17_2_1_1590372715147_26738 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="6efa62225d582fc9f7e6" id="block-6efa62225d582fc9f7e6"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-card combination-animation-none individual-animation-none individual-text-animation-none image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="card" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="Rabbi_Yoni_Grossman.jpg" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/5d5569fc-Rabbi_Yoni_Grossman.jpg" data-image-component="1.0.1" data-image-dimensions="300x300" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="auto" elementtiming="system-image-block" height="300" src="{{ cdn_base_url }}/assets/marketing/5d5569fc-Rabbi_Yoni_Grossman.jpg" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="300"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><p class="" style="white-space:pre-wrap;"><strong>Rabbi Dr. Jonathan Grossman</strong></p></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="aba18442eef6ce119e1f" id="block-aba18442eef6ce119e1f"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><p class="" style="text-align:center;white-space:pre-wrap;">Join as Rabbi Dr. Jonathan Grossman uncovers the various layers of meaning in each week’s Parasha. Rav Yoni uses the tools of Literary Analysis to show the beauty of the Torah, not only in the words used but also in its structure.</p><p class="" style="text-align:center;white-space:pre-wrap;"><a href="/parasha-plus-study/sefarim/analysis/bereshit/">Bereshit</a> | <a href="/parasha-plus-study/sefarim/analysis/shemot/">Shemot</a> | <a href="/parasha-plus-study/sefarim/analysis/vayikra/">Vayikra</a> | <a href="/parasha-plus-study/sefarim/analysis/bemidbar/">Bemidbar</a> | <a href="/parasha-plus-study/sefarim/analysis/devarim/">Devarim</a></p></div>
+<style id="container-styles">#block-aba18442eef6ce119e1f {
+    
+    
+    
+  }
+
+  #block-aba18442eef6ce119e1f .sqs-html-content {
+    
+    }
+
+  #block-aba18442eef6ce119e1f {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-aba18442eef6ce119e1f {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-aba18442eef6ce119e1f .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="row sqs-row"><div class="col sqs-col-6 span-6"><div class="row sqs-row"><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="yui_3_17_2_1_1590374060703_58542" id="block-yui_3_17_2_1_1590374060703_58542"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="yui_3_17_2_1_1590372715147_27334" id="block-yui_3_17_2_1_1590372715147_27334"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h3 style="white-space:pre-wrap;">Ramban</h3></div>
+<style id="container-styles">#block-yui_3_17_2_1_1590372715147_27334 {
+    
+    
+    
+  }
+
+  #block-yui_3_17_2_1_1590372715147_27334 .sqs-html-content {
+    
+    }
+
+  #block-yui_3_17_2_1_1590372715147_27334 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-yui_3_17_2_1_1590372715147_27334 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-yui_3_17_2_1_1590372715147_27334 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="b6274e0d8ae15fb8de40" id="block-b6274e0d8ae15fb8de40"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-card combination-animation-none individual-animation-none individual-text-animation-none image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="card" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="Rabbi_Alex_Israel.jpg" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/b07eacf1-Rabbi_Alex_Israel.jpg" data-image-component="1.0.1" data-image-dimensions="300x300" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="auto" elementtiming="system-image-block" height="300" src="{{ cdn_base_url }}/assets/marketing/b07eacf1-Rabbi_Alex_Israel.jpg" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="300"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><p class="" style="white-space:pre-wrap;"><strong>Rabbi Alex Israel</strong></p></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="yui_3_17_2_1_1590373676598_15525" id="block-yui_3_17_2_1_1590373676598_15525"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><p class="" style="text-align:center;white-space:pre-wrap;">Join Rabbi Alex Israel as he explores the Ramban’s unique perspective on the Torah. Rabbi Alex delves into the words of the Ramban to help the listener unlock new doors of meaning on the Parasha.</p><p class="" style="text-align:center;white-space:pre-wrap;"><a href="/parasha-plus-study/sefarim/ramban/bereshit/">Bereshit</a> | <a href="/parasha-plus-study/sefarim/ramban/shemot/">Shemot</a> | <a href="/parasha-plus-study/sefarim/ramban/vayikra/">Vayikra</a> | <a href="/parasha-plus-study/sefarim/ramban/bemidbar/">Bemidbar</a> | <a href="/parasha-plus-study/sefarim/ramban/devarim/">Devarim</a></p></div>
+<style id="container-styles">#block-yui_3_17_2_1_1590373676598_15525 {
+    
+    
+    
+  }
+
+  #block-yui_3_17_2_1_1590373676598_15525 .sqs-html-content {
+    
+    }
+
+  #block-yui_3_17_2_1_1590373676598_15525 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-yui_3_17_2_1_1590373676598_15525 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-yui_3_17_2_1_1590373676598_15525 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div><div class="col sqs-col-6 span-6"><div class="row sqs-row"><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="yui_3_17_2_1_1590374060703_62314" id="block-yui_3_17_2_1_1590374060703_62314"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="yui_3_17_2_1_1590373676598_16927" id="block-yui_3_17_2_1_1590373676598_16927"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h3 style="white-space:pre-wrap;">Midrash</h3></div>
+<style id="container-styles">#block-yui_3_17_2_1_1590373676598_16927 {
+    
+    
+    
+  }
+
+  #block-yui_3_17_2_1_1590373676598_16927 .sqs-html-content {
+    
+    }
+
+  #block-yui_3_17_2_1_1590373676598_16927 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-yui_3_17_2_1_1590373676598_16927 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-yui_3_17_2_1_1590373676598_16927 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1590372715147_33769" id="block-yui_3_17_2_1_1590372715147_33769"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-card combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="card" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="Rabbi_Shabtai_Sabato.jpg" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/60c18b24-Rabbi_Shabtai_Sabato.jpg" data-image-component="1.0.1" data-image-dimensions="300x293" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="auto" elementtiming="system-image-block" height="293" src="{{ cdn_base_url }}/assets/marketing/60c18b24-Rabbi_Shabtai_Sabato.jpg" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="300"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><p class="" style="white-space:pre-wrap;"><strong>Hacham Shabtai Sabato</strong></p></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="yui_3_17_2_1_1590373676598_17948" id="block-yui_3_17_2_1_1590373676598_17948"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><p class="" style="text-align:center;white-space:pre-wrap;">Join Hacham Shabtai Sabato as he explores the world of Midrash on the Parasha. With a vast knowledge of the various midrashim on every Parasha, Hacham Sabato brings new meaning and understanding to the words of Hazal.</p><p class="" style="text-align:center;white-space:pre-wrap;"><a href="/parasha-plus-study/sefarim/midrash/bereshit/">Bereshit</a> | <a href="/parasha-plus-study/sefarim/midrash/shemot/">Shemot</a> | <a href="/parasha-plus-study/sefarim/midrash/vayikra/">Vayikra</a> | <a href="/parasha-plus-study/sefarim/midrash/bemidbar/">Bemidbar</a> | <a href="/parasha-plus-study/sefarim/midrash/devarim/">Devarim</a></p></div>
+<style id="container-styles">#block-yui_3_17_2_1_1590373676598_17948 {
+    
+    
+    
+  }
+
+  #block-yui_3_17_2_1_1590373676598_17948 .sqs-html-content {
+    
+    }
+
+  #block-yui_3_17_2_1_1590373676598_17948 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-yui_3_17_2_1_1590373676598_17948 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-yui_3_17_2_1_1590373676598_17948 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--medium horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+                                                                                                "video": {
+                                                                                                  "playbackSpeed": 0.5,
+                                                                                                  "filter": 1,
+                                                                                                  "filterStrength": 0,
+                                                                                                  "zoom": 0,
+                                                                                                  "videoSourceProvider": "none"
+                                                                                                },
+                                                                                                "backgroundImageId": null,
+                                                                                                "backgroundMediaEffect": null,
+                                                                                                "divider": null,
+                                                                                                "typeName": "page"
+                                                                                              }' data-section-id="5fe121ade2c0144bb514ce8d" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5fe121ade2c0144bb514ce8d"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="row sqs-row"><div class="col sqs-col-6 span-6"><div class="row sqs-row"><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="8bfaed50dbec7cc7a048" id="block-8bfaed50dbec7cc7a048"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="3a6fbb3372b805424ef6" id="block-3a6fbb3372b805424ef6"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h3 style="white-space:pre-wrap;">Haftara</h3></div>
+<style id="container-styles">#block-3a6fbb3372b805424ef6 {
+    
+    
+    
+  }
+
+  #block-3a6fbb3372b805424ef6 .sqs-html-content {
+    
+    }
+
+  #block-3a6fbb3372b805424ef6 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-3a6fbb3372b805424ef6 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-3a6fbb3372b805424ef6 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="28ca3228d445264af404" id="block-28ca3228d445264af404"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-card combination-animation-site-default individual-animation-none individual-text-animation-none image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="card" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="yitz_etshalom_lp.jpg" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/4976e777-yitz_etshalom_lp.jpg" data-image-component="1.0.1" data-image-dimensions="240x240" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="240" src="{{ cdn_base_url }}/assets/marketing/4976e777-yitz_etshalom_lp.jpg" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="240"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><p class="" style="white-space:pre-wrap;"><strong>Rabbi Yitzchak Etshalom</strong></p></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="d1b43061bc4b7091b8e1" id="block-d1b43061bc4b7091b8e1"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><p class="" style="text-align:center;white-space:pre-wrap;">Tune in as Rabbi Yitzchak Etshalom explains the haftara of the week. Rabbi Etshalom goes through the text of the haftara as he ties it together with the Parasha of each week. </p><p class="" style="text-align:center;white-space:pre-wrap;"><a href="/parasha-plus-study/sefarim/haftara/bereshit/">Bereshit</a> | <a href="/parasha-plus-study/sefarim/haftara/shemot/">Shemot</a> | <a href="/parasha-plus-study/sefarim/haftara/vayikra/">Vayikra</a> | <a href="/parasha-plus-study/sefarim/haftara/bemidbar/">Bemidbar</a> | <a href="/parasha-plus-study/sefarim/haftara/devarim/">Devarim</a></p></div>
+<style id="container-styles">#block-d1b43061bc4b7091b8e1 {
+    
+    
+    
+  }
+
+  #block-d1b43061bc4b7091b8e1 .sqs-html-content {
+    
+    }
+
+  #block-d1b43061bc4b7091b8e1 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-d1b43061bc4b7091b8e1 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-d1b43061bc4b7091b8e1 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div><div class="col sqs-col-6 span-6"><div class="row sqs-row"><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="1b658b47dcd8f6baba46" id="block-1b658b47dcd8f6baba46"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="ec3b74fde578504a2dec" id="block-ec3b74fde578504a2dec"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h3 style="white-space:pre-wrap;">Rashi</h3></div>
+<style id="container-styles">#block-ec3b74fde578504a2dec {
+    
+    
+    
+  }
+
+  #block-ec3b74fde578504a2dec .sqs-html-content {
+    
+    }
+
+  #block-ec3b74fde578504a2dec {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-ec3b74fde578504a2dec {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-ec3b74fde578504a2dec .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="e54facf0e698ba281916" id="block-e54facf0e698ba281916"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-card combination-animation-none individual-animation-none individual-text-animation-none image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="card" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="Rabbi+Albert+Setton.jpg" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/93538e93-Rabbi-Albert-Setton.jpg" data-image-component="1.0.1" data-image-dimensions="778x778" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="778" src="{{ cdn_base_url }}/assets/marketing/93538e93-Rabbi-Albert-Setton.jpg" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="778"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><p class="" style="white-space:pre-wrap;"><strong>Rabbi Albert Setton</strong></p></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="e336686873cfe9b8b740" id="block-e336686873cfe9b8b740"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><p class="" style="text-align:center;white-space:pre-wrap;">Join Rabbi Albert Setton in studying the commentary of Rashi throughout the Sefer Torah. Rabbi Setton aims to help listeners understand the greatness of Rashi and why he has become the “standard” commentary on the Torah.</p><p class="" style="text-align:center;white-space:pre-wrap;"><a href="/parasha-plus-study/sefarim/rashi/bereshit/">Bereshit</a> | <a href="/parasha-plus-study/sefarim/rashi/shemot/">Shemot</a> | <a href="/parasha-plus-study/sefarim/rashi/vayikra/">Vayikra</a> | <a href="/parasha-plus-study/sefarim/rashi/bemidbar/">Bemidbar</a> | <a href="/parasha-plus-study/sefarim/rashi/devarim/">Devarim</a></p></div>
+<style id="container-styles">#block-e336686873cfe9b8b740 {
+    
+    
+    
+  }
+
+  #block-e336686873cfe9b8b740 .sqs-html-content {
+    
+    }
+
+  #block-e336686873cfe9b8b740 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-e336686873cfe9b8b740 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-e336686873cfe9b8b740 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="row sqs-row"><div class="col sqs-col-6 span-6"><div class="row sqs-row"><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="d0633c1292d006e461d6" id="block-d0633c1292d006e461d6"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="a9543327861fe57c6e91" id="block-a9543327861fe57c6e91"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h3 style="white-space:pre-wrap;">Missvot</h3></div>
+<style id="container-styles">#block-a9543327861fe57c6e91 {
+    
+    
+    
+  }
+
+  #block-a9543327861fe57c6e91 .sqs-html-content {
+    
+    }
+
+  #block-a9543327861fe57c6e91 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-a9543327861fe57c6e91 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-a9543327861fe57c6e91 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="5f0d5672c4cfdcbc3be9" id="block-5f0d5672c4cfdcbc3be9"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-card combination-animation-none individual-animation-none individual-text-animation-none image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="card" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="Rabbi_Ikey_Tawil.jpg" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/2a1bcaa0-Rabbi_Ikey_Tawil.jpg" data-image-component="1.0.1" data-image-dimensions="291x291" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="291" src="{{ cdn_base_url }}/assets/marketing/2a1bcaa0-Rabbi_Ikey_Tawil.jpg" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="291"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><p class="" style="white-space:pre-wrap;"><strong>Rabbi Ikey Tawil</strong></p></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="fd802c12f8b4d5ca4e68" id="block-fd802c12f8b4d5ca4e68"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><p class="" style="text-align:center;white-space:pre-wrap;">Join Rabbi Ikey Tawil as he explores the Missvot within each Parasha. Rabbi Tawil explores the Torah in a new light showing which Missvah is learned and its application in our daily lives</p><p class="" style="text-align:center;white-space:pre-wrap;"><a href="/parasha-plus-study/sefarim/missvot/bereshit/">Bereshit</a> | <a href="/parasha-plus-study/sefarim/missvot/shemot/">Shemot</a> | <a href="/parasha-plus-study/sefarim/missvot/vayikra/">Vayikra</a> | <a href="/parasha-plus-study/sefarim/missvot/bemidbar/">Bemidbar</a> | <a href="/parasha-plus-study/sefarim/missvot/devarim/">Devarim</a></p></div>
+<style id="container-styles">#block-fd802c12f8b4d5ca4e68 {
+    
+    
+    
+  }
+
+  #block-fd802c12f8b4d5ca4e68 .sqs-html-content {
+    
+    }
+
+  #block-fd802c12f8b4d5ca4e68 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-fd802c12f8b4d5ca4e68 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-fd802c12f8b4d5ca4e68 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div><div class="col sqs-col-6 span-6"><div class="row sqs-row"><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-horizontalrule horizontalrule-block" data-block-type="1337" data-definition-name="website.components.horizontalrule" data-sqsp-block="line" data-website-component-id="703eb8d3f3d18ddaa80f" id="block-703eb8d3f3d18ddaa80f"><div class="sqs-block-content">
+<div>
+<hr/>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="7aed516ac21698f054e0" id="block-7aed516ac21698f054e0"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h3 style="white-space:pre-wrap;">HaRambam</h3></div>
+<style id="container-styles">#block-7aed516ac21698f054e0 {
+    
+    
+    
+  }
+
+  #block-7aed516ac21698f054e0 .sqs-html-content {
+    
+    }
+
+  #block-7aed516ac21698f054e0 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-7aed516ac21698f054e0 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-7aed516ac21698f054e0 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="eac18a9aa19b961861d5" id="block-eac18a9aa19b961861d5"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-card combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="card" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="R.+Harold+Sutton.jpg" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/0df22c8d-R.-Harold-Sutton.jpg" data-image-component="1.0.1" data-image-dimensions="174x174" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="174" src="{{ cdn_base_url }}/assets/marketing/0df22c8d-R.-Harold-Sutton.jpg" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="174"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><p class="" style="white-space:pre-wrap;"><strong>Rabbi Harold Sutton</strong></p></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="21e79ce6115bb23d3b02" id="block-21e79ce6115bb23d3b02"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><p class="" data-rte-preserve-empty="true" style="text-align:center;white-space:pre-wrap;"></p><p class="" style="text-align:center;white-space:pre-wrap;"><a href="/parasha-plus-study/sefarim/harambam/bereshit/">Bereshit</a></p></div>
+<style id="container-styles">#block-21e79ce6115bb23d3b02 {
+    
+    
+    
+  }
+
+  #block-21e79ce6115bb23d3b02 .sqs-html-content {
+    
+    }
+
+  #block-21e79ce6115bb23d3b02 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-21e79ce6115bb23d3b02 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-21e79ce6115bb23d3b02 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div></div></div></div>
+</div>
+</div>
+</section>
+</section>
+</article>
+
+{% endblock %}

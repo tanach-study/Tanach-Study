@@ -64,10 +64,10 @@ jobs:
           docker run -d --name smoke -p 8000:8000 \
             -e CI=true -e SECRET_KEY=smoke -e HOST=localhost server:smoke
           for i in $(seq 1 20); do
-            curl -sf http://localhost:8000/mishna-study/ -o /dev/null && break
+            curl -sf http://localhost:8000/mishna-study/parts/ -o /dev/null && break
             sleep 1
           done
-          curl -sf http://localhost:8000/mishna-study/ -o /dev/null
+          curl -sf http://localhost:8000/mishna-study/parts/ -o /dev/null
           curl -sf http://localhost:8000/static/web/css/site.css -o /dev/null
           curl -sf http://localhost:8000/static/admin/css/base.css -o /dev/null
           curl -sf http://localhost:8000/manifest.webmanifest -o /dev/null

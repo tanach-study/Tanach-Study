@@ -61,7 +61,7 @@ Never use the root user's keys for any of this.
   `free -m`, `df -h /`, and `/var/log/tanach-study-init.log` for the first boot.
 - **Deploying by hand**: `sudo tanach-deploy <tag>`. It pulls the image, rebuilds
   the environment from Parameter Store, replaces the container (published on
-  port 8080), checks `/mishna-study/` answers, and rolls back if it doesn't.
+  port 8080), checks `/mishna-study/parts/` answers, and rolls back if it doesn't.
 - **Hostnames**: `sorek.`, `app.` and `lachish.tanachstudy.com` all go through
   the one CloudFront distribution. Pages are cached as the application marks
   them (see [../docs/architecture.md](../docs/architecture.md)); the admin is
