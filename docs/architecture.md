@@ -54,6 +54,10 @@ Public page URLs end in a slash; a request without one is redirected
 - Each page picks one of the program themes in `web/programs.py` (Tanach,
   Mishna, Parasha, Parasha Plus, Talmud); the default theme is Tanach.
 - Teacher URLs are built by one function (`web/people.py`), used everywhere.
+- The marketing pages (home, About, the program landings and so on) are entries in
+  `web/data/marketing/pages.json`: a title and a list of content blocks, drawn by
+  `web/templates/marketing/page.html` with its own stylesheet (`marketing.css`).
+  Their images are on the CDN under `assets/marketing/`.
 
 ## Caching
 

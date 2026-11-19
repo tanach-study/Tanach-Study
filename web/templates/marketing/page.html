@@ -1,0 +1,62 @@
+{% extends "marketing/base.html" %}
+{% block content %}
+{% if page.collection %}<h1>{{ page.title }}</h1>{% endif %}
+{% for b in page.blocks %}
+{% if b.type == "text" %}<div class="text">{{ b.html|safe }}</div>
+{% elif b.type == "button" %}<p class="center"><a class="button" href="{{ b.href }}">{{ b.label }}</a></p>
+{% elif b.type == "rule" %}<hr>
+{% elif b.type == "image" %}<figure class="image"><img src="{{ cdn_base_url }}/{{ b.src }}" alt="{{ b.alt }}">{% if b.caption %}<figcaption>{{ b.caption|safe }}</figcaption>{% endif %}</figure>
+{% elif b.type == "video" %}<div class="video"><iframe src="https://www.youtube.com/embed/{{ b.id }}{% if b.start %}?start={{ b.start }}{% endif %}" title="Video" loading="lazy" allowfullscreen></iframe></div>
+{% elif b.type == "program" %}
+<div class="program{% if b.button %} row{% endif %}">
+  <img src="{{ cdn_base_url }}/{{ b.image }}" alt="{{ b.alt }}">
+  {% if b.links %}<span class="podcasts">
+    <a href="{{ b.links.0 }}" aria-label="Apple Podcasts"><i class="fas fa-podcast"></i></a>
+    <a href="{{ b.links.1 }}" aria-label="Spotify"><i class="fab fa-spotify"></i></a>
+    <a href="{{ b.links.2 }}" aria-label="Google Play"><i class="fab fa-google-play"></i></a>
+  </span>{% endif %}
+  {% if b.button %}<a class="button" href="{{ b.button.href }}">{{ b.button.label }}</a>{% endif %}
+</div>
+{% elif b.type == "columns" %}<div class="columns">{% for h in b.items %}<div class="text">{{ h|safe }}</div>{% endfor %}</div>
+{% elif b.type == "cards" %}
+<div class="cards">{% for c in b.items %}
+  {% if c.href %}<a class="card" href="{{ c.href }}">{% else %}<div class="card">{% endif %}
+    <img src="{{ cdn_base_url }}/{{ c.image }}" alt="{{ c.alt }}">
+    <div class="text">{{ c.html|safe }}</div>
+  {% if c.href %}</a>{% else %}</div>{% endif %}{% endfor %}
+</div>
+{% elif b.type == "collection" %}
+<div class="cards">{% for c in listing %}
+  <a class="card" href="{{ c.path }}">
+    {% if c.image %}<img src="{{ cdn_base_url }}/{{ c.image }}" alt="">{% endif %}
+    <div class="text"><h3>{{ c.title }}</h3><p>{{ c.summary }}</p></div>
+  </a>{% endfor %}
+</div>
+{% elif b.type == "gallery" %}<div class="gallery">{% for src in b.images %}<a href="https://instagram.com/tanachstudy"><img src="{{ cdn_base_url }}/{{ src }}" alt=""></a>{% endfor %}</div>
+{% elif b.type == "form" %}
+<form class="form" {% if b.mailto %}data-mailto="{{ b.mailto }}"{% endif %}>
+  {% for f in b.fields %}
+  {% if f.type == "checkbox" %}
+  <fieldset><legend>{{ f.label }}</legend>{% if f.help %}<p>{{ f.help }}</p>{% endif %}
+    {% for o in f.options %}<label class="check"><input type="checkbox" name="{{ f.name }}" value="{{ o }}"> {{ o }}</label>{% endfor %}
+  </fieldset>
+  {% else %}
+  <label>{{ f.label }}{% if f.required %} <small>(required)</small>{% endif %}
+    {% if f.type == "textarea" %}<textarea name="{{ f.name }}" rows="6"{% if f.required %} required{% endif %}></textarea>
+    {% else %}<input type="{{ f.type|default:'text' }}" name="{{ f.name }}"{% if f.required %} required{% endif %}>{% endif %}
+  </label>
+  {% endif %}{% endfor %}
+  <button class="button" type="submit">{{ b.button }}</button>
+</form>
+{% elif b.type == "iframe" %}<iframe class="embed" src="{{ b.src }}" height="{{ b.height }}" title="Embedded page"></iframe>
+{% elif b.type == "donorbox" %}<script src="https://donorbox.org/widget.js" paypalExpress="false"></script><iframe class="donorbox" name="donorbox" src="{{ b.src }}" height="900" title="Donate" allowpaymentrequest></iframe>
+{% elif b.type == "social" %}<p class="center">{% include "marketing/social.html" %}</p>
+{% endif %}
+{% endfor %}
+{% if prev or next %}
+<nav class="pager">
+  {% if prev %}<a href="{{ prev.path }}">&larr; {{ prev.title }}</a>{% else %}<span></span>{% endif %}
+  {% if next %}<a href="{{ next.path }}">{{ next.title }} &rarr;</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

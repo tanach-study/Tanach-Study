@@ -1,0 +1,41 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }}</title>
+  {% if page.description %}<meta name="description" content="{{ page.description }}">{% endif %}
+  <link rel="canonical" href="{{ canonical_url }}">
+  <link rel="icon" href="{{ cdn_base_url }}/assets/marketing/f2c1c93c-favicon.ico">
+  <meta property="og:site_name" content="Tanach Study">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  {% if page.image %}<meta property="og:image" content="{{ cdn_base_url }}/{{ page.image }}">{% endif %}
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400..700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="{{ cdn_base_url }}/assets/fonts/fontawesome/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'web/css/marketing.css' %}">
+</head>
+<body>
+<header class="site-header">
+  <a href="/"><img class="logo" src="{{ cdn_base_url }}/assets/marketing/ee718a68-Tanach-Study-Logo-CLEAN.png" alt="Tanach Study"></a>
+  <nav id="site-nav">
+    {% for label, url in nav %}<a href="{{ url }}"{% if url == nav_current %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  {% include "marketing/social.html" %}
+  <button class="menu-button" type="button" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i class="fas fa-bars"></i></button>
+</header>
+<main>{% block content %}{% endblock %}</main>
+<footer class="site-footer">
+  <div>
+    <h2>Tanach Study</h2>
+    <p>Our mission is to create a platform for all to easily study the entire canon of the foundational texts of Judaism in a comprehensible manner.</p>
+  </div>
+  <div>
+    {% include "marketing/social.html" %}
+    <ul>{% for label, url in nav %}{% if url != "/" %}<li><a href="{{ url }}">{{ label }}</a></li>{% endif %}{% endfor %}</ul>
+  </div>
+</footer>
+<script src="{% static 'web/js/marketing.js' %}" defer></script>
+</body>
+</html>

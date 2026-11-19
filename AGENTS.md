@@ -26,6 +26,11 @@ and `web` explicitly).
 - Public page URLs end in a slash. Register new `web/` routes in `web/urls.py`
   wrapped in `static_page(...)` (JSON-only pages) or `db_page(...)` (pages that
   read the database); anything else must not be cached by CloudFront.
+- Marketing pages (home, About, the program landings, Emunah Study and so on) are
+  entries in `web/data/marketing/pages.json`: a title and a list of content blocks,
+  drawn by `web/templates/marketing/page.html`, which also routes them. To add or
+  change one, edit the JSON. Their images live on the CDN under
+  `assets/marketing/`, never in the repo or the image.
 - Settings come from environment variables (`tsAdmin/settings.py`); production
   values live in AWS Parameter Store under `/tanach-study/prod/`. Never commit
   secrets or AWS keys, and never put them in the image.
