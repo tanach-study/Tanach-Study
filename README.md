@@ -1,16 +1,16 @@
 # Tanach Study
 
-The Django application behind Tanach Study: the public study pages, the admin,
-the `/all` JSON endpoint and the RSS/Atom/podcast feeds. It runs as a Docker
+The Django application behind Tanach Study: the marketing pages, the public study
+pages, the admin, the `/all` JSON endpoint and the RSS/Atom/podcast feeds. It runs as a Docker
 container on EC2 behind CloudFront.
 
 | Hostname | What it serves |
 |---|---|
-| `app.tanachstudy.com` | The public site (`/` redirects to `https://tanachstudy.com`); the only hostname search engines may index |
+| `www.tanachstudy.com` | The whole site: the marketing pages and the study pages. Once it is live (see [infra/README.md](infra/README.md)) it is the hostname search engines index; until then it is the Squarespace site |
+| `app.tanachstudy.com` | The same application; it keeps serving the same pages |
 | `lachish.tanachstudy.com` | The same application (admin, feeds, `/all`) |
 | `sorek.tanachstudy.com` | The same application, used for testing |
 | `cdn.tanachstudy.com` | Audio, images and static text (S3 + CloudFront, not part of this repo) |
-| `www.tanachstudy.com` | The Squarespace marketing site |
 
 ## Layout
 
@@ -18,7 +18,7 @@ container on EC2 behind CloudFront.
 |---|---|
 | `manage.py`, `tsAdmin/` | Django project: settings, URLs, WSGI |
 | `tssite/` | Models, the admin, `/all`, feeds and schedules |
-| `web/` | The public pages: views, templates, static files and the data layer |
+| `web/` | The public pages: views, templates, static files and the data layer. The marketing pages' content is `web/data/marketing/pages.json`, drawn by `web/templates/marketing/` |
 | `web/data/` | JSON files the pages render (Tanach and Mishna text, part lists) |
 | `Dockerfile`, `.dockerignore` | The production image |
 | `infra/` | Terraform for the server, CloudFront and CI roles (see [infra/README.md](infra/README.md)) |

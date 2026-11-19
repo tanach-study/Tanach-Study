@@ -1,12 +1,16 @@
 # Plan: move the Squarespace site into Django
 
-Status: **draft for review.** Nothing in this plan has been built or deployed.
+Status: **built and deployed** (to `app.` and the test hosts); `www.` still serves
+Squarespace. Left to do: the DNS change that moves `www` here
+([infra/README.md](../infra/README.md)), the Map page (the `hatanakh.com` frame
+refuses to be embedded, so it shows nothing), and bringing back the home page's
+animated logo.
 
 ## Goal
 
 Serve the marketing site and the study site from the one Django application on
-`www.tanachstudy.com`, with the marketing pages matching what Squarespace
-renders today to the pixel.
+`www.tanachstudy.com`, with the marketing pages looking like the ones
+Squarespace serves today.
 
 ## Decisions
 
@@ -41,12 +45,10 @@ Computed styles on the live pages show three families:
 | Some UI text | Inter Tight | Google Fonts (identical) |
 | Headings (h1) | `futura-pt` (500, 700) | **Adobe Fonts (Typekit), licensed.** Not on Google Fonts |
 
-Plan: link Poppins and Inter Tight from Google Fonts, and use **Jost** for
-`futura-pt`. Jost is a Futura-inspired family on Google Fonts and the closest
-free match, but it is **not glyph-identical**, so headings will differ slightly
-from Squarespace and the pixel diff on them will not reach zero. The owner accepted Jost, so headings will not match to the pixel and the
-diff threshold for heading text is relaxed accordingly. Font Awesome 5 supplies the icons. (An earlier version of this plan
-said the Typekit kit was unused; that was wrong.)
+Plan: link Poppins from Google Fonts, and use **Jost**, a Futura-inspired family
+and the closest free match, for `futura-pt`. It is not glyph-identical, so
+headings differ slightly from Squarespace; the owner accepted that. Font Awesome 5
+(already on the CDN) supplies the icons.
 
 ### Third-party pieces
 
@@ -65,8 +67,7 @@ Same logo and the same six links (Home, About, Sign Up, Events, Donate,
 Contact). Differences seen in the HTML: Squarespace adds Facebook, Instagram and
 YouTube icons and a cart icon, uses Poppins / Inter Tight where Django uses Muli
 (15px, 80px-tall white bar), and uses relative links where Django uses absolute
-`https://tanachstudy.com/...` ones. Spacing, logo size and colors still need a
-side-by-side comparison, which the capture step will do.
+`https://tanachstudy.com/...` ones.
 
 The marketing pages get the Squarespace header. The study pages keep the
 Django nav. The one change to the study pages is the target of the nav and
@@ -123,32 +124,25 @@ with it: the smoke test in `.github/workflows/server-image.yml` and the health
 check in `infra/files/tanach-deploy.sh` both request `/mishna-study/`. They
 should request `/mishna-study/parts/` (or a dedicated health path).
 
-## Approach to pixel fidelity
+## Approach
 
-Rewriting Squarespace layouts by eye will not match to the pixel. Instead:
+The pages are rebuilt on simple structures; none of Squarespace's markup or CSS is
+carried over (a first attempt that copied it was 46,000 lines and was dropped).
 
-1. **Capture.** Use Playwright (already installed) to render each page at
-   desktop (1440), tablet (768) and mobile (390), save screenshots as the
-   reference, and save the rendered DOM plus computed CSS.
-2. **Lift, then slim.** Turn the rendered DOM into Django templates (a shared
-   marketing base template with the header and footer, one template per page).
-   Keep the Fluid Engine grid CSS Squarespace generates, as a static file, and
-   drop Squarespace JavaScript, analytics and the `definitions.sqspcdn.com`
-   component scripts. Anything interactive (mobile menu, video embeds) gets a
-   small hand-written script.
-3. **Host the images on the CDN.** I found **210 images** (39 MB, originals) across
-   the 77 pages, on `images.squarespace-cdn.com` and `static1.squarespace.com`.
-   They are packaged as a ZIP that unzips to `assets/marketing/<file>`, plus a
-   `manifest.json` mapping each file to its Squarespace URL; the owner uploads it
-   to the CDN bucket. Templates and JSON data reference
-   `{{ cdn_base_url }}/assets/marketing/<file>` (the `CDN_BASE_URL` setting), as the
-   study pages do. Nothing goes into the repo or the Docker image. The captured
-   CSS is small and does go in `web/static/`. The ZIP is a snapshot of everything
-   the pages reference; some files (author avatars, the favicon) may turn out
-   unused and can be pruned once the pages are built.
-4. **Verify.** A script re-screenshots the Django page and compares it with the
-   reference, failing over a small pixel-diff threshold, at the three widths.
-   Run it locally and against `sorek.tanachstudy.com`.
+1. **Content as data.** Each page is an entry in `web/data/marketing/pages.json`: a
+   title and a list of content blocks (text, image, video, button, cards, form and
+   so on), extracted once from the Squarespace pages. A few pages belong to a
+   collection (the Emunah Study episodes, the legacy Sefer Study pages); the
+   collection's page lists them and each links to its neighbours.
+2. **One template.** `marketing/page.html` draws every block type, inside a base
+   template with the header and footer. About 75 lines of our own CSS and 20 of
+   JavaScript (the mobile menu and the forms) replace Squarespace's.
+3. **Looks like Squarespace, not a copy.** The same fonts (Poppins, Jost for the
+   headings), colours, logo, header, footer and content, in a simpler layout: one
+   column, no Squarespace grid.
+4. **Images on the CDN.** The pages use 262 images (`assets/marketing/` on
+   `cdn.tanachstudy.com`, never in the repo or the image), downloaded from
+   Squarespace and uploaded by the owner.
 
 ## Infrastructure and DNS
 
@@ -169,39 +163,27 @@ so there is no Route 53 zone and no nameserver change.
   Squarespace and is not touched.
 - **Django settings:** add `www.tanachstudy.com` to `HOST`; `ROOT_REDIRECT_URL`
   should stop redirecting `/` on `www.` (the home page is served there). `app.`
-  and `lachish.` keep their current behavior, and `app.` should 301 to `www.`
-  once `www.` is live so there is one indexed host.
+  and `lachish.` keep their current behavior. `app.` keeps serving too; nothing
+  redirects it.
 - **Caching:** marketing pages never change between deploys, so wrap them with
   `static_page(...)`. There are no form handlers, so no CSRF and no uncached form
   path are needed. If forms are added later they need a CloudFront behavior with
   caching disabled, since the cache policy forwards no cookies.
-- **`robots.txt` and `sitemap.xml`:** serve them from Django. The `robots.txt`
-  reproduces Squarespace's rules, including the AI-crawler blocks and the
-  `Disallow` rules that still apply, and points at the new sitemap. The sitemap
-  lists the 77 marketing URLs plus whatever study pages should be indexed.
-
-## Environment
-
-The Claude Code environment now allows the hosts needed to capture Squarespace
-(`assets.squarespace.com`, `static1.squarespace.com`, `images.squarespace-cdn.com`,
-`definitions.sqspcdn.com`, `use.typekit.net`, `fonts.googleapis.com`,
-`fonts.gstatic.com`). That removes the earlier blocker: without them, pages
-rendered unstyled.
+- **`robots.txt`:** served from Django, the same on every host: it allows
+  crawlers (an empty `Disallow`). There is no sitemap.
 
 ## Phases
 
 1. **Decisions and inventory (this document).**
-2. **Harness.** Playwright capture and diff scripts; a marketing area in `web/`
-   with the base template, header and footer; `Dockerfile` and `.dockerignore`
-   updated for any new top-level directory.
-3. **Core pages:** (images already on the CDN) home, about, donate, map, events (and its three event pages),
-   signup, contact. Deploy to `sorek.` and compare side by side.
+2. **Framework.** The view, template, stylesheet and script; the About page.
+3. **Core pages:** home, About, Donate, Map, Events (and its three event pages),
+   Sign Up, Contact. Deploy to `sorek.` and review.
 4. **Program landings.** Add the landing pages; move the Mishna grid link; fix the
    CI and deploy health checks.
 5. **Emunah Study, legacy "Sefer Study" and draft pages.**
 6. **Links, SEO and cleanup.** Relative nav and footer links on the study pages;
-   `robots.txt` and `sitemap.xml`; canonical and Open Graph tags carried over;
-   Search Console updated.
+   `robots.txt`; canonical and Open Graph tags carried over; Search Console
+   updated.
 7. **Cutover.** Add `www.` to Terraform and `HOST`, apply, deploy, change the
    `www` record at Squarespace, verify, then watch for a week.
 8. **Docs.** Update `README.md`, `docs/architecture.md` and `infra/README.md`,
@@ -211,10 +193,9 @@ Each phase is its own branch and pull request.
 
 ## Risks
 
-- **Pixel match drift.** Squarespace changes its generated CSS silently; take the
-  reference screenshots once and freeze them.
 - **SEO.** Squarespace's sitemap is what Google has indexed; every one of the 77
-  URLs must still answer 200 at the same path after cutover.
+  URLs must still answer 200 at the same path after cutover. (The new site has no
+  sitemap of its own.)
 - **Image weight and CDN cost.** 39 MB of images on the CDN; fine, but note the
   originals are large (some are phone photos).
 - **Single server.** One t3.micro serves everything; marketing pages are
@@ -222,5 +203,4 @@ Each phase is its own branch and pull request.
 
 ## Open questions
 
-None at the moment. The owner is uploading the image ZIP to the CDN; the next
-step is phase 2 (the capture and diff harness).
+None at the moment.
