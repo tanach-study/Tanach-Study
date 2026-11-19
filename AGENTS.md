@@ -46,3 +46,7 @@ and `web` explicitly).
 
 Use a branch per change. Keep documentation (README, `docs/`, `infra/README.md`)
 in step with the change.
+
+Every change must be validated with the `validate-changes` skill
+(`.claude/skills/validate-changes/SKILL.md`): run Django locally, try the change
+in a browser, and put screenshots of it working in the PR description.
