@@ -1,0 +1,941 @@
+{% extends "marketing/base.html" %}
+{% block head_styles %}
+<style>@keyframes fonts-loading { 0%, 99% { color: transparent; } } html.wf-loading * { animation: fonts-loading 3s; }</style>
+<style>
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+</style>
+<style>
+.custom-social-icons {
+  width: 100%;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-around;
+}
+.custom-social-icons .custom-icon {
+  font-size: 2rem;
+  text-align: center;
+}
+</style>
+{% endblock %}
+{% block content %}
+
+<article class="sections" data-page-sections="5fd69dbdab1a676c7297e358" id="sections">
+<section class="page-section cdk-section full-bleed-section white" data-definition-name="website.components.blogList" data-section-id="6a9856bcd1a90938999be6f8" data-section-theme="white" data-sqsp-section="blog-list" data-temporary-legacy-id="5fd69dbdab1a676c7297e35a" data-test="page-section" data-website-component-id="6a9856bcd1a90938999be6f8"><div class="section-border" style="pointer-events:none;"><div class="sqs-section-background" style="position: absolute; inset: -132.578px 0px 0px; z-index: 0; overflow: hidden; pointer-events: none;"></div></div>
+<div class="content-wrapper">
+<div class="content">
+<div class="blog-list blog-side-by-side collection-content-wrapper" data-delimiter="bullet" data-excerpt="show" data-image-aspect-ratio="16-9-widescreen" data-image-placement="left" data-image-text-alignment="middle" data-layout="sideBySide" data-meta-position="top" data-primary-meta="category" data-read-more="show" data-secondary-meta="none" data-text-alignment="left" data-width="inset" style="--blog-image-size: 52%; --blog-image-spacing: 6%; --blog-vertical-spacing: 0px; --blog-title-spacing: 10px; --blog-meta-spacing: 20px; --blog-read-more-spacing: 5px; --blog-text-content-width: 100%;">
+<div class="blog-side-by-side-wrapper">
+<article class="hentry author-joe-rahmey post-type-text article-index-1 featured blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/malachi/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.0744828s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/87e8f2f8-26---Malachi---thumbnail-for-youtube.001.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/87e8f2f8-26---Malachi---thumbnail-for-youtube.001.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.0786207s;">7/11/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.0827586s;">7/11/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.0868966s;">
+<a data-no-animation="" href="/sefer-study-navi/malachi/">
+  
+    Sefer Malachi: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.0910345s;">Archaeology Snaphot of Sefer Malachi with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Malachi: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/malachi/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.0951724s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-2 featured blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/zechariah/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.0993103s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/aa070e2b-25---Zechariah---Thumbnail-for-Youtube.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/aa070e2b-25---Zechariah---Thumbnail-for-Youtube.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.103448s;">7/6/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.107586s;">7/6/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.111724s;">
+<a data-no-animation="" href="/sefer-study-navi/zechariah/">
+  
+    Sefer Zechariah: Archaeology 
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.115862s;">Archaeology Snaphot of Sefer Zechariah with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Zechariah: Archaeology " class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/zechariah/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.12s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-3 featured blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/haggai/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.124138s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/ac1562b2-24---Haggai---Thumbnail-for-youtube.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/ac1562b2-24---Haggai---Thumbnail-for-youtube.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.128276s;">6/7/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.132414s;">6/7/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.136552s;">
+<a data-no-animation="" href="/sefer-study-navi/haggai/">
+  
+    Sefer Haggai: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.14069s;">Archaeology Snaphot of Sefer Haggai with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Haggai: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/haggai/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.144828s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-4 featured blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/zephania/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.148966s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/6a5ec8e3-23---Zephania---thumbnail-for-youtube.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/6a5ec8e3-23---Zephania---thumbnail-for-youtube.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.153103s;">6/1/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.157241s;">6/1/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.161379s;">
+<a data-no-animation="" href="/sefer-study-navi/zephania/">
+  
+    Sefer Zephania: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.165517s;">Archaeology Snaphot of Sefer Zephania with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Zephania: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/zephania/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.169655s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-5 featured blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/habakuk/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.173793s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/214512bc-22---Habakuk---thumbnail-for-youtube.jpeg.001.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/214512bc-22---Habakuk---thumbnail-for-youtube.jpeg.001.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.177931s;">5/25/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.182069s;">5/25/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.186207s;">
+<a data-no-animation="" href="/sefer-study-navi/habakuk/">
+  
+    Sefer Habakuk: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.190345s;">Archaeology Snaphot of Sefer Habakuk with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Habakuk: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/habakuk/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.194483s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-6 featured blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/nahum/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.198621s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/d884ad3f-21---Nahum---thumbnail-for-youtube.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/d884ad3f-21---Nahum---thumbnail-for-youtube.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.202759s;">5/2/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.206897s;">5/2/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.211034s;">
+<a data-no-animation="" href="/sefer-study-navi/nahum/">
+  
+    Sefer Nahum: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.215172s;">Archaeology Snaphot of Sefer Nahum with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Nahum: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/nahum/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.21931s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-7 featured blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/micha/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.223448s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/6efa3335-20---Micha---thumbail-for-youtube.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/6efa3335-20---Micha---thumbail-for-youtube.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.227586s;">4/25/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.231724s;">4/25/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.235862s;">
+<a data-no-animation="" href="/sefer-study-navi/micha/">
+  
+    Sefer Micha: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.24s;">Archaeology Snaphot of Sefer Micha with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Micha: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/micha/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.244138s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-8 featured blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/yona/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.248276s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/9bb7b9e2-19---Yonah---thumbnail.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/9bb7b9e2-19---Yonah---thumbnail.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.252414s;">4/18/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.256552s;">4/18/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.26069s;">
+<a data-no-animation="" href="/sefer-study-navi/yona/">
+  
+    Sefer Yona: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.264828s;">Archaeology Snaphot of Sefer Yona with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Yona: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/yona/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.268966s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-9 featured blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/ovadia/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.273103s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/e4cb190e-18---Ovadia---thumbnail-for-youtube.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/e4cb190e-18---Ovadia---thumbnail-for-youtube.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.277241s;">3/24/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.281379s;">3/24/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.285517s;">
+<a data-no-animation="" href="/sefer-study-navi/ovadia/">
+  
+    Sefer Ovadia: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.289655s;">Archaeology Snaphot of Sefer Ovadia with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Ovadia: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/ovadia/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.293793s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-10 featured blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/amos/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.297931s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/a9dbca01-17---Amos-thumbnail-for-youtube.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/a9dbca01-17---Amos-thumbnail-for-youtube.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.302069s;">3/14/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.306207s;">3/14/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.310345s;">
+<a data-no-animation="" href="/sefer-study-navi/amos/">
+  
+    Sefer Amos: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.314483s;">Archaeology Snaphot of Sefer Amos with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Amos: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/amos/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.318621s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-11 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/yoel/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.322759s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/1550da53-16---Yoel---Thumbnail-for-youtube.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/1550da53-16---Yoel---Thumbnail-for-youtube.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.326897s;">3/7/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.331034s;">3/7/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.335172s;">
+<a data-no-animation="" href="/sefer-study-navi/yoel/">
+  
+    Sefer Yoel: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.33931s;">Archaeology Snaphot of Sefer Yoel with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Yoel: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/yoel/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.343448s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-12 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/hoseha/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.347586s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/1c437ec6-15---Hoshea---thumbnail-for-youtube.jpg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/1c437ec6-15---Hoshea---thumbnail-for-youtube.jpg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.351724s;">2/15/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.355862s;">2/15/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.36s;">
+<a data-no-animation="" href="/sefer-study-navi/hoseha/">
+  
+    Sefer Hoshea: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.364138s;">Archaeology Snaphot of Sefer Hoshea with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Hoshea: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/hoseha/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.368276s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-13 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/yehezkel/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.372414s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/11715ee1-14---Yehezkel-thumbnail-for-youtube.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/11715ee1-14---Yehezkel-thumbnail-for-youtube.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.376552s;">2/8/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.38069s;">2/8/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.384828s;">
+<a data-no-animation="" href="/sefer-study-navi/yehezkel/">
+  
+    Sefer Yehezkel: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.388966s;">Archaeology Snaphot of Sefer Yehezkel with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Yehezkel: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/yehezkel/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.393103s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-14 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/yirmiyahu/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.397241s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/5b89b1cc-13---Yirmiyahu.-Thumbnail.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/5b89b1cc-13---Yirmiyahu.-Thumbnail.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.401379s;">2/1/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.405517s;">2/1/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.409655s;">
+<a data-no-animation="" href="/sefer-study-navi/yirmiyahu/">
+  
+    Sefer Yirmiyahu: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.413793s;">Archaeology Snaphot of Sefer Yirmiyahu with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Yirmiyahu: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/yirmiyahu/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.417931s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-15 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/yeshayahu/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.422069s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/0fd20aa1-12---Yeshayahu---thumbnail-for-YouTube.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/0fd20aa1-12---Yeshayahu---thumbnail-for-YouTube.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.426207s;">1/25/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.430345s;">1/25/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.434483s;">
+<a data-no-animation="" href="/sefer-study-navi/yeshayahu/">
+  
+    Sefer Yeshayahu: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.438621s;">Archaeology Snaphot of Sefer Yeshayahu with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Yeshayahu: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/yeshayahu/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.442759s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-16 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/melachim2/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.446897s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/e812cc96-WhatsApp-Image-2021-01-16-at-18.25.48.jpeg" data-image-component="1.0.1" data-image-dimensions="1600x900" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="900" src="{{ cdn_base_url }}/assets/marketing/e812cc96-WhatsApp-Image-2021-01-16-at-18.25.48.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1600"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.451034s;">1/18/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.455172s;">1/18/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.45931s;">
+<a data-no-animation="" href="/sefer-study-navi/melachim2/">
+  
+    Sefer Melachim II: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.463448s;">Archaeology Snaphot of Sefer Melachim II with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Melachim II: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/melachim2/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.467586s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-17 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/melachim1/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.471724s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/fcf160d4-10---Melachim-I-thumbnail-for-YouTube.001.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/fcf160d4-10---Melachim-I-thumbnail-for-YouTube.001.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.475862s;">1/10/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.48s;">1/10/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.484138s;">
+<a data-no-animation="" href="/sefer-study-navi/melachim1/">
+  
+    Sefer Melachim I: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.488276s;">Archaeology Snaphot of Sefer Melachim I with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Melachim I: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/melachim1/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.492414s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-18 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/shemuel2/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.496552s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/94d9511a-09---Shemuel-II-thumbnail.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/94d9511a-09---Shemuel-II-thumbnail.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.50069s;">1/3/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.504828s;">1/3/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.508966s;">
+<a data-no-animation="" href="/sefer-study-navi/shemuel2/">
+  
+    Sefer Shemuel II: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.513103s;">Archaeology Snaphot of Sefer Shemuel II with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Shemuel II: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/shemuel2/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.517241s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-19 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/shemuel1/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.521379s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/c21785c1-08---Shemuel-I.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.25322112745994824,0.9762358740640841" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/c21785c1-08---Shemuel-I.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 25.322112745994822% 97.6235874064084%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.525517s;">12/27/20</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.529655s;">12/27/20</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.533793s;">
+<a data-no-animation="" href="/sefer-study-navi/shemuel1/">
+  
+    Sefer Shemuel I: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.537931s;">Archaeology Snaphot of Sefer Shemuel I with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Shemuel I: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/shemuel1/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.542069s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-20 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/sefer-study-navi/shofetim/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.546207s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/0effb38c-07-Shofetim-Thumbnail.jpeg" data-image-component="1.0.1" data-image-dimensions="1920x1080" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1080" src="{{ cdn_base_url }}/assets/marketing/0effb38c-07-Shofetim-Thumbnail.jpeg" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="1920"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.550345s;">12/20/20</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.554483s;">12/20/20</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.558621s;">
+<a data-no-animation="" href="/sefer-study-navi/shofetim/">
+  
+    Sefer Shofetim: Archaeology
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.562759s;">Archaeology Snaphot of Sefer Shoftim with Nachliel Selavan</p></div>
+</div>
+<a aria-label="Read More: Sefer Shofetim: Archaeology" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/sefer-study-navi/shofetim/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.566897s;">Read More</a>
+</div>
+</section>
+</article>
+</div>
+<nav class="blog-list-pagination">
+<div class="newer">
+</div>
+<div class="older">
+<a href="/sefer-study-navi/?offset=1608501085452" rel="next">
+<span class="next-label">Older Posts</span>
+<div class="blog-list-pagination-icon icon icon--stroke">
+<svg class="caret-right-icon--small" viewbox="0 0 9 16">
+<polyline fill="none" points="1.6,1.2 6.5,7.9 1.6,14.7 " stroke-miterlimit="10"></polyline>
+</svg>
+</div>
+</a>
+</div>
+</nav>
+</div>
+</div>
+</div>
+</section>
+</article>
+
+{% endblock %}

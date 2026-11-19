@@ -1,0 +1,981 @@
+{% extends "marketing/base.html" %}
+{% block head_styles %}
+<style>@keyframes fonts-loading { 0%, 99% { color: transparent; } } html.wf-loading * { animation: fonts-loading 3s; }</style>
+<style>
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+</style>
+<style>
+.custom-social-icons {
+  width: 100%;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-around;
+}
+.custom-social-icons .custom-icon {
+  font-size: 2rem;
+  text-align: center;
+}
+</style>
+{% endblock %}
+{% block content %}
+
+<article class="sections" data-page-sections="60be391473339156eba1d171" id="sections">
+<section class="page-section cdk-section full-bleed-section white" data-definition-name="website.components.blogList" data-section-id="6a9856bcd1a90938999be7ca" data-section-theme="white" data-sqsp-section="blog-list" data-temporary-legacy-id="60be391473339156eba1d173" data-test="page-section" data-website-component-id="6a9856bcd1a90938999be7ca"><div class="section-border" style="pointer-events:none;"><div class="sqs-section-background" style="position: absolute; inset: -132.578px 0px 0px; z-index: 0; overflow: hidden; pointer-events: none;"></div></div>
+<div class="content-wrapper">
+<div class="content">
+<div class="blog-list blog-side-by-side collection-content-wrapper" data-delimiter="bullet" data-excerpt="show" data-image-aspect-ratio="16-9-widescreen" data-image-placement="left" data-image-text-alignment="middle" data-layout="sideBySide" data-meta-position="top" data-primary-meta="category" data-read-more="show" data-secondary-meta="none" data-text-alignment="left" data-width="inset" style="--blog-image-size: 52%; --blog-image-spacing: 6%; --blog-vertical-spacing: 0px; --blog-title-spacing: 10px; --blog-meta-spacing: 20px; --blog-read-more-spacing: 5px; --blog-text-content-width: 100%;">
+<div class="blog-side-by-side-wrapper">
+<article class="hentry author-joe-rahmey post-type-text article-index-1 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/emunah-study/episode-13/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.0972973s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/a934387a-Screenshot-221-.png" data-image-component="1.0.1" data-image-dimensions="2736x1539" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1539" src="{{ cdn_base_url }}/assets/marketing/a934387a-Screenshot-221-.png" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="2736"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.102703s;">9/14/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.108108s;">9/14/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.113514s;">
+<a data-no-animation="" href="/emunah-study/episode-13/">
+  
+    Episode 13: Resurrection of the Dead
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.118919s;">HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 13: Resurrection of the Dead</p></div>
+</div>
+<a aria-label="Read More: Episode 13: Resurrection of the Dead" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/emunah-study/episode-13/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.124324s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-2 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/emunah-study/episode-12/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.12973s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/e78995ac-Screenshot-220-.png" data-image-component="1.0.1" data-image-dimensions="2736x1529" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1529" src="{{ cdn_base_url }}/assets/marketing/e78995ac-Screenshot-220-.png" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="2736"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.135135s;">9/14/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.140541s;">9/14/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.145946s;">
+<a data-no-animation="" href="/emunah-study/episode-12/">
+  
+    Episode 12: Messiah
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.151351s;">HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 12: Messiah</p></div>
+</div>
+<a aria-label="Read More: Episode 12: Messiah" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/emunah-study/episode-12/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.156757s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-3 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/emunah-study/episode-11/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.162162s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/80f6f009-Screenshot-220-.png" data-image-component="1.0.1" data-image-dimensions="2736x1539" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1539" src="{{ cdn_base_url }}/assets/marketing/80f6f009-Screenshot-220-.png" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="2736"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.167568s;">8/31/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.172973s;">8/31/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.178378s;">
+<a data-no-animation="" href="/emunah-study/episode-11/">
+  
+    Episode 11: Divine Reward &amp; Retribution
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.183784s;">HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 11: Divine Reward &amp; Retribution</p></div>
+</div>
+<a aria-label="Read More: Episode 11: Divine Reward &amp; Retribution" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/emunah-study/episode-11/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.189189s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-4 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/emunah-study/episode-10/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.194595s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/4b7faa20-Screenshot-219-.png" data-image-component="1.0.1" data-image-dimensions="2736x1529" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1529" src="{{ cdn_base_url }}/assets/marketing/4b7faa20-Screenshot-219-.png" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="2736"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.2s;">8/31/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.205405s;">8/31/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.210811s;">
+<a data-no-animation="" href="/emunah-study/episode-10/">
+  
+    Episode 10: God's Knowledge
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.216216s;">HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 10: God's Knowledge</p></div>
+</div>
+<a aria-label="Read More: Episode 10: God's Knowledge" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/emunah-study/episode-10/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.221622s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-5 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/emunah-study/episode-9/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.227027s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/baf1930a-Screenshot-214-.png" data-image-component="1.0.1" data-image-dimensions="2500x1401" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1401" src="{{ cdn_base_url }}/assets/marketing/baf1930a-Screenshot-214-.png" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="2500"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.232432s;">8/20/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.237838s;">8/20/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.243243s;">
+<a data-no-animation="" href="/emunah-study/episode-9/">
+  
+    Episode 9: Immutability of the Torah
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.248649s;">HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 9: Immutability of the Torah</p></div>
+</div>
+<a aria-label="Read More: Episode 9: Immutability of the Torah" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/emunah-study/episode-9/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.254054s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-6 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/emunah-study/episode-8/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.259459s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/c14386f5-Screenshot-213-.png" data-image-component="1.0.1" data-image-dimensions="2500x1403" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1403" src="{{ cdn_base_url }}/assets/marketing/c14386f5-Screenshot-213-.png" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="2500"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.264865s;">8/13/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.27027s;">8/13/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.275676s;">
+<a data-no-animation="" href="/emunah-study/episode-8/">
+  
+    Episode 8: Divine Origin of the Torah
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.281081s;">HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 8: Divine Origin of the Torah</p></div>
+</div>
+<a aria-label="Read More: Episode 8: Divine Origin of the Torah" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/emunah-study/episode-8/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.286486s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-7 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/emunah-study/episode-7/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.291892s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/0480c080-Screenshot-211-.png" data-image-component="1.0.1" data-image-dimensions="2500x1401" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1401" src="{{ cdn_base_url }}/assets/marketing/0480c080-Screenshot-211-.png" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="2500"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.297297s;">8/3/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.302703s;">8/3/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.308108s;">
+<a data-no-animation="" href="/emunah-study/episode-7/">
+  
+    Episode 7: Primacy of Moshe's Prophecy
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.313514s;">HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 7: Primacy of Moshe's Prophecy</p></div>
+</div>
+<a aria-label="Read More: Episode 7: Primacy of Moshe's Prophecy" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/emunah-study/episode-7/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.318919s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-8 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/emunah-study/episode-6/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.324324s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/51da7d8e-Screenshot-209-.png" data-image-component="1.0.1" data-image-dimensions="2500x1399" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1399" src="{{ cdn_base_url }}/assets/marketing/51da7d8e-Screenshot-209-.png" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="2500"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.32973s;">7/28/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.335135s;">7/28/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.340541s;">
+<a data-no-animation="" href="/emunah-study/episode-6/">
+  
+    Episode 6: Prophecy
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.345946s;">HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 6: Prophecy</p></div>
+</div>
+<a aria-label="Read More: Episode 6: Prophecy" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/emunah-study/episode-6/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.351351s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-9 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/emunah-study/episode-5/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.356757s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/5cc34bdd-Screenshot-208-.png" data-image-component="1.0.1" data-image-dimensions="2500x1404" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1404" src="{{ cdn_base_url }}/assets/marketing/5cc34bdd-Screenshot-208-.png" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="2500"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.362162s;">7/20/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.367568s;">7/20/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.372973s;">
+<a data-no-animation="" href="/emunah-study/episode-5/">
+  
+    Episode 5: Worshipping God Exclusively
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.378378s;">HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 5: Worshipping God Exclusively</p></div>
+</div>
+<a aria-label="Read More: Episode 5: Worshipping God Exclusively" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/emunah-study/episode-5/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.383784s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-10 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/emunah-study/episode-4/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.389189s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/a9e74911-Screenshot-207-.png" data-image-component="1.0.1" data-image-dimensions="2500x1399" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1399" src="{{ cdn_base_url }}/assets/marketing/a9e74911-Screenshot-207-.png" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="2500"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.394595s;">7/14/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.4s;">7/14/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.405405s;">
+<a data-no-animation="" href="/emunah-study/episode-4/">
+  
+    Episode 4: God's Eternity
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.410811s;">HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 4: God's Eternity</p></div>
+</div>
+<a aria-label="Read More: Episode 4: God's Eternity" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/emunah-study/episode-4/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.416216s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-11 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/emunah-study/episode-3/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.421622s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/27f15cb7-Screenshot-205-.png" data-image-component="1.0.1" data-image-dimensions="2500x1395" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1395" src="{{ cdn_base_url }}/assets/marketing/27f15cb7-Screenshot-205-.png" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="2500"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.427027s;">7/6/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.432432s;">7/6/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.437838s;">
+<a data-no-animation="" href="/emunah-study/episode-3/">
+  
+    Episode 3: God's Non Corporeality
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.443243s;">HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 3: God's Non Corporeality</p></div>
+</div>
+<a aria-label="Read More: Episode 3: God's Non Corporeality" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/emunah-study/episode-3/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.448649s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-12 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/emunah-study/episode-2/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.454054s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/fb66c3c7-Screenshot-203-.png" data-image-component="1.0.1" data-image-dimensions="2500x1405" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1405" src="{{ cdn_base_url }}/assets/marketing/fb66c3c7-Screenshot-203-.png" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="2500"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.459459s;">6/29/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.464865s;">6/29/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.47027s;">
+<a data-no-animation="" href="/emunah-study/episode-2/">
+  
+    Episode 2: God's Unity
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.475676s;">HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 2: God's Unity</p></div>
+</div>
+<a aria-label="Read More: Episode 2: God's Unity" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/emunah-study/episode-2/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.481081s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-13 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/emunah-study/episode-1/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.486486s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/f3b57b9f-Screenshot-202-.png" data-image-component="1.0.1" data-image-dimensions="2735x1535" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1535" src="{{ cdn_base_url }}/assets/marketing/f3b57b9f-Screenshot-202-.png" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="2735"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.491892s;">6/22/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.497297s;">6/22/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.502703s;">
+<a data-no-animation="" href="/emunah-study/episode-1/">
+  
+    Episode 1 Part 2: God's Existence
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.508108s;">HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 1 Part 2: God's Existence</p></div>
+</div>
+<a aria-label="Read More: Episode 1 Part 2: God's Existence" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/emunah-study/episode-1/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.513514s;">Read More</a>
+</div>
+</section>
+</article>
+<article class="hentry author-joe-rahmey post-type-text article-index-14 blog-item entry is-loaded">
+<section class="blog-image-wrapper">
+<a class="image-wrapper preSlide slideIn" data-animation-role="image" href="/emunah-study/intro/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.518919s;">
+<img alt="" class="image loaded" data-image="{{ cdn_base_url }}/assets/marketing/859f8af2-Screenshot-200-.png" data-image-component="1.0.1" data-image-dimensions="2500x1404" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="auto" height="1404" src="{{ cdn_base_url }}/assets/marketing/859f8af2-Screenshot-200-.png" style="display:block;position: absolute; height: 100%; width: 100%; object-fit: cover; object-position: 50% 50%;" width="2500"/>
+</a>
+</section>
+<section class="blog-item-summary">
+<div class="blog-item-text">
+<div class="blog-meta-section">
+<span class="blog-meta-primary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.524324s;">6/15/21</time>
+</span>
+<span class="blog-meta-delimiter"></span>
+<span class="blog-meta-secondary">
+<span class="blog-author">Joe Rahmey</span>
+<time class="blog-date preFade" data-animation-role="date" pubdate="" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.52973s;">6/15/21</time>
+</span>
+</div>
+<h1 class="blog-title preSlide slideIn" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.535135s;">
+<a data-no-animation="" href="/emunah-study/intro/">
+  
+    Episode 1 Part 1: Emunah
+  </a>
+</h1>
+<div class="blog-excerpt">
+<div class="blog-excerpt-wrapper"><p class="preFade fadeIn" style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.540541s;">HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 1 Part 1: Emunah</p></div>
+</div>
+<a aria-label="Read More: Episode 1 Part 1: Emunah" class="blog-more-link preFade fadeIn" data-animation-role="content" href="/emunah-study/intro/" style="transition-timing-function: ease; transition-duration: 0.45s; transition-delay: 0.545946s;">Read More</a>
+</div>
+</section>
+</article>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--medium content-width--narrow horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+"video": {
+"playbackSpeed": 0.5,
+"filter": 2,
+"filterStrength": 0,
+"zoom": 0,
+"videoSourceProvider": "none"
+},
+"backgroundImageId": null,
+"backgroundMediaEffect": null,
+"divider": null,
+"typeName": "blog-side-by-side"
+}' data-section-id="60be9813408d0a10b02ef4bc" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-60be9813408d0a10b02ef4bc"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="5aff8aaa752a4b0a82fb" id="block-5aff8aaa752a4b0a82fb"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><p class="" style="white-space:pre-wrap;">Sign up below.</p></div>
+<style id="container-styles">#block-5aff8aaa752a4b0a82fb {
+    
+    
+    
+  }
+
+  #block-5aff8aaa752a4b0a82fb .sqs-html-content {
+    
+    }
+
+  #block-5aff8aaa752a4b0a82fb {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-5aff8aaa752a4b0a82fb {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-5aff8aaa752a4b0a82fb .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-form form-block" data-block-type="1337" data-definition-name="website.components.form" data-sqsp-block="form" data-website-component-id="yui_3_17_2_1_1623103652370_4297" id="block-yui_3_17_2_1_1623103652370_4297"><div class="sqs-block-content"><div class="sqs-site-style-form">
+
+
+
+<div class="sqs-form-block-submission-html" data-submission-html="" id="form-submission-html-60be98d5d976482627d372c7"></div>
+<style id="container-styles">#block-yui_3_17_2_1_1623103652370_4297 {
+    
+    
+    
+  }
+
+  #block-yui_3_17_2_1_1623103652370_4297 .form-wrapper {
+    
+    }
+
+  #block-yui_3_17_2_1_1623103652370_4297 {
+      mix-blend-mode: var(--form-block-blend-mode
+    );
+      border-radius: var(--form-block-border-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-yui_3_17_2_1_1623103652370_4297 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-yui_3_17_2_1_1623103652370_4297 .form-wrapper {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<div class="form-wrapper"><form autocomplete="on" class="react-form-contents" data-dead-form="" data-success-redirect="" novalidate=""><div tabindex="-1"></div><div class="field-list"><fieldset class="form-item fields Dvz7hGDGST0ttUYu name" data-dynamic-strings="" id="name-yui_3_17_2_1_1623103652370_4302"><legend id="name-yui_3_17_2_1_1623103652370_4302-field-wrapper"><div class="title"><div class="s9aw5DV2uY72CSBH" style="white-space: nowrap;"><span>Name</span></div></div></legend><div class="field first-name"><label class="Jr20Ov74P4k3VW22 caption" for="name-yui_3_17_2_1_1623103652370_4302-fname-field"><div class="EdVesee9jAEAfynd"><div class="caption-text ryFh_rqF4tQDtSkj">First Name<span class="description required">(required)</span></div></div></label><input aria-invalid="false" aria-required="true" autocomplete="given-name" class="ngonnDl0lqs7ZArA" id="name-yui_3_17_2_1_1623103652370_4302-fname-field" name="fname" type="text" value=""/><span aria-hidden="true" class="V60Xg8ZMr2Q9qLks form-input-effects"><span class="form-input-effects-border"></span></span></div><div class="field last-name"><label class="Jr20Ov74P4k3VW22 caption" for="name-yui_3_17_2_1_1623103652370_4302-lname-field"><div class="EdVesee9jAEAfynd"><div class="caption-text ryFh_rqF4tQDtSkj">Last Name<span class="description required">(required)</span></div></div></label><input aria-invalid="false" aria-required="true" autocomplete="family-name" class="ngonnDl0lqs7ZArA" id="name-yui_3_17_2_1_1623103652370_4302-lname-field" name="lname" type="text" value=""/><span aria-hidden="true" class="V60Xg8ZMr2Q9qLks form-input-effects"><span class="form-input-effects-border"></span></span></div></fieldset><div class="form-item field email required" data-dynamic-strings="" id="email-yui_3_17_2_1_1623103652370_4303"><label class="title YB_rseKyzcQ64VtF" for="email-yui_3_17_2_1_1623103652370_4303-field"><div class="KBeHkQJXlg4N1Ujt"><div class="SP08ZLkhAnk2Rqaf"><span>Email</span><span class="description required">(required)</span></div></div></label><input aria-invalid="false" aria-required="true" autocomplete="false" class="ngonnDl0lqs7ZArA" id="email-yui_3_17_2_1_1623103652370_4303-field" placeholder="" type="email" value=""/><span aria-hidden="true" class="V60Xg8ZMr2Q9qLks form-input-effects"><span class="form-input-effects-border"></span></span></div><div aria-hidden="true" class="btIyKrvyA6dTrftg"><input aria-invalid="false" aria-required="false" autocomplete="new-password" class="ngonnDl0lqs7ZArA" id="message-field" name="message-yui_c11077dd-5e0f-426b-8ba6-36ff9bee5758-field" tabindex="-1" type="text" value=""/><span aria-hidden="true" class="V60Xg8ZMr2Q9qLks form-input-effects"><span class="form-input-effects-border"></span></span></div></div><div class="form-button-wrapper form-button-wrapper--align-null"><button class="button sqs-system-button sqs-editable-button form-submit-button sqs-button-element--primary none vj3vrvqNhcUOo_Bm" data-dynamic-strings="true" data-sqsp-button="true" type="submit"><span class="form-submit-button-label">Submit</span><span aria-label="Submit" class="LiqISyL3YVgi1SgG form-submit-button-state"><span aria-hidden="true">Submit</span><span aria-hidden="true"><span></span></span><span aria-hidden="true"><span></span></span></span></button></div></form></div>
+<style>
+      #block-yui_3_17_2_1_1623103652370_4297 .form-wrapper {
+        display: grid;
+      }
+
+      #block-yui_3_17_2_1_1623103652370_4297 .lightbox-handle-wrapper {
+        display: none;
+      }
+
+      #block-yui_3_17_2_1_1623103652370_4297 .lightbox-handle-wrapper-system_desktop {
+        display: block;
+      }
+    </style>
+<style class="overrides-vars">
+</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-video video-block" data-block-type="1337" data-definition-name="website.components.video" data-sqsp-block="video" data-website-component-id="yui_3_17_2_1_1623186694680_3568" id="block-yui_3_17_2_1_1623186694680_3568"><div class="sqs-block-content">
+<div class="intrinsic" style="max-width:100%">
+<div class="embed-block-wrapper" style="padding-bottom:56.20608899297424%;">
+<div class="sqs-video-wrapper" data-provider-name="YouTube"><iframe allow="autoplay; fullscreen" allowfullscreen="true" class="embedly-embed" frameborder="0" height="480" loading="lazy" src="https://cdn.embedly.com/widgets/media.html?src=https%3A%2F%2Fwww.youtube.com%2Fembed%2FzSTK9m266Ks&amp;display_name=YouTube&amp;url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DzSTK9m266Ks&amp;image=http%3A%2F%2Fi.ytimg.com%2Fvi%2FzSTK9m266Ks%2Fhqdefault.jpg&amp;key=61d05c9d54e8455ea7a9677c366be814&amp;type=text%2Fhtml&amp;schema=youtube" title="Video" width="854"></iframe></div>
+</div>
+</div>
+<style class="transform-overrides-vars">
+</style>
+<style id="container-styles">#block-yui_3_17_2_1_1623186694680_3568 {
+    
+    
+    
+  }
+
+  #block-yui_3_17_2_1_1623186694680_3568 .intrinsic {
+    
+    }
+
+  #block-yui_3_17_2_1_1623186694680_3568 {
+      mix-blend-mode: var(--tweak-video-block-blend);
+      border-radius: var(--tweak-video-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-yui_3_17_2_1_1623186694680_3568 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-yui_3_17_2_1_1623186694680_3568 .intrinsic {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style>#block-yui_3_17_2_1_1623186694680_3568 { border-width: 0; height: auto; }</style>
+<style>
+    
+      
+    
+      
+        @media screen and (max-width: 767px) {
+          #block-yui_3_17_2_1_1623186694680_3568 { background-color: transparent; }
+          #block-yui_3_17_2_1_1623186694680_3568 .intrinsic { background-color: var(--tweak-video-block-background-color); }
+        }
+      
+    
+    </style>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="fb3ddcafd9a187807082" id="block-fb3ddcafd9a187807082"><div class="sqs-block-content">
+<div class="image-block-outer-wrapper layout-caption-below design-layout-inline combination-animation-none individual-animation-none individual-text-animation-none" data-sqsp-image-classic-block-layout="inline" data-test="image-block-inline-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: cover;">
+<figure class="sqs-block-image-figure intrinsic" style="max-width:974px;">
+<div class="image-block-wrapper" data-animation-role="image">
+<div class="sqs-image-shape-container-element js-image-container" data-sqsp-image-classic-block-image-container="" style="
+            position: relative;
+            padding-bottom:99.6919937133789%;
+            overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+          ">
+<img alt="WhatsApp Image 2021-06-03 at 23.56.46.jpeg" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/4711f3df-WhatsApp-Image-2021-06-03-at-23.56.46.jpeg" data-image-component="1.0.1" data-image-dimensions="974x971" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="auto" elementtiming="system-image-block" height="971" src="{{ cdn_base_url }}/assets/marketing/4711f3df-WhatsApp-Image-2021-06-03-at-23.56.46.jpeg" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="974"/>
+</div>
+</div>
+<figcaption class="image-caption-wrapper" data-sqsp-image-classic-block-caption-container="">
+<div class="image-caption"></div>
+</figcaption>
+</figure>
+</div>
+</div></div></div></div></div>
+</div>
+</div>
+</section>
+</article>
+
+{% endblock %}

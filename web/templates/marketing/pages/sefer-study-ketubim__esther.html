@@ -1,0 +1,461 @@
+{% extends "marketing/base.html" %}
+{% block head_styles %}
+<style>@keyframes fonts-loading { 0%, 99% { color: transparent; } } html.wf-loading * { animation: fonts-loading 3s; }</style>
+<style>
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+.custom-social-icons {
+  width: 100%;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-around;
+}
+.custom-social-icons .custom-icon {
+  font-size: 2rem;
+  text-align: center;
+}
+</style>
+{% endblock %}
+{% block content %}
+
+<article class="sections" data-page-sections="60945ece253a775d4312424e" id="sections">
+<section class="page-section cdk-section full-bleed-section white" data-definition-name="website.components.blogItem" data-section-id="6a9856bcd1a90938999be75d" data-section-theme="white" data-sqsp-section="blog-item" data-temporary-legacy-id="60945ece253a775d43124250" data-test="page-section" data-website-component-id="6a9856bcd1a90938999be75d">
+<div class="section-border" style="pointer-events:none;"><div class="sqs-section-background" style="position:absolute;top:0;right:0;bottom:0;left:0;z-index:0;overflow:hidden;pointer-events:none;"></div></div>
+<div class="content-wrapper">
+<div class="content">
+<div class="blog-item-wrapper blog-side-by-side-item-wrapper" data-content-field="main-content" data-item-id="60945ece253a775d43124246">
+<article class="h-entry entry hentry author-joe-rahmey post-type-text" data-content-width="medium" data-delimiter-style="dash" data-meta-position="above-title" data-show-author-name="false" data-show-author-profile="false" data-show-categories="true" data-show-date="false" data-text-alignment="left" id="article-60945ece253a775d43124246" itemscope="" itemtype="https://schema.org/BlogPosting" style="--header-spacing: 50px; --blog-item-custom-width: 60%;">
+<div class="blog-item-inner-wrapper">
+<div class="blog-item-top-wrapper">
+<div class="blog-item-title">
+<h1 class="entry-title entry-title--large p-name" data-content-field="title" itemprop="headline">Megilat Esther: Archaeology</h1>
+</div>
+<div class="blog-item-meta-wrapper">
+<div class="blog-item-author-date-wrapper" data-animation-role="date">
+<time class="dt-published blog-meta-item blog-meta-item--date" data-content-field="published-on" datetime="2019-05-28" pubdate="">
+<span>May 28</span>
+</time>
+<div class="blog-meta-item blog-meta-item--author p-author author" data-content-field="author">Written by <a class="blog-author-name" href="/sefer-study-ketubim/?author=5fa9e05715c44d14a8c2a1be">Joe Rahmey</a></div>
+</div>
+</div>
+</div>
+<div class="blog-item-content-wrapper">
+<div class="blog-item-content e-content" itemprop="articleBody"><div class="sqs-layout sqs-grid-12 columns-12" data-layout-label="Post Body" data-type="item" id="item-60945ece253a775d43124246"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-video video-block" data-block-type="1337" data-definition-name="website.components.video" data-sqsp-block="video" data-website-component-id="yui_3_17_2_1_1620336871496_2792" id="block-yui_3_17_2_1_1620336871496_2792"><div class="sqs-block-content">
+<div class="intrinsic" style="max-width:100%">
+<div class="embed-block-wrapper" style="padding-bottom:56.20608899297424%;">
+<div class="sqs-video-wrapper" data-provider-name="YouTube"><iframe allow="autoplay; fullscreen" allowfullscreen="true" class="embedly-embed" frameborder="0" height="480" loading="lazy" src="https://cdn.embedly.com/widgets/media.html?src=https%3A%2F%2Fwww.youtube.com%2Fembed%2F33Bzt0yiUR8%3Ffeature%3Doembed&amp;display_name=YouTube&amp;url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D33Bzt0yiUR8&amp;image=https%3A%2F%2Fi.ytimg.com%2Fvi%2F33Bzt0yiUR8%2Fhqdefault.jpg&amp;key=61d05c9d54e8455ea7a9677c366be814&amp;type=text%2Fhtml&amp;schema=youtube" title="Video" width="854"></iframe></div>
+</div>
+</div>
+<style class="transform-overrides-vars">
+</style>
+<style id="container-styles">#block-yui_3_17_2_1_1620336871496_2792 {
+    
+    
+    
+  }
+
+  #block-yui_3_17_2_1_1620336871496_2792 .intrinsic {
+    
+    }
+
+  #block-yui_3_17_2_1_1620336871496_2792 {
+      mix-blend-mode: var(--tweak-video-block-blend);
+      border-radius: var(--tweak-video-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-yui_3_17_2_1_1620336871496_2792 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-yui_3_17_2_1_1620336871496_2792 .intrinsic {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style>#block-yui_3_17_2_1_1620336871496_2792 { border-width: 0; height: auto; }</style>
+<style>
+    
+      
+    
+      
+        @media screen and (max-width: 767px) {
+          #block-yui_3_17_2_1_1620336871496_2792 { background-color: transparent; }
+          #block-yui_3_17_2_1_1620336871496_2792 .intrinsic { background-color: var(--tweak-video-block-background-color); }
+        }
+      
+    
+    </style>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="fa5c4b0a59849e8f88ef" id="block-fa5c4b0a59849e8f88ef"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><p class="" style="white-space:pre-wrap;">This video is part of the Sefer Study series. </p><p class="" data-rte-preserve-empty="true" style="white-space:pre-wrap;"></p><p class="" style="white-space:pre-wrap;">This is an analysis of the Archaeology of the Sefer by Nachliel Selavan MA. Ed - more info below.</p><p class="" style="white-space:pre-wrap;"> </p><p class="" style="white-space:pre-wrap;">Archaeology Snapshot is a discussion on the location, timeline, main characters and highlights from history and archaeology, for each Sefer in Tanach.</p><p class="" style="white-space:pre-wrap;"><br/></p><p class="" style="white-space:pre-wrap;">Sign up for the virtual Purim tour: In the Days of Achashverosh</p><p class="" style="white-space:pre-wrap;"><a href="https://bit.ly/2Z3M257"><span style="text-decoration:underline">https://bit.ly/2Z3M257</span></a></p><p class="" style="white-space:pre-wrap;"><br/></p><p class="" style="white-space:pre-wrap;">Check out other upcoming tours:</p><p class="" style="white-space:pre-wrap;"><a href="http://www.museumtours.co.il/upcoming"><span style="text-decoration:underline">www.museumtours.co.il/upcoming</span></a> </p><p class="" style="white-space:pre-wrap;"><br/></p><p class="" style="white-space:pre-wrap;">Books:</p><p class="" style="white-space:pre-wrap;"><br/></p><p class="" style="white-space:pre-wrap;">Yehuda Landy: Purim and the Persian Empire</p><p class="" style="white-space:pre-wrap;"><a href="https://www.amazon.com/Purim-Persian-Empire-English-Hebrew/dp/1598265199"><span style="text-decoration:underline">https://www.amazon.com/Purim-Persian-Empire-English-Hebrew/dp/1598265199</span></a></p><p class="" style="white-space:pre-wrap;"><br/></p><p class="" style="white-space:pre-wrap;">Jewish History in Conflict: A Study of the Major Discrepancy between Rabbinic and Conventional Chronology, by Mitchel First</p><p class="" style="white-space:pre-wrap;"><a href="https://www.amazon.com/Jewish-History-Conflict-Discrepancy-Conventional/dp/1568219709/"><span style="text-decoration:underline">https://www.amazon.com/Jewish-History-Conflict-Discrepancy-Conventional/dp/1568219709/</span></a></p><p class="" style="white-space:pre-wrap;"><br/></p><p class="" style="white-space:pre-wrap;">Esther Unmasked: Solving Eleven Mysteries of the Jewish Holidays and Liturgy, by Mitchel First</p><p class="" style="white-space:pre-wrap;"><a href="https://www.amazon.com/Esther-Unmasked-Solving-Mysteries-Holidays/dp/0692375422/"><span style="text-decoration:underline">https://www.amazon.com/Esther-Unmasked-Solving-Mysteries-Holidays/dp/0692375422/</span></a></p><p class="" style="white-space:pre-wrap;"><br/></p><p class="" style="white-space:pre-wrap;">Mitchel First - blog and mailing list</p><p class="" style="white-space:pre-wrap;"><a href="http://www.rootsandrituals.org/"><span style="text-decoration:underline">http://www.rootsandrituals.org/</span></a></p><p class="" style="white-space:pre-wrap;"><br/></p><p class="" style="white-space:pre-wrap;">-- </p><p class="" style="white-space:pre-wrap;"> </p><p class="" style="white-space:pre-wrap;">Nachliel Selavan, MA Ed., originally from Jerusalem’s Old City, is back in Israel after seven years of teaching full-time in the United States, developing his unique and engaging method of learning Torah through tour, travel and archaeology.</p><p class="" style="white-space:pre-wrap;"><br/></p><p class="" style="white-space:pre-wrap;">Nachliel created and delivered an integrated learning and museum tour program for both school and adult educational settings at the Metropolitan Museum of Art, and has hosted similar pilot visits to a dozen museums in North America, and a few museums in Europe and in Jerusalem. He also teaches and engages audiences through virtual tours and social media, and has recently completed Tanach Study Plus - delivering a weekly episode of Archaeology on the Parasha.</p><p class="" style="white-space:pre-wrap;"><br/></p><p class="" style="white-space:pre-wrap;">You can find him on <a href="http://www.museumtours.co.il"><span style="text-decoration:underline">www.museumtours.co.il</span></a> and on social media @MuseumToursIL and email him at <a href="mailto:nachliel@torahintermedia.com"><span style="text-decoration:underline">nachliel@</span></a>museumtours.co.il</p><p class="" style="white-space:pre-wrap;"><br/></p></div>
+<style id="container-styles">#block-fa5c4b0a59849e8f88ef {
+    
+    
+    
+  }
+
+  #block-fa5c4b0a59849e8f88ef .sqs-html-content {
+    
+    }
+
+  #block-fa5c4b0a59849e8f88ef {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-fa5c4b0a59849e8f88ef {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-fa5c4b0a59849e8f88ef .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div></div></div>
+<div class="blog-item-author-profile-wrapper" data-content-field="author">
+<a href="/sefer-study-ketubim/?author=5fa9e05715c44d14a8c2a1be">
+<span class="author-avatar content-fill">
+<img alt="" class="author-avatar-image" elementtiming="nbf-author-avatar" src="{{ cdn_base_url }}/assets/marketing/4cf6173c-b686630b6ee84609a41366c8b62dd652.jpeg"/>
+</span>
+<span class="author-name">Joe Rahmey</span>
+</a>
+</div>
+</div>
+<section class="blog-item-comments">
+<div class="blog-item-comments-toggle-wrapper">
+<div class="blog-item-comments-content" data-content-field="comments" id="blogItemCommentsContent">
+</div>
+</div>
+</section>
+</div>
+</article>
+</div>
+<section class="item-pagination item-pagination--prev-next" data-collection-type="blog-side-by-side" id="itemPagination">
+<a class="item-pagination-link item-pagination-link--prev" href="/sefer-study-ketubim/shir-hashirim/">
+<div class="item-pagination-icon icon icon--stroke">
+<svg class="caret-left-icon--small" viewbox="0 0 9 16">
+<polyline fill="none" points="7.3,14.7 2.5,8 7.3,1.2" stroke-miterlimit="10"></polyline>
+</svg>
+</div>
+<span class="pagination-title-wrapper">
+<div class="visually-hidden">Previous</div>
+<div class="item-pagination-prev-next">Previous</div>
+<h2 class="item-pagination-title">Sefer Shir haShirim: Archaeology</h2>
+</span>
+</a>
+</section>
+</div>
+</div>
+</section>
+</article>
+
+{% endblock %}

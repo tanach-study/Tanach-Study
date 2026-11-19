@@ -1,0 +1,2267 @@
+{% extends "marketing/base.html" %}
+{% block head_styles %}
+<style>@keyframes fonts-loading { 0%, 99% { color: transparent; } } html.wf-loading * { animation: fonts-loading 3s; }</style>
+<style>
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* devanagari */
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: none format('woff2');
+  unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B09;
+}
+</style>
+<style>
+.custom-social-icons {
+  width: 100%;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-around;
+}
+.custom-social-icons .custom-icon {
+  font-size: 2rem;
+  text-align: center;
+}
+</style>
+{% endblock %}
+{% block content %}
+
+<article class="page-regions" data-collection-id="5edc51f8dd8f8149bef7b268" data-item-id="" data-regions-source="collection" id="page-regions">
+<section class="region" data-region-id="e2b8d1a28c3fd758d5c7abce" data-region-source="collection">
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--medium horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+"video": {
+"playbackSpeed": 0.5,
+"filter": 1,
+"filterStrength": 0,
+"zoom": 0,
+"videoSourceProvider": "none"
+},
+"backgroundImageId": null,
+"backgroundMediaEffect": null,
+"divider": null,
+"typeName": "page"
+}' data-section-id="5edc56ef6081415fb009d409" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5edc56ef6081415fb009d409"><div class="row sqs-row"><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1593397312503_16995" id="block-yui_3_17_2_1_1593397312503_16995"><div class="sqs-block-content"> </div></div></div><div class="col sqs-col-9 span-9"><div class="row sqs-row"><div class="col sqs-col-6 span-6"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1593397312503_15860" id="block-yui_3_17_2_1_1593397312503_15860"><div class="sqs-block-content">
+<div class="image-block-outer-wrapper layout-caption-below design-layout-inline combination-animation-site-default individual-animation-site-default individual-text-animation-site-default" data-sqsp-image-classic-block-layout="inline" data-test="image-block-inline-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: cover;">
+<figure class="sqs-block-image-figure intrinsic" style="max-width:925px;">
+<div class="image-block-wrapper" data-animation-role="image">
+<div class="sqs-image-shape-container-element js-image-container" data-sqsp-image-classic-block-image-container="" style="
+            position: relative;
+            padding-bottom:37.621620178222656%;
+            overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+          ">
+<img alt="MishnaStudy-Red.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/c46b8d77-MishnaStudy-Red.png" data-image-component="1.0.1" data-image-dimensions="925x348" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="auto" elementtiming="system-image-block" height="348" src="{{ cdn_base_url }}/assets/marketing/c46b8d77-MishnaStudy-Red.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="925"/>
+</div>
+</div>
+<figcaption class="image-caption-wrapper" data-sqsp-image-classic-block-caption-container="">
+<div class="image-caption"></div>
+</figcaption>
+</figure>
+</div>
+</div></div></div><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1593397312503_18579" id="block-yui_3_17_2_1_1593397312503_18579"><div class="sqs-block-content"> </div></div></div></div></div></div><div class="row sqs-row"><div class="col sqs-col-3 span-3"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-code code-block" data-block-type="1337" data-definition-name="website.components.code" data-sqsp-block="code" data-website-component-id="yui_3_17_2_1_1593397312503_22829" id="block-yui_3_17_2_1_1593397312503_22829"><div class="sqs-block-content"><div class="sqs-code-container" data-localized="{&quot;enableSafeModeButton&quot;:&quot;Preview in safe mode&quot;,&quot;enableSafeModeText&quot;:&quot;This block contains embedded scripts. Embedded scripts are disabled while you're logged in and editing your site.&quot;,&quot;enableSafeModeTitle&quot;:&quot;Embedded Scripts&quot;,&quot;exitSafeModeButton&quot;:&quot;Exit safe preview&quot;,&quot;exitSafeModeText&quot;:&quot;Please view the page after logging out for accurate rendering.&quot;,&quot;exitSafeModeTitle&quot;:&quot;Safe Preview&quot;,&quot;globalSafeMode&quot;:&quot;Embedded Code: This block contains embedded code that has been disabled.&quot;,&quot;scriptDisabled&quot;:&quot;Script Disabled&quot;}">
+<div class="custom-social-icons">
+<a href="https://podcasts.apple.com/us/podcast/mishna-study/id1458633885" target="blank">
+<i class="custom-icon fas fa-podcast"></i>
+</a>
+<a href="https://open.spotify.com/show/58nR0vltuVGVVyG1k6kvrV" target="blank">
+<i class="custom-icon fab fa-spotify"></i>
+</a>
+<a href="https://playmusic.app.goo.gl/?apn=com.google.android.music&amp;ibi=com.google.PlayMusic&amp;isi=691797987&amp;ius=googleplaymusic&amp;link=https%3A%2F%2Fplay.google.com%2Fmusic%2Fm%2FIe5cx7dsehi7zpmulr5623neoba%3Ft%3DMishna_Study%26pcampaignid%3DMKT-na-all-co-pr-mu-pod-16" target="blank">
+<i class="custom-icon fab fa-google-play"></i>
+</a>
+</div>
+</div>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div><div class="col sqs-col-9 span-9"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="yui_3_17_2_1_1593397312503_25347" id="block-yui_3_17_2_1_1593397312503_25347"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><p class="sqsrte-large" style="white-space:pre-wrap;">Mishna Study is a daily study based off of Perush Harambam.</p></div>
+<style id="container-styles">#block-yui_3_17_2_1_1593397312503_25347 {
+    
+    
+    
+  }
+
+  #block-yui_3_17_2_1_1593397312503_25347 .sqs-html-content {
+    
+    }
+
+  #block-yui_3_17_2_1_1593397312503_25347 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-yui_3_17_2_1_1593397312503_25347 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-yui_3_17_2_1_1593397312503_25347 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div><div class="row sqs-row"><div class="col sqs-col-6 span-6"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="yui_3_17_2_1_1602519672926_81436" id="block-yui_3_17_2_1_1602519672926_81436"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h3 style="white-space:pre-wrap;">Mishna Study is on WhatsApp!</h3><p class="" style="white-space:pre-wrap;">All our classes are sent out daily to the WhatsApp group, along with quizzes on every Perek and more!</p></div>
+<style id="container-styles">#block-yui_3_17_2_1_1602519672926_81436 {
+    
+    
+    
+  }
+
+  #block-yui_3_17_2_1_1602519672926_81436 .sqs-html-content {
+    
+    }
+
+  #block-yui_3_17_2_1_1602519672926_81436 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-yui_3_17_2_1_1602519672926_81436 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-yui_3_17_2_1_1602519672926_81436 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div><div class="sqs-block website-component-block sqs-block-website-component sqs-block-button button-block" data-block-type="1337" data-definition-name="website.components.button" data-sqsp-block="button" data-website-component-id="yui_3_17_2_1_1602519672926_82449" id="block-yui_3_17_2_1_1602519672926_82449"><div class="sqs-block-content">
+<div class="sqs-block-button-container sqs-button-block-container-system_desktop sqs-block-button-container--left" data-animation-role="button" data-button-size="large" data-button-type="secondary">
+<a class="sqs-block-button-element--large sqs-button-element--secondary sqs-block-button-element" data-sqsp-button="" href="https://chat.whatsapp.com/I75D26AIiIBEi2GIg6sYvo" target="_blank">
+    Join Mishna Study on WhatsApp
+  </a>
+</div>
+<style>
+  #block-yui_3_17_2_1_1602519672926_82449 {
+    --sqs-block-content-flex: 0;
+  }
+
+  
+  
+    
+      
+      
+    
+      
+      
+        
+      
+    
+  
+</style>
+<style class="transform-overrides-vars">
+</style>
+</div></div></div><div class="col sqs-col-6 span-6"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1602519672926_85631" id="block-yui_3_17_2_1_1602519672926_85631"><div class="sqs-block-content"> </div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--medium horizontal-alignment--center vertical-alignment--middle has-background black" data-animation="none" data-current-context='{
+"video": {
+"playbackSpeed": 0.5,
+"filter": 1,
+"filterStrength": 0,
+"zoom": 0,
+"videoSourceProvider": "none"
+},
+"backgroundImageId": null,
+"backgroundMediaEffect": null,
+"divider": null,
+"typeName": "page"
+}' data-section-id="5edc52386081415fb0096dd0" data-section-theme="black" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+<img alt="" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/be2a073a-shutterstock_613780988.jpg" data-image-dimensions="2499x741" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="async" elementtiming="nbf-background" fetchpriority="low" height="741" src="{{ cdn_base_url }}/assets/marketing/be2a073a-shutterstock_613780988.jpg" style="display:block;object-position: 50% 50%" width="2499"/>
+<div class="section-background-overlay" style="opacity: 0.15;"></div>
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5edc52386081415fb0096dd0"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="4431f68d2dc3f323680c" id="block-4431f68d2dc3f323680c"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h1 style="text-align:center;white-space:pre-wrap;">ZERA’IM</h1></div>
+<style id="container-styles">#block-4431f68d2dc3f323680c {
+    
+    
+    
+  }
+
+  #block-4431f68d2dc3f323680c .sqs-html-content {
+    
+    }
+
+  #block-4431f68d2dc3f323680c {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-4431f68d2dc3f323680c {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-4431f68d2dc3f323680c .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--custom horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+"video": {
+"playbackSpeed": 0.5,
+"filter": 1,
+"filterStrength": 0,
+"zoom": 0,
+"videoSourceProvider": "none"
+},
+"backgroundImageId": null,
+"backgroundMediaEffect": null,
+"divider": null,
+"typeName": "page"
+}' data-section-id="5edc52585766ec0ed81614f2" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section" style="min-height: 10vh;">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+          
+          padding-top: calc(10vmax / 10); padding-bottom: calc(10vmax / 10);
+        
+      
+    ">
+<div class="content" style="width: 100%;">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5edc52585766ec0ed81614f2"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="4fddf6bfd2d3e292746d" id="block-4fddf6bfd2d3e292746d"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h2 style="white-space:pre-wrap;">Seder Zeraim</h2></div>
+<style id="container-styles">#block-4fddf6bfd2d3e292746d {
+    
+    
+    
+  }
+
+  #block-4fddf6bfd2d3e292746d .sqs-html-content {
+    
+    }
+
+  #block-4fddf6bfd2d3e292746d {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-4fddf6bfd2d3e292746d {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-4fddf6bfd2d3e292746d .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div><div class="row sqs-row"><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="b5de1375812568c08948" id="block-b5de1375812568c08948"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-none individual-animation-none individual-text-animation-none image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<a class="sqs-block-image-link image-inset" data-animation-role="image" data-description="" data-sqsp-image-classic-block-image-link="" href="/mishna-study/masechet/zeraim/berachot/">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Berachot.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/694442d1-MS-Berachot.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/694442d1-MS-Berachot.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</a>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;"><a href="/mishna-study/masechet/zeraim/berachot/">Berachot</a></h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="6c86639069f485584ca9" id="block-6c86639069f485584ca9"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-none individual-animation-none individual-text-animation-none image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Peah Copy.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/18d21cee-MS-Peah-Copy.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/18d21cee-MS-Peah-Copy.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;">Pe’ah</h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="6667e82a49b8313bd649" id="block-6667e82a49b8313bd649"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-none individual-animation-none individual-text-animation-none image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description='&lt;p class="" style="white-space:pre-wrap;"&gt;Demai&lt;/p&gt;'>
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="Large JPG-Aro Ha_0428.jpg" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/80d5bd19-Large-JPG-Aro-Ha_0428.jpg" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/80d5bd19-Large-JPG-Aro-Ha_0428.jpg" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;">Demai</h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="df35363489e1b19d3321" id="block-df35363489e1b19d3321"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-none individual-animation-none individual-text-animation-none image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="Large JPG-20140228_Trade 151_0046.jpg" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/d217d835-Large-JPG-20140228_Trade-151_0046.jpg" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/d217d835-Large-JPG-20140228_Trade-151_0046.jpg" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;">Kilayim</h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="7199c59ad57bba58e19d" id="block-7199c59ad57bba58e19d"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-none individual-animation-none individual-text-animation-none image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="20140301_Trade-151_0124-copy.jpg" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/c4aa8ac6-20140301_Trade-151_0124-copy.jpg" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/c4aa8ac6-20140301_Trade-151_0124-copy.jpg" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;">Shevi’it</h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="4cda9baaaae565966dc4" id="block-4cda9baaaae565966dc4"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-none individual-animation-none individual-text-animation-none image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="Large JPG-Aro Ha_0428.jpg" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/474fc17f-Large-JPG-Aro-Ha_0428.jpg" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/474fc17f-Large-JPG-Aro-Ha_0428.jpg" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;">Terumot</h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div></div><div class="row sqs-row"><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1591670650104_29702" id="block-yui_3_17_2_1_1591670650104_29702"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/c2407867-image-asset.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/c2407867-image-asset.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;">Ma’asrot</h3><p class="" data-rte-preserve-empty="true" style="white-space:pre-wrap;"></p></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-aspect-ratio="66.66666666666666" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1591670650104_37205" id="block-yui_3_17_2_1_1591670650104_37205"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/e48fbc8f-image-asset.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/e48fbc8f-image-asset.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;">Ma’aser Sheni</h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1591747539988_29580" id="block-yui_3_17_2_1_1591747539988_29580"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/5788bb3f-image-asset.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/5788bb3f-image-asset.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;">Hallah</h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1591670650104_39022" id="block-yui_3_17_2_1_1591670650104_39022"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Orla.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/1f630a6c-MS-Orla.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/1f630a6c-MS-Orla.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;">Orla</h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1591670650104_18263" id="block-yui_3_17_2_1_1591670650104_18263"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS bikkurim.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/3d540526-MS-bikkurim.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/3d540526-MS-bikkurim.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;">Bikkurim</h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1593398609642_47185" id="block-yui_3_17_2_1_1593398609642_47185"><div class="sqs-block-content"> </div></div></div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--center vertical-alignment--middle has-background" data-animation="none" data-current-context='{
+"video": {
+"playbackSpeed": 0.5,
+"filter": 1,
+"filterStrength": 0,
+"zoom": 0,
+"videoSourceProvider": "none"
+},
+"backgroundImageId": null,
+"backgroundMediaEffect": null,
+"divider": null,
+"typeName": "page"
+}' data-section-id="5ef953e47097fa75869a799c" data-section-theme="" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+<img alt="" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/5bb492e4-shutterstock_612070580.jpg" data-image-dimensions="2500x711" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="async" elementtiming="nbf-background" fetchpriority="low" height="711" src="{{ cdn_base_url }}/assets/marketing/5bb492e4-shutterstock_612070580.jpg" style="display:block;object-position: 50% 50%" width="2500"/>
+<div class="section-background-overlay" style="opacity: 0.15;"></div>
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5ef953e47097fa75869a799c"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="5ef953e4e6aaf04d0e2a9d8d" id="block-5ef953e4e6aaf04d0e2a9d8d"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h1 style="text-align:center;white-space:pre-wrap;">MOED</h1></div>
+<style id="container-styles">#block-5ef953e4e6aaf04d0e2a9d8d {
+    
+    
+    
+  }
+
+  #block-5ef953e4e6aaf04d0e2a9d8d .sqs-html-content {
+    
+    }
+
+  #block-5ef953e4e6aaf04d0e2a9d8d {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-5ef953e4e6aaf04d0e2a9d8d {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-5ef953e4e6aaf04d0e2a9d8d .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+"video": {
+"playbackSpeed": 0.5,
+"filter": 1,
+"filterStrength": 0,
+"zoom": 0,
+"videoSourceProvider": "none"
+},
+"backgroundImageId": null,
+"backgroundMediaEffect": null,
+"divider": null,
+"typeName": "page"
+}' data-section-id="5ef954d63895911144e30ea9" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5ef954d63895911144e30ea9"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="5ef954d6a7500b66953cbb39" id="block-5ef954d6a7500b66953cbb39"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h2 style="white-space:pre-wrap;"> Seder Moed</h2></div>
+<style id="container-styles">#block-5ef954d6a7500b66953cbb39 {
+    
+    
+    
+  }
+
+  #block-5ef954d6a7500b66953cbb39 .sqs-html-content {
+    
+    }
+
+  #block-5ef954d6a7500b66953cbb39 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-5ef954d6a7500b66953cbb39 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-5ef954d6a7500b66953cbb39 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div><div class="row sqs-row"><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1593397312503_62067" id="block-yui_3_17_2_1_1593397312503_62067"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<a class="sqs-block-image-link image-inset" data-animation-role="image" data-description='&lt;p class="" style="white-space:pre-wrap;"&gt;Shabbat&lt;/p&gt;' data-sqsp-image-classic-block-image-link="" href="/mishna-study/masechet/moed/shabbat/">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Shabbat.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/9ae37fd1-MS-Shabbat.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/9ae37fd1-MS-Shabbat.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</a>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;"><a href="/mishna-study/masechet/moed/shabbat/">Shabbat</a></h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1593397312503_71914" id="block-yui_3_17_2_1_1593397312503_71914"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<a class="sqs-block-image-link image-inset" data-animation-role="image" data-description="" data-sqsp-image-classic-block-image-link="" href="/mishna-study/masechet/moed/eruvin/">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Eruvin.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/759380a4-MS-Eruvin.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/759380a4-MS-Eruvin.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</a>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;"><a href="/mishna-study/masechet/moed/eruvin/">Eruvin</a></h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1593397312503_69950" id="block-yui_3_17_2_1_1593397312503_69950"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<a class="sqs-block-image-link image-inset" data-animation-role="image" data-description="" data-sqsp-image-classic-block-image-link="" href="/mishna-study/masechet/moed/pesahim/">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Pesahim.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/883e9e1a-MS-Pesahim.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/883e9e1a-MS-Pesahim.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</a>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;"><a href="/mishna-study/masechet/moed/pesahim/">Pesahim</a></h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1593397312503_68267" id="block-yui_3_17_2_1_1593397312503_68267"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<a class="sqs-block-image-link image-inset" data-animation-role="image" data-description="" data-sqsp-image-classic-block-image-link="" href="/mishna-study/masechet/moed/shekalim/">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Shekalim.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/5c3998a3-MS-Shekalim.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/5c3998a3-MS-Shekalim.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</a>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;"><a href="/mishna-study/masechet/moed/shekalim/">Shekalim</a></h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1593397312503_73912" id="block-yui_3_17_2_1_1593397312503_73912"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<a class="sqs-block-image-link image-inset" data-animation-role="image" data-description="" data-sqsp-image-classic-block-image-link="" href="/mishna-study/masechet/moed/yoma/">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Yoma.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/3c51506b-MS-Yoma.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/3c51506b-MS-Yoma.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</a>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;"><a href="/mishna-study/masechet/moed/yoma/">Yoma</a></h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1593397312503_60409" id="block-yui_3_17_2_1_1593397312503_60409"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<a class="sqs-block-image-link image-inset" data-animation-role="image" data-description="" data-sqsp-image-classic-block-image-link="" href="/mishna-study/masechet/moed/sukka/">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Sukka.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/8a05e67c-MS-Sukka.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/8a05e67c-MS-Sukka.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</a>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;"><a href="/mishna-study/masechet/moed/sukka/">Sukka</a></h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div></div><div class="row sqs-row"><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602518306321_45931" id="block-yui_3_17_2_1_1602518306321_45931"><div class="sqs-block-content">
+<div class="image-layout-empty-state-node"></div>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602518306321_43809" id="block-yui_3_17_2_1_1602518306321_43809"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<a class="sqs-block-image-link image-inset" data-animation-role="image" data-description="" data-sqsp-image-classic-block-image-link="" href="/mishna-study/masechet/moed/rosh-hashana/">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Rosh Hashana.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/a08aa54d-MS-Rosh-Hashana.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/a08aa54d-MS-Rosh-Hashana.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</a>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;"><a href="/mishna-study/masechet/moed/rosh-hashana/">Rosh Hashana</a></h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602518306321_41718" id="block-yui_3_17_2_1_1602518306321_41718"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<a class="sqs-block-image-link image-inset" data-animation-role="image" data-description="" data-sqsp-image-classic-block-image-link="" href="/mishna-study/masechet/moed/taanit/">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Taanit.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/bf7216e4-MS-Taanit.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/bf7216e4-MS-Taanit.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</a>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;"><a href="/mishna-study/masechet/moed/taanit/">Taanit</a></h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602518306321_48086" id="block-yui_3_17_2_1_1602518306321_48086"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<a class="sqs-block-image-link image-inset" data-animation-role="image" data-description="" data-sqsp-image-classic-block-image-link="" href="/mishna-study/masechet/moed/megilla/">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Megilla.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/a1cc5d6f-MS-Megilla.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/a1cc5d6f-MS-Megilla.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</a>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;"><a href="/mishna-study/masechet/moed/megilla/">Megilla</a></h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602518306321_38866" id="block-yui_3_17_2_1_1602518306321_38866"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<a class="sqs-block-image-link image-inset" data-animation-role="image" data-description="" data-sqsp-image-classic-block-image-link="" href="/mishna-study/masechet/moed/moed-katan/">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Moed Katan.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/c903ba70-MS-Moed-Katan.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/c903ba70-MS-Moed-Katan.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</a>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;"><a href="/mishna-study/masechet/moed/moed-katan/">Moed Kattan</a></h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602518306321_37525" id="block-yui_3_17_2_1_1602518306321_37525"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left image-linked" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<a class="sqs-block-image-link image-inset" data-animation-role="image" data-description="" data-sqsp-image-classic-block-image-link="" href="/mishna-study/masechet/moed/hagiga/">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Haggiga.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/a1678941-MS-Haggiga.png" data-image-component="1.0.1" data-image-dimensions="2500x1667" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="1667" src="{{ cdn_base_url }}/assets/marketing/a1678941-MS-Haggiga.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</a>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;"><a href="/mishna-study/masechet/moed/hagiga/">Hagigah</a></h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--center vertical-alignment--middle has-background" data-animation="none" data-current-context='{
+"video": {
+"playbackSpeed": 0.5,
+"filter": 1,
+"filterStrength": 0,
+"zoom": 0,
+"videoSourceProvider": "none"
+},
+"backgroundImageId": null,
+"backgroundMediaEffect": null,
+"divider": null,
+"typeName": "page"
+}' data-section-id="5f84846f22c3b33e5168af58" data-section-theme="" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+<img alt="" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/9881ac78-nashim.jpg" data-image-dimensions="2500x1511" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="async" elementtiming="nbf-background" fetchpriority="low" height="1511" src="{{ cdn_base_url }}/assets/marketing/9881ac78-nashim.jpg" style="display:block;object-position: 50% 50%" width="2500"/>
+<div class="section-background-overlay" style="opacity: 0.15;"></div>
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5f84846f22c3b33e5168af58"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="5f84846fd585f7286232ddd5" id="block-5f84846fd585f7286232ddd5"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h1 style="text-align:center;white-space:pre-wrap;"> NASHIM</h1></div>
+<style id="container-styles">#block-5f84846fd585f7286232ddd5 {
+    
+    
+    
+  }
+
+  #block-5f84846fd585f7286232ddd5 .sqs-html-content {
+    
+    }
+
+  #block-5f84846fd585f7286232ddd5 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-5f84846fd585f7286232ddd5 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-5f84846fd585f7286232ddd5 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+"video": {
+"playbackSpeed": 0.5,
+"filter": 1,
+"filterStrength": 0,
+"zoom": 0,
+"videoSourceProvider": "none"
+},
+"backgroundImageId": null,
+"backgroundMediaEffect": null,
+"divider": null,
+"typeName": "page"
+}' data-section-id="5f8484806e135b0e86c7b229" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5f8484806e135b0e86c7b229"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="5f848481db7d173d06332af7" id="block-5f848481db7d173d06332af7"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h2 style="white-space:pre-wrap;"> Seder Nahsim</h2></div>
+<style id="container-styles">#block-5f848481db7d173d06332af7 {
+    
+    
+    
+  }
+
+  #block-5f848481db7d173d06332af7 .sqs-html-content {
+    
+    }
+
+  #block-5f848481db7d173d06332af7 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-5f848481db7d173d06332af7 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-5f848481db7d173d06332af7 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div><div class="row sqs-row"><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602521509382_52125" id="block-yui_3_17_2_1_1602521509382_52125"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Yebamot.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/8a90af35-MS-Yebamot.png" data-image-component="1.0.1" data-image-dimensions="2500x2500" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="2500" src="{{ cdn_base_url }}/assets/marketing/8a90af35-MS-Yebamot.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;">Yebamot</h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602521509382_49285" id="block-yui_3_17_2_1_1602521509382_49285"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Ketubot.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/b32fb634-MS-Ketubot.png" data-image-component="1.0.1" data-image-dimensions="2500x2500" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="2500" src="{{ cdn_base_url }}/assets/marketing/b32fb634-MS-Ketubot.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;">Ketubot</h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602521509382_58064" id="block-yui_3_17_2_1_1602521509382_58064"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Nedarim.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/43166010-MS-Nedarim.png" data-image-component="1.0.1" data-image-dimensions="2500x2500" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="2500" src="{{ cdn_base_url }}/assets/marketing/43166010-MS-Nedarim.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;">Nedarim</h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602521509382_46269" id="block-yui_3_17_2_1_1602521509382_46269"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Nazir.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/4aaa3e8e-MS-Nazir.png" data-image-component="1.0.1" data-image-dimensions="2500x2500" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="2500" src="{{ cdn_base_url }}/assets/marketing/4aaa3e8e-MS-Nazir.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;">Nazir</h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602521509382_55235" id="block-yui_3_17_2_1_1602521509382_55235"><div class="sqs-block-content">
+<div class="image-layout-empty-state-node"></div>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602521509382_43570" id="block-yui_3_17_2_1_1602521509382_43570"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Gittin.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/dd0a28f3-MS-Gittin.png" data-image-component="1.0.1" data-image-dimensions="2500x2500" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="2500" src="{{ cdn_base_url }}/assets/marketing/dd0a28f3-MS-Gittin.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;">Gittin</h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div></div><div class="row sqs-row"><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602521509382_68707" id="block-yui_3_17_2_1_1602521509382_68707"><div class="sqs-block-content">
+<figure class="sqs-block-image-figure image-block-outer-wrapper image-block-v2 design-layout-overlap combination-animation-site-default individual-animation-site-default individual-text-animation-site-default image-position-left" data-scrolled="" data-sqsp-image-classic-block-layout="overlap" data-test="image-block-v2-outer-wrapper" style="--image-component-focal-point: 50% 50%;--image-component-object-fit: contain;">
+<div>
+<div class="intrinsic">
+<div class="image-inset" data-animation-role="image" data-description="">
+<div class="sqs-image-shape-container-element js-image-container content-fit" data-sqsp-image-classic-block-image-container="" style="
+              position: relative;
+              overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);
+              
+            ">
+<img alt="MS Kiddushin.png" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/a5a352ab-MS-Kiddushin.png" data-image-component="1.0.1" data-image-dimensions="2500x2500" data-image-focal-point="0.5,0.5" data-licensed-asset-preview="false" data-loader="sqs" data-sqsp-image-classic-block-image="" data-stretch="false" decoding="async" elementtiming="system-image-block" height="2500" src="{{ cdn_base_url }}/assets/marketing/a5a352ab-MS-Kiddushin.png" style="display:block;object-position: var(--image-component-focal-point);object-fit: var(--image-component-object-fit);" width="2500"/>
+<div class="image-overlay" style="overflow: hidden;-webkit-mask-image: -webkit-radial-gradient(white, black);"></div>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="image-card-wrapper" data-width-ratio="">
+<div class="image-card sqs-dynamic-text-container" data-sqsp-image-classic-block-content-container="">
+<div class="image-title-wrapper" data-sqsp-image-classic-block-title="">
+<div class="image-title sqs-cdk-dynamic-text"><h3 style="white-space:pre-wrap;">Kiddushin</h3></div>
+</div>
+<div class="image-subtitle-wrapper" data-sqsp-image-classic-block-subtitle="">
+<div class="image-subtitle sqs-cdk-dynamic-text"></div>
+</div>
+</div>
+</figcaption>
+</figure>
+</div></div></div><div class="col sqs-col-10 span-10"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1602521509382_71530" id="block-yui_3_17_2_1_1602521509382_71530"><div class="sqs-block-content"> </div></div></div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--center vertical-alignment--middle has-background" data-animation="none" data-current-context='{
+"video": {
+"playbackSpeed": 0.5,
+"filter": 1,
+"filterStrength": 0,
+"zoom": 0,
+"videoSourceProvider": "none"
+},
+"backgroundImageId": null,
+"backgroundMediaEffect": null,
+"divider": null,
+"typeName": "page"
+}' data-section-id="5f848187b9e6bb3620f6c7cb" data-section-theme="" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+<img alt="" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/521892e3-nezikin.jpg" data-image-dimensions="2500x1877" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="async" elementtiming="nbf-background" fetchpriority="low" height="1877" src="{{ cdn_base_url }}/assets/marketing/521892e3-nezikin.jpg" style="display:block;object-position: 50% 50%" width="2500"/>
+<div class="section-background-overlay" style="opacity: 0.15;"></div>
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5f848187b9e6bb3620f6c7cb"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="5f848188893da52a8bcd99cb" id="block-5f848188893da52a8bcd99cb"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h1 style="text-align:center;white-space:pre-wrap;">NEZIKIN</h1></div>
+<style id="container-styles">#block-5f848188893da52a8bcd99cb {
+    
+    
+    
+  }
+
+  #block-5f848188893da52a8bcd99cb .sqs-html-content {
+    
+    }
+
+  #block-5f848188893da52a8bcd99cb {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-5f848188893da52a8bcd99cb {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-5f848188893da52a8bcd99cb .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+"video": {
+"playbackSpeed": 0.5,
+"filter": 1,
+"filterStrength": 0,
+"zoom": 0,
+"videoSourceProvider": "none"
+},
+"backgroundImageId": null,
+"backgroundMediaEffect": null,
+"divider": null,
+"typeName": "page"
+}' data-section-id="5f8483d25775ab6525d0bee9" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5f8483d25775ab6525d0bee9"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="5f8483d30c84f90bf40434b9" id="block-5f8483d30c84f90bf40434b9"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h2 style="white-space:pre-wrap;"> Seder Nezikin</h2></div>
+<style id="container-styles">#block-5f8483d30c84f90bf40434b9 {
+    
+    
+    
+  }
+
+  #block-5f8483d30c84f90bf40434b9 .sqs-html-content {
+    
+    }
+
+  #block-5f8483d30c84f90bf40434b9 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-5f8483d30c84f90bf40434b9 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-5f8483d30c84f90bf40434b9 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div><div class="row sqs-row"><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602519672926_40108" id="block-yui_3_17_2_1_1602519672926_40108"><div class="sqs-block-content">
+<div class="image-layout-empty-state-node"></div>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602519672926_37861" id="block-yui_3_17_2_1_1602519672926_37861"><div class="sqs-block-content">
+<div class="image-layout-empty-state-node"></div>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602519672926_35642" id="block-yui_3_17_2_1_1602519672926_35642"><div class="sqs-block-content">
+<div class="image-layout-empty-state-node"></div>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602519672926_32506" id="block-yui_3_17_2_1_1602519672926_32506"><div class="sqs-block-content">
+<div class="image-layout-empty-state-node"></div>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602519672926_42388" id="block-yui_3_17_2_1_1602519672926_42388"><div class="sqs-block-content">
+<div class="image-layout-empty-state-node"></div>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602519672926_31463" id="block-yui_3_17_2_1_1602519672926_31463"><div class="sqs-block-content">
+<div class="image-layout-empty-state-node"></div>
+</div></div></div></div><div class="row sqs-row"><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602519672926_60239" id="block-yui_3_17_2_1_1602519672926_60239"><div class="sqs-block-content">
+<div class="image-layout-empty-state-node"></div>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602519672926_57703" id="block-yui_3_17_2_1_1602519672926_57703"><div class="sqs-block-content">
+<div class="image-layout-empty-state-node"></div>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602519672926_55180" id="block-yui_3_17_2_1_1602519672926_55180"><div class="sqs-block-content">
+<div class="image-layout-empty-state-node"></div>
+</div></div></div><div class="col sqs-col-2 span-2"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-image image-block" data-block-type="1337" data-definition-name="website.components.imageLayout" data-sqsp-block="image-classic" data-website-component-id="yui_3_17_2_1_1602519672926_50277" id="block-yui_3_17_2_1_1602519672926_50277"><div class="sqs-block-content">
+<div class="image-layout-empty-state-node"></div>
+</div></div></div><div class="col sqs-col-4 span-4"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-spacer spacer-block sized vsize-1" data-block-type="1337" data-definition-name="website.components.spacer" data-website-component-id="yui_3_17_2_1_1602519672926_62798" id="block-yui_3_17_2_1_1602519672926_62798"><div class="sqs-block-content"> </div></div></div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--center vertical-alignment--middle has-background" data-animation="none" data-current-context='{
+"video": {
+"playbackSpeed": 0.5,
+"filter": 1,
+"filterStrength": 0,
+"zoom": 0,
+"videoSourceProvider": "none"
+},
+"backgroundImageId": null,
+"backgroundMediaEffect": null,
+"divider": null,
+"typeName": "page"
+}' data-section-id="5f8484c66e19f27e699934f1" data-section-theme="" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+<img alt="" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/a6930910-kadashim.jpg" data-image-dimensions="2500x1666" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="async" elementtiming="nbf-background" fetchpriority="low" height="1666" src="{{ cdn_base_url }}/assets/marketing/a6930910-kadashim.jpg" style="display:block;object-position: 50% 50%" width="2500"/>
+<div class="section-background-overlay" style="opacity: 0.15;"></div>
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5f8484c66e19f27e699934f1"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="5f8484c60034897689fd65ac" id="block-5f8484c60034897689fd65ac"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h1 style="text-align:center;white-space:pre-wrap;"> KADASHIM</h1></div>
+<style id="container-styles">#block-5f8484c60034897689fd65ac {
+    
+    
+    
+  }
+
+  #block-5f8484c60034897689fd65ac .sqs-html-content {
+    
+    }
+
+  #block-5f8484c60034897689fd65ac {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-5f8484c60034897689fd65ac {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-5f8484c60034897689fd65ac .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+"video": {
+"playbackSpeed": 0.5,
+"filter": 1,
+"filterStrength": 0,
+"zoom": 0,
+"videoSourceProvider": "none"
+},
+"backgroundImageId": null,
+"backgroundMediaEffect": null,
+"divider": null,
+"typeName": "page"
+}' data-section-id="5f8485bab9e6bb3620f793ee" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5f8485bab9e6bb3620f793ee"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="5f8485bafad2e220c022c545" id="block-5f8485bafad2e220c022c545"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h2 style="white-space:pre-wrap;"> Seder Kadashim</h2><p class="" style="white-space:pre-wrap;"><em>Coming soon!</em></p></div>
+<style id="container-styles">#block-5f8485bafad2e220c022c545 {
+    
+    
+    
+  }
+
+  #block-5f8485bafad2e220c022c545 .sqs-html-content {
+    
+    }
+
+  #block-5f8485bafad2e220c022c545 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-5f8485bafad2e220c022c545 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-5f8485bafad2e220c022c545 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--center vertical-alignment--middle has-background" data-animation="none" data-current-context='{
+"video": {
+"playbackSpeed": 0.5,
+"filter": 1,
+"filterStrength": 0,
+"zoom": 0,
+"videoSourceProvider": "none"
+},
+"backgroundImageId": null,
+"backgroundMediaEffect": null,
+"divider": null,
+"typeName": "page"
+}' data-section-id="5f84850cfad2e220c022a274" data-section-theme="" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+<img alt="" class="loaded" data-image="{{ cdn_base_url }}/assets/marketing/91eeed32-taharot.jpg" data-image-dimensions="2217x1478" data-image-focal-point="0.5,0.5" data-loader="sqs" decoding="async" elementtiming="nbf-background" fetchpriority="low" height="1478" src="{{ cdn_base_url }}/assets/marketing/91eeed32-taharot.jpg" style="display:block;object-position: 50% 50%" width="2217"/>
+<div class="section-background-overlay" style="opacity: 0.15;"></div>
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5f84850cfad2e220c022a274"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="5f84850c1b24493f35dadc83" id="block-5f84850c1b24493f35dadc83"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h1 style="text-align:center;white-space:pre-wrap;"> TAHAROT</h1></div>
+<style id="container-styles">#block-5f84850c1b24493f35dadc83 {
+    
+    
+    
+  }
+
+  #block-5f84850c1b24493f35dadc83 .sqs-html-content {
+    
+    }
+
+  #block-5f84850c1b24493f35dadc83 {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-5f84850c1b24493f35dadc83 {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-5f84850c1b24493f35dadc83 .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div></div>
+</div>
+</div>
+</section>
+<section class="page-section layout-engine-section background-width--full-bleed section-height--small content-width--wide horizontal-alignment--center vertical-alignment--middle white" data-animation="none" data-current-context='{
+"video": {
+"playbackSpeed": 0.5,
+"filter": 1,
+"filterStrength": 0,
+"zoom": 0,
+"videoSourceProvider": "none"
+},
+"backgroundImageId": null,
+"backgroundMediaEffect": null,
+"divider": null,
+"typeName": "page"
+}' data-section-id="5f8485cbb9e6bb3620f7950d" data-section-theme="white" data-sqsp-section="classic-editor" data-test="page-section">
+<div class="section-border">
+<div class="section-background">
+</div>
+</div>
+<div class="content-wrapper" style="
+      
+        
+      
+    ">
+<div class="content">
+<div class="sqs-layout sqs-grid-12 columns-12" data-type="page-section" id="page-section-5f8485cbb9e6bb3620f7950d"><div class="row sqs-row"><div class="col sqs-col-12 span-12"><div class="sqs-block website-component-block sqs-block-website-component sqs-block-html html-block" data-block-type="1337" data-definition-name="website.components.html" data-sqsp-block="text" data-website-component-id="5f8485cb14861a26dd3b9e0f" id="block-5f8485cb14861a26dd3b9e0f"><div class="sqs-block-content"><div class="sqs-text-block-container">
+<div class="sqs-html-content" data-sqsp-text-block-content=""><h2 style="white-space:pre-wrap;"> Seder Taharot</h2><p class="" style="white-space:pre-wrap;"><em>Coming soon!</em></p></div>
+<style id="container-styles">#block-5f8485cb14861a26dd3b9e0f {
+    
+    
+    
+  }
+
+  #block-5f8485cb14861a26dd3b9e0f .sqs-html-content {
+    
+    }
+
+  #block-5f8485cb14861a26dd3b9e0f {
+      mix-blend-mode: var(--tweak-text-block-blend
+  );
+      border-radius: var(--tweak-text-block-radius);
+  }
+
+  
+  
+
+
+
+  
+  
+
+  
+</style>
+<style id="override-container-styles">
+    @media screen and (max-width: 767px) {
+          
+            
+
+#block-5f8485cb14861a26dd3b9e0f {
+            
+            }
+        }
+    
+  
+    @media screen and (max-width: 767px) {
+          #block-5f8485cb14861a26dd3b9e0f .sqs-html-content {
+            
+            }
+        }
+    
+  @media screen and (max-width: 767px) {
+          
+          
+
+          
+          
+          
+        }</style>
+<style class="transform-overrides-vars">
+</style>
+</div>
+</div></div></div></div></div>
+</div>
+</div>
+</section>
+</section>
+</article>
+
+{% endblock %}
