@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.urls import path
+from django.urls import path, re_path
 from django.views.decorators.cache import cache_control
 from django.views.generic import RedirectView
 
@@ -41,8 +41,9 @@ def db_page(view):
 urlpatterns = [
     path("robots.txt", static_page(marketing.robots_txt)),
     path("sitemap.xml", static_page(marketing.sitemap_xml)),
-    # The Squarespace site's address for the home page
-    path("home/", RedirectView.as_view(url="/", permanent=True)),
+    # The Squarespace site's address for the home page, with or without the slash
+    # (without this, "/home" first gets APPEND_SLASH's redirect to "/home/")
+    re_path(r"^home/?$", RedirectView.as_view(url="/", permanent=True)),
     path("manifest.webmanifest", static_page(pages.manifest)),
     path("mishna-study/parts/", static_page(pages.mishna_parts)),
     path("talmud-study/", static_page(pages.talmud_parts)),
