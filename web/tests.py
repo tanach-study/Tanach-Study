@@ -52,3 +52,11 @@ class MarketingPagesTests(SimpleTestCase):
         self.assertNotContains(response, "msred")
         self.assertContains(response, 'href="/mishna-study/parts/"')
         self.assertContains(self.client.get("/mishna-study/parts/"), "Sedarim")
+
+    def test_collections_list_their_pages_and_link_neighbours(self):
+        listing = self.client.get("/emunah-study/")
+        self.assertContains(listing, 'href="/emunah-study/episode-8/"')
+        episode = self.client.get("/emunah-study/episode-8/")
+        self.assertContains(episode, 'href="/emunah-study/episode-7/"')
+        self.assertContains(episode, 'href="/emunah-study/episode-9/"')
+        self.assertContains(episode, "youtube.com/embed/")
