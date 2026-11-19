@@ -1,4 +1,59 @@
 {
+ "events": {"path": "/events/", "title": "Events",
+  "blocks": [
+   {"type": "text", "html": "<h2 class=\"center\">Tanach Study Events</h2><p class=\"center\">Check out upcoming and past events below! All recordings can be found on our YouTube channel</p>"},
+   {"type": "text", "html": "<p>Join us this Sunday as we prepare for Rosh Hashana with a full day of learning.</p>"},
+   {"type": "text", "html": "<p>Join us as we partner <a href=\"https://scatorah.org\">with the SCA</a> to bring you our 5th annual day of learning! Classes will be given by world renowned educators that Tanach Study listeners will be familiar with, including many educators from within our community. All classes will be broadcast over Zoom (links can be found on <a href=\"https://www.scatorah.org\">the SCA’s site</a>), and some will be open for limited live attendance.</p>"},
+   {"type": "button", "label": "Class Links", "href": "https://scatorah.org"},
+   {"type": "text", "html": "<p>In conjunction with the SCA, we’re proud to bring you 3 Nights of Preparation! We’ll be having classes broadcast over Zoom every night, featuring a wide variety of educators. With something for everyone, these classes are designed to enhance your connection to the upcoming holiday of Shavuot, and will bring more meaning to the holiday.</p>"},
+   {"type": "button", "label": "Recordings on YouTube", "href": "https://www.youtube.com/channel/UC0b52aDc7f8VTtxT-Ktfb6Q/videos"}
+  ]},
+ "events__3-nights-of-preparation": {"path": "/events/3-nights-of-preparation/", "title": "3 Nights of Preparation", "image": "assets/marketing/f6975c0d-3-Nights-of-Preparation-2020.jpeg",
+  "blocks": [
+   {"type": "text", "html": "<p>In conjunction with the SCA, we’re proud to bring you 3 Nights of Preparation! We’ll be having classes broadcast over Zoom every night, featuring a wide variety of educators. With something for everyone, these classes are designed to enhance your connection to the upcoming holiday of Shavuot, and will bring more meaning to the holiday.</p>"},
+   {"type": "button", "label": "Recordings on YouTube", "href": "https://www.youtube.com/channel/UC0b52aDc7f8VTtxT-Ktfb6Q/videos"}
+  ]},
+ "events__17-tamuz-day-of-learning": {"path": "/events/17-tamuz-day-of-learning/", "title": "17 Tamuz Day of Learning", "image": "assets/marketing/2f538747-17-Tamuz-2020.jpeg",
+  "blocks": [
+   {"type": "text", "html": "<p>Join us as we partner <a href=\"https://scatorah.org\">with the SCA</a> to bring you our 5th annual day of learning! Classes will be given by world renowned educators that Tanach Study listeners will be familiar with, including many educators from within our community. All classes will be broadcast over Zoom (links can be found on <a href=\"https://www.scatorah.org\">the SCA’s site</a>), and some will be open for limited live attendance.</p>"},
+   {"type": "button", "label": "Class Links", "href": "https://scatorah.org"}
+  ]},
+ "events__rosh-hashana": {"path": "/events/rosh-hashana/", "title": "Rosh Hashana", "image": "assets/marketing/00d217e6-RH-educators.PNG",
+  "blocks": [
+   {"type": "text", "html": "<p>Join us this Sunday as we prepare for Rosh Hashana with a full day of learning.</p>"}
+  ]},
+ "home": {"path": "/", "title": "Tanach Study", "image": "assets/marketing/a03a015a-Tanach-Study-Logo-CLEAN.png",
+  "blocks": [
+   {"type": "program", "image": "assets/marketing/ee718a68-Tanach-Study-Logo-CLEAN.png", "alt": "Tanach Study"},
+   {"type": "text", "html": "<h2>Fusing Modern Technologies<br>With Ancient Texts.</h2>"},
+   {"type": "button", "label": "Sign Up", "href": "/signup/"},
+   {"type": "rule"},
+   {"type": "program", "image": "assets/marketing/21a36788-ParashaStudy.png", "links": ["https://podcasts.apple.com/us/podcast/parasha-study/id1459797702", "https://open.spotify.com/show/7uFuDQ3Zkyc8JNsjlNYQCo", "https://playmusic.app.goo.gl/?apn=com.google.android.music&ibi=com.google.PlayMusic&isi=691797987&ius=googleplaymusic&link=https%3A%2F%2Fplay.google.com%2Fmusic%2Fm%2FIzdngdzxalqvc5uqizk4gnezj6m%3Ft%3DParasha_Study%26pcampaignid%3DMKT-na-all-co-pr-mu-pod-16"], "button": {"label": "Learn Parasha", "href": "/parasha-study/"}},
+   {"type": "rule"},
+   {"type": "program", "image": "assets/marketing/44a84ea9-ParashaStudyPlus.jpg", "links": ["https://podcasts.apple.com/us/podcast/parasha-study-plus/id1483716454", "https://open.spotify.com/show/0uTboxY5JH53Re82k7AdoS", "https://playmusic.app.goo.gl/?apn=com.google.android.music&ibi=com.google.PlayMusic&isi=691797987&ius=googleplaymusic&link=https%3A%2F%2Fplay.google.com%2Fmusic%2Fm%2FIpsjyrk362rztydo7yshy3754ha%3Ft%3DParasha_Study_Plus%26pcampaignid%3DMKT-na-all-co-pr-mu-pod-16"], "button": {"label": "Learn Parasha Plus", "href": "/parasha-plus-study/"}},
+   {"type": "rule"},
+   {"type": "program", "image": "assets/marketing/50568865-TanachStudy.png", "links": ["https://podcasts.apple.com/us/podcast/tanach-study/id930200652", "https://open.spotify.com/show/7IHjWzEf0QewpprLaWzKE2", "https://playmusic.app.goo.gl/?apn=com.google.android.music&ibi=com.google.PlayMusic&isi=691797987&ius=googleplaymusic&link=https%3A%2F%2Fplay.google.com%2Fmusic%2Fm%2FIxfgmwqhbkczo2br6wfia7uzanm%3Ft%3DTanach_Study%26pcampaignid%3DMKT-na-all-co-pr-mu-pod-16"], "button": {"label": "Learn Tanach", "href": "/tanach-study/"}},
+   {"type": "rule"},
+   {"type": "program", "image": "assets/marketing/3e07bd69-TanachStudy.png", "button": {"label": "Learn a Sefer", "href": "/sefer-study/"}},
+   {"type": "rule"},
+   {"type": "program", "image": "assets/marketing/a97c6966-Tehillim-Study.png", "button": {"label": "Learn Tehillim", "href": "/tanach-study/sefarim/tehillim/"}},
+   {"type": "rule"},
+   {"type": "program", "image": "assets/marketing/a59a67cc-MishnaStudy.png", "links": ["https://podcasts.apple.com/us/podcast/mishna-study/id1458633885", "https://open.spotify.com/show/58nR0vltuVGVVyG1k6kvrV", "https://playmusic.app.goo.gl/?apn=com.google.android.music&ibi=com.google.PlayMusic&isi=691797987&ius=googleplaymusic&link=https%3A%2F%2Fplay.google.com%2Fmusic%2Fm%2FIe5cx7dsehi7zpmulr5623neoba%3Ft%3DMishna_Study%26pcampaignid%3DMKT-na-all-co-pr-mu-pod-16"], "button": {"label": "Learn Mishna", "href": "/mishna-study/parts/"}},
+   {"type": "rule"},
+   {"type": "program", "image": "assets/marketing/af1a65a7-TalmudStudy.png", "button": {"label": "Learn Talmud", "href": "/talmud-study/"}},
+   {"type": "rule"},
+   {"type": "program", "image": "assets/marketing/8cd6f33c-Emunah_Study.png", "button": {"label": "Learn Emunah", "href": "/emunah-study/"}},
+   {"type": "rule"},
+   {"type": "text", "html": "<h2>Instagram</h2>"},
+   {"type": "gallery", "images": ["assets/marketing/6513d43e-image-asset.jpeg", "assets/marketing/dd29b93b-image-asset.jpeg", "assets/marketing/07564199-image-asset.jpeg", "assets/marketing/9b377c36-image-asset.jpeg", "assets/marketing/5918b69a-image-asset.jpeg", "assets/marketing/81c982a3-image-asset.jpeg", "assets/marketing/dcdb11c3-image-asset.jpeg", "assets/marketing/459df344-image-asset.jpeg", "assets/marketing/bfa20a2f-image-asset.jpeg", "assets/marketing/d22b13fb-image-asset.jpeg", "assets/marketing/929ae39a-image-asset.jpeg", "assets/marketing/f3b1b7e8-image-asset.jpeg"]}
+  ]},
+ "contact": {"path": "/contact/", "title": "Contact",
+  "blocks": [
+   {"type": "rule"},
+   {"type": "text", "html": "<h2>Contact</h2><p>We love to hear feedback! Please send us a message through our form, or feel free to reach out via our email or social media below.</p><p>Email: info@tanachstudy.com</p><p>2031 East 21st Street<br>Brooklyn, NY, 11229</p>"},
+   {"type": "form", "fields": [{"label": "First name", "name": "first", "required": true}, {"label": "Last name", "name": "last", "required": true}, {"label": "Email", "name": "email", "type": "email", "required": true}, {"label": "Subject", "name": "subject", "required": true}, {"label": "Message", "name": "message", "type": "textarea", "required": true}], "button": "Submit", "mailto": "info@tanachstudy.com"},
+   {"type": "social"}
+  ]},
  "about": {"path": "/about/", "title": "About",
   "blocks": [
    {"type": "video", "id": "RrTA85DLeZ4"},
@@ -7,5 +62,23 @@
    {"type": "columns", "items": ["<h4 class=\"center\"> Mode of Study</h4><p class=\"center\">A free, digital Torah program that is all-encompassing and geared towards English-speaking communities around the world.</p>", "<h4 class=\"center\">Torah Content</h4><p class=\"center\">An experience that fosters intimate familiarity with the text, framework, and storyline of the Written and Oral Law. Every Sefer, Perek, Pasuk, Masechet, Mishna, &amp; Daf.</p>", "<h4 class=\"center\">Build Identity</h4><p class=\"center\">To increase knowledge of our ancestral Jewish history, to strengthen our sense of awe and love of God, and to reinforce our personal and national Jewish identity.</p>"]},
    {"type": "rule"},
    {"type": "text", "html": "<h3><strong>FAQ's</strong></h3><p><strong>1) What does Tanach Study wish to accomplish?</strong></p><p>Our goal is to teach as many people as possible the basic understanding of Tanach, through a modern, web-based platform.</p><p><strong>2) Does Tanach Study learn on Shabbat and holidays?</strong></p><p>Since we use a web-based platform, our program pauses for these days, but we encourage all of our members to review their studies on these days.</p><p><strong>3) Who are the teachers in the Tanach Study program?</strong></p><p>The teachers in our program are world-renowned scholars, widely regarded as the tops in the field of Tanach study. The full list of our teachers can be found<a href=\"/teachers/\"> here.</a></p><p><strong>4) Where can I listen to Tanach Study recordings?</strong></p><p>All of our recordings can be accessed right here on our website, from any device - computer, tablet, or smartphone. Additionally, we provide a variety of communication methods including email, podcast, and WhatsApp that can be found <a href=\"/signup/\">here</a>.</p><p><strong>5) Where can I listen to the monthly classes and guest lecturers?</strong></p><p>All of our classes from guest lecturers can be found<a href=\"https://www.youtube.com/channel/UC0b52aDc7f8VTtxT-Ktfb6Q\"> on our YouTube page.</a></p><p><strong>6) Does it cost me anything to participate in the program?</strong></p><p>Absolutely not! Tanach Study is a free program for anyone and everyone to utilize, but feel free to <a href=\"/donate/\">support our cause by making a donation!</a></p><p><strong>7) If I can't keep up with learning a chapter a day, do you recommend still joining?</strong></p><p>Absolutely! If you find the daily program too difficult to follow, feel free to go at your own pace and learn how ever much you want.</p><p><strong>8) How long are the daily recordings?</strong></p><p>Between 15 and 30 minutes each - perfect for car rides or subway trips.</p><p><strong>9) What if I have a question on a perek that I learned?</strong></p><p>Ask us! Feel free to <a href=\"/contact/\">reach out to us</a>; we love discussing Tanach!</p><p><strong>10) Why are some book greyed out?</strong></p><p>As a daily learning program, any parts of Tanach that we haven't yet gotten to will be unavailable.</p><p><strong>11) How can I get involved on the backside of Tanach Study?</strong></p><p>Thank you for your interest! Please <a href=\"/contact/\">contact us</a> and let us know how you can help!</p><p><strong>12) How can I sign up?</strong></p><p>Check out our <a href=\"/signup/\">sign up page</a>.</p><p><strong>13) Still have a question?</strong></p><p>Please <a href=\"/contact/\">reach out to us</a> with any other question you may have!</p>"}
+  ]},
+ "donate": {"path": "/donate/", "title": "Donate",
+  "blocks": [
+   {"type": "text", "html": "<h2 class=\"center\">Become a Maintainer</h2><p class=\"center\">Tanach Study is proud to offer all of its classes and programs for free to all those interested in studying. However, running the platform is not without its costs, and we rely on donations for 100% of our budget. Whatever you can help out with is greatly appreciated. Special thanks to those who enrolled in the monthly sponsorship!</p><p class=\"center\">For further inquiries – please <a href=\"/contact/\">contact us here</a></p><p class=\"center\"><em>Tanach Study is an unregistered 501(c)(3) organization. EIN: 38-3878654</em></p>"},
+   {"type": "donorbox", "src": "https://donorbox.org/embed/support-tanach-study"}
+  ]},
+ "signup": {"path": "/signup/", "title": "Sign Up",
+  "blocks": [
+   {"type": "text", "html": "<h2> Join a Study Today!</h2><p>Become a part of the movement that is reshaping the study of Torah, Mishna, and Talmud by signing up to any one of our distribution platforms below! We are proud to share our programs through daily emails, podcasts, and WhatsApp groups, allowing as much flexibility in our communications with you as possible.</p><h3>Email</h3>"},
+   {"type": "form", "fields": [{"label": "First name", "name": "first", "required": true}, {"label": "Last name", "name": "last", "required": true}, {"label": "Email", "name": "email", "type": "email", "required": true}, {"label": "Email lists", "name": "lists", "type": "checkbox", "help": "Please choose a list that you'd like to join!", "options": ["Daily", "Weekly", "Events & Updates Only"], "required": true}], "button": "Submit"},
+   {"type": "text", "html": "<h3>Podcasts</h3><p>Please find the links to the podcast for each program on its home page. Or, feel free to search for us on any of Apple Podcasts, Spotify, Google Play, or Overcast. If there’s another platform you’d like to see us on please <a href=\"/contact/\">let us know!</a></p><h3>WhatsApp</h3><p>Due to overwhelming demand, we have established several WhatsApp chats for our Parasha Plus and Mishna programs. We will continue to create new chats as each one fills up to the maximum limit allowed by WhatsApp. Please click the links below to join the appropriate chat. <em>Please note that the content will be the same across all chats; joining one chat is sufficient.</em></p>"},
+   {"type": "text", "html": "<h4>Parasha Plus Study</h4><ol><li><p><a href=\"https://chat.whatsapp.com/DNRCogZgnA95WWNvOE0T5G\">Click to join chat #1</a></p></li><li><p><a href=\"https://chat.whatsapp.com/GQfHyUEoQyaLuD2TWgXuSk\">Click to join chat #2</a></p></li><li><p><a href=\"https://chat.whatsapp.com/FuIZjgtBUY9AewWDh3TzAD\">Click to join chat #3</a></p></li><li><p><a href=\"https://chat.whatsapp.com/InqBX0ADzog4aYHo8s3xnR\">Click to join chat #4</a></p></li></ol>"},
+   {"type": "text", "html": "<h4>Mishna Study</h4><ol><li><p><a href=\"https://chat.whatsapp.com/I75D26AIiIBEi2GIg6sYvo\">Click to join chat #1</a></p></li></ol>"},
+   {"type": "text", "html": "<p><em>Disclaimer: by joining these chats, your phone number, profile picture, and any other profile information will be publicly available to all other members of the chat.</em></p>"}
+  ]},
+ "map": {"path": "/map/", "title": "Map",
+  "blocks": [
+   {"type": "iframe", "src": "https://www.hatanakh.com/en/map", "height": 2000}
   ]}
 }

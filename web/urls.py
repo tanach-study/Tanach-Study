@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.urls import path
 from django.views.decorators.cache import cache_control
+from django.views.generic import RedirectView
 
 from .views import (
     marketing,
@@ -38,6 +39,8 @@ def db_page(view):
 # Every public path ends in a trailing slash, like the Gatsby site's. A request
 # without one is redirected by Django's APPEND_SLASH handling.
 urlpatterns = [
+    # The Squarespace site's address for the home page
+    path("home/", RedirectView.as_view(url="/", permanent=True)),
     path("manifest.webmanifest", static_page(pages.manifest)),
     path("mishna-study/", static_page(pages.mishna_parts)),
     path("mishna-study/parts/", static_page(pages.mishna_parts)),

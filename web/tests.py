@@ -24,3 +24,14 @@ class MarketingPagesTests(SimpleTestCase):
     def test_nav_marks_the_current_page(self):
         response = self.client.get("/about/")
         self.assertContains(response, 'href="/about/" aria-current="page"')
+
+    def test_home_page_is_served_at_the_root(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "<title>Tanach Study</title>")
+
+    def test_old_home_address_redirects(self):
+        response = self.client.get("/home/")
+        self.assertRedirects(
+            response, "/", status_code=301, fetch_redirect_response=False
+        )
