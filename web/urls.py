@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.urls import path, re_path
 from django.views.decorators.cache import cache_control
-from django.views.generic import RedirectView
+from django.views.generic import RedirectView, TemplateView
 
 from .views import (
     marketing,
@@ -39,7 +39,14 @@ def db_page(view):
 # Every public path ends in a trailing slash, like the Gatsby site's. A request
 # without one is redirected by Django's APPEND_SLASH handling.
 urlpatterns = [
-    path("robots.txt", static_page(marketing.robots_txt)),
+    path(
+        "robots.txt",
+        static_page(
+            TemplateView.as_view(
+                template_name="marketing/robots.txt", content_type="text/plain"
+            )
+        ),
+    ),
     # The Squarespace site's address for the home page, with or without the slash
     # (without this, "/home" first gets APPEND_SLASH's redirect to "/home/")
     re_path(r"^home/?$", RedirectView.as_view(url="/", permanent=True)),

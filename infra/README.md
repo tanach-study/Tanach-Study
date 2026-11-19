@@ -66,8 +66,8 @@ Never use the root user's keys for any of this.
   the one CloudFront distribution. Pages are cached as the application marks
   them (see [../docs/architecture.md](../docs/architecture.md)); the admin is
   never cached. The cache key includes the `Host` header, so each hostname has
-  its own cached copy (pages name their own hostname in canonical URLs, and
-  `robots.txt` differs on the noindex hosts). `HOST` in Parameter Store must list every hostname.
+  its own cached copy (pages name their own hostname in their canonical URLs).
+  `HOST` in Parameter Store must list every hostname.
 - **DNS** is at Squarespace. Each hostname is a CNAME to the
   `staging_cloudfront_domain` output (`*.cloudfront.net`): `app`, `lachish` and
   `sorek`. The wildcard certificate's validation CNAME (see the

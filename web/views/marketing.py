@@ -60,10 +60,3 @@ def marketing_page(request, key):
             "next": siblings[i + 1] if i + 1 < len(siblings) else None,
         },
     )
-
-
-def robots_txt(request):
-    noindex = request.get_host().split(":")[0].lower() in settings.NOINDEX_HOSTS
-    return render(
-        request, "marketing/robots.txt", {"noindex": noindex}, content_type="text/plain"
-    )
