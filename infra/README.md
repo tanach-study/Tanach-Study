@@ -62,10 +62,12 @@ Never use the root user's keys for any of this.
 - **Deploying by hand**: `sudo tanach-deploy <tag>`. It pulls the image, rebuilds
   the environment from Parameter Store, replaces the container (published on
   port 8080), checks `/mishna-study/parts/` answers, and rolls back if it doesn't.
-- **Hostnames**: `sorek.`, `app.` and `lachish.tanachstudy.com` all go through
+- **Hostnames**: `sorek.`, `app.`, `lachish.` and `www.tanachstudy.com` all go through
   the one CloudFront distribution. Pages are cached as the application marks
   them (see [../docs/architecture.md](../docs/architecture.md)); the admin is
-  never cached. `HOST` in Parameter Store must list every hostname.
+  never cached. The cache key includes the `Host` header, so each hostname has
+  its own cached copy (pages name their own hostname in canonical URLs, the
+  sitemap and `robots.txt`). `HOST` in Parameter Store must list every hostname.
 - **DNS** is at Squarespace. Each hostname is a CNAME to the
   `staging_cloudfront_domain` output (`*.cloudfront.net`): `app`, `lachish` and
   `sorek`. The wildcard certificate's validation CNAME (see the
@@ -77,6 +79,28 @@ Never use the root user's keys for any of this.
   then add its CNAME at Squarespace.
 - **Elastic IP**: CloudFront's origin is the server's Elastic IP, so keep it
   attached; releasing it breaks the site.
+
+## Moving www.tanachstudy.com from Squarespace to this site
+
+`www.` is the site's canonical hostname (see
+[../docs/squarespace-migration-plan.md](../docs/squarespace-migration-plan.md)).
+It is in `additional_hostnames`, so CloudFront already accepts it; nothing
+reaches it until the DNS record changes. The wildcard certificate covers it. The
+bare `tanachstudy.com` is out of scope and stays where it is.
+
+1. Merge and apply Terraform (it adds the `www.` alias to the distribution).
+2. In Parameter Store add `www.tanachstudy.com` to `HOST`, and run **Deploy**.
+   Check `https://sorek.tanachstudy.com/` shows the marketing home page and the
+   marketing pages look right, with all their images (they are on the CDN under
+   `assets/marketing/`).
+3. A day ahead, lower the TTL of the `www` record at Squarespace.
+4. Cut over: in Squarespace's DNS settings, change the `www` record to a CNAME
+   to the `staging_cloudfront_domain` output (`*.cloudfront.net`). Change no
+   other record. Keep the Squarespace site live until you have checked
+   `https://www.tanachstudy.com/`, `/robots.txt` and `/sitemap.xml`.
+5. **Rollback**: point `www` back at Squarespace's value.
+6. Once `www.` is serving, add the site to Google Search Console and submit the
+   sitemap. `app.`, `sorek.` and `lachish.` keep serving as they do today.
 
 ## Changing infrastructure
 

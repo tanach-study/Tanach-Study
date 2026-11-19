@@ -10,7 +10,7 @@ browser -> CloudFront -> EC2 (Docker: gunicorn + Django, port 8080) -> RDS Postg
 browser -> cdn.tanachstudy.com (S3 + CloudFront): audio and images
 ```
 
-- **CloudFront** serves `app.`, `lachish.` and `sorek.tanachstudy.com` from one
+- **CloudFront** serves `www.`, `app.`, `lachish.` and `sorek.tanachstudy.com` from one
   distribution with a wildcard certificate (`*.tanachstudy.com`). It redirects
   HTTP to HTTPS, compresses responses (Brotli and gzip), and caches only what
   the application marks cacheable. Its origin is the server's Elastic IP on port

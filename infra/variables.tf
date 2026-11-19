@@ -61,5 +61,5 @@ variable "certificate_domain" {
 variable "additional_hostnames" {
   description = "More hostnames CloudFront serves; each also needs a CNAME at the DNS provider and an entry in HOST"
   type        = list(string)
-  default     = ["app.tanachstudy.com", "lachish.tanachstudy.com"]
+  default     = ["app.tanachstudy.com", "lachish.tanachstudy.com", "www.tanachstudy.com"]
 }
