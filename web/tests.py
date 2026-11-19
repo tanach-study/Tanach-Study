@@ -63,16 +63,15 @@ class MarketingPagesTests(SimpleTestCase):
         self.assertContains(episode, 'href="/emunah-study/episode-9/"')
         self.assertContains(episode, "youtube.com/embed/")
 
-    def test_robots_and_sitemap(self):
-        robots = self.client.get("/robots.txt")
-        self.assertContains(robots, "Sitemap: http://testserver/sitemap.xml")
-        sitemap = self.client.get("/sitemap.xml")
-        self.assertContains(sitemap, "<loc>http://testserver/about/</loc>")
-        self.assertContains(sitemap, "<loc>http://testserver/</loc>")
+    @override_settings(ALLOWED_HOSTS=["testserver", "lachish.tanachstudy.com"])
+    def test_robots_is_the_same_on_every_host(self):
+        for host in ("testserver", "lachish.tanachstudy.com"):
+            with self.subTest(host=host):
+                robots = self.client.get("/robots.txt", HTTP_HOST=host).content
+                self.assertEqual(robots.decode(), "User-agent: *\nDisallow:\n")
 
-    @override_settings(NOINDEX_HOSTS=["testserver"])
-    def test_robots_blocks_noindex_hosts(self):
-        self.assertContains(self.client.get("/robots.txt"), "Disallow: /")
+    def test_there_is_no_sitemap(self):
+        self.assertEqual(self.client.get("/sitemap.xml").status_code, 404)
 
 
 class StudyPageLinkTests(SimpleTestCase):
