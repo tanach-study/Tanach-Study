@@ -30,11 +30,13 @@ class MarketingPagesTests(SimpleTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "<title>Tanach Study</title>")
 
-    def test_old_home_address_redirects(self):
-        response = self.client.get("/home/")
-        self.assertRedirects(
-            response, "/", status_code=301, fetch_redirect_response=False
-        )
+    def test_old_home_address_redirects_in_one_hop(self):
+        for path in ("/home", "/home/"):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertRedirects(
+                    response, "/", status_code=301, fetch_redirect_response=False
+                )
 
     def test_program_landing_pages_sit_at_the_prefix_roots(self):
         for path in (
