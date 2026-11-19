@@ -23,9 +23,12 @@ Passing lint and tests is not validation. Run the app and look at it.
    `curl` and keep the output.
 3. **Screenshot it working.** Full page, one per page or state you changed, and a
    before and after for changes to an existing page.
-4. **Put the screenshots in the PR description**, each under a line saying what it
-   shows. The GitHub API cannot upload images; if you cannot embed them, send them
-   to the user with `SendUserFile` and say so in the description.
+4. **Put the screenshots in the PR description.** GitHub's API cannot upload
+   images, so publish them as an artifact, one per PR: a page with each
+   screenshot and a caption saying what it shows, made with `publish_files` (an
+   `index.html` plus the images, read from the session scratchpad). Link it from
+   the description. An artifact is visible only to its author until they share
+   it, so say that in the description.
 5. **Say what you could not test** (a host the sandbox blocks, data you did not
    have) instead of leaving an unchecked box.
 
