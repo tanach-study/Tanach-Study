@@ -12,6 +12,11 @@ class MarketingPagesTests(SimpleTestCase):
                 self.assertContains(response, "<title>")
                 self.assertNotContains(response, "squarespace.com")
 
+    def test_embedded_videos_get_a_referrer(self):
+        # With "same-origin" YouTube refuses to play embeds (error 153)
+        response = self.client.get("/about/")
+        self.assertEqual(response["Referrer-Policy"], "strict-origin-when-cross-origin")
+
     def test_slashless_url_redirects(self):
         response = self.client.get("/about")
         self.assertRedirects(response, "/about/", status_code=301)

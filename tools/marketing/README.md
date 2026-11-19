@@ -54,7 +54,8 @@ for images not uploaded yet.
 
 - Headings use Jost in place of Adobe's Futura PT, so heading text never matches
   to the pixel.
-- Video frames (YouTube through `cdn.embedly.com`) are third-party and may not
-  load where those hosts are blocked.
+- Videos are Squarespace's click-to-play thumbnails; `marketing.js` swaps in the
+  YouTube player (through `cdn.embedly.com`) when one is clicked. The About page's
+  video renders blank in a headless Squarespace capture but plays here.
 - Squarespace's own scripts are not loaded. `web/static/web/marketing/js/marketing.js`
   covers the mobile menu, the header height, the contact form and the dead forms.

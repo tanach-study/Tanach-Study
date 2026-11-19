@@ -43,6 +43,35 @@
     });
   });
 
+  // Videos: the thumbnail is replaced by the player when it is clicked.
+  function playVideo(overlay) {
+    var wrap = overlay.closest('.sqs-video-wrapper');
+    var html = wrap && wrap.getAttribute('data-html');
+    if (!html) return;
+    var tpl = document.createElement('template');
+    tpl.innerHTML = html;
+    var frame = tpl.content.querySelector('iframe');
+    if (!frame) return;
+    var src = frame.getAttribute('src') || '';
+    if (src.indexOf('//') === 0) src = 'https:' + src;
+    frame.setAttribute('src', src + (src.indexOf('?') === -1 ? '?' : '&') + 'autoplay=1');
+    frame.setAttribute('title', 'Video');
+    frame.removeAttribute('scrolling');
+    wrap.textContent = '';
+    wrap.appendChild(frame);
+  }
+  document.querySelectorAll('.sqs-video-overlay').forEach(function (o) {
+    o.addEventListener('click', function () {
+      playVideo(o);
+    });
+    o.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        playVideo(o);
+      }
+    });
+  });
+
   // Contact: there is no mail service yet, so submitting opens the visitor's
   // mail app with the message filled in.
   document.querySelectorAll('form[data-mailto]').forEach(function (f) {

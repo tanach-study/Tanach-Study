@@ -8,8 +8,17 @@
    "e16c94-website.components.spacer.styles.css",
    "5fc909-website.components.html.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
-   "7461db-static.css"
+   "dd591a-site.css",
+   "7461db-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "203d00-website.components.horizontalrule.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "dd591a-site.css",
+   "824c20-static.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": "",
   "og": {
@@ -25,13 +34,18 @@
   "body_class": "primary-button-style-outline primary-button-shape-square secondary-button-style-outline secondary-button-shape-square tertiary-button-style-outline tertiary-button-shape-square form-field-style-outline form-field-shape-square form-field-border-bottom form-field-hover-focus-opacity form-field-checkbox-type-button form-field-checkbox-fill-outline form-field-checkbox-color-inverted form-field-checkbox-shape-square form-field-checkbox-layout-fit form-field-radio-type-button form-field-radio-fill-outline form-field-radio-color-normal form-field-radio-shape-square form-field-radio-layout-fit form-field-survey-fill-outline form-field-survey-color-normal form-field-survey-shape-square form-submit-button-style-bar tweak-global-animations-enabled tweak-global-animations-animation-type-slide tweak-global-animations-animation-curve-ease image-block-poster-text-alignment-center image-block-card-content-position-center image-block-card-text-alignment-left image-block-overlap-content-position-center image-block-overlap-text-alignment-left image-block-collage-content-position-top image-block-collage-text-alignment-left image-block-stack-text-alignment-left tweak-blog-alternating-side-by-side-width-inset tweak-blog-alternating-side-by-side-image-aspect-ratio-11-square tweak-blog-alternating-side-by-side-text-alignment-left tweak-blog-alternating-side-by-side-read-more-style-show tweak-blog-alternating-side-by-side-image-text-alignment-middle tweak-blog-alternating-side-by-side-delimiter-bullet tweak-blog-alternating-side-by-side-meta-position-top tweak-blog-alternating-side-by-side-primary-meta-categories tweak-blog-alternating-side-by-side-secondary-meta-date tweak-blog-alternating-side-by-side-excerpt-show form-use-theme-colors tweak-global-animations-complexity-level-detailed tweak-global-animations-animation-style-fade tweak-blog-masonry-width-full tweak-blog-masonry-text-alignment-left tweak-blog-masonry-primary-meta-none tweak-blog-masonry-secondary-meta-date tweak-blog-masonry-meta-position-top tweak-blog-masonry-read-more-style-show tweak-blog-masonry-delimiter-dash tweak-blog-masonry-image-placement-above tweak-blog-masonry-excerpt-show tweak-portfolio-grid-overlay-width-full tweak-portfolio-grid-overlay-height-small tweak-portfolio-grid-overlay-image-aspect-ratio-43-four-three tweak-portfolio-grid-overlay-text-placement-center tweak-portfolio-grid-overlay-show-text-after-hover tweak-blog-single-column-width-inset tweak-blog-single-column-text-alignment-center tweak-blog-single-column-image-placement-above tweak-blog-single-column-delimiter-bullet tweak-blog-single-column-read-more-style-show tweak-blog-single-column-primary-meta-categories tweak-blog-single-column-secondary-meta-date tweak-blog-single-column-meta-position-top tweak-blog-single-column-content-excerpt-and-title header-width-inset tweak-fixed-header tweak-fixed-header-style-scroll-back tweak-blog-item-width-medium tweak-blog-item-text-alignment-left tweak-blog-item-meta-position-above-title tweak-blog-item-show-categories tweak-blog-item-delimiter-dash tweak-blog-side-by-side-width-inset tweak-blog-side-by-side-image-placement-left tweak-blog-side-by-side-image-aspect-ratio-169-widescreen tweak-blog-side-by-side-primary-meta-categories tweak-blog-side-by-side-secondary-meta-none tweak-blog-side-by-side-meta-position-top tweak-blog-side-by-side-text-alignment-left tweak-blog-side-by-side-image-text-alignment-middle tweak-blog-side-by-side-read-more-style-show tweak-blog-side-by-side-delimiter-bullet tweak-blog-side-by-side-excerpt-show tweak-events-stacked-width-inset tweak-events-stacked-height-small tweak-events-stacked-show-past-events tweak-events-stacked-show-thumbnails tweak-events-stacked-thumbnail-size-11-square tweak-events-stacked-date-style-side-tag tweak-events-stacked-show-location tweak-events-stacked-ical-gcal-links tweak-events-stacked-show-excerpt tweak-blog-basic-grid-width-inset tweak-blog-basic-grid-image-aspect-ratio-32-standard tweak-blog-basic-grid-text-alignment-left tweak-blog-basic-grid-delimiter-space tweak-blog-basic-grid-image-placement-above tweak-blog-basic-grid-read-more-style-hide tweak-blog-basic-grid-primary-meta-none tweak-blog-basic-grid-secondary-meta-none tweak-blog-basic-grid-excerpt-show tweak-portfolio-grid-basic-width-inset tweak-portfolio-grid-basic-height-medium tweak-portfolio-grid-basic-image-aspect-ratio-43-four-three tweak-portfolio-grid-basic-text-alignment-left tweak-portfolio-grid-basic-hover-effect-zoom header-overlay-alignment-center tweak-portfolio-index-background-link-format-stacked tweak-portfolio-index-background-width-full-bleed tweak-portfolio-index-background-height-large tweak-portfolio-index-background-vertical-alignment-middle tweak-portfolio-index-background-horizontal-alignment-center tweak-portfolio-index-background-delimiter-none tweak-portfolio-index-background-animation-type-fade tweak-portfolio-index-background-animation-duration-medium tweak-portfolio-hover-follow-layout-inline tweak-portfolio-hover-follow-delimiter-forward-slash tweak-portfolio-hover-follow-animation-type-fade tweak-portfolio-hover-follow-animation-duration-medium tweak-portfolio-hover-static-layout-stacked tweak-portfolio-hover-static-delimiter-forward-slash tweak-portfolio-hover-static-animation-type-scale-up tweak-portfolio-hover-static-animation-duration-medium hide-opentable-icons opentable-style-dark tweak-product-quick-view-button-style-floating tweak-product-quick-view-button-position-bottom tweak-product-quick-view-lightbox-excerpt-display-truncate tweak-product-quick-view-lightbox-show-arrows tweak-product-quick-view-lightbox-show-close-button tweak-product-quick-view-lightbox-controls-weight-light native-currency-code-usd collection-type-page collection-layout-default collection-5ebdf307cf15517d41594154 mobile-style-available sqs-seven-one",
   "body_id": "collection-5ebdf307cf15517d41594154",
   "css": [
-   "e21144-website.components.form.styles.css",
+   "87a5c3-website.components.form.styles.css",
    "5fc909-website.components.html.styles.css",
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "203d00-website.components.horizontalrule.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "87a5c3-website.components.form.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "203d00-website.components.horizontalrule.styles.css",
+   "e16c94-website.components.spacer.styles.css",
    "8e418d-5b8f4cabb3fb1481-min.en-US.css",
    "a9938c-d92bd0f161fc0505-min.en-US.css",
    "683d20-fb8f261f02132f67-min.en-US.css"
@@ -54,7 +68,7 @@
    "5fc909-website.components.html.styles.css",
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": "",
@@ -71,15 +85,22 @@
   "body_class": "primary-button-style-outline primary-button-shape-square secondary-button-style-outline secondary-button-shape-square tertiary-button-style-outline tertiary-button-shape-square form-field-style-outline form-field-shape-square form-field-border-bottom form-field-hover-focus-opacity form-field-checkbox-type-button form-field-checkbox-fill-outline form-field-checkbox-color-inverted form-field-checkbox-shape-square form-field-checkbox-layout-fit form-field-radio-type-button form-field-radio-fill-outline form-field-radio-color-normal form-field-radio-shape-square form-field-radio-layout-fit form-field-survey-fill-outline form-field-survey-color-normal form-field-survey-shape-square form-submit-button-style-bar tweak-global-animations-enabled tweak-global-animations-animation-type-slide tweak-global-animations-animation-curve-ease image-block-poster-text-alignment-center image-block-card-content-position-center image-block-card-text-alignment-left image-block-overlap-content-position-center image-block-overlap-text-alignment-left image-block-collage-content-position-top image-block-collage-text-alignment-left image-block-stack-text-alignment-left tweak-blog-alternating-side-by-side-width-inset tweak-blog-alternating-side-by-side-image-aspect-ratio-11-square tweak-blog-alternating-side-by-side-text-alignment-left tweak-blog-alternating-side-by-side-read-more-style-show tweak-blog-alternating-side-by-side-image-text-alignment-middle tweak-blog-alternating-side-by-side-delimiter-bullet tweak-blog-alternating-side-by-side-meta-position-top tweak-blog-alternating-side-by-side-primary-meta-categories tweak-blog-alternating-side-by-side-secondary-meta-date tweak-blog-alternating-side-by-side-excerpt-show form-use-theme-colors tweak-global-animations-complexity-level-detailed tweak-global-animations-animation-style-fade tweak-blog-masonry-width-full tweak-blog-masonry-text-alignment-left tweak-blog-masonry-primary-meta-none tweak-blog-masonry-secondary-meta-date tweak-blog-masonry-meta-position-top tweak-blog-masonry-read-more-style-show tweak-blog-masonry-delimiter-dash tweak-blog-masonry-image-placement-above tweak-blog-masonry-excerpt-show tweak-portfolio-grid-overlay-width-full tweak-portfolio-grid-overlay-height-small tweak-portfolio-grid-overlay-image-aspect-ratio-43-four-three tweak-portfolio-grid-overlay-text-placement-center tweak-portfolio-grid-overlay-show-text-after-hover tweak-blog-single-column-width-inset tweak-blog-single-column-text-alignment-center tweak-blog-single-column-image-placement-above tweak-blog-single-column-delimiter-bullet tweak-blog-single-column-read-more-style-show tweak-blog-single-column-primary-meta-categories tweak-blog-single-column-secondary-meta-date tweak-blog-single-column-meta-position-top tweak-blog-single-column-content-excerpt-and-title header-width-inset tweak-fixed-header tweak-fixed-header-style-scroll-back tweak-blog-item-width-medium tweak-blog-item-text-alignment-left tweak-blog-item-meta-position-above-title tweak-blog-item-show-categories tweak-blog-item-delimiter-dash tweak-blog-side-by-side-width-inset tweak-blog-side-by-side-image-placement-left tweak-blog-side-by-side-image-aspect-ratio-169-widescreen tweak-blog-side-by-side-primary-meta-categories tweak-blog-side-by-side-secondary-meta-none tweak-blog-side-by-side-meta-position-top tweak-blog-side-by-side-text-alignment-left tweak-blog-side-by-side-image-text-alignment-middle tweak-blog-side-by-side-read-more-style-show tweak-blog-side-by-side-delimiter-bullet tweak-blog-side-by-side-excerpt-show tweak-events-stacked-width-inset tweak-events-stacked-height-small tweak-events-stacked-show-past-events tweak-events-stacked-show-thumbnails tweak-events-stacked-thumbnail-size-11-square tweak-events-stacked-date-style-side-tag tweak-events-stacked-show-location tweak-events-stacked-ical-gcal-links tweak-events-stacked-show-excerpt tweak-blog-basic-grid-width-inset tweak-blog-basic-grid-image-aspect-ratio-32-standard tweak-blog-basic-grid-text-alignment-left tweak-blog-basic-grid-delimiter-space tweak-blog-basic-grid-image-placement-above tweak-blog-basic-grid-read-more-style-hide tweak-blog-basic-grid-primary-meta-none tweak-blog-basic-grid-secondary-meta-none tweak-blog-basic-grid-excerpt-show tweak-portfolio-grid-basic-width-inset tweak-portfolio-grid-basic-height-medium tweak-portfolio-grid-basic-image-aspect-ratio-43-four-three tweak-portfolio-grid-basic-text-alignment-left tweak-portfolio-grid-basic-hover-effect-zoom header-overlay-alignment-center tweak-portfolio-index-background-link-format-stacked tweak-portfolio-index-background-width-full-bleed tweak-portfolio-index-background-height-large tweak-portfolio-index-background-vertical-alignment-middle tweak-portfolio-index-background-horizontal-alignment-center tweak-portfolio-index-background-delimiter-none tweak-portfolio-index-background-animation-type-fade tweak-portfolio-index-background-animation-duration-medium tweak-portfolio-hover-follow-layout-inline tweak-portfolio-hover-follow-delimiter-forward-slash tweak-portfolio-hover-follow-animation-type-fade tweak-portfolio-hover-follow-animation-duration-medium tweak-portfolio-hover-static-layout-stacked tweak-portfolio-hover-static-delimiter-forward-slash tweak-portfolio-hover-static-animation-type-scale-up tweak-portfolio-hover-static-animation-duration-medium hide-opentable-icons opentable-style-dark tweak-product-quick-view-button-style-floating tweak-product-quick-view-button-position-bottom tweak-product-quick-view-lightbox-excerpt-display-truncate tweak-product-quick-view-lightbox-show-arrows tweak-product-quick-view-lightbox-show-close-button tweak-product-quick-view-lightbox-controls-weight-light native-currency-code-usd collection-type-blog-side-by-side collection-layout-default collection-60be391473339156eba1d168 view-list mobile-style-available sqs-seven-one",
   "body_id": "collection-60be391473339156eba1d168",
   "css": [
-   "e21144-website.components.form.styles.css",
+   "87a5c3-website.components.form.styles.css",
    "5fc909-website.components.html.styles.css",
    "d4804d-website.components.blogList.styles.css",
    "e16c94-website.components.spacer.styles.css",
    "edd2f8-website.components.imageLayout.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "87a5c3-website.components.form.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "edd2f8-website.components.imageLayout.styles.css",
+   "876905-website.components.video.styles.css",
+   "d4804d-website.components.blogList.styles.css",
+   "e16c94-website.components.spacer.styles.css",
    "8e418d-5b8f4cabb3fb1481-min.en-US.css",
    "a9938c-d92bd0f161fc0505-min.en-US.css",
    "683d20-fb8f261f02132f67-min.en-US.css"
@@ -103,7 +124,7 @@
    "e16c94-website.components.spacer.styles.css",
    "edd2f8-website.components.imageLayout.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": "",
@@ -125,8 +146,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 1 Part 2: God's Existence ",
   "og": {
@@ -149,8 +177,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 10: God's Knowledge ",
   "og": {
@@ -173,8 +208,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 11: Divine Reward &amp; Retribution ",
   "og": {
@@ -197,8 +239,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 12: Messiah ",
   "og": {
@@ -221,8 +270,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 13: Resurrection of the Dead ",
   "og": {
@@ -245,8 +301,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 2: God's Unity ",
   "og": {
@@ -269,8 +332,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 3: God's Non Corporeality ",
   "og": {
@@ -293,8 +363,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 4: God's Eternity ",
   "og": {
@@ -317,8 +394,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 5: Worshipping God Exclusively ",
   "og": {
@@ -341,8 +425,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 6: Prophecy ",
   "og": {
@@ -365,8 +456,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 7: Primacy of Moshe's Prophecy ",
   "og": {
@@ -389,8 +487,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "5fc909-website.components.html.styles.css",
+   "876905-website.components.video.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 8: Divine Origin of the Torah ",
   "og": {
@@ -413,8 +518,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 9: Immutability of the Torah ",
   "og": {
@@ -437,8 +549,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 1 Part 1: Emunah ",
   "og": {
@@ -461,8 +580,13 @@
    "12dc6e-website.components.button.styles.css",
    "6a1649-website.components.eventsList.styles.css",
    "e16c94-website.components.spacer.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "12dc6e-website.components.button.styles.css",
+   "6a1649-website.components.eventsList.styles.css",
+   "e16c94-website.components.spacer.styles.css",
    "8e418d-5b8f4cabb3fb1481-min.en-US.css",
    "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
@@ -485,7 +609,7 @@
    "e16c94-website.components.spacer.styles.css",
    "78b0d4-website.components.eventsItem.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": "",
@@ -509,7 +633,7 @@
    "e16c94-website.components.spacer.styles.css",
    "78b0d4-website.components.eventsItem.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": "",
@@ -532,7 +656,7 @@
    "e16c94-website.components.spacer.styles.css",
    "78b0d4-website.components.eventsItem.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": "",
@@ -558,7 +682,7 @@
    "12dc6e-website.components.button.styles.css",
    "d1854e-website.components.code.styles.css",
    "e16c94-website.components.spacer.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": "",
@@ -580,7 +704,7 @@
    "e16c94-website.components.spacer.styles.css",
    "5fc909-website.components.html.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "7461db-static.css"
   ],
   "description": "",
@@ -600,7 +724,7 @@
    "5fc909-website.components.html.styles.css",
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": "",
@@ -623,7 +747,7 @@
    "12dc6e-website.components.button.styles.css",
    "d1854e-website.components.code.styles.css",
    "e16c94-website.components.spacer.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": "",
@@ -646,7 +770,7 @@
    "5fc909-website.components.html.styles.css",
    "edd2f8-website.components.imageLayout.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": "",
@@ -667,7 +791,7 @@
    "e16c94-website.components.spacer.styles.css",
    "edd2f8-website.components.imageLayout.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": "",
@@ -690,7 +814,7 @@
    "203d00-website.components.horizontalrule.styles.css",
    "d1854e-website.components.code.styles.css",
    "e16c94-website.components.spacer.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": "",
@@ -712,7 +836,7 @@
    "5fc909-website.components.html.styles.css",
    "edd2f8-website.components.imageLayout.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "7461db-static.css"
   ],
   "description": "",
@@ -733,7 +857,7 @@
    "5fc909-website.components.html.styles.css",
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": "",
@@ -754,7 +878,7 @@
    "5fc909-website.components.html.styles.css",
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": "",
@@ -776,7 +900,7 @@
    "5fc909-website.components.html.styles.css",
    "edd2f8-website.components.imageLayout.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "7461db-static.css"
   ],
   "description": "",
@@ -798,8 +922,13 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "876905-website.components.video.styles.css",
+   "d4804d-website.components.blogList.styles.css",
+   "e16c94-website.components.spacer.styles.css",
    "8e418d-5b8f4cabb3fb1481-min.en-US.css",
    "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
@@ -822,8 +951,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Eicha with Nachliel Selavan ",
   "og": {
@@ -846,8 +982,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Megilat Esther with Nachliel Selavan ",
   "og": {
@@ -870,8 +1013,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Iyov with Nachliel Selavan ",
   "og": {
@@ -894,8 +1044,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Ruth with Nachliel Selavan ",
   "og": {
@@ -918,8 +1075,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Shir haShirim with Nachliel Selavan ",
   "og": {
@@ -942,8 +1106,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Tehillim with Nachliel Selavan ",
   "og": {
@@ -966,8 +1137,13 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "876905-website.components.video.styles.css",
+   "d4804d-website.components.blogList.styles.css",
+   "e16c94-website.components.spacer.styles.css",
    "8e418d-5b8f4cabb3fb1481-min.en-US.css",
    "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
@@ -990,8 +1166,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Amos with Nachliel Selavan ",
   "og": {
@@ -1014,8 +1197,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Habakuk with Nachliel Selavan ",
   "og": {
@@ -1038,8 +1228,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Haggai with Nachliel Selavan ",
   "og": {
@@ -1062,8 +1259,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Hoshea with Nachliel Selavan ",
   "og": {
@@ -1086,8 +1290,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Malachi with Nachliel Selavan ",
   "og": {
@@ -1110,8 +1321,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Melachim I with Nachliel Selavan ",
   "og": {
@@ -1134,8 +1352,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Melachim II with Nachliel Selavan ",
   "og": {
@@ -1158,8 +1383,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Micha with Nachliel Selavan ",
   "og": {
@@ -1182,8 +1414,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Nahum with Nachliel Selavan ",
   "og": {
@@ -1206,8 +1445,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Ovadia with Nachliel Selavan ",
   "og": {
@@ -1230,8 +1476,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Shemuel I with Nachliel Selavan ",
   "og": {
@@ -1254,8 +1507,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Shemuel II with Nachliel Selavan ",
   "og": {
@@ -1278,8 +1538,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Shoftim with Nachliel Selavan ",
   "og": {
@@ -1302,8 +1569,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Yehezkel with Nachliel Selavan ",
   "og": {
@@ -1326,8 +1600,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Yehoshua with Nachliel Selavan ",
   "og": {
@@ -1350,8 +1631,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Yeshayahu with Nachliel Selavan ",
   "og": {
@@ -1374,8 +1662,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Yirmiyahu with Nachliel Selavan ",
   "og": {
@@ -1398,8 +1693,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Yoel with Nachliel Selavan ",
   "og": {
@@ -1422,8 +1724,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Yona with Nachliel Selavan ",
   "og": {
@@ -1446,8 +1755,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Zechariah with Nachliel Selavan ",
   "og": {
@@ -1470,8 +1786,15 @@
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
    "876905-website.components.video.styles.css",
-   "8b8d61-site.css",
-   "824c20-static.css"
+   "dd591a-site.css",
+   "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "53db6d-website.components.blogItem.styles.css",
+   "876905-website.components.video.styles.css",
+   "e16c94-website.components.spacer.styles.css",
+   "8e418d-5b8f4cabb3fb1481-min.en-US.css",
+   "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
   "description": " Archaeology Snaphot of Sefer Zephania with Nachliel Selavan ",
   "og": {
@@ -1494,8 +1817,13 @@
    "ed0aaa-website.components.embed.styles.css",
    "d4804d-website.components.blogList.styles.css",
    "e16c94-website.components.spacer.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "d4804d-website.components.blogList.styles.css",
+   "ed0aaa-website.components.embed.styles.css",
+   "e16c94-website.components.spacer.styles.css",
    "8e418d-5b8f4cabb3fb1481-min.en-US.css",
    "a9938c-d92bd0f161fc0505-min.en-US.css"
   ],
@@ -1518,7 +1846,7 @@
    "5fc909-website.components.html.styles.css",
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": " Archaeology Snaphot of Sefer Bemidbar with Nachliel Selavan ",
@@ -1542,7 +1870,7 @@
    "5fc909-website.components.html.styles.css",
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": " Sefer Study Bemidbar: Rabbi Dr. Elie Assis ",
@@ -1566,7 +1894,7 @@
    "5fc909-website.components.html.styles.css",
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": " Archaeology Snaphot of Sefer Bereshit with Nachliel Selavan ",
@@ -1590,7 +1918,7 @@
    "5fc909-website.components.html.styles.css",
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": " Sefer Study Bereshit: Dr. Zvi Shimon ",
@@ -1614,7 +1942,7 @@
    "5fc909-website.components.html.styles.css",
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": " Archaeology Snaphot of Sefer Devarim with Nachliel Selavan ",
@@ -1638,7 +1966,7 @@
    "5fc909-website.components.html.styles.css",
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": " Sefer Study Devarim: Overview and Meaning - Rabbi Menachem Leibtag ",
@@ -1662,7 +1990,7 @@
    "5fc909-website.components.html.styles.css",
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": " Archaeology Snaphot of Sefer Shemot with Nachliel Selavan ",
@@ -1686,7 +2014,7 @@
    "5fc909-website.components.html.styles.css",
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": " Sefer Study Shemot: Dr. Yael Ziegler ",
@@ -1710,7 +2038,7 @@
    "5fc909-website.components.html.styles.css",
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": " Archaeology Snaphot of Sefer Vayikra with Nachliel Selavan ",
@@ -1734,7 +2062,7 @@
    "5fc909-website.components.html.styles.css",
    "e16c94-website.components.spacer.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": " Sefer Study Vayikra: Mrs. Shani Taragin ",
@@ -1754,11 +2082,15 @@
   "body_id": "collection-5ecacc056dad0e25faa06315",
   "css": [
    "de14a3-website.components.socialLinks.styles.css",
-   "e21144-website.components.form.styles.css",
+   "87a5c3-website.components.form.styles.css",
    "5fc909-website.components.html.styles.css",
    "e16c94-website.components.spacer.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css",
+   "5fc909-website.components.html.styles.css",
+   "87a5c3-website.components.form.styles.css",
+   "de14a3-website.components.socialLinks.styles.css",
+   "e16c94-website.components.spacer.styles.css",
    "8e418d-5b8f4cabb3fb1481-min.en-US.css",
    "a9938c-d92bd0f161fc0505-min.en-US.css",
    "683d20-fb8f261f02132f67-min.en-US.css"
@@ -1782,7 +2114,7 @@
    "5fc909-website.components.html.styles.css",
    "edd2f8-website.components.imageLayout.styles.css",
    "de14a3-website.components.socialLinks.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "7461db-static.css"
   ],
   "description": "",
@@ -1804,7 +2136,7 @@
    "5fc909-website.components.html.styles.css",
    "d1854e-website.components.code.styles.css",
    "e16c94-website.components.spacer.styles.css",
-   "8b8d61-site.css",
+   "dd591a-site.css",
    "824c20-static.css"
   ],
   "description": "",

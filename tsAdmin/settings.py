@@ -182,6 +182,10 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = os.path.join(BASE_DIR, "static/")
 
+# Django's default ("same-origin") sends no referrer to other sites, and YouTube
+# refuses to play an embedded video without one (error 153)
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
 # Public site (the web app)
 # Hostnames whose responses get "X-Robots-Tag: noindex", comma-separated
 NOINDEX_HOSTS = [

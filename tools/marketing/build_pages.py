@@ -95,7 +95,8 @@ MISSING = set()
 def cdn_url(url):
     path = cdn_path_for(url)
     if not path:
-        MISSING.add(url)
+        if "squarespace" in url:
+            MISSING.add(url)
         return url
     return "{{ cdn_base_url }}/" + path
 
@@ -150,6 +151,13 @@ def vendor_css(url, cache):
         "",
         css,
     )
+    # Editor icons and the old play button, hosted by Squarespace; the play
+    # button is redrawn in marketing.css
+    css = re.sub(
+        r"url\((['\"]?)(?:https?:)?//assets\.squarespace\.com[^)]*\)",
+        'url("data:,")',
+        css,
+    )
     # Named by content, so identical versions of a stylesheet share one file
     name = hashlib.sha1(css.encode()).hexdigest()[:6] + "-" + base
     out = CSS_DIR / name
@@ -162,6 +170,9 @@ def vendor_css(url, cache):
 def clean_tree(root):
     """Strip scripts, comments and Squarespace-only plumbing from a subtree."""
     for t in root.find_all(["script", "noscript"]):
+        # The Donorbox widget script resizes the donation frame
+        if t.name == "script" and "donorbox.org/" in (t.get("src") or ""):
+            continue
         t.decompose()
     # An iframe that is never closed makes the browser swallow the rest of the
     # page as its fallback text (the map page does this); keep only the frame
@@ -194,6 +205,7 @@ DYNAMIC = (
     "website.components.form",
     "website.components.blogList",
     "website.components.eventsList",
+    "website.components.video",
 )
 
 
@@ -255,22 +267,33 @@ def fill_dynamic(soup, url, cache):
 
 
 def fix_videos(root):
-    """Put the YouTube iframe in place of Squarespace's lazy video wrapper."""
+    """Keep Squarespace's click-to-play video: a thumbnail with a play button.
+
+    The wrapper's data-html holds the player iframe; marketing.js swaps it in
+    when the thumbnail is clicked. Wrappers Squarespace never turned into
+    thumbnails get the iframe straight away.
+    """
     for wrap in root.find_all(class_="sqs-video-wrapper"):
         raw = wrap.get("data-html")
         if not raw:
+            continue
+        overlay = wrap.find(class_="sqs-video-overlay")
+        if overlay:
+            img = overlay.find("img")
+            if img:
+                # Squarespace sized the thumbnail in pixels for the window it
+                # was measured in; CSS (marketing.css) covers the frame instead
+                img.attrs.pop("style", None)
+            overlay.attrs.pop("style", None)
             continue
         frame = BeautifulSoup(raw, "lxml").find("iframe")
         if not frame:
             continue
         src = frame.get("src", "")
-        src = ("https:" + src) if src.startswith("//") else src
-        src = re.sub(r"[?&]enablejsapi=1", "", src).replace("&amp;", "&")
-        frame["src"] = src
+        frame["src"] = ("https:" + src) if src.startswith("//") else src
         frame["loading"] = "lazy"
         frame["title"] = "Video"
-        for a in ("scrolling",):
-            frame.attrs.pop(a, None)
+        frame.attrs.pop("scrolling", None)
         wrap.clear()
         wrap.append(frame)
         for a in ("data-html", "data-localized", "data-config-loading"):
