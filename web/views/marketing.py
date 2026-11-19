@@ -60,3 +60,20 @@ def marketing_page(request, key):
             "next": siblings[i + 1] if i + 1 < len(siblings) else None,
         },
     )
+
+
+def robots_txt(request):
+    noindex = request.get_host().split(":")[0].lower() in settings.NOINDEX_HOSTS
+    return render(
+        request, "marketing/robots.txt", {"noindex": noindex}, content_type="text/plain"
+    )
+
+
+def sitemap_xml(request):
+    pages = load_data("marketing/pages.json").values()
+    return render(
+        request,
+        "marketing/sitemap.xml",
+        {"pages": pages},
+        content_type="application/xml",
+    )
