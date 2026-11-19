@@ -40,7 +40,6 @@ def db_page(view):
 # without one is redirected by Django's APPEND_SLASH handling.
 urlpatterns = [
     path("robots.txt", static_page(marketing.robots_txt)),
-    path("sitemap.xml", static_page(marketing.sitemap_xml)),
     # The Squarespace site's address for the home page, with or without the slash
     # (without this, "/home" first gets APPEND_SLASH's redirect to "/home/")
     re_path(r"^home/?$", RedirectView.as_view(url="/", permanent=True)),

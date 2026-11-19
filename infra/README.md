@@ -66,8 +66,8 @@ Never use the root user's keys for any of this.
   the one CloudFront distribution. Pages are cached as the application marks
   them (see [../docs/architecture.md](../docs/architecture.md)); the admin is
   never cached. The cache key includes the `Host` header, so each hostname has
-  its own cached copy (pages name their own hostname in canonical URLs, the
-  sitemap and `robots.txt`). `HOST` in Parameter Store must list every hostname.
+  its own cached copy (pages name their own hostname in canonical URLs, and
+  `robots.txt` differs on the noindex hosts). `HOST` in Parameter Store must list every hostname.
 - **DNS** is at Squarespace. Each hostname is a CNAME to the
   `staging_cloudfront_domain` output (`*.cloudfront.net`): `app`, `lachish` and
   `sorek`. The wildcard certificate's validation CNAME (see the
@@ -97,10 +97,9 @@ bare `tanachstudy.com` is out of scope and stays where it is.
 4. Cut over: in Squarespace's DNS settings, change the `www` record to a CNAME
    to the `staging_cloudfront_domain` output (`*.cloudfront.net`). Change no
    other record. Keep the Squarespace site live until you have checked
-   `https://www.tanachstudy.com/`, `/robots.txt` and `/sitemap.xml`.
+   `https://www.tanachstudy.com/` and `/robots.txt`.
 5. **Rollback**: point `www` back at Squarespace's value.
-6. Once `www.` is serving, add the site to Google Search Console and submit the
-   sitemap. `app.`, `sorek.` and `lachish.` keep serving as they do today.
+6. Once `www.` is serving, add the site to Google Search Console. `app.`, `sorek.` and `lachish.` keep serving as they do today.
 
 ## Changing infrastructure
 

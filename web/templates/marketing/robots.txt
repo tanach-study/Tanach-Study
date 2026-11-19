@@ -1,7 +1,4 @@
-{% if noindex %}User-agent: *
-Disallow: /
-{% else %}User-agent: *
-Disallow: /admin/
-
-Sitemap: {{ request.scheme }}://{{ request.get_host }}/sitemap.xml
+User-agent: *
+{% if noindex %}Disallow: /
+{% else %}Disallow:
 {% endif %}

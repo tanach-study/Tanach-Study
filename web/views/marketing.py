@@ -67,13 +67,3 @@ def robots_txt(request):
     return render(
         request, "marketing/robots.txt", {"noindex": noindex}, content_type="text/plain"
     )
-
-
-def sitemap_xml(request):
-    pages = load_data("marketing/pages.json").values()
-    return render(
-        request,
-        "marketing/sitemap.xml",
-        {"pages": pages},
-        content_type="application/xml",
-    )
