@@ -71,6 +71,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "web.middleware.CanonicalHostMiddleware",
     # serves STATIC_ROOT (and, while DEBUG is on, the apps' static dirs)
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "web.middleware.NoIndexMiddleware",
@@ -186,6 +187,15 @@ STATIC_ROOT = os.path.join(BASE_DIR, "static/")
 NOINDEX_HOSTS = [
     h.strip().lower()
     for h in os.getenv("NOINDEX_HOSTS", "lachish.tanachstudy.com").split(",")
+    if h.strip()
+]
+# The hostname the site is meant to be reached at, and the other hostnames that
+# should send visitors there with a 301 (comma-separated). Both are empty until
+# www. goes live, which leaves every hostname serving the site as it is.
+CANONICAL_HOST = os.getenv("CANONICAL_HOST", "").strip().lower()
+CANONICAL_REDIRECT_HOSTS = [
+    h.strip().lower()
+    for h in os.getenv("CANONICAL_REDIRECT_HOSTS", "").split(",")
     if h.strip()
 ]
 # Base URL that audio and other uploaded files are served from

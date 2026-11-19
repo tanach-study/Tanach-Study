@@ -66,3 +66,30 @@ class StudyPageLinkTests(SimpleTestCase):
         self.assertNotContains(response, "https://tanachstudy.com")
         self.assertContains(response, 'href="/about/"')
         self.assertContains(response, 'href="/contact/"')
+
+
+@override_settings(
+    CANONICAL_HOST="www.example.com",
+    CANONICAL_REDIRECT_HOSTS=["old.example.com"],
+    ALLOWED_HOSTS=["old.example.com", "www.example.com", "testserver"],
+)
+class CanonicalHostTests(SimpleTestCase):
+    def test_other_hosts_redirect_with_path_and_query(self):
+        response = self.client.get("/about/?x=1", HTTP_HOST="old.example.com")
+        self.assertRedirects(
+            response,
+            "https://www.example.com/about/?x=1",
+            status_code=301,
+            fetch_redirect_response=False,
+        )
+
+    def test_canonical_host_is_served(self):
+        self.assertEqual(
+            self.client.get("/about/", HTTP_HOST="www.example.com").status_code, 200
+        )
+
+    @override_settings(CANONICAL_REDIRECT_HOSTS=[])
+    def test_nothing_redirects_until_configured(self):
+        self.assertEqual(
+            self.client.get("/about/", HTTP_HOST="old.example.com").status_code, 200
+        )

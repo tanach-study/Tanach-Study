@@ -10,7 +10,7 @@ browser -> CloudFront -> EC2 (Docker: gunicorn + Django, port 8080) -> RDS Postg
 browser -> cdn.tanachstudy.com (S3 + CloudFront): audio and images
 ```
 
-- **CloudFront** serves `app.`, `lachish.` and `sorek.tanachstudy.com` from one
+- **CloudFront** serves `www.`, `app.`, `lachish.` and `sorek.tanachstudy.com` from one
   distribution with a wildcard certificate (`*.tanachstudy.com`). It redirects
   HTTP to HTTPS, compresses responses (Brotli and gzip), and caches only what
   the application marks cacheable. Its origin is the server's Elastic IP on port
@@ -83,7 +83,9 @@ Set in Parameter Store under `/tanach-study/prod/` (one SecureString each):
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | PostgreSQL connection |
 | `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_CUSTOM_DOMAIN`, `AWS_REGION` | Where the admin stores uploads |
 
-Optional: `DB_CONN_MAX_AGE` (default 60 seconds), `CDN_BASE_URL`,
+Optional: `CANONICAL_HOST` and `CANONICAL_REDIRECT_HOSTS` (the hostname the site is
+reached at and the hostnames that 301 to it, comma-separated; both empty by
+default, which turns the redirect off), `DB_CONN_MAX_AGE` (default 60 seconds), `CDN_BASE_URL`,
 `PAGE_CACHE_SECONDS`, `STATIC_PAGE_CACHE_SECONDS`,
 `BROWSER_CACHE_SECONDS`, `DEBUG`. The server has no AWS access keys; it uses its
 instance role.
