@@ -1,0 +1,41 @@
+{% if noindex %}User-agent: *
+Disallow: /
+{% else %}# Same groups as the Squarespace site: the AI and ad crawlers share the rules
+# of every other crawler, so they are not blocked outright. The Squarespace-only
+# paths (/config, /search, /account, /api, /commerce and the query-string
+# rules) do not exist here, and /static/ is left open because it holds the
+# stylesheets crawlers need to render the pages.
+User-agent: AI2Bot
+User-agent: Ai2Bot-Dolma
+User-agent: aiHitBot
+User-agent: Amazonbot
+User-agent: anthropic-ai
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: CCBot
+User-agent: ClaudeBot
+User-agent: cohere-ai
+User-agent: cohere-training-data-crawler
+User-agent: DuckAssistBot
+User-agent: FacebookBot
+User-agent: Google-Extended
+User-agent: GoogleOther
+User-agent: GoogleOther-Image
+User-agent: GoogleOther-Video
+User-agent: GPTBot
+User-agent: img2dataset
+User-agent: Meta-ExternalAgent
+User-agent: MyCentralAIScraperBot
+User-agent: omgili
+User-agent: omgilibot
+User-agent: Quora-Bot
+User-agent: TikTokSpider
+User-agent: YouBot
+User-agent: AdsBot-Google
+User-agent: AdsBot-Google-Mobile
+User-agent: AdsBot-Google-Mobile-Apps
+User-agent: *
+Disallow: /admin/
+
+Sitemap: {{ sitemap_url }}
+{% endif %}
