@@ -9,7 +9,7 @@
 {% elif b.type == "video" %}<div class="video"><iframe src="https://www.youtube.com/embed/{{ b.id }}{% if b.start %}?start={{ b.start }}{% endif %}" title="Video" loading="lazy" allowfullscreen></iframe></div>
 {% elif b.type == "program" %}
 <div class="program{% if b.button %} row{% endif %}">
-  <img src="{{ cdn_base_url }}/{{ b.image }}" alt="{{ b.alt }}">
+  {% if b.animated %}{% include "marketing/logo.svg.html" %}{% else %}<img src="{{ cdn_base_url }}/{{ b.image }}" alt="{{ b.alt }}">{% endif %}
   {% if b.links %}<span class="podcasts">
     <a href="{{ b.links.0 }}" aria-label="Apple Podcasts"><i class="fas fa-podcast"></i></a>
     <a href="{{ b.links.1 }}" aria-label="Spotify"><i class="fab fa-spotify"></i></a>

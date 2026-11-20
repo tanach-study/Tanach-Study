@@ -29,6 +29,7 @@ class MarketingPagesTests(SimpleTestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "<title>Tanach Study</title>")
+        self.assertContains(response, "svg-elem-10")
 
     def test_old_home_address_redirects_in_one_hop(self):
         for path in ("/home", "/home/"):

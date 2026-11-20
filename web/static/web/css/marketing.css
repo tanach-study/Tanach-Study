@@ -32,6 +32,11 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 
 .program { display: flex; flex-direction: column; align-items: center; gap: 1rem; margin: 1.5rem 0; }
 .program img { width: 100%; max-width: 330px; }
+/* Home logo: the SVG and its animation are inline in marketing/logo.svg.html. */
+.logo-draw { width: 100%; max-width: 330px; }
+.logo-draw svg { display: block; }
+@media (prefers-reduced-motion: reduce) { .logo-draw path, .logo-draw polygon { animation: none; } }
+
 .podcasts { display: flex; justify-content: space-around; width: min(100%, 260px); font-size: 28px; }
 .podcasts a { color: #000; }
 /* Home rows: the icons, the logo and the button side by side */
