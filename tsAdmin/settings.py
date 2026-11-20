@@ -53,8 +53,13 @@ def _env_flag(name):
 # including "false", leaves it off.
 DEBUG = _env_flag("DEBUG")
 
-# security.W016
-CSRF_COOKIE_SECURE = os.getenv("CSRF_COOKIE_SECURE")
+# Cookies only travel over HTTPS (production is HTTPS only); the local
+# development server (DEBUG=1) is plain HTTP.
+# security.W016, security.W012
+CSRF_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_SECURE = not DEBUG
+# No script reads these
+CSRF_COOKIE_HTTPONLY = True
 
 # Application definition
 
@@ -74,6 +79,7 @@ MIDDLEWARE = [
     # serves STATIC_ROOT (and, while DEBUG is on, the apps' static dirs)
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "web.middleware.NoIndexMiddleware",
+    "web.middleware.ContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -184,6 +190,31 @@ STATIC_ROOT = os.path.join(BASE_DIR, "static/")
 # Django's default ("same-origin") sends no referrer to other sites, and YouTube
 # refuses to play an embedded video without one (error 153)
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
+# Content-Security-Policy. The enforced policy keeps other sites from framing
+# ours and closes off a few injection routes; the report-only one is the full
+# allowlist (a violation shows up in the browser console and blocks nothing).
+# Move its directives into the enforced policy once the pages are known to be
+# clean, and add any new third-party host here first.
+CONTENT_SECURITY_POLICY = (
+    "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+)
+CONTENT_SECURITY_POLICY_REPORT_ONLY = "; ".join(
+    [
+        "default-src 'self'",
+        "script-src 'self' https://donorbox.org",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tanachstudy.com",
+        "font-src 'self' https://fonts.gstatic.com https://cdn.tanachstudy.com",
+        "img-src 'self' data: https://cdn.tanachstudy.com",
+        "media-src 'self' https://cdn.tanachstudy.com",
+        "frame-src https://www.youtube.com https://donorbox.org https://www.hatanakh.com",
+        "connect-src 'self' https://donorbox.org",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+    ]
+)
 
 # Public site (the web app)
 # Hostnames whose responses get "X-Robots-Tag: noindex", comma-separated

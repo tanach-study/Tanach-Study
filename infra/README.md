@@ -101,6 +101,16 @@ bare `tanachstudy.com` is out of scope and stays where it is.
 5. **Rollback**: point `www` back at Squarespace's value.
 6. Once `www.` is serving, add the site to Google Search Console. `app.`, `sorek.` and `lachish.` keep serving as they do today.
 
+## Security headers
+
+A CloudFront response headers policy (`tanach-study-security`) adds
+`Strict-Transport-Security` and `Permissions-Policy` to every response on every
+hostname. HSTS starts at a day (`hsts_max_age_seconds`): browsers remember it for
+that long, so a broken certificate would lock visitors out for that long. Once
+every hostname has served HTTPS correctly for a while, raise it to a year
+(`31536000`) in `variables.tf` and apply. It deliberately has no `includeSubDomains`
+or `preload`, because the bare `tanachstudy.com` is served by Squarespace.
+
 ## Changing infrastructure
 
 Edit `.tf` files in a pull request, merge, then run the Terraform workflow

@@ -17,7 +17,7 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-COPY manage.py ./
+COPY manage.py gunicorn.conf.py ./
 COPY tsAdmin ./tsAdmin
 COPY tssite ./tssite
 COPY web ./web

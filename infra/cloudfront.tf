@@ -38,6 +38,34 @@ resource "aws_cloudfront_cache_policy" "origin_driven" {
   }
 }
 
+# Headers that belong at the edge, so they cover every hostname and every
+# response, including redirects and errors. The application sets the rest.
+resource "aws_cloudfront_response_headers_policy" "security" {
+  name    = "tanach-study-security"
+  comment = "HSTS and Permissions-Policy"
+
+  security_headers_config {
+    # No includeSubDomains or preload: the bare tanachstudy.com is not served
+    # from here, so it could not satisfy a preload list.
+    strict_transport_security {
+      access_control_max_age_sec = var.hsts_max_age_seconds
+      include_subdomains         = false
+      preload                    = false
+      override                   = true
+    }
+  }
+
+  custom_headers_config {
+    # Turns off browser features the site never uses (not "payment", which the
+    # Donorbox embed needs).
+    items {
+      header   = "Permissions-Policy"
+      value    = "camera=(), microphone=(), geolocation=()"
+      override = true
+    }
+  }
+}
+
 resource "aws_cloudfront_distribution" "staging" {
   enabled         = true
   is_ipv6_enabled = true
@@ -68,6 +96,8 @@ resource "aws_cloudfront_distribution" "staging" {
     compress                 = true
     cache_policy_id          = aws_cloudfront_cache_policy.origin_driven.id
     origin_request_policy_id = data.aws_cloudfront_origin_request_policy.all_viewer_and_cloudfront.id
+
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
   }
 
   viewer_certificate {
