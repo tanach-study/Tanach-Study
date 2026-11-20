@@ -21,9 +21,9 @@
   <nav id="site-nav">
     {% for label, url in nav %}<a href="{{ url }}"{% if url == nav_current %} aria-current="page"{% endif %}>{{ label }}</a>
     {% endfor %}
+    {% include "marketing/social.html" %}
   </nav>
-  {% include "marketing/social.html" %}
-  <button class="menu-button" type="button" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i class="fas fa-bars"></i></button>
+  <button class="menu-button" type="button" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i></i><i></i></button>
 </header>
 <main{% if page.wide %} class="wide"{% endif %}>{% block content %}{% endblock %}</main>
 <footer class="site-footer">

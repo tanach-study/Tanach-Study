@@ -15,7 +15,10 @@ h1 { font-size: 2.8rem; } h2 { font-size: 2.5rem; } h3 { font-size: 2rem; } h4 {
 .site-header nav { display: flex; gap: 1.4rem; margin-left: auto; }
 .site-header nav a[aria-current] { text-decoration: underline; text-underline-offset: 4px; }
 .social { display: inline-flex; gap: 1.2rem; font-size: 1.3rem; }
-.menu-button { display: none; margin-left: auto; padding: 0.4rem; border: 0; background: none; font-size: 1.5rem; }
+.menu-button { display: none; position: relative; width: 47px; height: 37px; margin-left: auto; padding: 0; border: 0; background: none; }
+.menu-button i { position: absolute; left: 6px; width: 35px; height: 1px; background: #000; transition: transform 0.2s, top 0.2s, width 0.2s, left 0.2s; }
+.menu-button i:first-child { top: 12px; }
+.menu-button i:last-child { top: 23px; }
 
 main { max-width: 1000px; margin: 0 auto; padding: 1rem 5vw 4rem; }
 main.wide { max-width: 1320px; }
@@ -74,10 +77,21 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 
 @media (max-width: 767px) {
   .menu-button { display: block; }
-  .site-header { flex-wrap: wrap; }
-  .site-header nav { display: none; order: 3; flex-direction: column; width: 100%; margin: 0; }
-  .site-header.open nav { display: flex; }
-  .social { margin-left: auto; }
+  .site-header { padding: 6vw; }
+  .logo { width: 94px; }
+  .site-header nav { display: none; }
+  /* The open menu fills the screen: black, links centred, social icons at the bottom. */
+  .site-header.open { position: fixed; inset: 0; z-index: 100; align-items: flex-start; background: #000; }
+  .site-header.open nav { display: flex; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 0; margin: 0; padding-top: 18px; }
+  .site-header.open nav a[aria-current] { text-decoration: none; }
+  .site-header.open nav a { padding: 11.65px 0; color: #fff; font-size: 33px; font-weight: 300; line-height: 33px; }
+  .site-header.open .social { position: absolute; bottom: 38px; left: 50%; transform: translateX(-50%); gap: 15px; font-size: 20px; }
+  .site-header.open .social a { display: flex; align-items: center; justify-content: center; width: 25px; height: 25px; padding: 0; font-size: 20px; line-height: 1; }
+  .site-header.open .menu-button { position: relative; z-index: 1; margin-top: 6.5px; }
+  .site-header.open .menu-button i { left: 9px; width: 28px; top: 18px; background: #fff; }
+  .site-header.open .menu-button i:first-child { transform: rotate(45deg); }
+  .site-header.open .menu-button i:last-child { transform: rotate(-45deg); }
+  body:has(.site-header.open) { overflow: hidden; }
   .program.row { display: flex; flex-direction: column; }
   .program.row .podcasts { order: -1; width: 100%; }
   .card { grid-template-columns: 1fr; gap: 0.8rem; }
