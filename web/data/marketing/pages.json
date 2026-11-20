@@ -296,7 +296,7 @@
    {"type": "video", "id": "7j32pV5sG2g"},
    {"type": "text", "html": "<p>This video is part of Emunah Study video series addressing modern day questions on HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 13: Resurrection of the Dead</p>"}
   ]},
- "home": {"path": "/", "title": "Tanach Study", "image": "assets/marketing/a03a015a-Tanach-Study-Logo-CLEAN.png",
+ "home": {"path": "/", "title": "Tanach Study", "wide": true, "image": "assets/marketing/a03a015a-Tanach-Study-Logo-CLEAN.png",
   "blocks": [
    {"type": "program", "image": "assets/marketing/ee718a68-Tanach-Study-Logo-CLEAN.png", "alt": "Tanach Study"},
    {"type": "text", "html": "<h2>Fusing Modern Technologies<br>With Ancient Texts.</h2>"},
