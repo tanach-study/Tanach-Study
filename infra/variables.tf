@@ -63,3 +63,9 @@ variable "additional_hostnames" {
   type        = list(string)
   default     = ["app.tanachstudy.com", "lachish.tanachstudy.com", "www.tanachstudy.com"]
 }
+
+variable "hsts_max_age_seconds" {
+  description = "Strict-Transport-Security max-age. Start low (a day) and raise it to a year once HTTPS is known to work on every hostname; browsers remember it for this long"
+  type        = number
+  default     = 86400
+}

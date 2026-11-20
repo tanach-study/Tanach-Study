@@ -1,3 +1,8 @@
+import runpy
+from pathlib import Path
+
+import gunicorn
+from django.conf import settings
 from django.test import SimpleTestCase, override_settings
 
 from web.views.common import load_data
@@ -89,3 +94,44 @@ class StudyPageLinkTests(SimpleTestCase):
         self.assertNotContains(response, "https://tanachstudy.com")
         self.assertContains(response, 'href="/about/"')
         self.assertContains(response, 'href="/contact/"')
+
+
+class SecurityHeadersTests(SimpleTestCase):
+    def test_pages_send_a_content_security_policy(self):
+        response = self.client.get("/about/")
+        enforced = response["Content-Security-Policy"]
+        self.assertIn("frame-ancestors 'none'", enforced)
+        self.assertIn("object-src 'none'", enforced)
+        self.assertIn(
+            "default-src 'self'", response["Content-Security-Policy-Report-Only"]
+        )
+
+    def test_every_host_the_pages_embed_is_in_the_full_policy(self):
+        # The report-only policy has to name each third party the pages load
+        policy = settings.CONTENT_SECURITY_POLICY_REPORT_ONLY
+        for host in (
+            "https://donorbox.org",
+            "https://www.youtube.com",
+            "https://fonts.googleapis.com",
+            "https://fonts.gstatic.com",
+            "https://cdn.tanachstudy.com",
+        ):
+            with self.subTest(host=host):
+                self.assertIn(host, policy)
+
+    def test_non_html_responses_get_no_content_security_policy(self):
+        response = self.client.get("/robots.txt")
+        self.assertNotIn("Content-Security-Policy", response)
+
+    def test_cookies_are_secure_outside_development(self):
+        self.assertTrue(settings.CSRF_COOKIE_SECURE)
+        self.assertTrue(settings.SESSION_COOKIE_SECURE)
+        cookie = self.client.get("/admin/login/").cookies["csrftoken"]
+        self.assertTrue(cookie["secure"])
+        self.assertTrue(cookie["httponly"])
+
+    def test_gunicorn_does_not_announce_itself(self):
+        original = gunicorn.SERVER
+        self.addCleanup(setattr, gunicorn, "SERVER", original)
+        runpy.run_path(str(Path(settings.BASE_DIR) / "gunicorn.conf.py"))
+        self.assertNotIn("gunicorn", gunicorn.SERVER.lower())

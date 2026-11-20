@@ -31,6 +31,23 @@ serves the marketing home page.
 CloudFront adds `CloudFront-Forwarded-Proto`, which Django trusts through
 `SECURE_PROXY_SSL_HEADER`.
 
+## Response headers
+
+Following the [OWASP HTTP Headers Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html):
+
+| Header | Set by | Value |
+|---|---|---|
+| `Server` | `gunicorn.conf.py` | `webserver` (gunicorn would say `gunicorn`); CloudFront cannot hide its own `via` and `x-amz-cf-*` headers |
+| `Strict-Transport-Security` | CloudFront response headers policy (`infra/cloudfront.tf`) | `max-age=var.hsts_max_age_seconds`, no `includeSubDomains` or `preload` |
+| `Permissions-Policy` | the same policy | `camera=(), microphone=(), geolocation=()` |
+| `Content-Security-Policy` | `ContentSecurityPolicyMiddleware`, from `settings.CONTENT_SECURITY_POLICY` | `frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'` |
+| `Content-Security-Policy-Report-Only` | the same middleware | the full allowlist (scripts, styles, fonts, images, media and frames by host). It blocks nothing; violations show in the browser console. Add a new third-party host here first, and move directives into the enforced policy once pages are clean. |
+| `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy` | Django | `DENY`, `nosniff`, `strict-origin-when-cross-origin`, `same-origin` |
+
+Session and CSRF cookies are `Secure` (not under `DEBUG=1`, which is plain HTTP)
+and `HttpOnly`. `cdn.tanachstudy.com` (S3) is not managed by this repository's
+Terraform and sends no security headers.
+
 ## Routes
 
 | Path | Source |
