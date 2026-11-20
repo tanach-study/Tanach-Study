@@ -32,6 +32,16 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 
 .program { display: flex; flex-direction: column; align-items: center; gap: 1rem; margin: 1.5rem 0; }
 .program img { width: 100%; max-width: 330px; }
+/* Home logo: each letter's outline draws itself, then fills in. */
+.logo-draw { width: 100%; max-width: 330px; height: auto; }
+.logo-draw path, .logo-draw polygon { stroke-width: 3; stroke-miterlimit: 10; stroke-dasharray: 1; animation: draw 3s cubic-bezier(0.215, 0.61, 0.355, 1) calc(var(--i) * 0.25s) both, fill-in 3s ease-in calc(3s + var(--i) * 0.1s) both; }
+.logo-draw .dark { --c: #414042; }
+.logo-draw .blue { --c: #009fc1; }
+.logo-draw path, .logo-draw polygon { stroke: var(--c); }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes fill-in { from { fill: transparent; } to { fill: var(--c); } }
+@media (prefers-reduced-motion: reduce) { .logo-draw path, .logo-draw polygon { animation: none; fill: var(--c); } }
+
 .podcasts { display: flex; justify-content: space-around; width: min(100%, 260px); font-size: 28px; }
 .podcasts a { color: #000; }
 /* Home rows: the icons, the logo and the button side by side */
