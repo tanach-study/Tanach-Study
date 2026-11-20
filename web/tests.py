@@ -31,6 +31,11 @@ class MarketingPagesTests(SimpleTestCase):
         self.assertContains(response, "<title>Tanach Study</title>")
         self.assertContains(response, "svg-elem-10")
 
+    def test_social_icons_are_inside_the_nav_for_the_mobile_menu(self):
+        html = self.client.get("/about/").content.decode()
+        nav = html.split('<nav id="site-nav">')[1].split("</nav>")[0]
+        self.assertIn('class="social"', nav)
+
     def test_contact_form_button_is_centered(self):
         self.assertContains(self.client.get("/contact/"), 'class="form centered"')
 
