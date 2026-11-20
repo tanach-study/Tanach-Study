@@ -31,6 +31,9 @@ class MarketingPagesTests(SimpleTestCase):
         self.assertContains(response, "<title>Tanach Study</title>")
         self.assertContains(response, "svg-elem-10")
 
+    def test_contact_form_button_is_centered(self):
+        self.assertContains(self.client.get("/contact/"), 'class="form centered"')
+
     def test_old_home_address_redirects_in_one_hop(self):
         for path in ("/home", "/home/"):
             with self.subTest(path=path):

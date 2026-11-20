@@ -325,7 +325,7 @@
   "blocks": [
    {"type": "rule"},
    {"type": "text", "html": "<h2>Contact</h2><p>We love to hear feedback! Please send us a message through our form, or feel free to reach out via our email or social media below.</p><p>Email: info@tanachstudy.com</p><p>2031 East 21st Street<br>Brooklyn, NY, 11229</p>"},
-   {"type": "form", "fields": [{"label": "First name", "name": "first", "required": true}, {"label": "Last name", "name": "last", "required": true}, {"label": "Email", "name": "email", "type": "email", "required": true}, {"label": "Subject", "name": "subject", "required": true}, {"label": "Message", "name": "message", "type": "textarea", "required": true}], "button": "Submit", "mailto": "info@tanachstudy.com"},
+   {"type": "form", "center": true, "fields": [{"label": "First name", "name": "first", "required": true}, {"label": "Last name", "name": "last", "required": true}, {"label": "Email", "name": "email", "type": "email", "required": true}, {"label": "Subject", "name": "subject", "required": true}, {"label": "Message", "name": "message", "type": "textarea", "required": true}], "button": "Submit", "mailto": "info@tanachstudy.com"},
    {"type": "social"}
   ]},
  "about": {"path": "/about/", "title": "About",
