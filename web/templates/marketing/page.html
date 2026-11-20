@@ -34,7 +34,7 @@
 </div>
 {% elif b.type == "gallery" %}<div class="gallery">{% for src in b.images %}<a href="https://instagram.com/tanachstudy"><img src="{{ cdn_base_url }}/{{ src }}" alt=""></a>{% endfor %}</div>
 {% elif b.type == "form" %}
-<form class="form" {% if b.mailto %}data-mailto="{{ b.mailto }}"{% endif %}>
+<form class="form{% if b.center %} centered{% endif %}" {% if b.mailto %}data-mailto="{{ b.mailto }}"{% endif %}>
   {% for f in b.fields %}
   {% if f.type == "checkbox" %}
   <fieldset><legend>{{ f.label }}</legend>{% if f.help %}<p>{{ f.help }}</p>{% endif %}

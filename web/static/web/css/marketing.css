@@ -56,6 +56,9 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 .form label, .form legend { display: block; margin-bottom: 1.5rem; }
 .form small { color: #666; }
 .form input[type=text], .form input[type=email], .form textarea { display: block; width: 100%; padding: 0.6rem 0; border: 0; border-bottom: 1px solid #000; font: inherit; }
+.form .button { background: none; color: var(--navy); font: 500 15px "Inter Tight", sans-serif; }
+.form .button:hover { background: var(--navy); color: #fff; }
+.form.centered .button { display: block; margin: 0 auto; }
 .form fieldset { margin: 0 0 1.5rem; padding: 0; border: 0; }
 .form .check { display: block; margin-bottom: 0.4rem; }
 .embed { display: block; width: 100%; border: 0; }
