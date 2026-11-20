@@ -25,7 +25,7 @@
   {% include "marketing/social.html" %}
   <button class="menu-button" type="button" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i class="fas fa-bars"></i></button>
 </header>
-<main>{% block content %}{% endblock %}</main>
+<main{% if page.wide %} class="wide"{% endif %}>{% block content %}{% endblock %}</main>
 <footer class="site-footer">
   <div>
     <h2>Tanach Study</h2>

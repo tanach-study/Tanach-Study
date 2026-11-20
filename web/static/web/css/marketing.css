@@ -18,6 +18,7 @@ h1 { font-size: 2.8rem; } h2 { font-size: 2.5rem; } h3 { font-size: 2rem; } h4 {
 .menu-button { display: none; margin-left: auto; padding: 0.4rem; border: 0; background: none; font-size: 1.5rem; }
 
 main { max-width: 1000px; margin: 0 auto; padding: 1rem 5vw 4rem; }
+main.wide { max-width: 1320px; }
 .text > :first-child { margin-top: 0; }
 .text { overflow-wrap: anywhere; } /* long URLs in descriptions */
 hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
@@ -31,11 +32,13 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 
 .program { display: flex; flex-direction: column; align-items: center; gap: 1rem; margin: 1.5rem 0; }
 .program img { width: 100%; max-width: 330px; }
-.podcasts { display: inline-flex; gap: 1.5rem; font-size: 1.4rem; }
+.podcasts { display: flex; justify-content: space-around; width: min(100%, 260px); font-size: 28px; }
 .podcasts a { color: #000; }
-.program.row { flex-direction: row; justify-content: space-between; }
-.program.row .podcasts { flex: 1; }
-.program.row .button { flex: 1; max-width: 12rem; text-align: center; }
+/* Home rows: the icons, the logo and the button side by side */
+.program.row { display: grid; grid-template-columns: 1fr minmax(0, 330px) 1fr; align-items: center; gap: 1.5rem; }
+.program.row .podcasts { grid-area: 1 / 1; width: auto; }
+.program.row img { grid-area: 1 / 2; }
+.program.row .button { grid-area: 1 / 3; justify-self: end; }
 
 .cards { display: grid; gap: 2rem; margin: 2rem 0; }
 .card { display: grid; grid-template-columns: 2fr 3fr; gap: 2rem; align-items: center; color: inherit; text-decoration: none; }
@@ -67,7 +70,8 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
   .site-header nav { display: none; order: 3; flex-direction: column; width: 100%; margin: 0; }
   .site-header.open nav { display: flex; }
   .social { margin-left: auto; }
-  .program.row { flex-direction: column; }
+  .program.row { display: flex; flex-direction: column; }
+  .program.row .podcasts { order: -1; width: 100%; }
   .card { grid-template-columns: 1fr; gap: 0.8rem; }
   .gallery { grid-template-columns: repeat(2, 1fr); }
   .site-footer { grid-template-columns: 1fr; }
