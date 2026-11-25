@@ -65,7 +65,10 @@ Never use the root user's keys for any of this.
 - **Hostnames**: `sorek.`, `app.`, `lachish.` and `www.tanachstudy.com` all go through
   the one CloudFront distribution. Pages are cached as the application marks
   them (see [../docs/architecture.md](../docs/architecture.md)); the admin is
-  never cached. The cache key includes the `Host` header, so each hostname has
+  never cached, and neither is `/accounts/` (sign-in and the account page): it has
+  its own cache behavior that disables caching and still passes cookies to the
+  application, so it holds even if a page there sends cache headers by mistake.
+  The cache key includes the `Host` header, so each hostname has
   its own cached copy (pages name their own hostname in their canonical URLs).
   `HOST` in Parameter Store must list every hostname.
 - **DNS** is at Squarespace. Each hostname is a CNAME to the
