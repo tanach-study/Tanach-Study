@@ -1,0 +1,20 @@
+{% extends "marketing/base.html" %}
+{% block title %}Your account — Tanach Study{% endblock %}
+{% block canonical %}{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="account">
+  <h1>Your account</h1>
+  <div class="account-card">
+    {% if avatar_url %}<img class="avatar" src="{{ avatar_url }}" alt="" width="96" height="96" referrerpolicy="no-referrer">{% endif %}
+    <dl>
+      <dt>Name</dt><dd>{{ name }}</dd>
+      {% if email %}<dt>Email</dt><dd>{{ email }}</dd>{% endif %}
+    </dl>
+  </div>
+  <form method="post" action="{% url 'account_logout' %}">
+    {% csrf_token %}
+    <button class="button" type="submit">Sign out</button>
+  </form>
+</div>
+{% endblock %}

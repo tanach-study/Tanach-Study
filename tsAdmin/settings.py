@@ -72,6 +72,12 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    # Sign in with Google (see the "Accounts" section below). After "web" so the
+    # site's own templates override allauth's.
+    "allauth",
+    "allauth.account",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
 ]
 
 MIDDLEWARE = [
@@ -80,12 +86,14 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "web.middleware.NoIndexMiddleware",
     "web.middleware.ContentSecurityPolicyMiddleware",
+    "web.middleware.AccountsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
 ]
 
 ROOT_URLCONF = "tsAdmin.urls"
@@ -101,6 +109,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "web.context_processors.site_chrome",
             ],
         },
     },
@@ -197,7 +206,10 @@ SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 # Move its directives into the enforced policy once the pages are known to be
 # clean, and add any new third-party host here first.
 CONTENT_SECURITY_POLICY = (
-    "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+    "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; "
+    # Chrome applies form-action to the redirects that follow a form post, and
+    # "Continue with Google" is a post that redirects to accounts.google.com
+    "form-action 'self' https://accounts.google.com"
 )
 CONTENT_SECURITY_POLICY_REPORT_ONLY = "; ".join(
     [
@@ -205,13 +217,14 @@ CONTENT_SECURITY_POLICY_REPORT_ONLY = "; ".join(
         "script-src 'self' https://donorbox.org",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tanachstudy.com",
         "font-src 'self' https://fonts.gstatic.com https://cdn.tanachstudy.com",
-        "img-src 'self' data: https://cdn.tanachstudy.com",
+        # lh3.googleusercontent.com: Google profile pictures on the account page
+        "img-src 'self' data: https://cdn.tanachstudy.com https://lh3.googleusercontent.com",
         "media-src 'self' https://cdn.tanachstudy.com",
         "frame-src https://www.youtube.com https://donorbox.org https://www.hatanakh.com",
         "connect-src 'self' https://donorbox.org",
         "object-src 'none'",
         "base-uri 'self'",
-        "form-action 'self'",
+        "form-action 'self' https://accounts.google.com",
         "frame-ancestors 'none'",
     ]
 )
@@ -231,3 +244,41 @@ CDN_BASE_URL = os.getenv("CDN_BASE_URL", "https://cdn.tanachstudy.com").rstrip("
 PAGE_CACHE_SECONDS = int(os.getenv("PAGE_CACHE_SECONDS") or 300)
 STATIC_PAGE_CACHE_SECONDS = int(os.getenv("STATIC_PAGE_CACHE_SECONDS") or 1800)
 BROWSER_CACHE_SECONDS = int(os.getenv("BROWSER_CACHE_SECONDS") or 60)
+
+# Accounts: Sign in with Google (django-allauth)
+# Sign-in is off (every /accounts/ URL is a 404) until both Google values are
+# set; the code and database tables are the same either way.
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
+GOOGLE_LOGIN_ENABLED = bool(GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET)
+# The one hostname that serves /accounts/ (it is the redirect URI registered with
+# Google, and the session cookie stays on it). Requests for /accounts/ on the
+# other hostnames are redirected there. Blank: serve it on whichever host asks.
+ACCOUNTS_HOST = os.getenv("ACCOUNTS_HOST", "").strip().lower()
+
+AUTHENTICATION_BACKENDS = [
+    # /admin/ keeps its username and password login
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+LOGIN_URL = "/accounts/login/"
+LOGIN_REDIRECT_URL = "/accounts/profile/"
+ACCOUNT_LOGOUT_REDIRECT_URL = "/"
+# No local sign-up or passwords: Google is the only way in. One account per
+# Google identity (allauth matches on Google's own user id, never on the email).
+SOCIALACCOUNT_ONLY = True
+ACCOUNT_EMAIL_VERIFICATION = "none"
+# Do not require a unique email. Without this, a Google user whose email matches
+# a staff account made in /admin/ would be sent to a signup form, and accounts
+# are never merged by email (an unverified address could be used to take over
+# someone else's account). Revisit before sending email to users.
+ACCOUNT_UNIQUE_EMAIL = False
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "APPS": [{"client_id": GOOGLE_CLIENT_ID, "secret": GOOGLE_CLIENT_SECRET}]
+        if GOOGLE_LOGIN_ENABLED
+        else [],
+        # name, email and profile picture only
+        "SCOPE": ["openid", "profile", "email"],
+    }
+}
