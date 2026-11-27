@@ -1,13 +1,11 @@
 import datetime
 import uuid
-from functools import cache
 
 from django.conf import settings
 from django.db import models
-from hdate import HDate
-from hdate.htables import HolidayTypes
 
 from tssite import client
+from tssite.holidays import is_holiday_skip
 
 from .validators import validate_file_extension
 
@@ -401,37 +399,6 @@ class TalmudStudy(models.Model):
     def get_location(self):
         teacher = str(self.teacher).lower().replace(".", "").replace(" ", "-")
         return f"/talmud-study/dapim/{self.seder}/{self.masechet}/{self.daf}?{teacher}"
-
-
-@cache
-def _holiday_skips(hebrew_year, any_day):
-    """The Gregorian dates of one Hebrew year on which no class is held.
-
-    Yom tov (when it is the day's only holiday), Purim and Tisha B'Av, in the
-    diaspora. `hdate` works out the whole year's holidays on every lookup (about
-    10 ms), which made a schedule of a couple of years take seconds, so it is
-    done once per year here. Pass any date of the year as `any_day`.
-    """
-    by_day = {}
-    for holiday, day in HDate(any_day, diaspora=True).get_holidays_for_year():
-        by_day.setdefault(day.gdate, []).append(holiday)
-    return frozenset(
-        gdate
-        for gdate, entries in by_day.items()
-        if len(entries) == 1
-        and (
-            entries[0].type == HolidayTypes.YOM_TOV
-            or (
-                entries[0].type != HolidayTypes.NONE
-                and entries[0].name in ("purim", "tisha_bav")
-            )
-        )
-    )
-
-
-def is_holiday_skip(day):
-    """Whether no class is held on this date for a holiday."""
-    return day in _holiday_skips(HDate(day, diaspora=True).hdate.year, day)
 
 
 class Schedule(models.Model):

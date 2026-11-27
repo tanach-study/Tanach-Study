@@ -1,0 +1,8 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Sign-in cancelled{% endblock %}
+{% block content %}
+<div class="account">
+  <h1>Sign-in cancelled</h1>
+  <p>You cancelled the sign-in. You can <a href="{% url 'account_login' %}">try again</a> whenever you like.</p>
+</div>
+{% endblock %}

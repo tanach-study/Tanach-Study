@@ -16,9 +16,17 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import RedirectView
+
+from web.views import accounts
 
 urlpatterns = [
     path("", include("tssite.urls")),
     path("", include("web.urls")),
+    # Sign in with Google. Not wrapped in static_page/db_page, so never cached;
+    # web.middleware.AccountsMiddleware also sends no-store and gates the lot.
+    path("accounts/", RedirectView.as_view(url="/accounts/profile/")),
+    path("accounts/profile/", accounts.profile, name="account_profile"),
+    path("accounts/", include("allauth.urls")),
     path("admin/", admin.site.urls),
 ]

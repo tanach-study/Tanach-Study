@@ -23,17 +23,22 @@ container on EC2 behind CloudFront.
 | `Dockerfile`, `.dockerignore` | The production image |
 | `infra/` | Terraform for the server, CloudFront and CI roles (see [infra/README.md](infra/README.md)) |
 | `.github/workflows/` | CI, image build, deploy and Terraform workflows |
+| `scripts/` | Helper scripts (`install-system-deps.sh`); not part of the image |
 | `docs/` | Architecture notes (see [docs/architecture.md](docs/architecture.md)) |
 
 ## Running locally
 
-Requires [uv](https://docs.astral.sh/uv/) and `libpq` headers (for `psycopg2`).
+Requires [uv](https://docs.astral.sh/uv/) and `libpq` headers (for `psycopg2`);
+`scripts/install-system-deps.sh` installs the headers on Debian and Ubuntu.
 
 ```
 uv sync
 CI=true SECRET_KEY=dev DEBUG=1 HOST=localhost uv run python manage.py migrate
 CI=true SECRET_KEY=dev DEBUG=1 HOST=localhost uv run python manage.py runserver
 ```
+
+Sign in with Google is off unless `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are
+set; see [Accounts](docs/architecture.md#accounts).
 
 `CI=true` makes Django use a local SQLite file (`db.sqlite3`) instead of
 PostgreSQL. The public pages read the database, so most pages need data; load

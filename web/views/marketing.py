@@ -25,6 +25,27 @@ NAV = (
 )
 
 
+def nav():
+    """The menu. "Sign In" appears once Google sign-in is configured.
+
+    It is the same link for everyone: the pages are cached and shared, so they
+    cannot say who is signed in. /accounts/login/ sends a signed-in visitor on to
+    their account page.
+    """
+    if settings.GOOGLE_LOGIN_ENABLED:
+        return (*NAV, ("Sign In", settings.LOGIN_URL))
+    return NAV
+
+
+def chrome(request):
+    """What marketing/base.html needs around any page's content."""
+    return {
+        "nav": nav(),
+        "nav_current": request.path,
+        "cdn_base_url": settings.CDN_BASE_URL,
+    }
+
+
 @cache
 def collections():
     lists = {}
@@ -65,7 +86,7 @@ def marketing_page(request, key):
             else f"{page['title']} — Tanach Study",
             "canonical_url": f"{request.scheme}://{request.get_host()}{page['path']}",
             "cdn_base_url": settings.CDN_BASE_URL,
-            "nav": NAV,
+            "nav": nav(),
             "nav_current": page["path"],
             "listing": collections().get(listed, []),
             "prev": siblings[i - 1] if i else None,

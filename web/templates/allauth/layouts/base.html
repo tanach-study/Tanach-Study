@@ -1,0 +1,6 @@
+{# Every allauth page (sign-in, errors) in the site's own layout. The templates #}
+{# below override the ones a visitor can reach; the rest inherit this. #}
+{% extends "marketing/base.html" %}
+{% block title %}{% block head_title %}{% endblock %} — Tanach Study{% endblock %}
+{% block canonical %}{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex">{% block extra_head %}{% endblock %}{% endblock %}

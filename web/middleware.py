@@ -1,5 +1,8 @@
 from django.conf import settings
 from django.core.exceptions import DisallowedHost
+from django.http import Http404, HttpResponseRedirect
+from django.utils.cache import add_never_cache_headers
+from django.views.defaults import page_not_found
 
 
 class ContentSecurityPolicyMiddleware:
@@ -45,4 +48,38 @@ class NoIndexMiddleware:
             return response
         if host in settings.NOINDEX_HOSTS:
             response["X-Robots-Tag"] = "noindex"
+        return response
+
+
+class AccountsMiddleware:
+    """Keep /accounts/ (sign-in and the account page) private to one hostname.
+
+    - Off (404) until Google sign-in is configured (settings.GOOGLE_LOGIN_ENABLED).
+    - On any hostname but settings.ACCOUNTS_HOST, redirect to that host: it is
+      the one redirect URI Google knows, and session cookies stay on it.
+    - Never cached (by CloudFront or a browser) and never indexed: these
+      responses are different for every visitor.
+    """
+
+    PREFIX = "/accounts/"
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if not request.path.startswith(self.PREFIX):
+            return self.get_response(request)
+        host = settings.ACCOUNTS_HOST
+        if not settings.GOOGLE_LOGIN_ENABLED:
+            # Render the 404 here: an exception raised from a middleware becomes
+            # a response only after it has left this one, without our headers.
+            response = page_not_found(request, Http404("Sign-in is not configured"))
+        elif host and request.get_host().split(":")[0].lower() != host:
+            response = HttpResponseRedirect(
+                f"{request.scheme}://{host}{request.get_full_path()}"
+            )
+        else:
+            response = self.get_response(request)
+        add_never_cache_headers(response)
+        response["X-Robots-Tag"] = "noindex"
         return response
