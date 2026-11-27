@@ -6,6 +6,10 @@ data "aws_cloudfront_origin_request_policy" "all_viewer_and_cloudfront" {
   name = "Managed-AllViewerAndCloudFrontHeaders-2022-06"
 }
 
+data "aws_cloudfront_cache_policy" "caching_disabled" {
+  name = "Managed-CachingDisabled"
+}
+
 resource "aws_cloudfront_cache_policy" "origin_driven" {
   name        = "tanach-study-origin-driven"
   comment     = "Caches only what the app marks cacheable; compresses responses"
@@ -98,6 +102,27 @@ resource "aws_cloudfront_distribution" "staging" {
     origin_request_policy_id = data.aws_cloudfront_origin_request_policy.all_viewer_and_cloudfront.id
 
     response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
+  }
+
+  # Sign-in and the account page differ for every visitor, so CloudFront never
+  # keeps them, whatever the application sends. (The application also marks them
+  # no-store; this makes it true even if a future /accounts/ page forgets.) The
+  # origin request policy still passes the visitor's cookies on to Django.
+  dynamic "ordered_cache_behavior" {
+    for_each = ["/accounts", "/accounts/*"]
+
+    content {
+      path_pattern             = ordered_cache_behavior.value
+      target_origin_id         = "app"
+      viewer_protocol_policy   = "redirect-to-https"
+      allowed_methods          = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+      cached_methods           = ["GET", "HEAD"]
+      compress                 = true
+      cache_policy_id          = data.aws_cloudfront_cache_policy.caching_disabled.id
+      origin_request_policy_id = data.aws_cloudfront_origin_request_policy.all_viewer_and_cloudfront.id
+
+      response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
+    }
   }
 
   viewer_certificate {
