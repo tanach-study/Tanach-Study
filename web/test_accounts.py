@@ -241,7 +241,18 @@ class AccountsOffTests(TestCase):
             "/accounts/google/login/",
         ):
             with self.subTest(path=path):
-                self.assertEqual(self.client.get(path).status_code, 404)
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 404)
+                self.assertContains(
+                    response, "This page doesn't exist", status_code=404
+                )
+
+    @override_settings(GOOGLE_LOGIN_ENABLED=False)
+    def test_the_404_is_never_cached_or_indexed_either(self):
+        response = self.client.get("/accounts/login/")
+        self.assertIn("no-store", response["Cache-Control"])
+        self.assertNotIn("public", response["Cache-Control"])
+        self.assertEqual(response["X-Robots-Tag"], "noindex")
 
     @override_settings(GOOGLE_LOGIN_ENABLED=False)
     def test_menu_has_no_sign_in_link(self):
