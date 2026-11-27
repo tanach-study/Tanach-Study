@@ -55,6 +55,18 @@ def collections():
     return lists
 
 
+def base_context(request, title, path, wide=False):
+    """What marketing/base.html needs, for pages that are not in pages.json."""
+    return {
+        "page": {"wide": wide},
+        "page_title": f"{title} — Tanach Study",
+        "canonical_url": f"{request.scheme}://{request.get_host()}{path}",
+        "cdn_base_url": settings.CDN_BASE_URL,
+        "nav": NAV,
+        "nav_current": path,
+    }
+
+
 def marketing_page(request, key):
     page = load_data("marketing/pages.json").get(key)
     if page is None:
