@@ -3,9 +3,9 @@ import uuid
 
 from django.conf import settings
 from django.db import models
-from hdate import HDate
 
 from tssite import client
+from tssite.holidays import is_holiday_skip
 
 from .validators import validate_file_extension
 
@@ -450,16 +450,10 @@ class Schedule(models.Model):
                     curr_date = start_date + datetime.timedelta(days=date_iterator)
 
             # always skip saturdays and yom tov
-            hebrew_date = HDate(curr_date, diaspora=True)
             skip_date = False
             if curr_date.weekday() == 5:  # Monday = 0; Sunday = 6
                 skip_date = True
-            if hebrew_date.is_yom_tov:
-                skip_date = True
-            if hebrew_date.is_holiday and hebrew_date.holiday_name in (
-                "purim",
-                "tisha_bav",
-            ):
+            if is_holiday_skip(curr_date):
                 skip_date = True
 
             if skip_date:
