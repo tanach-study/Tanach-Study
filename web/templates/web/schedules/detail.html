@@ -1,0 +1,98 @@
+{% extends "marketing/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/schedules.css' %}">{% endblock %}
+{% block content %}
+<div class="sched">
+  <p class="crumbs"><a href="/schedules/">‹ Your schedules</a></p>
+  <h1>{{ schedule.name }}</h1>
+  <div class="app">
+    <div class="rail">
+      <div class="card2">
+        <span class="small muted">TODAY · {{ today|date:"D M j"|upper }}</span>
+        <div class="tp">{{ headline }}</div>
+        {% if today_audio %}<audio controls preload="none" src="{{ today_audio }}"></audio>{% endif %}
+        {% if today_link %}<p><a class="btn block" href="{{ today_link }}">Open perek →</a></p>{% endif %}
+      </div>
+      <div class="stat">
+        <div><b>{{ classes_so_far }}</b><span class="small muted">classes</span></div>
+        <div><b>{{ pauses|length }}</b><span class="small muted">pauses</span></div>
+      </div>
+      <div>
+        <h2>Pauses</h2>
+        {% if pauses %}
+        <ul class="pauses">
+          {% for p in pauses %}
+          <li><span>{{ p.range }}<br><span class="muted small">{{ p.days }}</span></span>
+            <span class="pill{% if p.status != 'Past' %} warn{% endif %}">{{ p.status }}</span></li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="muted small">No pauses. Classes run every day except Shabbat and yom tov.</p>
+        {% endif %}
+        <p><button class="btn ghost block" type="button" data-open="new-pause">＋ Add a pause</button></p>
+      </div>
+      <div>
+        <button class="btn block" type="button" data-open="new-schedule">＋ New schedule</button>
+        <p class="small"><a href="{{ feed_url }}">RSS feed for this schedule</a></p>
+      </div>
+    </div>
+    <div>
+      <div class="main-h">
+        <h2>Schedule</h2>
+        <div class="toggle" data-toggle>
+          <button type="button" data-v="calendar" aria-pressed="true">▦ Calendar</button>
+          <button type="button" data-v="list" aria-pressed="false">☰ List</button>
+        </div>
+      </div>
+      <div class="view" data-view="calendar">
+        <div class="calhead">
+          <h3 data-month-title></h3>
+          <div class="nav">
+            <button type="button" data-month="-1" aria-label="Previous month">‹</button>
+            <button type="button" data-month="0">Today</button>
+            <button type="button" data-month="1" aria-label="Next month">›</button>
+          </div>
+        </div>
+        {% for m in months %}
+        <div class="month" data-title="{{ m.title }}"{% if m.current %} data-current{% endif %}>
+          <div class="cal">
+            {% for d in "SMTWTFS" %}<div class="dow">{{ d }}</div>{% endfor %}
+            {% for week in m.weeks %}{% for c in week %}{% if c %}
+            <div class="day {{ c.kind }}{% if c.today %} today{% endif %}{% if c.past %} past{% endif %}"><b>{{ c.day }}</b>{{ c.text }}</div>
+            {% else %}<div></div>{% endif %}{% endfor %}{% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="view" data-view="list">
+        <p class="muted small">{{ window }}</p>
+        <table class="list">
+          {% for r in rows %}
+          <tr class="{{ r.kind }}{% if r.today %} now{% endif %}{% if r.past %} past{% endif %}">
+            <td>{{ r.date }}</td><td>{{ r.text }}</td><td class="small">{% if r.today %}Today{% endif %}</td>
+          </tr>
+          {% empty %}
+          <tr><td class="muted">Nothing in this window.</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+    </div>
+  </div>
+  <dialog id="new-pause" class="dialog">
+    <form method="dialog" data-needs-login>
+      <h3>Add a pause</h3>
+      <p class="note">Saving is not available yet: it needs login, which is coming soon.</p>
+      <div class="row">
+        <label>First day off<input type="date" name="start_date"></label>
+        <label>Back on<input type="date" name="end_date"></label>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" value="cancel">Cancel</button>
+        <button class="btn" type="button" disabled>Add pause</button>
+      </div>
+    </form>
+  </dialog>
+  {% include "web/schedules/_new_schedule.html" %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'web/js/schedules.js' %}" defer></script>{% endblock %}

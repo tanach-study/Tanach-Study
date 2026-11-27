@@ -1,0 +1,25 @@
+{% extends "marketing/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/schedules.css' %}">{% endblock %}
+{% block content %}
+<div class="sched">
+  <h1>Your schedules</h1>
+  <div class="stack">
+    {% for s in schedules %}
+    <a class="big" href="{{ s.url }}">
+      <div class="ring" style="--p: {{ s.percent }}"><span>{{ s.percent }}%</span></div>
+      <div>
+        <h3>{{ s.name }}</h3>
+        <div class="muted small">Today</div>
+        <b>{{ s.next_up }}</b>
+      </div>
+    </a>
+    {% empty %}
+    <p class="muted">There are no schedules yet.</p>
+    {% endfor %}
+  </div>
+  <button class="btn ghost" type="button" data-open="new-schedule">＋ New schedule</button>
+  {% include "web/schedules/_new_schedule.html" %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'web/js/schedules.js' %}" defer></script>{% endblock %}

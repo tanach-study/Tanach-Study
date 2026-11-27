@@ -1,10 +1,13 @@
+import datetime
 import runpy
+import uuid
 from pathlib import Path
 
 import gunicorn
 from django.conf import settings
-from django.test import SimpleTestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 
+from tssite.models import Class, Schedule, SchedulePause
 from web.views.common import load_data
 
 
@@ -135,3 +138,78 @@ class SecurityHeadersTests(SimpleTestCase):
         self.addCleanup(setattr, gunicorn, "SERVER", original)
         runpy.run_path(str(Path(settings.BASE_DIR) / "gunicorn.conf.py"))
         self.assertNotIn("gunicorn", gunicorn.SERVER.lower())
+
+
+class ScheduleTests(TestCase):
+    """The schedule pages, with a few classes in a throwaway database."""
+
+    def setUp(self):
+        for n in range(1, 6):
+            Class.objects.create(
+                division="neviim_rishonim",
+                division_sequence=2,
+                section="yehoshua",
+                section_title="Yehoshua",
+                unit=str(n),
+            )
+        self.today = datetime.date.today()
+        self.schedule = Schedule.objects.create(
+            name="Test schedule", start_date=self.today - datetime.timedelta(days=2)
+        )
+
+    def test_list_links_to_each_schedule(self):
+        response = self.client.get("/schedules/")
+        self.assertContains(response, "Test schedule")
+        self.assertContains(response, f'href="/schedules/{self.schedule.id}/"')
+
+    def test_detail_shows_the_calendar_list_pauses_and_forms(self):
+        SchedulePause.objects.create(
+            schedule=self.schedule,
+            start_date=self.today + datetime.timedelta(days=10),
+            end_date=self.today + datetime.timedelta(days=12),
+        )
+        response = self.client.get(f"/schedules/{self.schedule.id}/")
+        self.assertContains(response, 'data-view="calendar"')
+        self.assertContains(response, 'data-view="list"')
+        self.assertContains(response, "Upcoming")
+        self.assertContains(response, 'data-open="new-pause"')
+        self.assertContains(response, 'data-open="new-schedule"')
+
+    def test_the_forms_cannot_be_saved_yet(self):
+        html = self.client.get(f"/schedules/{self.schedule.id}/").content.decode()
+        self.assertEqual(html.count("<form"), 2)
+        self.assertEqual(html.count('method="dialog"'), 2)
+        self.assertEqual(html.count("disabled>"), 2)
+
+    def test_unknown_schedule_is_a_404(self):
+        response = self.client.get(f"/schedules/{uuid.uuid4()}/")
+        self.assertEqual(response.status_code, 404)
+
+    def test_old_addresses_redirect(self):
+        old = self.client.get(f"/schedule/{self.schedule.id}")
+        self.assertRedirects(
+            old,
+            f"/schedules/{self.schedule.id}/",
+            status_code=301,
+            fetch_redirect_response=False,
+        )
+        self.assertRedirects(
+            self.client.get("/schedules"),
+            "/schedules/",
+            status_code=301,
+            fetch_redirect_response=False,
+        )
+
+    def test_first_class_is_on_the_start_date(self):
+        monday = datetime.date(2026, 11, 23)
+        started = Schedule.objects.create(name="Monday", start_date=monday)
+        items = started.get_classes(until=monday)
+        self.assertEqual([d for d, _ in items], [monday])
+
+    def test_a_schedule_that_has_not_started_has_no_classes(self):
+        later = Schedule.objects.create(
+            name="Later", start_date=self.today + datetime.timedelta(days=3)
+        )
+        self.assertEqual(later.get_classes(), [])
+        response = self.client.get(f"/schedules/{later.id}/")
+        self.assertContains(response, "Starts ")

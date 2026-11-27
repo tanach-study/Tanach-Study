@@ -14,6 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&family=Jost:wght@400..700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
   <link href="{{ cdn_base_url }}/assets/fonts/fontawesome/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'web/css/marketing.css' %}">
+  {% block head %}{% endblock %}
 </head>
 <body>
 <header class="site-header">
@@ -37,5 +38,6 @@
   </div>
 </footer>
 <script src="{% static 'web/js/marketing.js' %}" defer></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

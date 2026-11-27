@@ -1,0 +1,213 @@
+"""Schedules: a list of them, and a page for each with today's perek, a
+calendar and list of what is coming, and its pauses.
+
+Adding a pause or a schedule needs login, which does not exist yet, so those
+forms are shown but cannot be saved (see schedules.js).
+
+A pause skips `max(1, (end - start).days)` days from its start date: that is
+what Schedule.get_classes does, so it is what these pages show.
+"""
+
+import calendar
+import datetime
+
+from django.shortcuts import get_object_or_404, render
+
+from tssite.models import Schedule
+from web.files import cdn_url, file_url
+from web.links import perek_path
+
+from .marketing import base_context
+
+LIST_DAYS_BEFORE = 7
+LIST_DAYS_AFTER = 30
+CALENDAR_MONTHS_AFTER = 2
+
+
+def _day(d):
+    return f"{d:%a %b} {d.day}"
+
+
+def _range(first, last):
+    return _day(first) if first == last else f"{_day(first)} – {_day(last)}"
+
+
+def _label(record):
+    return f"{record.section_title} {record.unit}"
+
+
+def _paused_days(pause):
+    """The first and last day a pause skips."""
+    days = max(1, (pause.end_date - pause.start_date).days)
+    return pause.start_date, pause.start_date + datetime.timedelta(days=days - 1)
+
+
+def _add_months(year, month, n):
+    index = year * 12 + month - 1 + n
+    return index // 12, index % 12 + 1
+
+
+def _month_end(year, month):
+    return datetime.date(year, month, calendar.monthrange(year, month)[1])
+
+
+def _audio(record):
+    return file_url(record.audio) or cdn_url(record.audio_url)
+
+
+def _next_up(schedule, today):
+    """Today's class as (label, record), or a sentence about why there is none."""
+    if schedule.start_date > today:
+        return None, f"Starts {_day(schedule.start_date)}"
+    items = schedule.get_classes(until=today)
+    if items and items[-1][0] == today:
+        return items[-1][1], _label(items[-1][1])
+    return None, "No class today"
+
+
+def schedule_list(request):
+    today = datetime.date.today()
+    total = Schedule.class_queryset().count()
+    rows = []
+    for schedule in Schedule.objects.all():
+        record, text = _next_up(schedule, today)
+        done = len(schedule.get_classes(until=today))
+        rows.append(
+            {
+                "name": schedule.name,
+                "url": f"/schedules/{schedule.id}/",
+                "next_up": text,
+                "started": schedule.start_date,
+                "percent": min(100, done * 100 // total) if total else 0,
+                "pauses": schedule.schedulepause_set.count(),
+            }
+        )
+    context = base_context(request, "Schedules", "/schedules/")
+    context["schedules"] = rows
+    return render(request, "web/schedules/list.html", context)
+
+
+def schedule_detail(request, schedule_id):
+    schedule = get_object_or_404(Schedule, id=schedule_id)
+    today = datetime.date.today()
+    pauses = list(schedule.schedulepause_set.all())
+
+    # Show the month of today (or of the start date, if it has not come), and
+    # two more after it.
+    anchor = max(today, schedule.start_date)
+    first_year, first_month = schedule.start_date.year, schedule.start_date.month
+    last_year, last_month = _add_months(
+        anchor.year, anchor.month, CALENDAR_MONTHS_AFTER
+    )
+    by_date = dict(schedule.get_classes(until=_month_end(last_year, last_month)))
+    paused = set()
+    for pause in pauses:
+        first, last = _paused_days(pause)
+        paused.update(
+            first + datetime.timedelta(days=n) for n in range((last - first).days + 1)
+        )
+
+    months = []
+    year, month = first_year, first_month
+    while (year, month) <= (last_year, last_month):
+        weeks = []
+        for week in calendar.Calendar(firstweekday=6).monthdatescalendar(year, month):
+            cells = []
+            for d in week:
+                if d.month != month:
+                    cells.append(None)
+                    continue
+                record = by_date.get(d)
+                if d in paused:
+                    kind, text = "paused", "Paused"
+                elif record is not None:
+                    kind, text = "class", _label(record)
+                elif d < schedule.start_date:
+                    kind, text = "before", ""
+                else:
+                    kind, text = "off", "Shabbat" if d.weekday() == 5 else "No class"
+                cells.append(
+                    {
+                        "day": d.day,
+                        "kind": kind,
+                        "text": text,
+                        "today": d == today,
+                        "past": d < today,
+                    }
+                )
+            weeks.append(cells)
+        months.append(
+            {
+                "title": f"{calendar.month_name[month]} {year}",
+                "current": (year, month) == (anchor.year, anchor.month),
+                "weeks": weeks,
+            }
+        )
+        year, month = _add_months(year, month, 1)
+
+    # The list: a week back to a month ahead, with pauses between the days
+    window_start = today - datetime.timedelta(days=LIST_DAYS_BEFORE)
+    window_end = today + datetime.timedelta(days=LIST_DAYS_AFTER)
+    events = [
+        (
+            d,
+            1,
+            {
+                "kind": "class",
+                "date": _day(d),
+                "text": _label(record),
+                "today": d == today,
+                "past": d < today,
+            },
+        )
+        for d, record in by_date.items()
+        if window_start <= d <= window_end
+    ]
+    for pause in pauses:
+        first, last = _paused_days(pause)
+        if last >= window_start and first <= window_end:
+            events.append(
+                (
+                    first,
+                    0,
+                    {"kind": "paused", "date": _range(first, last), "text": "Paused"},
+                )
+            )
+    rows = [e[2] for e in sorted(events, key=lambda e: (e[0], e[1]))]
+
+    pause_list = []
+    for pause in pauses:
+        first, last = _paused_days(pause)
+        days = (last - first).days + 1
+        pause_list.append(
+            {
+                "range": _range(first, last),
+                "days": f"{days} day{'s' if days != 1 else ''}",
+                "status": "Past"
+                if last < today
+                else "Now"
+                if first <= today
+                else "Upcoming",
+            }
+        )
+
+    record, headline = _next_up(schedule, today)
+    context = base_context(
+        request, schedule.name, f"/schedules/{schedule.id}/", wide=True
+    )
+    context.update(
+        {
+            "schedule": schedule,
+            "today": today,
+            "headline": headline,
+            "today_link": perek_path(record.section, record.unit) if record else None,
+            "today_audio": _audio(record) if record else "",
+            "months": months,
+            "rows": rows,
+            "window": f"{_day(window_start)} – {_day(window_end)}",
+            "pauses": pause_list,
+            "classes_so_far": sum(1 for d in by_date if d <= today),
+            "feed_url": f"/feeds/rss/schedule/{schedule.id}",
+        }
+    )
+    return render(request, "web/schedules/detail.html", context)

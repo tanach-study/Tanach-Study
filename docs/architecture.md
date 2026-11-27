@@ -55,7 +55,7 @@ Terraform and sends no security headers.
 | `/admin/` | Django admin |
 | `/all` | JSON of all classes |
 | `/feeds/rss/...`, `/feeds/atom/...`, `/feeds/podcast/...` | Feeds (`tssite/feeds/`) |
-| `/schedules`, `/schedule/<id>` | Schedules |
+| `/schedules/`, `/schedules/<id>/` | Schedules: a list, and a page for each with today's perek, a calendar and list, and its pauses (`web/views/schedules.py`). `/schedule/<id>` and `/schedules` redirect here |
 | `/tanach-study/...`, `/parasha-study/...`, `/mishna-study/parts/`, `/mishna-study/masechet/...`, `/parasha-plus-study/...`, `/talmud-study/...`, `/yerushalmi/`, `/teachers/...` | Public pages (`web/`) |
 | `/`, `/about/`, `/events/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/sefer-study/` | Marketing pages (`web/data/marketing/pages.json`) |
 | `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...`, `/events/...` and a few unlinked draft pages | More marketing pages, kept at their Squarespace addresses |
@@ -66,6 +66,12 @@ Public page URLs end in a slash; a request without one is redirected
 (`APPEND_SLASH`).
 
 ## Public pages (`web/`)
+
+- The schedule pages are cached like the other database pages. Schedules belong
+  to nobody yet, so every visitor sees the same page. The "Add a pause" and "New
+  schedule" forms are only shown: their submit buttons are disabled until login
+  exists. Once schedules are per user, serve these pages uncached (do not wrap
+  them in `db_page`).
 
 - Pages are rendered on the server from the database (`web/catalog.py` groups
   and orders the classes) and from the JSON files in `web/data/` (the Tanach and

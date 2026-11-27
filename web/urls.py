@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.shortcuts import redirect
 from django.urls import path, re_path
 from django.views.decorators.cache import cache_control
 from django.views.generic import RedirectView, TemplateView
@@ -9,6 +10,7 @@ from .views import (
     pages,
     parasha,
     parasha_plus,
+    schedules,
     talmud,
     tanach,
     teachers,
@@ -75,6 +77,16 @@ urlpatterns = [
     path(
         "talmud-study/dapim/<str:seder>/<str:masechet>/<str:daf>/",
         db_page(talmud.daf),
+    ),
+    path("schedules/", db_page(schedules.schedule_list)),
+    path("schedules/<uuid:schedule_id>/", db_page(schedules.schedule_detail)),
+    # The old address of a schedule (/schedules without the slash is redirected
+    # by APPEND_SLASH)
+    path(
+        "schedule/<uuid:schedule_id>",
+        lambda request, schedule_id: redirect(
+            f"/schedules/{schedule_id}/", permanent=True
+        ),
     ),
     path("teachers/", db_page(teachers.teacher_list)),
     path("teachers/<str:slug>/", db_page(teachers.teacher_page)),

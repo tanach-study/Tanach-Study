@@ -412,11 +412,9 @@ class Schedule(models.Model):
     def __str__(self):
         return f"{self.name} ({self.id})"
 
-    def get_classes(self):
-        start_date = self.start_date
-        today = datetime.date.today()
-        diff = today - start_date
-
+    @staticmethod
+    def class_queryset():
+        """Every class a schedule walks through, in order."""
         classes = Class.objects
         # show perakim starting with neviim rishonim (division=2)...
         classes = classes.filter(division_sequence__gte=2)
@@ -425,9 +423,23 @@ class Schedule(models.Model):
         # TODO(joey): only show one class if the perek has multiple parts
         # classes = classes.filter(part='')
         # introductions should be counted on the same day as chapter 1
-        classes = classes.exclude(unit="0")
+        return classes.exclude(unit="0")
+
+    def get_classes(self, until=None):
+        """The [date, class] pairs from the start date through `until`.
+
+        `until` defaults to today; pass a later date to see what is coming.
+        """
+        start_date = self.start_date
+        today = until or datetime.date.today()
+        diff = today - start_date
+        if diff.days < 0:
+            return []
+
+        classes = self.class_queryset()
         # only get the number of classes between the start date and today
-        classes = classes[: diff.days]
+        # (at most one per day, the start date included)
+        classes = classes[: diff.days + 1]
 
         date_iterator = 0
         class_iterator = 0
