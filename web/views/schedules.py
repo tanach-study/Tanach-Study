@@ -4,8 +4,9 @@ calendar and list of what is coming, and its pauses.
 Adding a pause or a schedule needs login, which does not exist yet, so those
 forms are shown but cannot be saved (see schedules.js).
 
-A pause skips `max(1, (end - start).days)` days from its start date: that is
-what Schedule.get_classes does, so it is what these pages show.
+A pause is shown with the start and end dates it is stored with. The calendar
+hatches the days Schedule.get_classes skips for it (`max(1, (end - start).days)`
+days from the start), so it always agrees with the classes it shows.
 """
 
 import calendar
@@ -164,32 +165,31 @@ def schedule_detail(request, schedule_id):
         if window_start <= d <= window_end
     ]
     for pause in pauses:
-        first, last = _paused_days(pause)
-        if last >= window_start and first <= window_end:
+        if pause.end_date >= window_start and pause.start_date <= window_end:
             events.append(
                 (
-                    first,
+                    pause.start_date,
                     0,
-                    {"kind": "paused", "date": _range(first, last), "text": "Paused"},
+                    {
+                        "kind": "paused",
+                        "date": _range(pause.start_date, pause.end_date),
+                        "text": "Paused",
+                    },
                 )
             )
     rows = [e[2] for e in sorted(events, key=lambda e: (e[0], e[1]))]
 
-    pause_list = []
-    for pause in pauses:
-        first, last = _paused_days(pause)
-        days = (last - first).days + 1
-        pause_list.append(
-            {
-                "range": _range(first, last),
-                "days": f"{days} day{'s' if days != 1 else ''}",
-                "status": "Past"
-                if last < today
-                else "Now"
-                if first <= today
-                else "Upcoming",
-            }
-        )
+    pause_list = [
+        {
+            "range": _range(pause.start_date, pause.end_date),
+            "status": "Past"
+            if pause.end_date < today
+            else "Now"
+            if pause.start_date <= today
+            else "Upcoming",
+        }
+        for pause in pauses
+    ]
 
     record, headline = _next_up(schedule, today)
     context = base_context(

@@ -172,6 +172,11 @@ class ScheduleTests(TestCase):
         self.assertContains(response, 'data-view="calendar"')
         self.assertContains(response, 'data-view="list"')
         self.assertContains(response, "Upcoming")
+        # the dates are shown as they are stored
+        first, end = (self.today + datetime.timedelta(days=n) for n in (10, 12))
+        self.assertContains(
+            response, f"{first:%a %b} {first.day} – {end:%a %b} {end.day}"
+        )
         self.assertContains(response, 'data-open="new-pause"')
         self.assertContains(response, 'data-open="new-schedule"')
 
