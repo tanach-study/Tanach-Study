@@ -478,5 +478,11 @@
    {"type": "button", "label": "Study the peshat of the perasha, passuk by passuk", "href": "/parasha-study/perakim/shemot/bo/"},
    {"type": "button", "label": "Arrchaeology overview of the parasha", "href": "/parasha-plus-study/sefarim/archaeology/shemot/"},
    {"type": "button", "label": "Literary Analysis overview of the parasha", "href": "/parasha-plus-study/sefarim/analysis/shemot/"}
-  ]}
+  ]},
+ "privacy": {"path": "/privacy/", "title": "Privacy Policy", "blocks": [
+  {"type": "text", "html": "<h2 class=\"center\">Privacy Policy</h2><p class=\"center\">Coming soon.</p>"}
+ ]},
+ "terms": {"path": "/terms/", "title": "Terms of Use", "blocks": [
+  {"type": "text", "html": "<h2 class=\"center\">Terms of Use</h2><p class=\"center\">Coming soon.</p>"}
+ ]}
 }
