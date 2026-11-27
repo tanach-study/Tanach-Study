@@ -1,0 +1,11 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Sign in{% endblock %}
+{% block content %}
+<div class="account">
+  <h1>Sign in with {{ provider.name }}</h1>
+  <form method="post">
+    {% csrf_token %}
+    <button class="button" type="submit">Continue</button>
+  </form>
+</div>
+{% endblock %}

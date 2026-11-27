@@ -40,7 +40,7 @@ Following the [OWASP HTTP Headers Cheat Sheet](https://cheatsheetseries.owasp.or
 | `Server` | `gunicorn.conf.py` | `webserver` (gunicorn would say `gunicorn`); CloudFront cannot hide its own `via` and `x-amz-cf-*` headers |
 | `Strict-Transport-Security` | CloudFront response headers policy (`infra/cloudfront.tf`) | `max-age=var.hsts_max_age_seconds`, no `includeSubDomains` or `preload` |
 | `Permissions-Policy` | the same policy | `camera=(), microphone=(), geolocation=()` |
-| `Content-Security-Policy` | `ContentSecurityPolicyMiddleware`, from `settings.CONTENT_SECURITY_POLICY` | `frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'` |
+| `Content-Security-Policy` | `ContentSecurityPolicyMiddleware`, from `settings.CONTENT_SECURITY_POLICY` | `frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self' https://accounts.google.com` (Chrome checks `form-action` against the redirect that follows a form post, and "Continue with Google" redirects to Google) |
 | `Content-Security-Policy-Report-Only` | the same middleware | the full allowlist (scripts, styles, fonts, images, media and frames by host). It blocks nothing; violations show in the browser console. Add a new third-party host here first, and move directives into the enforced policy once pages are clean. |
 | `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy` | Django | `DENY`, `nosniff`, `strict-origin-when-cross-origin`, `same-origin` |
 
@@ -59,6 +59,7 @@ Terraform and sends no security headers.
 | `/tanach-study/...`, `/parasha-study/...`, `/mishna-study/parts/`, `/mishna-study/masechet/...`, `/parasha-plus-study/...`, `/talmud-study/...`, `/yerushalmi/`, `/teachers/...` | Public pages (`web/`) |
 | `/`, `/about/`, `/events/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, `/privacy/` and `/terms/` (placeholders: "Coming soon"), and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/sefer-study/` | Marketing pages (`web/data/marketing/pages.json`) |
 | `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...`, `/events/...` and a few unlinked draft pages | More marketing pages, kept at their Squarespace addresses |
+| `/accounts/...` | Sign in with Google and the account page (see [Accounts](#accounts)); off until configured |
 | `/robots.txt` | Crawler file: allows everything, the same on every host |
 | `/manifest.webmanifest` | Web app manifest |
 
@@ -87,7 +88,7 @@ Views are wrapped with `cache_control` helpers in `web/urls.py`:
 |---|---|---|---|
 | Pages built only from JSON files (`static_page`) | 30 minutes | 60 seconds | `STATIC_PAGE_CACHE_SECONDS` |
 | Pages that read the database (`db_page`) | 5 minutes | 60 seconds | `PAGE_CACHE_SECONDS` |
-| Admin, feeds, `/all`, errors | not cached | | |
+| Admin, feeds, `/all`, `/accounts/`, errors | not cached | | |
 
 The browser time is `BROWSER_CACHE_SECONDS`. After a deploy or a content
 change, cached pages can lag by up to the times above.
@@ -103,12 +104,66 @@ Set in Parameter Store under `/tanach-study/prod/` (one SecureString each):
 | `NOINDEX_HOSTS` | Hostnames that send `noindex` |
 | `SECURE_PROXY_SSL_HEADER` | `HTTP_CLOUDFRONT_FORWARDED_PROTO` |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | PostgreSQL connection |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth client; sign-in is off until both are set |
+| `ACCOUNTS_HOST` | The one hostname that serves `/accounts/`, e.g. `www.tanachstudy.com` |
 | `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_CUSTOM_DOMAIN`, `AWS_REGION` | Where the admin stores uploads |
 
 Optional: `DB_CONN_MAX_AGE` (default 60 seconds), `CDN_BASE_URL`,
 `PAGE_CACHE_SECONDS`, `STATIC_PAGE_CACHE_SECONDS`,
 `BROWSER_CACHE_SECONDS`, `DEBUG`. The server has no AWS access keys; it uses its
 instance role.
+
+## Accounts
+
+Visitors can sign in with Google to get an account page (name, email and profile
+picture). It is [django-allauth](https://docs.allauth.org/) with the Google
+provider only: no passwords, no local sign-up, no other providers. `/admin/`
+keeps its own username and password login.
+
+- **Off until configured.** Without `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`
+  every `/accounts/` URL is a 404 and the menu has no "Sign In" link. The tables
+  (`account_*`, `socialaccount_*`) exist either way, so the schema never differs
+  between environments.
+- **One hostname.** `web.middleware.AccountsMiddleware` redirects `/accounts/` on
+  every hostname but `ACCOUNTS_HOST` to that one. It is the only redirect URI
+  registered with Google, and the session cookie stays on it. Set it in
+  production.
+- **Never cached.** Every `/accounts/` response is `no-store, private` and
+  `noindex`. The public pages are cached and shared by CloudFront, so they must be
+  the same for everyone: the menu shows the same "Sign In" link to all visitors
+  (`/accounts/login/` forwards a signed-in visitor to their account page), and no
+  public template may read `request.user`. `web/test_accounts.py` checks that a
+  signed-in visitor gets the same public pages, with no `Set-Cookie` and no
+  `Vary: Cookie`.
+- **Accounts are keyed by Google's user id** (`sub`), never by email: a visitor
+  whose email changed at Google keeps their account, and a Google account is never
+  merged into another account because the email matches. Email addresses are not
+  required to be unique (`ACCOUNT_UNIQUE_EMAIL = False`), so a Google user whose
+  email matches a staff account made in `/admin/` gets a separate account. Revisit
+  this before sending email to users.
+- **Only the profile is stored**: name, email and the picture's URL (the image is
+  loaded from `lh3.googleusercontent.com` with `referrerpolicy="no-referrer"`).
+  Google's tokens are not stored.
+- The templates are in `web/templates/account/`, `socialaccount/`, `accounts/` and
+  `allauth/layouts/`; the last makes any allauth page we did not override use the
+  site layout.
+
+### Setting up Google sign-in
+
+1. In Google Cloud, create an OAuth consent screen (External) with the app name,
+   a support email and links to the privacy policy and terms pages, and publish it
+   to production (tokens issued in Testing mode expire after seven days). The
+   scopes are `openid`, `email` and `profile`, which need no Google review.
+2. Create an OAuth client ID of type "Web application" with the authorized
+   redirect URI `https://www.tanachstudy.com/accounts/google/login/callback/`. For
+   local testing make a second client with
+   `http://localhost:8000/accounts/google/login/callback/`.
+3. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ACCOUNTS_HOST` to Parameter
+   Store (SecureStrings under `/tanach-study/prod/`), then run the **Deploy**
+   workflow.
+
+To try it locally, run the server with `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
+and the dev client's values set (and `DEBUG=1`).
 
 ## Known limitations
 

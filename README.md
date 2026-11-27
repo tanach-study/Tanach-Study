@@ -35,6 +35,9 @@ CI=true SECRET_KEY=dev DEBUG=1 HOST=localhost uv run python manage.py migrate
 CI=true SECRET_KEY=dev DEBUG=1 HOST=localhost uv run python manage.py runserver
 ```
 
+Sign in with Google is off unless `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are
+set; see [Accounts](docs/architecture.md#accounts).
+
 `CI=true` makes Django use a local SQLite file (`db.sqlite3`) instead of
 PostgreSQL. The public pages read the database, so most pages need data; load
 it from a database dump or point `DB_*` at a PostgreSQL database instead.

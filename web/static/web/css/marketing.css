@@ -98,3 +98,13 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
   .gallery { grid-template-columns: repeat(2, 1fr); }
   .site-footer { grid-template-columns: 1fr; }
 }
+
+/* Account pages (/accounts/) */
+.account { max-width: 560px; margin: 2rem auto; }
+.account form { margin: 1.5rem 0; }
+.account .button { cursor: pointer; font-family: inherit; }
+.account-card { display: flex; gap: 1.5rem; align-items: center; margin: 1.5rem 0; }
+.account-card .avatar { border-radius: 50%; }
+.account-card dl { margin: 0; }
+.account-card dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #666; }
+.account-card dd { margin: 0 0 0.8rem; overflow-wrap: anywhere; }

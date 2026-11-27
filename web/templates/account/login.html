@@ -1,0 +1,14 @@
+{% extends "allauth/layouts/base.html" %}
+{% load socialaccount %}
+{% block head_title %}Sign in{% endblock %}
+{% block content %}
+<div class="account">
+  <h1>Sign in</h1>
+  <p>Sign in to Tanach Study with your Google account. We only receive your name, email address and profile picture.</p>
+  <form method="post" action="{% provider_login_url 'google' process='login' %}">
+    {% csrf_token %}
+    {{ redirect_field }}
+    <button class="button" type="submit">Continue with Google</button>
+  </form>
+</div>
+{% endblock %}
