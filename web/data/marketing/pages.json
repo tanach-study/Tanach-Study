@@ -480,7 +480,7 @@
    {"type": "button", "label": "Literary Analysis overview of the parasha", "href": "/parasha-plus-study/sefarim/analysis/shemot/"}
   ]},
  "privacy": {"path": "/privacy/", "title": "Privacy Policy", "blocks": [
-  {"type": "text", "html": "<h2 class=\"center\">Privacy Policy</h2><p class=\"center\">Coming soon.</p>"}
+  {"type": "text", "html": "<h2 class=\"center\">Privacy Policy</h2><p><em>Last updated: November 29, 2026</em></p><p>We keep some technical logs, such as IP addresses and the pages requested, to run the site and keep it secure.</p><p>We may process information such as your name and email address to provide and improve your account and the features you use.</p><p>We use subprocessors to help run the site, and their terms and privacy policies also apply.</p><p>We do not sell your data.</p><p>Questions? Write to <a href=\"mailto:info@tanachstudy.com\">info@tanachstudy.com</a>.</p>"}
  ]},
  "terms": {"path": "/terms/", "title": "Terms of Use", "blocks": [
   {"type": "text", "html": "<h2 class=\"center\">Terms of Use</h2><p class=\"center\">Coming soon.</p>"}
