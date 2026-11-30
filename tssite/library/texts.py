@@ -1,19 +1,18 @@
-"""The Hebrew and English texts (from Sefaria), read from web/data/.
+"""The Hebrew and English texts (from Sefaria), read from tssite/library/data/.
 
 The Gatsby site downloaded these files in the browser from the CDN; here they
 are rendered into the page by the server. The files are identical to the ones
 on the CDN.
 """
 
-from web.schemas import BookText, book_texts
-
 from .gematriya import gematriya
+from .schemas import BookText, book_texts
 
 VerseRow = dict[str, str | int]
 
 
 def load_text_file(group: str, name: str) -> dict[str, BookText]:
-    """Load web/data/<group>/<name>.json (kept in memory, a few at a time)."""
+    """Load tssite/library/data/<group>/<name>.json (kept in memory, a few at a time)."""
     return book_texts(group, name)
 
 

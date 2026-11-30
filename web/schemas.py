@@ -8,7 +8,7 @@ missing key printed as an empty string before, and still does.
 
 from __future__ import annotations
 
-from functools import cache, lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -187,21 +187,10 @@ class Yerushalmi(_Model):
     mishna: list[YerushalmiBook] = Field(default_factory=list)
 
 
-# --- tanach/*.json, mishna/*.json -------------------------------------------
-
-
-class BookText(_Model):
-    """One book: a list of chapters, each a list of verses (or mishnayot)."""
-
-    hebrew: list[list[str]] = Field(default_factory=list)
-    english: list[list[str]] = Field(default_factory=list)
-
-
 # --- loaders ----------------------------------------------------------------
 
 _MARKETING = TypeAdapter(dict[str, MarketingPage])
 _PARTS = TypeAdapter(dict[str, list[PartLink]])
-_TEXT = TypeAdapter(dict[str, BookText])
 
 
 def _read(path: Path) -> bytes:
@@ -223,9 +212,3 @@ def parts_file(
 @cache
 def yerushalmi() -> Yerushalmi:
     return Yerushalmi.model_validate_json(_read(DATA_DIR / "yerushalmi.json"))
-
-
-@lru_cache(maxsize=4)
-def book_texts(group: str, name: str) -> dict[str, BookText]:
-    """web/data/<group>/<name>.json: every book in the file, by book name."""
-    return _TEXT.validate_json(_read(DATA_DIR / group / f"{name}.json"))

@@ -5,7 +5,7 @@ from django.db.models import Q, QuerySet
 from django.utils.feedgenerator import Atom1Feed, SyndicationFeed
 
 from tssite.feeds.itunes import iTunesFeed
-from tssite.models import Class
+from tssite.library.api import Class
 
 
 class RSSNachFeed(Feed[Class, None]):

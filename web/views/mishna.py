@@ -2,10 +2,9 @@
 
 from django.http import Http404, HttpRequest, HttpResponse
 
-from web import catalog, mishna
-from web.files import file_url
-from web.gematriya import gematriya
-from web.people import player_name
+from tssite.core.files import file_url
+from tssite.library.api import catalog, gematriya, mishna
+from tssite.people.api import player_name
 from web.programs import get_program
 
 from .common import render_page

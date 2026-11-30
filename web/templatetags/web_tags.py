@@ -1,7 +1,7 @@
 from django import template
 
-from web import files
-from web.gematriya import gematriya as to_gematriya
+from tssite.core import files
+from tssite.library.api import gematriya as to_gematriya
 
 register = template.Library()
 

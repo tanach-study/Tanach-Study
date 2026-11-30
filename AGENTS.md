@@ -14,6 +14,7 @@ uv sync --all-extras --dev
 uv run ruff check .
 uv run ruff format --check .
 CI=true SECRET_KEY=x uv run mypy .
+uv run lint-imports
 CI=true SECRET_KEY=x uv run python manage.py makemigrations --check --dry-run
 ```
 
@@ -30,6 +31,13 @@ and `web` explicitly).
   `web/schemas.py`, so a bad edit fails at load time; add a model there for any new
   file. Where a framework forces a type error, use a coded ignore
   (`# type: ignore[code]  # why`), never a bare one.
+- Code is split into packages with one-way dependencies (see
+  [docs/architecture.md](docs/architecture.md#modules)), enforced by `lint-imports`:
+  `web` and the feeds sit on `tssite.schedules`, `tssite.library`, `tssite.people`
+  and `tssite.core`. Another package's code is reached only through its `api.py`;
+  to share something, export it there. Models are shared (one app, one migration
+  history), but import them from the owning package's `api`, never from
+  `tssite.models` (that is for Django and the migrations).
 - Public page URLs end in a slash. Register new `web/` routes in `web/urls.py`
   wrapped in `static_page(...)` (JSON-only pages) or `db_page(...)` (pages that
   read the database); anything else must not be cached by CloudFront.

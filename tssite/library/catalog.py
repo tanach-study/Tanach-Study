@@ -9,10 +9,9 @@ from collections.abc import Iterable, Sequence
 
 from django.db.models import Prefetch, QuerySet
 
-from tssite.models import Class, TalmudStudy, Teamim
-
-from .links import perek_path
-from .people import display_name, teacher_slug
+from tssite.core.paths import perek_path
+from tssite.legacy.models import Class, TalmudStudy, Teamim
+from tssite.people.api import display_name, teacher_slug
 
 NACH_DIVISIONS = ("neviim_rishonim", "neviim_aharonim", "tere_assar", "ketuvim")
 
@@ -34,6 +33,18 @@ RECORD_ORDERING = (
 def classes() -> QuerySet[Class]:
     """Classes in the order the Gatsby site saw them, without test classes."""
     return Class.objects.exclude(teacher__lname="Testing").order_by(*RECORD_ORDERING)
+
+
+def schedule_classes() -> QuerySet[Class]:
+    """Every class a schedule walks through, in order."""
+    # show perakim starting with neviim rishonim (division=2)...
+    records = Class.objects.filter(division_sequence__gte=2)
+    # ...through ketuvim (division=5), inclusive
+    records = records.filter(division_sequence__lte=5)
+    # TODO(joey): only show one class if the perek has multiple parts
+    # records = records.filter(part='')
+    # introductions should be counted on the same day as chapter 1
+    return records.exclude(unit="0")
 
 
 def with_teachers(queryset: QuerySet[Class]) -> QuerySet[Class]:

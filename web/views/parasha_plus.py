@@ -2,9 +2,9 @@
 
 from django.http import Http404, HttpRequest, HttpResponse
 
-from web import parasha_plus
-from web.files import file_url
-from web.people import player_name
+from tssite.core.files import file_url
+from tssite.library.api import parasha_plus
+from tssite.people.api import player_name
 
 from .common import render_page
 

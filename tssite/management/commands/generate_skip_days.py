@@ -2,12 +2,12 @@ import json
 
 from django.core.management.base import BaseCommand, CommandParser
 
-from tssite import holidays
+from tssite.schedules import holidays
 
 
 class Command(BaseCommand):
     help = (
-        "Write the days with no class for a holiday to tssite/data/skip_days.json "
+        "Write the days with no class for a holiday to tssite/schedules/data/skip_days.json "
         "(see tssite/holidays.py). Run it, and commit the file, when the tests say "
         "it is running out."
     )

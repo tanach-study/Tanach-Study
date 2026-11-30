@@ -5,7 +5,7 @@ These come from the TalmudStudy table, not Class, and the dafim are numbers.
 
 from django.db.models import QuerySet
 
-from tssite.models import TalmudStudy
+from tssite.legacy.models import TalmudStudy
 
 from .catalog import js_key_order
 

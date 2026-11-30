@@ -2,7 +2,7 @@
 
 from django.db.models import QuerySet
 
-from tssite.models import Class
+from tssite.legacy.models import Class
 
 from . import texts
 from .catalog import classes, js_key_order, with_teachers

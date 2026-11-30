@@ -217,3 +217,31 @@ pydantic model: `web/schemas.py` for `web/data/`, `SkipDays` in
 `tssite/holidays.py`. The models forbid unknown keys, so a typo in a data file
 fails the tests rather than a page. Optional text fields default to `""` because
 templates print them.
+
+## Modules
+
+One Django app (`tssite`) holds every model and the only migration history. It is
+split into packages so people can work in parallel; `web` holds the pages.
+
+```
+tssite.urls
+web | tssite.views | tssite.feeds          presentation: pages, /all, RSS/Atom/podcast
+tssite.schedules                           Schedule, SchedulePause, holiday skip days
+tssite.library                             the catalog: books, perakim, recordings; text files
+tssite.legacy                              the original Class / TalmudStudy models (to be replaced)
+tssite.people                              Teacher and how names are written
+tssite.core | tssite.validators | tssite.media    shared helpers: CDN urls, page paths; transcoder
+```
+
+A package imports only from packages below it. Another package's code is
+reached through its `api.py`; everything else in the package is private.
+`tssite.legacy` is private to the library, and `tssite.models` is for Django and
+the migrations (it re-exports every model so Django registers them and the old
+paths in the migrations keep working). `lint-imports` checks all of this in CI
+(contracts in `pyproject.toml`); a failing contract names the offending import.
+
+To add a model, put it in the owning package's `models.py`, export it from that
+package's `api.py` and from `tssite/models/__init__.py`, and run
+`makemigrations`. Text files for the library live in `tssite/library/data/` and
+are parsed by `tssite/library/schemas.py`.
+

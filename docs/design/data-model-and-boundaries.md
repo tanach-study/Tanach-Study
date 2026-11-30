@@ -1,6 +1,6 @@
 # Data model, typing and module boundaries
 
-Status: **proposed**. This is the long-lived spec for the clean-up described in
+Status: **in progress** (PR 1 typing and PR 2 boundaries are written; PRs 3 to 5 follow). This is the long-lived spec for the clean-up described in
 the five pull requests at the end. It is written so a person or an agent can pick
 up one PR without reading the conversation that produced it. When a PR changes
 what is described here, change this file in the same PR.
@@ -141,33 +141,41 @@ Until the text is moved, `web/data/` stays as it is.
 
 ## Boundaries
 
-`tssite` and `web` stay. Packages inside them are the modules:
+`tssite` and `web` stay. Packages inside them are the modules (as built in PR 2):
 
 ```
-tssite/core        shared, depends on nothing: files/CDN urls, validators, typing helpers
+tssite/core        shared helpers: CDN urls (files.py), page paths (paths.py)
+tssite/validators  upload validation (kept at its old path: migrations name it)
 tssite/people      Teacher, name formatting
-tssite/library     Corpus ... Part, Sponsor, catalog queries, text loading, gematriya
-tssite/media       Recording, Teamim, audio paths, transcoder
-tssite/schedules   Schedule, SchedulePause, holidays
-tssite/feeds       RSS / Atom / podcast / schedule feeds
-tssite/legacy      Class, TalmudStudy, TalmudSponsor until PR 5 deletes it
+tssite/library     the catalog: queries, text loading, gematriya, teachers list; data/ (Tanach, Mishna text)
+tssite/media       Elastic Transcoder client
+tssite/schedules   Schedule, SchedulePause, holidays (+ skip_days.json)
+tssite/legacy      Class, Teamim, TalmudStudy, TalmudSponsor until PR 5 deletes it
+tssite/feeds, tssite/views, tssite/urls    RSS / Atom / podcast / schedule feeds, /all
 tssite/models      the one place Django imports models from; re-exports the above
-web/               views, templates, marketing, accounts (depends on tssite packages' public API only)
+web/               views, templates, marketing, accounts
 ```
 
-Layers, enforced by **import-linter** (a failing contract fails CI):
+Layers, enforced by **import-linter** (a failing contract fails CI; run `uv run lint-imports`):
 
 ```
-web  >  tssite.feeds  >  tssite.schedules  >  tssite.media  >  tssite.library  >  tssite.people  >  tssite.core
+tssite.urls
+web | tssite.views | tssite.feeds
+tssite.schedules
+tssite.library
+tssite.legacy
+tssite.people
+tssite.core | tssite.validators | tssite.media
 ```
 
-- A package exposes its public surface in `api.py`; other packages import from
-  `tssite.<pkg>.api` only. Importing `tssite.<pkg>.models` or any other module
-  from outside the package is a contract violation (Django migrations and
-  `tssite/models` are the allowed exceptions).
-- `tssite.legacy` may be imported only by migrations and by the backfill; nothing
-  else depends on it.
-- Ruff `TID251` bans importing `web` from `tssite`, and `SLF001` private access.
+- A package exposes its public surface in `api.py` (`people`, `library`,
+  `schedules`, `media`); everything else in the package is private. `legacy` has
+  no `api`: only the library reads it. `tssite.models` is imported only by Django
+  and the migrations.
+- `library.api` exposes its submodules as namespaces for now. PR 4 narrows them to
+  functions that return plain typed objects, once the recordings are normalized.
+- Models are shared across packages (one app, one migration history); a
+  cross-package foreign key or query goes through the owning package's `api`.
 
 Go's packages are the model: the exported surface is `api.py`; the compiler's
 role is played by import-linter.

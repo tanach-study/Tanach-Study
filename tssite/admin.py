@@ -3,7 +3,8 @@ from django.forms import ModelForm
 from django.http import HttpRequest
 
 # Register your models here.
-from .models import (
+from tssite.media.api import create_transcoder_job
+from tssite.models import (
     Class,
     Schedule,
     SchedulePause,
@@ -11,7 +12,6 @@ from .models import (
     TalmudStudy,
     Teacher,
     Teamim,
-    create_transcoder_job,
 )
 
 
