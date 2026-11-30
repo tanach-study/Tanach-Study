@@ -24,7 +24,7 @@ container on EC2 behind CloudFront.
 | `infra/` | Terraform for the server, CloudFront and CI roles (see [infra/README.md](infra/README.md)) |
 | `.github/workflows/` | CI, image build, deploy and Terraform workflows |
 | `scripts/` | Helper scripts (`install-system-deps.sh`); not part of the image |
-| `docs/` | Architecture notes (see [docs/architecture.md](docs/architecture.md)) |
+| `docs/` | Architecture notes (see [docs/architecture.md](docs/architecture.md)) and the long-lived design specs in `docs/design/` (data model, typing and module boundaries: [docs/design/data-model-and-boundaries.md](docs/design/data-model-and-boundaries.md); a reviewable copy is the artifact <https://claude.ai/artifact/QzN6Buo15p3YY9WggEvxTF>) |
 
 ## Running locally
 
