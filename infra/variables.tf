@@ -19,7 +19,7 @@ variable "ecr_images_to_keep" {
 variable "instance_type" {
   description = "EC2 instance type for the app server"
   type        = string
-  default     = "t3.micro"
+  default     = "t3.small"
 }
 
 variable "availability_zone" {
@@ -38,6 +38,18 @@ variable "ssm_parameter_path" {
   description = "Parameter Store path prefix holding the app's environment variables"
   type        = string
   default     = "/tanach-study/prod"
+}
+
+variable "datadog_ssm_parameter_path" {
+  description = "Parameter Store path prefix for Datadog secrets (DD_API_KEY, DD_POSTGRES_PASSWORD). Deliberately not under ssm_parameter_path: everything there becomes an environment variable of the app container"
+  type        = string
+  default     = "/tanach-study/datadog"
+}
+
+variable "datadog_firehose_url" {
+  description = "Datadog log intake for Firehose. This one is for the US1 site (datadoghq.com)"
+  type        = string
+  default     = "https://aws-kinesis-http-intake.logs.datadoghq.com/v1/input"
 }
 
 variable "s3_bucket_names" {

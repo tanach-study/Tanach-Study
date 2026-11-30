@@ -9,6 +9,7 @@ dependencies = [
     "astral==2.2",
     "boto3==1.36.2",
     "botocore==1.36.2",
+    "ddtrace==4.17.2",
     "django==5.2.17",
     "django-allauth[socialaccount]==65.22.1",
     "django-storages==1.14.4",

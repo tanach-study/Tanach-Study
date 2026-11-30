@@ -15,7 +15,7 @@ browser -> cdn.tanachstudy.com (S3 + CloudFront): audio and images
   HTTP to HTTPS, compresses responses (Brotli and gzip), and caches only what
   the application marks cacheable. Its origin is the server's Elastic IP on port
   8080, reachable from CloudFront only.
-- **The server** (`tanach-study-app`, t3.micro) runs one container. Gunicorn
+- **The server** (`tanach-study-app`, t3.small) runs one container. Gunicorn
   serves Django; WhiteNoise serves the collected static files.
 - **RDS** (PostgreSQL) holds the content: classes, teachers, schedules.
 - **Media** (audio, images) lives in S3 and is served by `cdn.tanachstudy.com`.
@@ -107,6 +107,17 @@ Views are wrapped with `cache_control` helpers in `web/urls.py`:
 
 The browser time is `BROWSER_CACHE_SECONDS`. After a deploy or a content
 change, cached pages can lag by up to the times above.
+
+## Monitoring
+
+Datadog (US1) receives its data without going through CloudWatch. The Datadog
+Agent, a container beside the app on the server, reports host and Docker metrics,
+runs the Postgres check against RDS, collects the app's container logs, and
+receives traces from the app (gunicorn runs under `ddtrace-run`; tracing is on
+only while the Agent is up). CloudFront's access logs reach Datadog through a
+Firehose stream (`infra/datadog.tf`). Secrets are in Parameter
+Store under `/tanach-study/datadog/`, separate from the app's `prod/` parameters.
+See [../infra/README.md](../infra/README.md#monitoring-datadog) for the details.
 
 ## Configuration
 
