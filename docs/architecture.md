@@ -202,3 +202,18 @@ and the dev client's values set (and `DEBUG=1`).
 - `?part=` is ignored on Tanach pages.
 - A single server handles all traffic. A deploy replaces the container, so
   requests that miss the CloudFront cache see a few seconds of 502s.
+
+## Typing
+
+CI runs `mypy --strict` with the `django-stubs` plugin (configuration in
+`pyproject.toml`) and ruff's `ANN` rules; `Any` is banned in our code
+(`disallow_any_explicit`, `ANN401`). Libraries without type information
+(`hdate`, `boto3`, `allauth`, `gunicorn`, `storages`) are listed under
+`[[tool.mypy.overrides]]`; where our code touches one it declares a small
+`Protocol` of the calls it makes instead of using `Any`.
+
+Every JSON file the application reads is parsed once, at load time, by a
+pydantic model: `web/schemas.py` for `web/data/`, `SkipDays` in
+`tssite/holidays.py`. The models forbid unknown keys, so a typo in a data file
+fails the tests rather than a page. Optional text fields default to `""` because
+templates print them.

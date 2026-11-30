@@ -8,46 +8,67 @@ from django.conf import settings
 from django.test import SimpleTestCase, TestCase, override_settings
 
 from tssite.models import Class, Schedule, SchedulePause
-from web.views.common import load_data
+from web.schemas import (
+    DATA_DIR,
+    book_texts,
+    marketing_pages,
+    parts_file,
+    yerushalmi,
+)
+
+
+class DataFileTests(SimpleTestCase):
+    """Every JSON file under web/data/ parses into its schema."""
+
+    def test_text_files_parse(self) -> None:
+        for group in ("tanach", "mishna"):
+            for path in sorted((DATA_DIR / group).glob("*.json")):
+                with self.subTest(path=path.name):
+                    self.assertTrue(book_texts(group, path.stem))
+
+    def test_part_lists_and_yerushalmi_parse(self) -> None:
+        self.assertTrue(parts_file("mishna_parts"))
+        self.assertTrue(parts_file("talmud_parts"))
+        self.assertTrue(yerushalmi().torah)
 
 
 class MarketingPagesTests(SimpleTestCase):
-    def test_every_marketing_page_renders(self):
-        for key, page in load_data("marketing/pages.json").items():
-            with self.subTest(path=page["path"]):
-                response = self.client.get(page["path"])
+    def test_every_marketing_page_renders(self) -> None:
+        for key, page in marketing_pages().items():
+            with self.subTest(path=page.path):
+                response = self.client.get(page.path)
                 self.assertEqual(response.status_code, 200, key)
                 self.assertContains(response, "<title>")
                 self.assertNotContains(response, "squarespace.com")
 
-    def test_embedded_videos_get_a_referrer(self):
+    def test_embedded_videos_get_a_referrer(self) -> None:
         # With "same-origin" YouTube refuses to play embeds (error 153)
         response = self.client.get("/about/")
         self.assertEqual(response["Referrer-Policy"], "strict-origin-when-cross-origin")
 
-    def test_slashless_url_redirects(self):
+    def test_slashless_url_redirects(self) -> None:
         response = self.client.get("/about")
         self.assertRedirects(response, "/about/", status_code=301)
 
-    def test_nav_marks_the_current_page(self):
+    def test_nav_marks_the_current_page(self) -> None:
         response = self.client.get("/about/")
         self.assertContains(response, 'href="/about/" aria-current="page"')
 
-    def test_home_page_is_served_at_the_root(self):
+    def test_home_page_is_served_at_the_root(self) -> None:
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "<title>Tanach Study</title>")
         self.assertContains(response, "svg-elem-10")
 
-    def test_social_icons_are_inside_the_nav_for_the_mobile_menu(self):
+    def test_social_icons_are_inside_the_nav_for_the_mobile_menu(self) -> None:
         html = self.client.get("/about/").content.decode()
         nav = html.split('<nav id="site-nav">')[1].split("</nav>")[0]
         self.assertIn('class="social"', nav)
 
-    def test_contact_form_button_is_centered(self):
+    def test_contact_form_button_is_centered(self) -> None:
         self.assertContains(self.client.get("/contact/"), 'class="form centered"')
 
-    def test_old_home_address_redirects_in_one_hop(self):
+    def test_old_home_address_redirects_in_one_hop(self) -> None:
         for path in ("/home", "/home/"):
             with self.subTest(path=path):
                 response = self.client.get(path)
@@ -55,7 +76,7 @@ class MarketingPagesTests(SimpleTestCase):
                     response, "/", status_code=301, fetch_redirect_response=False
                 )
 
-    def test_program_landing_pages_sit_at_the_prefix_roots(self):
+    def test_program_landing_pages_sit_at_the_prefix_roots(self) -> None:
         for path in (
             "/tanach-study/",
             "/parasha-study/",
@@ -65,14 +86,14 @@ class MarketingPagesTests(SimpleTestCase):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 200)
 
-    def test_mishna_landing_replaced_the_parts_list_at_its_root(self):
+    def test_mishna_landing_replaced_the_parts_list_at_its_root(self) -> None:
         # The Sedarim grid that used to be here lives at /mishna-study/parts/
         response = self.client.get("/mishna-study/")
         self.assertNotContains(response, "msred")
         self.assertContains(response, 'href="/mishna-study/parts/"')
         self.assertContains(self.client.get("/mishna-study/parts/"), "Sedarim")
 
-    def test_collections_list_their_pages_and_link_neighbours(self):
+    def test_collections_list_their_pages_and_link_neighbours(self) -> None:
         listing = self.client.get("/emunah-study/")
         self.assertContains(listing, 'href="/emunah-study/episode-8/"')
         episode = self.client.get("/emunah-study/episode-8/")
@@ -81,18 +102,18 @@ class MarketingPagesTests(SimpleTestCase):
         self.assertContains(episode, "youtube.com/embed/")
 
     @override_settings(ALLOWED_HOSTS=["testserver", "lachish.tanachstudy.com"])
-    def test_robots_is_the_same_on_every_host(self):
+    def test_robots_is_the_same_on_every_host(self) -> None:
         for host in ("testserver", "lachish.tanachstudy.com"):
             with self.subTest(host=host):
                 robots = self.client.get("/robots.txt", HTTP_HOST=host).content
                 self.assertEqual(robots.decode(), "User-agent: *\nDisallow:\n")
 
-    def test_there_is_no_sitemap(self):
+    def test_there_is_no_sitemap(self) -> None:
         self.assertEqual(self.client.get("/sitemap.xml").status_code, 404)
 
 
 class StudyPageLinkTests(SimpleTestCase):
-    def test_nav_and_footer_stay_on_this_site(self):
+    def test_nav_and_footer_stay_on_this_site(self) -> None:
         response = self.client.get("/mishna-study/parts/")
         self.assertNotContains(response, "https://tanachstudy.com")
         self.assertContains(response, 'href="/about/"')
@@ -100,7 +121,7 @@ class StudyPageLinkTests(SimpleTestCase):
 
 
 class SecurityHeadersTests(SimpleTestCase):
-    def test_pages_send_a_content_security_policy(self):
+    def test_pages_send_a_content_security_policy(self) -> None:
         response = self.client.get("/about/")
         enforced = response["Content-Security-Policy"]
         self.assertIn("frame-ancestors 'none'", enforced)
@@ -109,7 +130,7 @@ class SecurityHeadersTests(SimpleTestCase):
             "default-src 'self'", response["Content-Security-Policy-Report-Only"]
         )
 
-    def test_every_host_the_pages_embed_is_in_the_full_policy(self):
+    def test_every_host_the_pages_embed_is_in_the_full_policy(self) -> None:
         # The report-only policy has to name each third party the pages load
         policy = settings.CONTENT_SECURITY_POLICY_REPORT_ONLY
         for host in (
@@ -122,18 +143,18 @@ class SecurityHeadersTests(SimpleTestCase):
             with self.subTest(host=host):
                 self.assertIn(host, policy)
 
-    def test_non_html_responses_get_no_content_security_policy(self):
+    def test_non_html_responses_get_no_content_security_policy(self) -> None:
         response = self.client.get("/robots.txt")
         self.assertNotIn("Content-Security-Policy", response)
 
-    def test_cookies_are_secure_outside_development(self):
+    def test_cookies_are_secure_outside_development(self) -> None:
         self.assertTrue(settings.CSRF_COOKIE_SECURE)
         self.assertTrue(settings.SESSION_COOKIE_SECURE)
         cookie = self.client.get("/admin/login/").cookies["csrftoken"]
         self.assertTrue(cookie["secure"])
         self.assertTrue(cookie["httponly"])
 
-    def test_gunicorn_does_not_announce_itself(self):
+    def test_gunicorn_does_not_announce_itself(self) -> None:
         original = gunicorn.SERVER
         self.addCleanup(setattr, gunicorn, "SERVER", original)
         runpy.run_path(str(Path(settings.BASE_DIR) / "gunicorn.conf.py"))
@@ -143,7 +164,7 @@ class SecurityHeadersTests(SimpleTestCase):
 class ScheduleTests(TestCase):
     """The schedule pages, with a few classes in a throwaway database."""
 
-    def setUp(self):
+    def setUp(self) -> None:
         for n in range(1, 6):
             Class.objects.create(
                 division="neviim_rishonim",
@@ -157,12 +178,12 @@ class ScheduleTests(TestCase):
             name="Test schedule", start_date=self.today - datetime.timedelta(days=2)
         )
 
-    def test_list_links_to_each_schedule(self):
+    def test_list_links_to_each_schedule(self) -> None:
         response = self.client.get("/schedules/")
         self.assertContains(response, "Test schedule")
         self.assertContains(response, f'href="/schedules/{self.schedule.id}/"')
 
-    def test_detail_shows_the_calendar_list_pauses_and_forms(self):
+    def test_detail_shows_the_calendar_list_pauses_and_forms(self) -> None:
         SchedulePause.objects.create(
             schedule=self.schedule,
             start_date=self.today + datetime.timedelta(days=10),
@@ -180,17 +201,17 @@ class ScheduleTests(TestCase):
         self.assertContains(response, 'data-open="new-pause"')
         self.assertContains(response, 'data-open="new-schedule"')
 
-    def test_the_forms_cannot_be_saved_yet(self):
+    def test_the_forms_cannot_be_saved_yet(self) -> None:
         html = self.client.get(f"/schedules/{self.schedule.id}/").content.decode()
         self.assertEqual(html.count("<form"), 2)
         self.assertEqual(html.count('method="dialog"'), 2)
         self.assertEqual(html.count("disabled>"), 2)
 
-    def test_unknown_schedule_is_a_404(self):
+    def test_unknown_schedule_is_a_404(self) -> None:
         response = self.client.get(f"/schedules/{uuid.uuid4()}/")
         self.assertEqual(response.status_code, 404)
 
-    def test_old_addresses_redirect(self):
+    def test_old_addresses_redirect(self) -> None:
         old = self.client.get(f"/schedule/{self.schedule.id}")
         self.assertRedirects(
             old,
@@ -205,13 +226,13 @@ class ScheduleTests(TestCase):
             fetch_redirect_response=False,
         )
 
-    def test_first_class_is_on_the_start_date(self):
+    def test_first_class_is_on_the_start_date(self) -> None:
         monday = datetime.date(2026, 11, 23)
         started = Schedule.objects.create(name="Monday", start_date=monday)
         items = started.get_classes(until=monday)
         self.assertEqual([d for d, _ in items], [monday])
 
-    def test_a_schedule_that_has_not_started_has_no_classes(self):
+    def test_a_schedule_that_has_not_started_has_no_classes(self) -> None:
         later = Schedule.objects.create(
             name="Later", start_date=self.today + datetime.timedelta(days=3)
         )

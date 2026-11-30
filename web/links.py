@@ -6,18 +6,18 @@ trailing slash like the Gatsby site's links do.
 """
 
 
-def with_trailing_slash(path):
+def with_trailing_slash(path: str) -> str:
     """Return path with exactly one trailing slash (fragments are kept)."""
     if not path or path.endswith("/") or "?" in path or "#" in path:
         return path
     return f"{path}/"
 
 
-def perek_path(sefer, perek):
+def perek_path(sefer: str, perek: str) -> str:
     return f"/tanach-study/perakim/{sefer}/{perek}/"
 
 
-def offset_classes_for_parts(length, i):
+def offset_classes_for_parts(length: int, i: int) -> str:
     """Materialize offset classes that center the last, short row of a grid.
 
     Ported from PartLink.jsx (Mishna/Talmud parts lists).
@@ -31,7 +31,7 @@ def offset_classes_for_parts(length, i):
     return ""
 
 
-def offset_classes_for_chapters(length, i):
+def offset_classes_for_chapters(length: int, i: int) -> str:
     """Like offset_classes_for_parts, with the short lists handled too.
 
     Ported from ChapterItem.jsx (Yerushalmi page).

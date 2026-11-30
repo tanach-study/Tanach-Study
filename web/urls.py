@@ -1,8 +1,14 @@
+import uuid
+from collections.abc import Callable
+
 from django.conf import settings
+from django.http import HttpRequest, HttpResponse, HttpResponsePermanentRedirect
 from django.shortcuts import redirect
 from django.urls import path, re_path
 from django.views.decorators.cache import cache_control
 from django.views.generic import RedirectView, TemplateView
+
+from web.schemas import marketing_pages
 
 from .views import (
     marketing,
@@ -15,10 +21,11 @@ from .views import (
     tanach,
     teachers,
 )
-from .views.common import load_data
 
 
-def cdn(view, seconds):
+def cdn[**P](
+    view: Callable[P, HttpResponse], seconds: int
+) -> Callable[P, HttpResponse]:
     """Let a CDN keep the page for `seconds`; browsers only for a minute or so.
 
     Pages built only from JSON files get the long time, pages that read the
@@ -30,12 +37,18 @@ def cdn(view, seconds):
     )(view)
 
 
-def static_page(view):
+def static_page[**P](view: Callable[P, HttpResponse]) -> Callable[P, HttpResponse]:
     return cdn(view, settings.STATIC_PAGE_CACHE_SECONDS)
 
 
-def db_page(view):
+def db_page[**P](view: Callable[P, HttpResponse]) -> Callable[P, HttpResponse]:
     return cdn(view, settings.PAGE_CACHE_SECONDS)
+
+
+def _old_schedule_address(
+    request: HttpRequest, schedule_id: uuid.UUID
+) -> HttpResponsePermanentRedirect:
+    return redirect(f"/schedules/{schedule_id}/", permanent=True)
 
 
 # Every public path ends in a trailing slash, like the Gatsby site's. A request
@@ -84,9 +97,7 @@ urlpatterns = [
     # by APPEND_SLASH)
     path(
         "schedule/<uuid:schedule_id>",
-        lambda request, schedule_id: redirect(
-            f"/schedules/{schedule_id}/", permanent=True
-        ),
+        _old_schedule_address,
     ),
     path("teachers/", db_page(teachers.teacher_list)),
     path("teachers/<str:slug>/", db_page(teachers.teacher_page)),
@@ -94,10 +105,10 @@ urlpatterns = [
 
 
 # The marketing pages: one route per entry in web/data/marketing/pages.json
-for _key, _page in load_data("marketing/pages.json").items():
+for _key, _page in marketing_pages().items():
     urlpatterns.append(
         path(
-            _page["path"].lstrip("/"),
+            _page.path.lstrip("/"),
             static_page(marketing.marketing_page),
             {"key": _key},
         )

@@ -12,9 +12,14 @@ https://docs.djangoproject.com/en/2.2/ref/settings/
 
 import os
 
+import django_stubs_ext
 from dotenv import load_dotenv
 
 load_dotenv()
+
+# Lets `admin.ModelAdmin[Model]` and other generic Django classes be
+# subscripted at runtime, so they can carry their type arguments.
+django_stubs_ext.monkeypatch()
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -44,7 +49,7 @@ if _proxy_ssl_header:
     SECURE_PROXY_SSL_HEADER = (_proxy_ssl_header, "https")
 
 
-def _env_flag(name):
+def _env_flag(name: str) -> bool:
     return os.getenv(name, "").strip().lower() in ("1", "true", "yes", "on")
 
 
@@ -121,6 +126,7 @@ WSGI_APPLICATION = "tsAdmin.wsgi.application"
 # https://docs.djangoproject.com/en/2.2/ref/settings/#databases
 
 # Use SQLite in CI, PostgreSQL otherwise
+DATABASES: dict[str, dict[str, object]]
 if os.getenv("CI"):
     DATABASES = {
         "default": {

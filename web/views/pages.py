@@ -1,6 +1,6 @@
 """Pages that are built from the static JSON files in web/data/."""
 
-from django.http import JsonResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.templatetags.static import static
 
 from web.links import (
@@ -9,13 +9,17 @@ from web.links import (
     perek_path,
     with_trailing_slash,
 )
+from web.schemas import PartLink, parts_file
+from web.schemas import yerushalmi as load_yerushalmi
 
-from .common import load_data, render_page
+from .common import Context, render_page
 
 
-def _parts_lists(data, titles):
+def _parts_lists(
+    data: dict[str, list[PartLink]], titles: tuple[tuple[str, str], ...]
+) -> list[Context]:
     """Turn a parts.json section into the lists the parts template renders."""
-    lists = []
+    lists: list[Context] = []
     for key, title in titles:
         books = data[key]
         lists.append(
@@ -23,9 +27,9 @@ def _parts_lists(data, titles):
                 "title": title,
                 "books": [
                     {
-                        "name": book["name"],
-                        "url": with_trailing_slash(book["url"]),
-                        "active": book["active"],
+                        "name": book.name,
+                        "url": with_trailing_slash(book.url),
+                        "active": book.active,
                         "offset": offset_classes_for_parts(len(books), i),
                     }
                     for i, book in enumerate(books)
@@ -45,9 +49,9 @@ SEDARIM = (
 )
 
 
-def mishna_parts(request):
-    data = load_data("mishna_parts.json")
-    lists = _parts_lists(data, SEDARIM + (("introduction", "Introduction"),))
+def mishna_parts(request: HttpRequest) -> HttpResponse:
+    data = parts_file("mishna_parts")
+    lists = _parts_lists(data, (*SEDARIM, ("introduction", "Introduction")))
     # The sponsor heading is hardcoded here, as it is in the Gatsby site
     return render_page(
         request,
@@ -61,8 +65,8 @@ def mishna_parts(request):
     )
 
 
-def talmud_parts(request):
-    data = load_data("talmud_parts.json")
+def talmud_parts(request: HttpRequest) -> HttpResponse:
+    data = parts_file("talmud_parts")
     return render_page(
         request,
         "web/parts.html",
@@ -70,33 +74,30 @@ def talmud_parts(request):
     )
 
 
-YERUSHALMI_SECTIONS = (
-    ("torah", "Torah"),
-    ("neviim", "Neviim"),
-    ("ketuvim", "Ketuvim"),
-    ("mishna", "Mishna"),
-)
-
-
-def yerushalmi(request):
-    data = load_data("yerushalmi.json")
-    sections = []
-    for key, title in YERUSHALMI_SECTIONS:
-        books = []
-        for book in data.get(key) or []:
-            chapters = book["chapters"]
+def yerushalmi(request: HttpRequest) -> HttpResponse:
+    data = load_yerushalmi()
+    sections: list[Context] = []
+    for title, section_books in (
+        ("Torah", data.torah),
+        ("Neviim", data.neviim),
+        ("Ketuvim", data.ketuvim),
+        ("Mishna", data.mishna),
+    ):
+        books: list[Context] = []
+        for book in section_books:
+            chapters = book.chapters
             books.append(
                 {
-                    "title": book["title"],
-                    "modifier": book.get("modifier") or "Sefer",
-                    "notes": book.get("notes"),
-                    "unavailable": book.get("unavailable", False),
+                    "title": book.title,
+                    "modifier": book.modifier or "Sefer",
+                    "notes": book.notes or None,
+                    "unavailable": book.unavailable,
                     "chapters": [
                         {
-                            "label": f"{book['name']} {chapter['number']}",
-                            "url": with_trailing_slash(chapter["path"])
-                            if chapter.get("path")
-                            else perek_path(book["name"], chapter["number"]),
+                            "label": f"{book.name} {chapter.number}",
+                            "url": with_trailing_slash(chapter.path)
+                            if chapter.path
+                            else perek_path(book.name, str(chapter.number)),
                             "offset": offset_classes_for_chapters(len(chapters), i),
                         }
                         for i, chapter in enumerate(chapters)
@@ -110,7 +111,7 @@ def yerushalmi(request):
 ICON_SIZES = (48, 72, 96, 144, 192, 256, 384, 512)
 
 
-def manifest(request):
+def manifest(request: HttpRequest) -> HttpResponse:
     """The web app manifest the Gatsby manifest plugin generated."""
     return JsonResponse(
         {

@@ -1,6 +1,6 @@
 """Parasha Study: the Torah's sefarim and the parashot in them."""
 
-from django.http import Http404
+from django.http import Http404, HttpRequest, HttpResponse
 
 from web import catalog, torah
 from web.files import file_url
@@ -12,12 +12,12 @@ from .common import render_page
 PROGRAM = "parashastudy"
 
 
-def _sponsor_lines(value):
+def _sponsor_lines(value: str | None) -> list[str]:
     """Split a sponsor on the two-character sequence backslash-n used in the data."""
     return (value or "").split("\\n")
 
 
-def sefer_page(request, sefer):
+def sefer_page(request: HttpRequest, sefer: str) -> HttpResponse:
     records = torah.sefer_records(sefer)
     if not records:
         raise Http404
@@ -45,7 +45,7 @@ def sefer_page(request, sefer):
     )
 
 
-def parasha_page(request, sefer, parasha):
+def parasha_page(request: HttpRequest, sefer: str, parasha: str) -> HttpResponse:
     parts = torah.parasha_records(sefer, parasha)
     if not parts:
         raise Http404

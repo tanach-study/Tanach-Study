@@ -1,6 +1,6 @@
 """Mishna Study: masechtot and perakim."""
 
-from django.http import Http404
+from django.http import Http404, HttpRequest, HttpResponse
 
 from web import catalog, mishna
 from web.files import file_url
@@ -13,7 +13,7 @@ from .common import render_page
 PROGRAM = "mishnastudy"
 
 
-def masechet(request, seder, masechet):
+def masechet(request: HttpRequest, seder: str, masechet: str) -> HttpResponse:
     records = mishna.masechet_records(seder, masechet)
     if not records:
         raise Http404
@@ -48,7 +48,7 @@ def masechet(request, seder, masechet):
     )
 
 
-def perek(request, seder, masechet, perek):
+def perek(request: HttpRequest, seder: str, masechet: str, perek: str) -> HttpResponse:
     mishnayot = mishna.perek_records(seder, masechet, perek)
     if not mishnayot:
         raise Http404

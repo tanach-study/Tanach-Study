@@ -1,7 +1,8 @@
 """Talmud Study: masechtot and dapim."""
 
-from django.http import Http404
+from django.http import Http404, HttpRequest, HttpResponse
 
+from tssite.models import TalmudSponsor
 from web import catalog, talmud
 from web.files import file_url
 from web.people import player_name
@@ -12,11 +13,11 @@ from .common import render_page
 PROGRAM = "tanachstudy"
 
 
-def _sponsor(sponsor):
+def _sponsor(sponsor: TalmudSponsor | None) -> str | None:
     return str(sponsor) if sponsor else None
 
 
-def masechet(request, seder, masechet):
+def masechet(request: HttpRequest, seder: str, masechet: str) -> HttpResponse:
     records = talmud.masechet_records(seder, masechet)
     if not records:
         raise Http404
@@ -43,7 +44,7 @@ def masechet(request, seder, masechet):
     )
 
 
-def daf(request, seder, masechet, daf):
+def daf(request: HttpRequest, seder: str, masechet: str, daf: str) -> HttpResponse:
     records = talmud.daf_records(seder, masechet, daf)
     if not records:
         raise Http404
@@ -55,10 +56,10 @@ def daf(request, seder, masechet, daf):
     number = int(daf)
     position = order.index(str(number))
     previous_url = (
-        talmud.daf_path(seder, masechet, number - 1) if position > 0 else None
+        talmud.daf_path(seder, masechet, str(number - 1)) if position > 0 else None
     )
     next_url = (
-        talmud.daf_path(seder, masechet, number + 1)
+        talmud.daf_path(seder, masechet, str(number + 1))
         if position < len(order) - 1
         else None
     )

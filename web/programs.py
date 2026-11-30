@@ -3,7 +3,7 @@
 Ported from src/app-context.js in the Gatsby site.
 """
 
-PROGRAMS = {
+PROGRAMS: dict[str, dict[str, str]] = {
     "tanachstudy": {
         "main_color": "#009FC1",
         "secondary_color": "#E5F3F7",
@@ -75,7 +75,7 @@ PROGRAMS = {
 DEFAULT_PROGRAM = "tanachstudy"
 
 
-def get_program(key=DEFAULT_PROGRAM):
+def get_program(key: str = DEFAULT_PROGRAM) -> dict[str, str]:
     """Return a program's theme, plus its main color as an "r, g, b" string."""
     program = dict(PROGRAMS[key])
     hex_color = program["main_color"].lstrip("#")

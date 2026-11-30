@@ -19,7 +19,7 @@ container on EC2 behind CloudFront.
 | `manage.py`, `tsAdmin/` | Django project: settings, URLs, WSGI |
 | `tssite/` | Models, the admin, `/all` and the feeds (the schedule pages are in `web/`) |
 | `web/` | The public pages: views, templates, static files and the data layer. The marketing pages' content is `web/data/marketing/pages.json`, drawn by `web/templates/marketing/` |
-| `web/data/` | JSON files the pages render (Tanach and Mishna text, part lists) |
+| `web/data/` | JSON files the pages render (Tanach and Mishna text, part lists); `web/schemas.py` holds the typed models that parse them |
 | `Dockerfile`, `.dockerignore` | The production image |
 | `infra/` | Terraform for the server, CloudFront and CI roles (see [infra/README.md](infra/README.md)) |
 | `.github/workflows/` | CI, image build, deploy and Terraform workflows |

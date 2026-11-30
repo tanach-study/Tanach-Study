@@ -3,6 +3,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.db.models.fields.files import FieldFile
 
 from tssite import client
 from tssite.holidays import is_holiday_skip
@@ -26,13 +27,13 @@ class Teacher(models.Model):
     image_url = models.CharField(max_length=1024, null=True, blank=True)
     image = models.FileField(upload_to="uploads/", null=True, blank=True)
 
-    def __str__(self):
+    def __str__(self) -> str:
         if self.mname:
             return f"{self.title} {self.fname} {self.mname} {self.lname}"
         return f"{self.title} {self.fname} {self.lname}"
 
     @property
-    def teacher_string(self):
+    def teacher_string(self) -> str:
         string = ""
         if self.mname:
             title = self.title.replace(".", "").lower()
@@ -48,7 +49,7 @@ class Teacher(models.Model):
         return string
 
 
-def get_class_audio_location(instance, filename):
+def get_class_audio_location(instance: "Class", filename: str) -> str:
     path = ""
     if instance.division == "torah":
         path = f"archives/Torah/{instance.section_title}/{instance.unit}-{instance.part}.mp3"
@@ -85,13 +86,13 @@ def get_class_audio_location(instance, filename):
         base = "archives/parasha"
         common = f"{base}/{instance.segment}/{instance.segment}-{instance.section}-{instance.unit}"
         if instance.series is not None and instance.series != "first":
-            path = f"{common}-{instance.series}-{instance.teacher.teacher_string}.mp3"
+            path = f"{common}-{instance.series}-{_teacher_string(instance.teacher)}.mp3"
         else:
-            path = f"{common}-{instance.teacher.teacher_string}.mp3"
+            path = f"{common}-{_teacher_string(instance.teacher)}.mp3"
 
     elif instance.division == "mishna":
         base = "archives/mishna"
-        file = f"{instance.segment}-{instance.section}-{instance.unit}-{instance.part}-{instance.teacher.teacher_string}"
+        file = f"{instance.segment}-{instance.section}-{instance.unit}-{instance.part}-{_teacher_string(instance.teacher)}"
         path = f"{base}/{instance.segment}/{instance.section}/{file}.mp3"
 
     else:
@@ -100,20 +101,24 @@ def get_class_audio_location(instance, filename):
     return path
 
 
-def create_transcoder_job(audio_field):
+def create_transcoder_job(audio_field: FieldFile) -> None:
     if client is None:
         raise Exception("client not initialized")
+    pipeline_id = settings.AWS_TRANSCODER_PIPELINE_ID
+    preset_id = settings.AWS_TRANSCODER_PRESET_ID
+    if pipeline_id is None or preset_id is None:
+        raise Exception("the Elastic Transcoder pipeline and preset are not set")
 
     s3_key = str(audio_field)
 
     client.create_job(
-        PipelineId=settings.AWS_TRANSCODER_PIPELINE_ID,
+        PipelineId=pipeline_id,
         Input={
             "Key": s3_key,
         },
         Output={
             "Key": s3_key,
-            "PresetId": settings.AWS_TRANSCODER_PRESET_ID,
+            "PresetId": preset_id,
         },
     )
     print("created transcoder job")
@@ -181,7 +186,7 @@ class Class(models.Model):
             "-date",
         ]
 
-    def get_location(self):
+    def get_location(self) -> str:
         toreturn = ""
 
         if self.division == "torah":
@@ -208,7 +213,7 @@ class Class(models.Model):
             toreturn = f"/mishna-study/perek/{self.segment}/{self.section}/{self.unit}?part={self.part}"
         return toreturn
 
-    def __str__(self):
+    def __str__(self) -> str:
         # audio = get_class_audio_location(self, '')
         toreturn = ""
 
@@ -238,54 +243,65 @@ class Class(models.Model):
         return toreturn
 
 
-def get_teamim_audio_location(instance, filename):
+def get_teamim_audio_location(instance: "Teamim", filename: str) -> str:
+    post = instance.post
+    if post is None:
+        raise ValueError("the teamim recording is not attached to a class")
     path = ""
-    reader_string = instance.reader.teacher_string
-    if instance.post.division == "torah":
-        path = f"archives/Torah/{instance.post.section_title}/recordings/{reader_string}-{instance.post.unit}-{instance.post.part}-teamim.mp3"
+    reader_string = _teacher_string(instance.reader)
+    if post.division == "torah":
+        path = f"archives/Torah/{post.section_title}/recordings/{reader_string}-{post.unit}-{post.part}-teamim.mp3"
     elif (
-        instance.post.division == "neviim_rishonim"
-        or instance.post.division == "neviim_aharonim"
-        or instance.post.division == "tere_assar"
+        post.division == "neviim_rishonim"
+        or post.division == "neviim_aharonim"
+        or post.division == "tere_assar"
     ):
         base = ""
-        if instance.post.division == "neviim_rishonim":
+        if post.division == "neviim_rishonim":
             base = "archives/Neviim Rishonim"
-        elif instance.post.division == "neviim_aharonim":
+        elif post.division == "neviim_aharonim":
             base = "archives/Neviim Aharonim"
-        elif instance.post.division == "tere_assar":
+        elif post.division == "tere_assar":
             base = "archives/Tere Asar"
 
         file = ""
-        if instance.post.part is not None and instance.post.part != "":
-            file = f"{instance.post.section}-{instance.post.unit}{instance.post.part}"
+        if post.part is not None and post.part != "":
+            file = f"{post.section}-{post.unit}{post.part}"
         else:
-            file = f"{instance.post.section}-{instance.post.unit}"
-        path = f"{base}/{instance.post.section.title()}/recordings/{reader_string}-{file}-teamim.mp3"
+            file = f"{post.section}-{post.unit}"
+        path = f"{base}/{post.section.title()}/recordings/{reader_string}-{file}-teamim.mp3"
 
-    elif instance.post.division == "ketuvim":
+    elif post.division == "ketuvim":
         base = "archives/Ketuvim"
         file = ""
-        if instance.post.part is not None and instance.post.part != "":
-            file = f"{instance.post.section}-{instance.post.unit}{instance.post.part}"
+        if post.part is not None and post.part != "":
+            file = f"{post.section}-{post.unit}{post.part}"
         else:
-            file = f"{instance.post.section}-{instance.post.unit}"
-        path = f"{base}/{instance.post.section_title}/recordings/{reader_string}-{file}-teamim.mp3"
+            file = f"{post.section}-{post.unit}"
+        path = (
+            f"{base}/{post.section_title}/recordings/{reader_string}-{file}-teamim.mp3"
+        )
 
-    elif instance.post.division == "parasha":
+    elif post.division == "parasha":
         base = "archives/parasha"
-        path = f"{base}/{instance.post.segment}/recordings/{reader_string}-{instance.post.segment}-{instance.post.section}-{instance.post.unit}-teamim.mp3"
+        path = f"{base}/{post.segment}/recordings/{reader_string}-{post.segment}-{post.section}-{post.unit}-teamim.mp3"
 
-    elif instance.post.division == "mishna":
+    elif post.division == "mishna":
         base = "archives/mishna"
         # TODO(joey): remove teacher_string, add reader_string
-        file = f"{instance.post.segment}-{instance.post.section}-{instance.post.unit}-{instance.post.part}-{instance.post.teacher.teacher_string}"
-        path = f"{base}/{instance.post.segment}/{instance.post.section}/recordings/{file}-teamim.mp3"
+        file = f"{post.segment}-{post.section}-{post.unit}-{post.part}-{_teacher_string(post.teacher)}"
+        path = f"{base}/{post.segment}/{post.section}/recordings/{file}-teamim.mp3"
 
     else:
-        raise Exception(f"division is invalid: {instance.post.division}")
+        raise Exception(f"division is invalid: {post.division}")
 
     return path
+
+
+def _teacher_string(teacher: Teacher | None) -> str:
+    if teacher is None:
+        raise ValueError("the recording has no teacher")
+    return teacher.teacher_string
 
 
 class Teamim(models.Model):
@@ -304,7 +320,7 @@ class Teamim(models.Model):
         Class, on_delete=models.SET_DEFAULT, default=None, null=True, blank=True
     )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.post} Read By {self.reader}"
 
 
@@ -323,7 +339,7 @@ class TalmudSponsor(models.Model):
     line_two = models.CharField(max_length=1024, blank=True, null=True)
     line_three = models.CharField(max_length=1024, blank=True, null=True)
 
-    def __str__(self):
+    def __str__(self) -> str:
         s = ""
         if self.line_one:
             s = s + " " + self.line_one
@@ -334,11 +350,10 @@ class TalmudSponsor(models.Model):
         return s
 
 
-def get_talmud_audio_location(instance, filename):
+def get_talmud_audio_location(instance: "TalmudStudy", filename: str) -> str:
     base = "archives/talmud"
-    file = f"{instance.seder}-{instance.masechet}-{instance.daf}-{instance.teacher.teacher_string}"
-    path = f"{base}/{instance.seder}/{instance.masechet}/{file}.mp3"
-    return path
+    file = f"{instance.seder}-{instance.masechet}-{instance.daf}-{_teacher_string(instance.teacher)}"
+    return f"{base}/{instance.seder}/{instance.masechet}/{file}.mp3"
 
 
 class TalmudStudy(models.Model):
@@ -391,12 +406,10 @@ class TalmudStudy(models.Model):
         fields=["masechet", "daf", "amud"], name="unique_daf_amud_per_masechet"
     )
 
-    def __str__(self):
-        return (
-            f"Masechet {self.masechet.title()} Daf {self.daf} with {str(self.teacher)}"
-        )
+    def __str__(self) -> str:
+        return f"Masechet {self.masechet.title()} Daf {self.daf} with {self.teacher!s}"
 
-    def get_location(self):
+    def get_location(self) -> str:
         teacher = str(self.teacher).lower().replace(".", "").replace(" ", "-")
         return f"/talmud-study/dapim/{self.seder}/{self.masechet}/{self.daf}?{teacher}"
 
@@ -409,15 +422,14 @@ class Schedule(models.Model):
     class Meta:
         ordering = ["start_date", "name"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.name} ({self.id})"
 
     @staticmethod
-    def class_queryset():
+    def class_queryset() -> models.QuerySet[Class]:
         """Every class a schedule walks through, in order."""
-        classes = Class.objects
         # show perakim starting with neviim rishonim (division=2)...
-        classes = classes.filter(division_sequence__gte=2)
+        classes = Class.objects.filter(division_sequence__gte=2)
         # ...through ketuvim (division=5), inclusive
         classes = classes.filter(division_sequence__lte=5)
         # TODO(joey): only show one class if the perek has multiple parts
@@ -425,7 +437,9 @@ class Schedule(models.Model):
         # introductions should be counted on the same day as chapter 1
         return classes.exclude(unit="0")
 
-    def get_classes(self, until=None):
+    def get_classes(
+        self, until: datetime.date | None = None
+    ) -> list[tuple[datetime.date, Class]]:
         """The [date, class] pairs from the start date through `until`.
 
         `until` defaults to today; pass a later date to see what is coming.
@@ -447,7 +461,7 @@ class Schedule(models.Model):
 
         schedule_pauses = self.schedulepause_set.all()
 
-        to_return = []
+        to_return: list[tuple[datetime.date, Class]] = []
         while curr_date <= today and class_iterator < len(classes):
             # get the next date to display
 
@@ -474,7 +488,7 @@ class Schedule(models.Model):
                 continue
 
             # output the class with the date
-            to_return.append([curr_date, classes[class_iterator]])
+            to_return.append((curr_date, classes[class_iterator]))
 
             date_iterator += 1
             class_iterator += 1
@@ -492,5 +506,5 @@ class SchedulePause(models.Model):
     class Meta:
         ordering = ["start_date", "end_date"]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.schedule.name}: {self.start_date} to {self.end_date}"

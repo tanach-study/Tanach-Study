@@ -13,6 +13,7 @@ Run what CI runs:
 uv sync --all-extras --dev
 uv run ruff check .
 uv run ruff format --check .
+CI=true SECRET_KEY=x uv run mypy .
 CI=true SECRET_KEY=x uv run python manage.py makemigrations --check --dry-run
 ```
 
@@ -23,6 +24,12 @@ and `web` explicitly).
 
 ## Conventions
 
+- Everything is typed: `mypy --strict` with `django-stubs` runs in CI and **`Any` is
+  banned** (mypy `disallow_any_explicit`, ruff `ANN401`). Annotate every function.
+  Files we read (`web/data/*.json`) are parsed by pydantic models in
+  `web/schemas.py`, so a bad edit fails at load time; add a model there for any new
+  file. Where a framework forces a type error, use a coded ignore
+  (`# type: ignore[code]  # why`), never a bare one.
 - Public page URLs end in a slash. Register new `web/` routes in `web/urls.py`
   wrapped in `static_page(...)` (JSON-only pages) or `db_page(...)` (pages that
   read the database); anything else must not be cached by CloudFront.

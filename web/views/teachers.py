@@ -1,6 +1,6 @@
 """Teachers: the list, and a page for each teacher."""
 
-from django.http import Http404
+from django.http import Http404, HttpRequest, HttpResponse
 
 from web import teachers
 
@@ -9,7 +9,7 @@ from .common import render_page
 PROGRAM = "tanachstudy"
 
 
-def teacher_list(request):
+def teacher_list(request: HttpRequest) -> HttpResponse:
     people = [
         {
             "name": teachers.list_name(teacher),
@@ -23,7 +23,7 @@ def teacher_list(request):
     )
 
 
-def teacher_page(request, slug):
+def teacher_page(request: HttpRequest, slug: str) -> HttpResponse:
     for teacher in teachers.all_teachers():
         if teachers.slug_of(teacher) == slug:
             break

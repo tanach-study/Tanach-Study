@@ -5,10 +5,11 @@ only fetch the rows a page needs.
 """
 
 import re
+from collections.abc import Iterable, Sequence
 
-from django.db.models import Prefetch
+from django.db.models import Prefetch, QuerySet
 
-from tssite.models import Class, Teamim
+from tssite.models import Class, TalmudStudy, Teamim
 
 from .links import perek_path
 from .people import display_name, teacher_slug
@@ -30,23 +31,23 @@ RECORD_ORDERING = (
 )
 
 
-def classes():
+def classes() -> QuerySet[Class]:
     """Classes in the order the Gatsby site saw them, without test classes."""
     return Class.objects.exclude(teacher__lname="Testing").order_by(*RECORD_ORDERING)
 
 
-def with_teachers(queryset):
+def with_teachers(queryset: QuerySet[Class]) -> QuerySet[Class]:
     return queryset.select_related("teacher")
 
 
-def teamim_rank():
+def teamim_rank() -> dict[int, int]:
     """Each teamim id's position in an unfiltered query, which is the order the
     old /all API listed readers in. A filtered query can come back in another
     order (e.g. through an index), so the readers on a page are sorted by this."""
     return {pk: i for i, pk in enumerate(Teamim.objects.values_list("id", flat=True))}
 
 
-def with_teachers_and_teamim(queryset):
+def with_teachers_and_teamim(queryset: QuerySet[Class]) -> QuerySet[Class]:
     return with_teachers(queryset).prefetch_related(
         Prefetch("teamim_set", queryset=Teamim.objects.select_related("reader"))
     )
@@ -55,7 +56,7 @@ def with_teachers_and_teamim(queryset):
 _INTEGER_KEY = re.compile(r"0|[1-9][0-9]{0,8}")
 
 
-def js_key_order(keys):
+def js_key_order(keys: Iterable[str]) -> list[str]:
     """Order keys the way JavaScript lists an object's keys.
 
     Gatsby grouped records into objects, and iterating one lists integer-like
@@ -67,7 +68,7 @@ def js_key_order(keys):
     return sorted(numeric, key=int) + other
 
 
-def neighbors(keys, key):
+def neighbors[T](keys: Sequence[T], key: T) -> tuple[T | None, T | None]:
     """The keys before and after key in keys (None at either end)."""
     i = keys.index(key)
     previous = keys[i - 1] if i > 0 else None
@@ -75,10 +76,10 @@ def neighbors(keys, key):
     return previous, following
 
 
-def teachers_of(records):
+def teachers_of(records: Iterable[Class | TalmudStudy]) -> list[dict[str, str]]:
     """The distinct teachers of some records, in order of first appearance."""
-    seen = set()
-    teachers = []
+    seen: set[tuple[str, str, str | None, str]] = set()
+    teachers: list[dict[str, str]] = []
     for record in records:
         teacher = record.teacher
         if teacher is None:
@@ -99,11 +100,11 @@ def teachers_of(records):
     return teachers
 
 
-def sefer_path(sefer):
+def sefer_path(sefer: str) -> str:
     return f"/tanach-study/sefarim/{sefer}/"
 
 
-def nach_sefer_order():
+def nach_sefer_order() -> list[str]:
     """The sefarim of Neviim and Ketuvim, in the order of the site's navigation."""
     sections = (
         classes().filter(division__in=NACH_DIVISIONS).values_list("section", flat=True)
@@ -111,13 +112,13 @@ def nach_sefer_order():
     return list(dict.fromkeys(sections))
 
 
-def nach_sefer_records(sefer):
+def nach_sefer_records(sefer: str) -> list[Class]:
     return list(
         with_teachers(classes().filter(division__in=NACH_DIVISIONS, section=sefer))
     )
 
 
-def nach_perek_records(sefer, perek):
+def nach_perek_records(sefer: str, perek: str) -> list[Class]:
     return list(
         with_teachers_and_teamim(
             classes().filter(division__in=NACH_DIVISIONS, section=sefer, unit=perek)
@@ -125,7 +126,7 @@ def nach_perek_records(sefer, perek):
     )
 
 
-def nach_perek_order(sefer):
+def nach_perek_order(sefer: str) -> list[str]:
     units = (
         classes()
         .filter(division__in=NACH_DIVISIONS, section=sefer)
@@ -134,7 +135,7 @@ def nach_perek_order(sefer):
     return js_key_order(units)
 
 
-def perek_links(sefer, perek):
+def perek_links(sefer: str, perek: str) -> tuple[str | None, str | None]:
     """(previous, next) paths of the perakim around a perek of a sefer."""
     previous, following = neighbors(nach_perek_order(sefer), perek)
     return (
