@@ -54,7 +54,7 @@ uv run python manage.py makemigrations --check --dry-run
 
 ## Deploying
 
-1. Merge to `master`. The **Server image** workflow builds the image, smoke-tests
+1. Merge to `main`. The **Server image** workflow builds the image, smoke-tests
    it and pushes it to ECR as `latest` (and under the 12-character commit tag).
 2. Wait for that workflow to finish, then run **Actions > Deploy > Run workflow**.
    An empty tag deploys `latest`; a commit tag deploys that image (a rollback).

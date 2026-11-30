@@ -1,7 +1,7 @@
 name: Deploy
 
 # Actions tab > Deploy > Run workflow (the GitHub mobile app works too).
-# Leave "tag" empty to deploy the image tagged "latest" (the newest master build);
+# Leave "tag" empty to deploy the image tagged "latest" (the newest main build);
 # give a commit tag to deploy an older one (a rollback).
 on:
   workflow_dispatch:
@@ -40,7 +40,7 @@ jobs:
         run: |
           tag="$INPUT_TAG"
           if [ -z "$tag" ]; then
-            # "latest" is only ever pushed from master; use the commit tag on the same image
+            # "latest" is only ever pushed from main; use the commit tag on the same image
             tags=$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" \
               --image-ids imageTag=latest --query 'imageDetails[0].imageTags' --output text)
             for t in $tags; do
