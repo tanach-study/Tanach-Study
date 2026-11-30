@@ -10,8 +10,8 @@ what is described here, change this file in the same PR.
 1. Replace the denormalized `Class` model with a model each feature can build on.
 2. Strong typing everywhere: `mypy --strict` with `django-stubs`, `Any` banned.
 3. Lint rules that enforce both, in CI.
-4. Clear interfaces between modules, so three people (and their agents) can work
-   in parallel without stepping on each other.
+4. Clear interfaces between modules, so others can collaborate on the app in
+   parallel without stepping on each other.
 
 Out of scope for now: a mobile app and an API layer, background jobs and
 notifications, per-pasuk text in the database, storing progress for anonymous
