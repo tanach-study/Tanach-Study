@@ -60,8 +60,12 @@ Never use the root user's keys for any of this.
   SSH, no open port 22). Useful: `sudo docker logs --tail 50 tanach-study`,
   `free -m`, `df -h /`, and `/var/log/tanach-study-init.log` for the first boot.
 - **Deploying by hand**: `sudo tanach-deploy <tag>`. It pulls the image, rebuilds
-  the environment from Parameter Store, replaces the container (published on
-  port 8080), checks `/mishna-study/parts/` answers, and rolls back if it doesn't.
+  the environment from Parameter Store, applies database migrations (a one-off
+  `manage.py migrate` in the new image; if it fails the deploy stops and the
+  running container is left alone), replaces the container (published on port
+  8080), checks `/mishna-study/parts/` answers, and rolls back if it doesn't.
+  The old container keeps serving during the migration, so a migration must work
+  with the previous version's code too, and a rollback does not undo migrations.
 - **Hostnames**: `sorek.`, `app.`, `lachish.` and `www.tanachstudy.com` all go through
   the one CloudFront distribution. Pages are cached as the application marks
   them (see [../docs/architecture.md](../docs/architecture.md)); the admin is

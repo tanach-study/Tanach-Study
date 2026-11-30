@@ -35,6 +35,9 @@ and `web` explicitly).
   values live in AWS Parameter Store under `/tanach-study/prod/`. Never commit
   secrets or AWS keys, and never put them in the image.
 - Model changes need a migration (`makemigrations`); CI fails on a missing one.
+  Deploy applies pending migrations before starting the new container, while the
+  old one still serves, so write them to work with the previous version's code
+  too (add in one deploy, remove in a later one). A rollback does not undo them.
 - Media URLs are absolute (`CDN_BASE_URL`); don't serve audio from the app.
 
 ## Infrastructure
