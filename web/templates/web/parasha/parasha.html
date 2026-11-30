@@ -3,7 +3,7 @@
 <div class="container">
   <div class="section">
     <h2 class="center">{{ section_label }}</h2>
-    {% if sponsor %}<h4 class="center">{{ sponsor }}</h4>{% endif %}
+    {% if sponsor_lines.0 %}<h4 class="center">{% for line in sponsor_lines %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</h4>{% endif %}
     <h3>{{ unit_label }}</h3>
     {% if unit_sponsor %}<h5>{{ unit_sponsor }}</h5>{% endif %}
   </div>
