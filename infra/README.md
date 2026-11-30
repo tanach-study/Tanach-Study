@@ -29,8 +29,9 @@ These had to exist before Terraform could run:
    (no trailing slash), audience `sts.amazonaws.com`.
 3. **Role `github-actions-terraform`** with `AdministratorAccess`, trusting that
    provider only for `repo:tanach-study/Tanach-Study:environment:production`
-   and `refs/heads/master` (the workflow's `production` environment is what it
-   actually uses; add `refs/heads/main` by hand if you want it too). The
+   and `refs/heads/main`. Both must hold: the workflow runs in the `production`
+   environment from `main`. This role is not managed by Terraform, so renaming
+   the default branch needs a hand edit of its trust policy in IAM. The
    Terraform workflow assumes it, so changing who can reach it is the most
    sensitive edit in the account.
 4. **GitHub environment `production`** limited to the `main` branch. (Required
