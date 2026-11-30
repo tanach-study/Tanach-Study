@@ -245,7 +245,7 @@ class ParashaSponsorTests(TestCase):
     """A book's sponsor can hold the two-character sequence backslash-n for a line
     break; the sefer page and the parasha page both show it as two lines."""
 
-    def test_a_two_line_sponsor_is_two_lines_on_the_parasha_page(self):
+    def test_a_two_line_sponsor_is_two_lines_on_the_parasha_page(self) -> None:
         Class.objects.create(
             division="torah",
             division_sequence=1,
@@ -262,7 +262,7 @@ class ParashaSponsorTests(TestCase):
         )
         self.assertNotContains(response, "\\n")
 
-    def test_a_one_line_sponsor_is_unchanged(self):
+    def test_a_one_line_sponsor_is_unchanged(self) -> None:
         Class.objects.create(
             division="torah",
             division_sequence=1,
