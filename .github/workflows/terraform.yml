@@ -3,7 +3,7 @@ name: Terraform
 # Checks (format, validate) run on every pull request that touches infra/.
 # Plan and apply run by hand: Actions tab > Terraform > Run workflow (the
 # GitHub mobile app works too). They run in the "production" environment, so
-# they wait for your approval and can only run from master. That environment's
+# they wait for your approval and can only run from main. That environment's
 # approval is what guards the AWS role below, which can change anything in the
 # account.
 on:

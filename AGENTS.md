@@ -43,9 +43,9 @@ and `web` explicitly).
 ## Infrastructure
 
 - Terraform in `infra/` runs only through the **Terraform** GitHub workflow
-  (`plan`, then `apply`, both from `master`). Don't run it locally and don't
+  (`plan`, then `apply`, both from `main`). Don't run it locally and don't
   change Terraform-managed resources in the console.
-- Deploys are manual: after the **Server image** workflow finishes on `master`,
+- Deploys are manual: after the **Server image** workflow finishes on `main`,
   run the **Deploy** workflow. Config changes in Parameter Store also need a
   Deploy to take effect.
 - Don't release or detach the server's Elastic IP; it is CloudFront's origin.
@@ -55,7 +55,7 @@ and `web` explicitly).
 Use a branch per change. Keep documentation (README, `docs/`, `infra/README.md`)
 in step with the change.
 
-`.github/CODEOWNERS` makes @joepin the owner of every path; the `master` ruleset
+`.github/CODEOWNERS` makes @joepin the owner of every path; the `main` ruleset
 requires the code owner's approval, so only they can merge.
 
 Every change must be validated with the `validate-changes` skill

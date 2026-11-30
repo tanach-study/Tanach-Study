@@ -1,7 +1,7 @@
 name: Server image
 
-# Builds the Docker image and smoke-tests it. On master (and when run by hand
-# on master) the image is also pushed to ECR, tagged with the commit SHA.
+# Builds the Docker image and smoke-tests it. On main (and when run by hand
+# on main) the image is also pushed to ECR, tagged with the commit SHA.
 on:
   pull_request:
     paths:
@@ -16,7 +16,7 @@ on:
       - ".dockerignore"
       - ".github/workflows/server-image.yml"
   push:
-    branches: [master]
+    branches: [main]
     paths:
       - "tsAdmin/**"
       - "tssite/**"
@@ -79,17 +79,17 @@ jobs:
         run: docker logs smoke
 
       - uses: aws-actions/configure-aws-credentials@v6
-        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           role-to-assume: ${{ env.ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
       - uses: aws-actions/amazon-ecr-login@v2
-        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         id: ecr
 
       - name: Push
-        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           REGISTRY: ${{ steps.ecr.outputs.registry }}
         run: |
@@ -104,13 +104,13 @@ jobs:
           fi
           echo "image: $image" >> "$GITHUB_STEP_SUMMARY"
 
-          # "latest" means the newest commit on master, and only that. A re-run
+          # "latest" means the newest commit on main, and only that. A re-run
           # of an older commit must not move it backwards.
-          master=$(git ls-remote origin refs/heads/master | cut -f1)
-          if [ "$master" = "$GITHUB_SHA" ]; then
+          main=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$main" = "$GITHUB_SHA" ]; then
             docker tag server:smoke "$REGISTRY/$ECR_REPOSITORY:latest"
             docker push "$REGISTRY/$ECR_REPOSITORY:latest"
             echo "latest -> $tag" >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "master has moved on; leaving latest alone" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "main has moved on; leaving latest alone" | tee -a "$GITHUB_STEP_SUMMARY"
           fi

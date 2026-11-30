@@ -9,7 +9,7 @@ needs a terminal or an AWS login on their own machine.
 | File | What |
 |---|---|
 | `ecr.tf` | ECR repository `tanach-study-server` (commit tags immutable, `latest` can move, newest 10 images kept) |
-| `github_oidc.tf` | `github-actions-image-push` role: CI on `master` may push images |
+| `github_oidc.tf` | `github-actions-image-push` role: CI on `main` may push images |
 | `github_deploy.tf` | `github-actions-deploy` role: the Deploy workflow may run `tanach-deploy` on the server over SSM |
 | `ec2.tf`, `iam_app.tf` | The app server `tanach-study-app` (t3.micro, Ubuntu 24.04, 10 GB), its security group, its instance role, and the rule letting it reach RDS |
 | `edge.tf` | Elastic IP, the origin port (8080, open to CloudFront only), and the wildcard certificate `*.tanachstudy.com` |
@@ -29,9 +29,11 @@ These had to exist before Terraform could run:
    (no trailing slash), audience `sts.amazonaws.com`.
 3. **Role `github-actions-terraform`** with `AdministratorAccess`, trusting that
    provider only for `repo:tanach-study/Tanach-Study:environment:production`
-   and `refs/heads/master`. The Terraform workflow assumes it, so changing who
-   can reach it is the most sensitive edit in the account.
-4. **GitHub environment `production`** limited to the `master` branch. (Required
+   and `refs/heads/master` (the workflow's `production` environment is what it
+   actually uses; add `refs/heads/main` by hand if you want it too). The
+   Terraform workflow assumes it, so changing who can reach it is the most
+   sensitive edit in the account.
+4. **GitHub environment `production`** limited to the `main` branch. (Required
    reviewers need a paid plan, so there is no approval click.)
 
 Never use the root user's keys for any of this.
@@ -39,11 +41,11 @@ Never use the root user's keys for any of this.
 ## Workflows
 
 - **Terraform** (`terraform.yml`): format and validate on pull requests that
-  touch `infra/`. *Actions > Terraform > Run workflow* on `master` with `plan`
+  touch `infra/`. *Actions > Terraform > Run workflow* on `main` with `plan`
   (read it in the run summary), then again with `apply`.
 - **Server image** (`server-image.yml`): builds and smoke-tests the image on
-  pull requests that touch the Django app or the Dockerfile. On `master` it also pushes the commit tag
-  and moves `latest` (only if the commit is still the head of `master`).
+  pull requests that touch the Django app or the Dockerfile. On `main` it also pushes the commit tag
+  and moves `latest` (only if the commit is still the head of `main`).
 - **Deploy** (`deploy.yml`): *Actions > Deploy > Run workflow*. An empty tag
   deploys `latest`; a 12-character commit tag deploys that one (a rollback). It
   copies the current `tanach-deploy.sh` to the server and runs it over SSM.
