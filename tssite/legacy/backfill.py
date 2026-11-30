@@ -63,6 +63,12 @@ def _legacy_key(obj: Model) -> str:
     return value
 
 
+def _legacy_order(legacy_key: str) -> tuple[int, int]:
+    """Classes before talmud studies, each by id (as the legacy rows were listed)."""
+    kind, _, pk = legacy_key.partition(":")
+    return (0 if kind == "class" else 1, int(pk))
+
+
 def _str(value: object) -> str | None:
     return value if isinstance(value, str) else None
 
@@ -441,7 +447,11 @@ def backfill(apps: Apps) -> BackfillReport:
             "part_id": part_by_path[recording_placements[legacy_key].part],
             "series_id": series_by_path[recording_placements[legacy_key].series],
         }
-        for legacy_key, attrs in recording_attrs.items()
+        # New recordings are numbered in the legacy ids' order, so a query that
+        # leaves ties to the database lists them as the legacy table did.
+        for legacy_key, attrs in sorted(
+            recording_attrs.items(), key=lambda item: _legacy_order(item[0])
+        )
     }
     recording_ids = _sync_by_legacy_key(
         recording_model, recordings, report, "recording"

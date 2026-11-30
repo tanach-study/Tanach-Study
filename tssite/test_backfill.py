@@ -301,6 +301,21 @@ class BackfillTests(TestCase):
         # the sponsor reads as str(TalmudSponsor) did: each line behind a space
         self.assertEqual(daf.book.sponsor.text, " For Sara")  # type: ignore[union-attr]
 
+    def test_recordings_are_numbered_in_the_legacy_order(self) -> None:
+        backfill(apps)
+        keys = list(
+            Recording.objects.order_by("id").values_list("legacy_key", flat=True)
+        )
+        expected = [
+            f"class:{pk}"
+            for pk in Class.objects.order_by("id").values_list("pk", flat=True)
+        ]
+        expected += [
+            f"talmud:{pk}"
+            for pk in TalmudStudy.objects.order_by("id").values_list("pk", flat=True)
+        ]
+        self.assertEqual(keys, expected)
+
     def test_running_it_again_changes_nothing(self) -> None:
         backfill(apps)
         report = backfill(apps)
