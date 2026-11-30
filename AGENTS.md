@@ -55,6 +55,9 @@ and `web` explicitly).
 Use a branch per change. Keep documentation (README, `docs/`, `infra/README.md`)
 in step with the change.
 
+`.github/CODEOWNERS` makes @joepin the owner of every path; the `master` ruleset
+requires the code owner's approval, so only they can merge.
+
 Every change must be validated with the `validate-changes` skill
 (`.claude/skills/validate-changes/SKILL.md`): run Django locally, try the change
 in a browser, and put screenshots of it working in the PR description.
