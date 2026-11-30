@@ -2,8 +2,8 @@
 
 from django.http import Http404, HttpRequest, HttpResponse
 
+from tssite.catalog.api import parasha_plus
 from tssite.core.files import file_url
-from tssite.library.api import parasha_plus
 from tssite.people.api import player_name
 
 from .common import render_page

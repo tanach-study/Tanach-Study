@@ -69,6 +69,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
+"tssite/legacy/backfill.py" = ["SLF001"]  # historical models are only reachable through _default_manager and _meta
 "__init__.py" = ["F401"]
 "tssite/migrations/*.py" = ["ALL"]
 
@@ -117,18 +118,18 @@ include_external_packages = false
 # The packages, from the outermost down. A package may import only from layers
 # below it; modules on the same line may not import each other.
 [[tool.importlinter.contracts]]
-name = "Layers: web and the feeds sit on schedules, the library, people and core"
+name = "Layers: web and the feeds sit on schedules, the catalog, media, the library, people and core"
 type = "layers"
 layers = [
     "tssite.urls",
     "web | tssite.views | tssite.feeds",
     "tssite.schedules",
-    "tssite.library",
-    "tssite.legacy",
+    "tssite.catalog",
+    "tssite.media",
+    "tssite.library | tssite.legacy",
     "tssite.people",
-    "tssite.core | tssite.validators | tssite.media",
+    "tssite.core | tssite.validators",
 ]
-# Tests may reach into any layer.
 unmatched_ignore_imports_alerting = "none"
 ignore_imports = [
     "web.tests -> **",
@@ -137,10 +138,41 @@ ignore_imports = [
 ]
 
 # A package is used through its `api` module; its other modules are private.
+
+[[tool.importlinter.contracts]]
+name = "tssite.catalog is used through tssite.catalog.api"
+type = "forbidden"
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules"]
+forbidden_modules = ["tssite.catalog"]
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = "none"
+ignore_imports = [
+    "web.** -> tssite.catalog.api",
+    "tssite.** -> tssite.catalog.api",
+    "web.tests -> **",
+    "web.test_accounts -> **",
+    "tssite.tests -> **",
+]
+
+[[tool.importlinter.contracts]]
+name = "tssite.media is used through tssite.media.api"
+type = "forbidden"
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.catalog"]
+forbidden_modules = ["tssite.media"]
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = "none"
+ignore_imports = [
+    "web.** -> tssite.media.api",
+    "tssite.** -> tssite.media.api",
+    "web.tests -> **",
+    "web.test_accounts -> **",
+    "tssite.tests -> **",
+]
+
 [[tool.importlinter.contracts]]
 name = "tssite.library is used through tssite.library.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.catalog", "tssite.media"]
 forbidden_modules = ["tssite.library"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -155,7 +187,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "tssite.people is used through tssite.people.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.library", "tssite.legacy"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.catalog", "tssite.media", "tssite.library", "tssite.legacy"]
 forbidden_modules = ["tssite.people"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -183,24 +215,9 @@ ignore_imports = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "tssite.media is used through tssite.media.api"
+name = "The legacy models are private to the catalog and the migrations"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.library", "tssite.legacy", "tssite.people"]
-forbidden_modules = ["tssite.media"]
-allow_indirect_imports = true
-unmatched_ignore_imports_alerting = "none"
-ignore_imports = [
-    "web.** -> tssite.media.api",
-    "tssite.** -> tssite.media.api",
-    "web.tests -> **",
-    "web.test_accounts -> **",
-    "tssite.tests -> **",
-]
-
-[[tool.importlinter.contracts]]
-name = "The legacy models are private to the library and the migrations"
-type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.people", "tssite.core"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.media", "tssite.library", "tssite.people", "tssite.core"]
 forbidden_modules = ["tssite.legacy"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -213,7 +230,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "Only Django (admin, migrations) imports tssite.models"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.library", "tssite.legacy", "tssite.people", "tssite.core", "tssite.media"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.catalog", "tssite.media", "tssite.library", "tssite.legacy", "tssite.people", "tssite.core"]
 forbidden_modules = ["tssite.models"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"

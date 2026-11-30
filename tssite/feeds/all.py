@@ -3,7 +3,7 @@ import datetime
 from django.contrib.syndication.views import Feed
 from django.utils.feedgenerator import Atom1Feed
 
-from tssite.library.api import Class, TalmudStudy
+from tssite.catalog.api import Class, TalmudStudy
 
 AllItem = tuple[str, Class | TalmudStudy]
 

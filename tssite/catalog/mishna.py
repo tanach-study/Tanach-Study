@@ -3,10 +3,9 @@
 from django.db.models import QuerySet
 
 from tssite.legacy.models import Class
+from tssite.library.api import gematriya, texts
 
-from . import texts
 from .catalog import classes, js_key_order, with_teachers
-from .gematriya import gematriya
 
 MISHNA_DIVISION = "mishna"
 

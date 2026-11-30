@@ -9,11 +9,9 @@ import re
 from django.db.models import QuerySet
 
 from tssite.legacy.models import Class
+from tssite.library.api import BookText, gematriya, texts
 
-from . import texts
 from .catalog import classes, with_teachers
-from .gematriya import gematriya
-from .schemas import BookText
 
 TORAH_DIVISION = "torah"
 

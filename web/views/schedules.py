@@ -16,9 +16,9 @@ import uuid
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 
+from tssite.catalog.api import Class
 from tssite.core.files import cdn_url, file_url
 from tssite.core.paths import perek_path
-from tssite.library.api import Class
 from tssite.schedules.api import Schedule, SchedulePause
 
 from .common import Context

@@ -2,7 +2,7 @@ from django.contrib.syndication.views import Feed
 from django.db.models import QuerySet
 from django.utils.feedgenerator import Atom1Feed
 
-from tssite.library.api import TalmudStudy
+from tssite.catalog.api import TalmudStudy
 
 
 class RSSTalmudFeed(Feed[TalmudStudy, None]):

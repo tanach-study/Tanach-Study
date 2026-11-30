@@ -2,8 +2,8 @@
 
 from django.http import Http404, HttpRequest, HttpResponse
 
+from tssite.catalog.api import TalmudSponsor, catalog, talmud
 from tssite.core.files import file_url
-from tssite.library.api import TalmudSponsor, catalog, talmud
 from tssite.people.api import player_name
 
 from .common import render_page

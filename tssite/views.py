@@ -2,7 +2,7 @@ from collections import defaultdict
 
 from django.http import HttpRequest, JsonResponse
 
-from tssite.library.api import Class, TalmudStudy, Teamim
+from tssite.catalog.api import Class, TalmudStudy, Teamim
 from tssite.people.api import Teacher
 
 
