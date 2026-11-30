@@ -69,7 +69,6 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tssite/legacy/backfill.py" = ["SLF001"]  # historical models are only reachable through _default_manager and _meta
 "__init__.py" = ["F401"]
 "tssite/migrations/*.py" = ["ALL"]
 
@@ -126,7 +125,7 @@ layers = [
     "tssite.schedules",
     "tssite.catalog",
     "tssite.media",
-    "tssite.library | tssite.legacy",
+    "tssite.library",
     "tssite.people",
     "tssite.core | tssite.validators",
 ]
@@ -187,7 +186,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "tssite.people is used through tssite.people.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.catalog", "tssite.media", "tssite.library", "tssite.legacy"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.catalog", "tssite.media", "tssite.library"]
 forbidden_modules = ["tssite.people"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -215,22 +214,9 @@ ignore_imports = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "The legacy models are used only by the migrations and the backfill"
-type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.catalog", "tssite.media", "tssite.library", "tssite.people", "tssite.core"]
-forbidden_modules = ["tssite.legacy"]
-allow_indirect_imports = true
-unmatched_ignore_imports_alerting = "none"
-ignore_imports = [
-    "web.tests -> **",
-    "web.test_accounts -> **",
-    "tssite.tests -> **",
-]
-
-[[tool.importlinter.contracts]]
 name = "Only Django (admin, migrations) imports tssite.models"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.catalog", "tssite.media", "tssite.library", "tssite.legacy", "tssite.people", "tssite.core"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.catalog", "tssite.media", "tssite.library", "tssite.people", "tssite.core"]
 forbidden_modules = ["tssite.models"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"

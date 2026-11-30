@@ -75,9 +75,6 @@ class Recording(models.Model):
     audio_url = models.CharField(max_length=1024, null=True, blank=True)
     video_url = models.CharField(max_length=1024, null=True, blank=True)
     date = models.DateTimeField(null=True, blank=True)
-    # Which legacy row this was copied from ("class:12", "talmud:7"), so the copy
-    # can be repeated until the legacy models are dropped. Null for new recordings.
-    legacy_key = models.CharField(max_length=32, unique=True, null=True, blank=True)
 
     class Meta:
         ordering = ["part", "series", "-date", "id"]
@@ -107,7 +104,6 @@ class TeamimReading(models.Model):
         blank=True,
         max_length=500,
     )
-    legacy_key = models.CharField(max_length=32, unique=True, null=True, blank=True)
 
     class Meta:
         ordering = ["id"]

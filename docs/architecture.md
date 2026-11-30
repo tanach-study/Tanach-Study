@@ -229,16 +229,15 @@ web | tssite.views | tssite.feeds          presentation: pages, /all, RSS/Atom/p
 tssite.schedules                           Schedule, SchedulePause, holiday skip days
 tssite.catalog                             what the pages ask: books, perakim, recordings, teachers (as Lesson objects)
 tssite.media                               Recording, TeamimReading, the transcoder
-tssite.library | tssite.legacy             the structure (Corpus ... Part); the original Class models
+tssite.library                             the structure: Corpus, BookGroup, Book, Unit, Part, Series, Sponsor; texts
 tssite.people                              Teacher and how names are written
 tssite.core | tssite.validators            shared helpers: CDN urls, page paths, upload paths
 ```
 
 A package imports only from packages below it. Another package's code is
 reached through its `api.py`; everything else in the package is private.
-`tssite.legacy` is private to the library, and `tssite.models` is for Django and
-the migrations (it re-exports every model so Django registers them and the old
-paths in the migrations keep working). `lint-imports` checks all of this in CI
+`tssite.models` is for Django and the migrations (it re-exports every model so
+Django registers them, and keeps the names the old migrations import). `lint-imports` checks all of this in CI
 (contracts in `pyproject.toml`); a failing contract names the offending import.
 
 To add a model, put it in the owning package's `models.py`, export it from that
@@ -246,12 +245,9 @@ package's `api.py` and from `tssite/models/__init__.py`, and run
 `makemigrations`. Text files for the library live in `tssite/library/data/` and
 are parsed by `tssite/library/schemas.py`.
 
-The pages, feeds and admin read and write the normalized models
-(`Corpus` > `BookGroup` > `Book` > `Unit` > `Part`, with `Recording` and
-`TeamimReading`; see
+The content is stored in the normalized models (`Corpus` > `BookGroup` > `Book` >
+`Unit` > `Part`, with `Series`, `Sponsor`, `Recording` and `TeamimReading`; see
 [docs/design/data-model-and-boundaries.md](design/data-model-and-boundaries.md)).
-The old `Class`, `Teamim` and `TalmudStudy` tables remain until a later release
-but nothing reads or writes them; `manage.py backfill_library` copies any row
-still edited there into the new tables (safe to repeat; `--report` lists the nodes
-whose legacy rows disagree).
-
+The pages read them through `tssite.catalog` as `Lesson` objects; the admin edits
+them directly. The original `Class`, `Teamim` and `TalmudStudy` models are gone
+(migration 0038).
