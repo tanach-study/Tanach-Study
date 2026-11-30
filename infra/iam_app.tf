@@ -42,6 +42,14 @@ data "aws_iam_policy_document" "app" {
     ]
   }
 
+  # Datadog secrets, read by tanach-deploy to start the Agent
+  statement {
+    actions = ["ssm:GetParameter", "ssm:GetParameters"]
+    resources = [
+      "arn:aws:ssm:${var.region}:${data.aws_caller_identity.current.account_id}:parameter${var.datadog_ssm_parameter_path}/*",
+    ]
+  }
+
   statement {
     actions   = ["kms:Decrypt"]
     resources = ["*"]

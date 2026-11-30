@@ -48,6 +48,11 @@ and `web` explicitly).
 - Deploys are manual: after the **Server image** workflow finishes on `main`,
   run the **Deploy** workflow. Config changes in Parameter Store also need a
   Deploy to take effect.
+- Datadog secrets live under `/tanach-study/datadog/` in Parameter Store, never
+  under `/tanach-study/prod/` (everything there becomes an app environment variable).
+  Monitoring must never fail a deploy: `ensure_datadog_agent` in `tanach-deploy.sh`
+  only warns. The image runs gunicorn under `ddtrace-run` with tracing off by
+  default; only the deploy turns it on, and only while the Agent is running.
 - Don't release or detach the server's Elastic IP; it is CloudFront's origin.
 
 ## Pull requests

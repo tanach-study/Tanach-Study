@@ -11,13 +11,14 @@ needs a terminal or an AWS login on their own machine.
 | `ecr.tf` | ECR repository `tanach-study-server` (commit tags immutable, `latest` can move, newest 10 images kept) |
 | `github_oidc.tf` | `github-actions-image-push` role: CI on `main` may push images |
 | `github_deploy.tf` | `github-actions-deploy` role: the Deploy workflow may run `tanach-deploy` on the server over SSM |
-| `ec2.tf`, `iam_app.tf` | The app server `tanach-study-app` (t3.micro, Ubuntu 24.04, 10 GB), its security group, its instance role, and the rule letting it reach RDS |
+| `ec2.tf`, `iam_app.tf` | The app server `tanach-study-app` (t3.small, Ubuntu 24.04, 10 GB), its security group, its instance role, and the rule letting it reach RDS |
 | `edge.tf` | Elastic IP, the origin port (8080, open to CloudFront only), and the wildcard certificate `*.tanachstudy.com` |
 | `cloudfront.tf` | The CloudFront distribution (Terraform name `staging`) serving `sorek.`, `app.` and `lachish.tanachstudy.com` |
+| `datadog.tf` | CloudFront access logs to Datadog: standard logging (v2), a Firehose stream, its role, and a bucket for failed deliveries |
 | `files/` | The boot script and `tanach-deploy`, the script that deploys on the server |
 
-Not managed by Terraform: the RDS database, the S3 buckets, DNS records, and
-the hand-made pieces below.
+Not managed by Terraform: the RDS database, the S3 buckets (except the Firehose
+backup bucket), DNS records, the Datadog account, and the hand-made pieces below.
 
 ## One-time setup (done by hand)
 
@@ -89,6 +90,56 @@ Never use the root user's keys for any of this.
   then add its CNAME at Squarespace.
 - **Elastic IP**: CloudFront's origin is the server's Elastic IP, so keep it
   attached; releasing it breaks the site.
+
+## Monitoring (Datadog)
+
+Datadog (site `datadoghq.com`, US1) watches the server, the database and
+CloudFront, without the AWS CloudWatch integration (so no CloudWatch API polling
+charges):
+
+- **The server and its containers**: the Datadog Agent runs as a container beside
+  the app, started by `tanach-deploy` on every Deploy (image `gcr.io/datadoghq/agent:7`,
+  memory-capped by `DD_MEMORY` in the script). It reports CPU, memory, disk and
+  Docker metrics, tagged `env:prod`, `service:tanach-study`. The app and the Agent
+  share a Docker network (`tanach-net`), so the app finds the Agent by name and the
+  Agent's port is not published on the host.
+- **Logs**: the Agent collects the app container's output (gunicorn's access and
+  error logs) and tags it `service:tanach-study-app`, the same service name the
+  traces use, so logs and traces link up in Datadog. Each line of a Python traceback
+  arrives as its own log entry.
+- **APM (traces)**: the image runs gunicorn under `ddtrace-run`. Tracing is off by
+  default (`DD_TRACE_ENABLED=false` in the Dockerfile, so CI and local runs are
+  unchanged) and `tanach-deploy` turns it on for the app container only while the
+  Agent is running. If the Agent is down the site keeps serving and the tracer
+  logs a failed-to-send warning.
+- **RDS (PostgreSQL)**: the Agent's Postgres check connects as a read-only
+  `datadog` user. This gives database-level metrics (connections, transactions,
+  locks, cache hit rate), not RDS instance metrics (CPU, free storage, IOPS),
+  which exist only in CloudWatch.
+- **CloudFront**: `datadog.tf` sends every access-log line (host, path, status,
+  cache result, latency) to Datadog through Firehose. Anything Datadog does not
+  accept stays for two weeks in the `tanach-study-firehose-backup-*` bucket.
+- **S3**: not monitored; S3 metrics exist only in CloudWatch.
+
+Problems with the Agent never fail or roll back a Deploy: `tanach-deploy` prints
+a warning and carries on.
+
+### Secrets and hand-made pieces
+
+None of the keys are in the repository. They live in Parameter Store under
+`/tanach-study/datadog/`, **not** under `/tanach-study/prod/`, because everything
+under `prod/` becomes an environment variable of the app container.
+
+| Parameter (SecureString) | Used by |
+|---|---|
+| `DD_API_KEY` | Terraform (the Firehose stream, so it also ends up in the Terraform state; `plan` needs it to exist) and the server (the Agent, at every Deploy). Without it no Agent starts and the app runs untraced |
+| `DD_POSTGRES_PASSWORD` | The server, for the Postgres check. Without it the Agent runs but skips that check |
+
+The `datadog` database user is made by hand, not by Terraform: a member of
+`pg_monitor` that can read `pg_stat_database`, with the password above.
+
+To rotate a key, change the parameter, run Terraform `apply` (Firehose) and
+Deploy (Agent).
 
 ## Moving www.tanachstudy.com from Squarespace to this site
 

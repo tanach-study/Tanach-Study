@@ -34,12 +34,16 @@ RUN apt-get update \
 COPY --from=build /opt/venv /opt/venv
 COPY --from=build /app /app
 
+# Datadog APM is off unless the deploy turns it on (DD_TRACE_ENABLED=true plus
+# DD_AGENT_HOST, set by infra/files/tanach-deploy.sh), so CI and local runs
+# behave as if ddtrace-run were not there.
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1
+    PYTHONDONTWRITEBYTECODE=1 \
+    DD_TRACE_ENABLED=false
 
 WORKDIR /app
 USER app
 EXPOSE 8000
 
-CMD ["gunicorn", "tsAdmin.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--access-logfile", "-"]
+CMD ["ddtrace-run", "gunicorn", "tsAdmin.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--access-logfile", "-"]
