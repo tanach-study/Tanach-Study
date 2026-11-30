@@ -58,6 +58,8 @@ uv run python manage.py makemigrations --check --dry-run
    it and pushes it to ECR as `latest` (and under the 12-character commit tag).
 2. Wait for that workflow to finish, then run **Actions > Deploy > Run workflow**.
    An empty tag deploys `latest`; a commit tag deploys that image (a rollback).
+   The deploy applies any pending database migrations before it starts the new
+   container; if a migration fails, the running container is left alone.
 
 Configuration lives in AWS Parameter Store, not in the repository. Infrastructure
 changes go through the **Terraform** workflow. Details are in

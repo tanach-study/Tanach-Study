@@ -1,8 +1,8 @@
 #!/bin/bash
 # Usage: sudo tanach-deploy <image tag>
-# Pulls the image, loads the environment from Parameter Store, replaces the
-# running container, checks it answers, and rolls back to the previous image
-# if it doesn't.
+# Pulls the image, loads the environment from Parameter Store, applies database
+# migrations, replaces the running container, checks it answers, and rolls back
+# to the previous image if it doesn't.
 set -euo pipefail
 
 . /etc/tanach-study/deploy.conf
@@ -51,6 +51,18 @@ if [ ! -s "$ENV_FILE" ]; then
 fi
 
 docker pull "$IMAGE"
+
+# Apply database migrations with the new image before it replaces the running
+# container. If they fail, stop here: the running container is untouched and
+# keeps serving. The old container keeps running while this happens, so
+# migrations must work with the previous version's code too (add a column or
+# table in one deploy, remove the old one in a later deploy). A rollback does not
+# undo migrations; deploying an older image applies none.
+echo "Applying migrations"
+if ! docker run --rm --env-file "$ENV_FILE" "$IMAGE" python manage.py migrate --noinput; then
+  echo "Migrations failed; the running container was not touched" >&2
+  exit 1
+fi
 
 previous=$(docker inspect --format '{{.Config.Image}}' "$NAME" 2>/dev/null || true)
 if [ -n "$previous" ]; then
