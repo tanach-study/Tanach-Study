@@ -227,7 +227,7 @@ split into packages so people can work in parallel; `web` holds the pages.
 tssite.urls
 web | tssite.views | tssite.feeds          presentation: pages, /all, RSS/Atom/podcast
 tssite.schedules                           Schedule, SchedulePause, holiday skip days
-tssite.catalog                             what the pages ask: books, perakim, recordings, teachers
+tssite.catalog                             what the pages ask: books, perakim, recordings, teachers (as Lesson objects)
 tssite.media                               Recording, TeamimReading, the transcoder
 tssite.library | tssite.legacy             the structure (Corpus ... Part); the original Class models
 tssite.people                              Teacher and how names are written
@@ -246,9 +246,12 @@ package's `api.py` and from `tssite/models/__init__.py`, and run
 `makemigrations`. Text files for the library live in `tssite/library/data/` and
 are parsed by `tssite/library/schemas.py`.
 
-Until the normalized models take over (see
-[docs/design/data-model-and-boundaries.md](design/data-model-and-boundaries.md)),
-`manage.py backfill_library` copies the legacy `Class`, `Teamim` and
-`TalmudStudy` rows into them; it is safe to repeat and `--report` lists the nodes
-whose legacy rows disagree.
+The pages, feeds and admin read and write the normalized models
+(`Corpus` > `BookGroup` > `Book` > `Unit` > `Part`, with `Recording` and
+`TeamimReading`; see
+[docs/design/data-model-and-boundaries.md](design/data-model-and-boundaries.md)).
+The old `Class`, `Teamim` and `TalmudStudy` tables remain until a later release
+but nothing reads or writes them; `manage.py backfill_library` copies any row
+still edited there into the new tables (safe to repeat; `--report` lists the nodes
+whose legacy rows disagree).
 

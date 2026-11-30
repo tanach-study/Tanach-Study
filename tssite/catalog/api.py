@@ -2,8 +2,7 @@
 
 Other packages import from here and nowhere else in `tssite.catalog`
 (import-linter enforces it). The submodules are exposed as namespaces for now;
-once the recordings move to the normalized models they become typed functions
-that return plain objects instead of ORM rows.
+they return `Lesson` and `TalmudLesson` objects, never ORM rows.
 """
 
 from tssite.catalog import (
@@ -14,19 +13,32 @@ from tssite.catalog import (
     teachers,
     torah,
 )
-from tssite.catalog.catalog import schedule_classes
-from tssite.legacy.models import Class, TalmudSponsor, TalmudStudy, Teamim
+from tssite.catalog.catalog import (
+    LISTING_ORDERING,
+    lessons,
+    schedule_lesson_count,
+    schedule_lessons,
+    talmud_lessons,
+    talmud_recordings,
+    with_nodes,
+)
+from tssite.catalog.lessons import Lesson, TalmudLesson, TeamimItem
 
 __all__ = [
-    "Class",
-    "TalmudSponsor",
-    "TalmudStudy",
-    "Teamim",
+    "LISTING_ORDERING",
+    "Lesson",
+    "TalmudLesson",
+    "TeamimItem",
     "catalog",
+    "lessons",
     "mishna",
     "parasha_plus",
-    "schedule_classes",
+    "schedule_lesson_count",
+    "schedule_lessons",
     "talmud",
+    "talmud_lessons",
+    "talmud_recordings",
     "teachers",
     "torah",
+    "with_nodes",
 ]

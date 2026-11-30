@@ -1,6 +1,6 @@
 # Data model, typing and module boundaries
 
-Status: **in progress** (PR 1 typing and PR 2 boundaries are written; PRs 3 to 5 follow). This is the long-lived spec for the clean-up described in
+Status: **in progress** (PRs 1 to 4 are written; PR 5 removes the legacy models after PR 4 has been deployed). This is the long-lived spec for the clean-up described in
 the five pull requests at the end. It is written so a person or an agent can pick
 up one PR without reading the conversation that produced it. When a PR changes
 what is described here, change this file in the same PR.
@@ -152,7 +152,7 @@ tssite/validators  upload validation (kept at its old path: migrations name it)
 tssite/people      Teacher, name formatting
 tssite/library     the structure: Corpus, BookGroup, Book, Unit, Part, Series, Sponsor; text loading, gematriya; data/ (Tanach, Mishna text)
 tssite/media       Recording, TeamimReading, the Elastic Transcoder client
-tssite/catalog     what the pages ask: books, perakim and their recordings, teachers lists (reads `legacy` until PR 4)
+tssite/catalog     what the pages ask: books, perakim and their recordings, teachers lists, as `Lesson` objects
 tssite/schedules   Schedule, SchedulePause, holidays (+ skip_days.json)
 tssite/legacy      Class, Teamim, TalmudStudy, TalmudSponsor and the backfill, until PR 5 deletes it
 tssite/feeds, tssite/views, tssite/urls    RSS / Atom / podcast / schedule feeds, /all
@@ -175,7 +175,7 @@ tssite.core | tssite.validators
 
 - A package exposes its public surface in `api.py` (`people`, `library`, `media`,
   `catalog`, `schedules`); everything else in the package is private. `legacy` has
-  no `api`: only the catalog reads it. `tssite.models` is imported only by Django
+  no `api`: only the migrations and the backfill use it, until PR 5 deletes it. `tssite.models` is imported only by Django
   and the migrations.
 - `catalog.api` exposes its submodules as namespaces for now. PR 4 narrows them to
   functions that return plain typed objects, once the recordings are normalized.
@@ -208,38 +208,40 @@ explicit, approved list. The 1,757 URLs derived from the 30 Nov dump are the bas
 
 A rollback after PR 3 or PR 4 is safe: the old table is untouched until PR 5.
 
-### Data to fix before the backfill
+### Data fixes (migration `0034_fix_legacy_data`)
 
-A normalized model has one value per node, so rows that disagree about a node
-need a decision. `manage.py backfill_library --report` lists them; these are all
-of them in the 30 Nov dump (everything else, about 13,600 nodes, normalizes
-exactly). They look like typos and half-finished edits:
+A normalized model has one value per node, so rows that disagreed about a node had
+to be made to agree first. The maintainer chose each value; the migration (which
+runs ahead of everything else, matches rows by name and is safe to run twice) makes
+the changes. On the 30 Nov dump it changes 546 rows and leaves no real disagreement
+(`manage.py backfill_library --report` found 22 nodes before it, 0 after; the 78
+that remain differ only by an empty string against a missing value, which the feeds
+print differently, so they are kept as stored).
 
-| Node | Values |
-|---|---|
-| mishna corpus sponsor | `... A"H` (4,263 rows), `... A\"H` (2) |
-| mishna / introduction group sponsor | Stephanie Sultan (39), Leon & Dorothy Segal (1) |
-| mishna / nezikin / bava-kamma book sponsor | Joe Zalta family (62), none (26) |
-| mishna / introduction / perek-helek book sponsor | Stephanie Sultan (14), none (1) |
-| torah / bereshit book sponsor | `Al Gindi, Abraham...` (66), `Al Gindi\nAbraham...` (6) |
-| mishna / moed / moed-katan book sponsor | Saka family (9), none (15) |
-| mishna / moed / hagiga book sponsor | Mazal bat Adella (20), none (3) |
-| mishna / nezikin / bava-batra book sponsor | Franco family (76), none (10) |
-| parasha / haftara / shemot / vaera unit name | `Divine Debut and Deja Vu` (1), none (1) |
-| mishna / introduction / perek-helek / 10 unit title | `Perek Helek` (1), none (14) |
-| neviim_rishonim / melachim1 / 22 unit title | `22` (1), `The Battle at Ramot Gilad...` (1) |
-| neviim_rishonim / melachim2 / 23 unit title | `23` (1), `Yoshiyahu's Reformation` (1) |
-| mishna / moed / yoma / 1 unit title | none (7), `Additional Preparations for Yom Kippur` (1) |
-| mishna series `first` | title `First` (25) or none; sequence 1, 0, 2 or none (about 330 rows) |
-| talmud / moed group and shabbat book sequence | 1 and 2 (group); 1, 2 and -3 (book) |
+| Node | Before | Now |
+|---|---|---|
+| mishna corpus sponsor | `A"H` (4,263 rows), `A\"H` (2) | `A"H` |
+| torah / bereshit book sponsor | `Al Gindi, Abraham...` (66), `Al Gindi\nAbraham...` (6) | two lines (`\n`) in every row; the parasha page now splits it like the sefer page |
+| mishna / introduction group sponsor | Stephanie Sultan (39), Leon & Dorothy Segal (1) | Stephanie Sultan |
+| mishna / introduction / perek-helek book sponsor | Stephanie Sultan (14), none (1) | Stephanie Sultan |
+| mishna / nezikin / bava-kamma, bava-batra; moed / moed-katan, hagiga book sponsors | set on some rows only | set on all rows |
+| mishna / introduction / perek-helek / 10 and moed / yoma / 1 unit titles | on one row, none on the rest | none |
+| parasha / haftara / shemot / vaera | a title typed into the unit name of one row | in the title of both rows, name cleared |
+| neviim_rishonim / melachim1 / 22 and melachim2 / 23 unit titles | `22` and `23` on one part | the full title on both parts |
+| mishna series | sequence 1, 0, 2 or none; title `First` on 25 rows | sequence 1, no title |
+| parasha series `second` | name `Second` on about half the rows | on all |
+| talmud seder Moed, masechet Shabbat | numbered 1 or 2; 1, 2 or -3 | 2; 1 |
 
-Where a node's rows disagree it keeps the value of the first row in the order the
-pages list them (`division, section, unit, part, series, segment` sequence, newest
-first, then id), so the pages do not change. Feeds and `/all` print the value of
-every row, so they change for the minority rows. The fix is in the data: edit the
-minority rows in the admin to match before PR 4 ships, or approve the small change.
-The backfill also keeps empty-string versus null exactly as stored (the feeds print
-them differently), so it changes nothing there either.
+The Parasha Plus series name is printed only by `/all`, so it was filled in, not
+dropped. Nothing else prints the other series values.
+
+Pages and feeds that change when it runs (everything else is unchanged):
+Bava Kamma, Moed Katan, Hagiga and Bava Batra mishna pages (the sponsor now on every
+perek), the eleven Bereshit pages of Parasha Study (two-line sponsor), Parasha Plus
+haftara for Shemot (`Parashat Divine Debut and Deja Vu: First Round`), the Melachim
+22 and 23 pages and their feed items, and `/all` and the feeds that list those rows.
+After that, PR 4's cutover is byte-identical: all 1,757 URLs and `/all` match the
+old code on the fixed data (except the two Talmud feeds, which carry a timestamp).
 
 ## The pull requests
 
@@ -247,8 +249,9 @@ them differently), so it changes nothing there either.
 |---|---|---|
 | 1 | Typing baseline | `mypy --strict` and the new ruff rules pass in CI; pydantic parses the JSON files; no `Any` outside a documented allowlist |
 | 2 | Boundaries | packages and `api.py` surfaces in place; import-linter contracts in CI; `models` split by package; golden crawl unchanged |
+| 0 | Data fixes | migration `0034_fix_legacy_data`: the old rows agree with each other |
 | 3 | New models, expand migration | tables and idempotent backfill; backfill test against fixture data; golden crawl unchanged |
-| 4 | Cut over | read layer on new models; admin on new models; golden crawl unchanged apart from the approved list |
+| 4 | Cut over | `Lesson` read layer on the new models; feeds, `/all`, schedules and the admin use them; migration 0037 repeats the backfill; golden crawl unchanged |
 | 5 | Contract | `Class`, `TalmudStudy`, `TalmudSponsor` dropped; docs updated |
 
 Each PR carries browser screenshots (AGENTS.md, `validate-changes`).

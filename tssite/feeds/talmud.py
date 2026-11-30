@@ -1,11 +1,10 @@
 from django.contrib.syndication.views import Feed
-from django.db.models import QuerySet
 from django.utils.feedgenerator import Atom1Feed
 
-from tssite.catalog.api import TalmudStudy
+from tssite.catalog.api import TalmudLesson, talmud_lessons, talmud_recordings
 
 
-class RSSTalmudFeed(Feed[TalmudStudy, None]):
+class RSSTalmudFeed(Feed[TalmudLesson, None]):
     title = "Talmud Study"
     link = "/feeds/rss/talmud-study"
     description = "Talmud Study is an initiative to promote the independent study of the Talmud Bavli through a web-based platform and weekly class. Our program aims to provide the Jewish community with immediate access to Torah knowledge in the form of a daily e-mail/podcast to complete and understand the Talmud with the Daf Yomi cycle. Talmud Study hopes to broaden Torah learning, to increase knowledge of our Jewish history, heighten our Yirat Shamayim, Ahavat Hashem, and strengthen our personal as well as our national identity."
@@ -13,13 +12,16 @@ class RSSTalmudFeed(Feed[TalmudStudy, None]):
     item_author_name = "Talmud Study"
     item_author_email = "info@tanachstudy.com"
 
-    def items(self) -> QuerySet[TalmudStudy]:
-        return TalmudStudy.objects.all().order_by("-date", "-teacher")[:500]
+    def items(self) -> list[TalmudLesson]:
+        recordings = talmud_recordings(include_tests=True).order_by(
+            "-date", "-teacher_id", "id"
+        )
+        return talmud_lessons(recordings[:500])
 
-    def item_title(self, item: TalmudStudy) -> str:
+    def item_title(self, item: TalmudLesson) -> str:
         return str(item)
 
-    def item_description(self, item: TalmudStudy) -> str:
+    def item_description(self, item: TalmudLesson) -> str:
         title = str(item)
         seder = item.seder.title()
         masechet = item.masechet.title()
@@ -46,11 +48,11 @@ class RSSTalmudFeed(Feed[TalmudStudy, None]):
             description = f"{description}<br /><br />Daf {item.daf}<br /><i>Sponsorship available</i>"
         return description
 
-    def item_link(self, item: TalmudStudy) -> str:
+    def item_link(self, item: TalmudLesson) -> str:
         host = "https://tanachstudy.com"
         return f"{host}{item.get_location()}"
 
-    def item_enclosure_url(self, item: TalmudStudy) -> str:
+    def item_enclosure_url(self, item: TalmudLesson) -> str:
         return f"https://cdn.tanachstudy.com/{item.audio}"
 
     item_enclosure_mime_type = "audio/mpeg"

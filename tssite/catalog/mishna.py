@@ -2,10 +2,11 @@
 
 from django.db.models import QuerySet
 
-from tssite.legacy.models import Class
 from tssite.library.api import gematriya, texts
+from tssite.media.api import Recording
 
-from .catalog import classes, js_key_order, with_teachers
+from .catalog import js_key_order, lessons, recordings, slugs, where
+from .lessons import Lesson
 
 MISHNA_DIVISION = "mishna"
 
@@ -18,34 +19,26 @@ def perek_path(seder: str, masechet: str, perek: str) -> str:
     return f"/mishna-study/perek/{seder}/{masechet}/{perek}/"
 
 
-def mishna_classes() -> QuerySet[Class]:
-    return classes().filter(division=MISHNA_DIVISION)
+def mishna_classes() -> QuerySet[Recording]:
+    return where(recordings(), division=MISHNA_DIVISION)
 
 
 def masechet_order(seder: str) -> list[str]:
     """The masechtot of one seder, in order (neighbors never cross sedarim)."""
-    sections = mishna_classes().filter(segment=seder).values_list("section", flat=True)
+    sections = slugs(where(mishna_classes(), segment=seder), "section")
     return list(dict.fromkeys(sections))
 
 
-def masechet_records(seder: str, masechet: str) -> list[Class]:
-    return list(with_teachers(mishna_classes().filter(segment=seder, section=masechet)))
+def masechet_records(seder: str, masechet: str) -> list[Lesson]:
+    return lessons(where(mishna_classes(), segment=seder, section=masechet))
 
 
-def perek_records(seder: str, masechet: str, perek: str) -> list[Class]:
-    return list(
-        with_teachers(
-            mishna_classes().filter(segment=seder, section=masechet, unit=perek)
-        )
-    )
+def perek_records(seder: str, masechet: str, perek: str) -> list[Lesson]:
+    return lessons(where(mishna_classes(), segment=seder, section=masechet, unit=perek))
 
 
 def perek_order(seder: str, masechet: str) -> list[str]:
-    units = (
-        mishna_classes()
-        .filter(segment=seder, section=masechet)
-        .values_list("unit", flat=True)
-    )
+    units = slugs(where(mishna_classes(), segment=seder, section=masechet), "unit")
     return js_key_order(units)
 
 

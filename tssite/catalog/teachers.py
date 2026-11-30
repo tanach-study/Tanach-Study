@@ -8,7 +8,7 @@ from functools import cmp_to_key
 from tssite.people.api import Teacher, display_name, teacher_slug
 
 from . import talmud
-from .catalog import classes
+from .catalog import recordings
 
 
 def _js_compare(a: str | None, b: str | None) -> int:
@@ -36,7 +36,9 @@ def all_teachers() -> list[Teacher]:
     Matches the Gatsby site: test classes are skipped, a teacher is counted once
     (by name), and someone without a title, first name and last name is left out.
     """
-    teacher_ids: list[int | None] = list(classes().values_list("teacher_id", flat=True))
+    teacher_ids: list[int | None] = list(
+        recordings().values_list("teacher_id", flat=True)
+    )
     teacher_ids += talmud.talmud_studies().values_list("teacher_id", flat=True)
     teachers_by_id = Teacher.objects.in_bulk(
         [teacher_id for teacher_id in teacher_ids if teacher_id is not None]

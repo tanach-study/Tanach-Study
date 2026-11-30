@@ -8,10 +8,11 @@ import re
 
 from django.db.models import QuerySet
 
-from tssite.legacy.models import Class
 from tssite.library.api import BookText, gematriya, texts
+from tssite.media.api import Recording
 
-from .catalog import classes, with_teachers
+from .catalog import lessons, recordings, slugs, where
+from .lessons import Lesson
 
 TORAH_DIVISION = "torah"
 
@@ -24,26 +25,26 @@ def parasha_path(sefer: str, parasha: str) -> str:
     return f"/parasha-study/perakim/{sefer}/{parasha}/"
 
 
-def torah_classes() -> QuerySet[Class]:
-    return classes().filter(division=TORAH_DIVISION)
+def torah_classes() -> QuerySet[Recording]:
+    return where(recordings(), division=TORAH_DIVISION)
 
 
 def sefer_order() -> list[str]:
     """The five sefarim of the Torah, in order."""
-    return list(dict.fromkeys(torah_classes().values_list("section", flat=True)))
+    return list(dict.fromkeys(slugs(torah_classes(), "section")))
 
 
-def sefer_records(sefer: str) -> list[Class]:
-    return list(with_teachers(torah_classes().filter(section=sefer)))
+def sefer_records(sefer: str) -> list[Lesson]:
+    return lessons(where(torah_classes(), section=sefer))
 
 
-def parasha_records(sefer: str, parasha: str) -> list[Class]:
-    return list(with_teachers(torah_classes().filter(section=sefer, unit=parasha)))
+def parasha_records(sefer: str, parasha: str) -> list[Lesson]:
+    return lessons(where(torah_classes(), section=sefer, unit=parasha))
 
 
 def parasha_order(sefer: str) -> list[str]:
     """The parashot of a sefer, in order (parashot are named, not numbered)."""
-    units = torah_classes().filter(section=sefer).values_list("unit", flat=True)
+    units = slugs(where(torah_classes(), section=sefer), "unit")
     return list(dict.fromkeys(units))
 
 
@@ -77,7 +78,7 @@ def _positive(value: str | None) -> bool:
         return False
 
 
-def part_label(part: Class) -> str:
+def part_label(part: Lesson) -> str:
     """The text next to "Part N:" in the list of parts of a parasha."""
     title = part.part_title
     if not title:
@@ -102,7 +103,7 @@ def _int(value: str | None) -> int | None:
         return None
 
 
-def part_range(part: Class) -> tuple[int, int, int | None] | None:
+def part_range(part: Lesson) -> tuple[int, int, int | None] | None:
     """(start chapter, end chapter, end verse) of a part, or None if unusable.
 
     A part can have chapter 0 (the data has one with 0:0 to 0:0, which the
@@ -136,7 +137,7 @@ def is_visible(
 
 
 def torah_text(
-    sefer: str, parts: list[Class], selected_index: int
+    sefer: str, parts: list[Lesson], selected_index: int
 ) -> list[dict[str, object]]:
     """The chapters and verses of a parasha for the three text layouts.
 

@@ -9,59 +9,166 @@ from collections.abc import Iterable, Sequence
 
 from django.db.models import Prefetch, QuerySet
 
+from tssite.catalog.lessons import (
+    Lesson,
+    TalmudLesson,
+    lesson_of,
+    talmud_lesson_of,
+)
 from tssite.core.paths import perek_path
-from tssite.legacy.models import Class, TalmudStudy, Teamim
+from tssite.media.api import Recording, TeamimReading
 from tssite.people.api import display_name, teacher_slug
 
 NACH_DIVISIONS = ("neviim_rishonim", "neviim_aharonim", "tere_assar", "ketuvim")
 
-# gatsby-node.js sorted everything by the first four of these, after the API's
-# own ordering (series_sequence, ..., -date) broke ties. Rows that still tie
-# (e.g. two parts with the same part_sequence and date) are left in the
-# database's order, as the API left them.
-RECORD_ORDERING = (
-    "division_sequence",
-    "section_sequence",
-    "unit_sequence",
-    "part_sequence",
-    "series_sequence",
-    "segment_sequence",
-    "-date",
+# The path from a recording up to the nodes whose names the pages print.
+_PART = "part"
+_UNIT = "part__unit"
+_BOOK = "part__unit__book"
+_GROUP = "part__unit__book__group"
+_CORPUS = "part__unit__book__group__corpus"
+
+_RELATED = (
+    "teacher",
+    "series",
+    "series__sponsor",
+    _PART,
+    f"{_PART}__sponsor",
+    _UNIT,
+    f"{_UNIT}__sponsor",
+    _BOOK,
+    f"{_BOOK}__sponsor",
+    _GROUP,
+    f"{_GROUP}__sponsor",
+    _CORPUS,
+    f"{_CORPUS}__sponsor",
 )
 
+# gatsby-node.js sorted everything by the first four of these, after the API's
+# own ordering (series_sequence, ..., -date) broke ties. Rows that still tie
+# (e.g. two parts with the same part sequence and date) are left in the
+# order they were created in, as the API left them in the database's.
+RECORD_ORDERING = (
+    f"{_CORPUS}__sequence",
+    f"{_BOOK}__sequence",
+    f"{_UNIT}__sequence",
+    f"{_PART}__sequence",
+    "series__sequence",
+    f"{_GROUP}__sequence",
+    "-date",
+    "id",
+)
 
-def classes() -> QuerySet[Class]:
-    """Classes in the order the Gatsby site saw them, without test classes."""
-    return Class.objects.exclude(teacher__lname="Testing").order_by(*RECORD_ORDERING)
+# The order the old API listed every class in (/all, the feeds): the old model's
+# own default ordering.
+LISTING_ORDERING = (
+    "series__sequence",
+    f"{_CORPUS}__sequence",
+    f"{_GROUP}__sequence",
+    f"{_BOOK}__sequence",
+    f"{_UNIT}__sequence",
+    f"{_PART}__sequence",
+    "series__sequence",
+    "-date",
+    "id",
+)
+
+TALMUD = "talmud"
 
 
-def schedule_classes() -> QuerySet[Class]:
-    """Every class a schedule walks through, in order."""
-    # show perakim starting with neviim rishonim (division=2)...
-    records = Class.objects.filter(division_sequence__gte=2)
-    # ...through ketuvim (division=5), inclusive
-    records = records.filter(division_sequence__lte=5)
-    # TODO(joey): only show one class if the perek has multiple parts
-    # records = records.filter(part='')
-    # introductions should be counted on the same day as chapter 1
-    return records.exclude(unit="0")
+def with_nodes(queryset: QuerySet[Recording]) -> QuerySet[Recording]:
+    """Fetch what a page prints about a recording in the same query."""
+    return queryset.select_related(*_RELATED)
 
 
-def with_teachers(queryset: QuerySet[Class]) -> QuerySet[Class]:
-    return queryset.select_related("teacher")
-
-
-def teamim_rank() -> dict[int, int]:
-    """Each teamim id's position in an unfiltered query, which is the order the
-    old /all API listed readers in. A filtered query can come back in another
-    order (e.g. through an index), so the readers on a page are sorted by this."""
-    return {pk: i for i, pk in enumerate(Teamim.objects.values_list("id", flat=True))}
-
-
-def with_teachers_and_teamim(queryset: QuerySet[Class]) -> QuerySet[Class]:
-    return with_teachers(queryset).prefetch_related(
-        Prefetch("teamim_set", queryset=Teamim.objects.select_related("reader"))
+def recordings() -> QuerySet[Recording]:
+    """Recordings of everything but the Talmud, in the order the Gatsby site saw
+    them, without test classes."""
+    return (
+        with_nodes(Recording.objects.all())
+        .exclude(**{f"{_CORPUS}__key": TALMUD})
+        .exclude(teacher__lname="Testing")
+        .order_by(*RECORD_ORDERING)
     )
+
+
+def where(
+    queryset: QuerySet[Recording],
+    *,
+    division: str | None = None,
+    divisions: Sequence[str] | None = None,
+    segment: str | None = None,
+    section: str | None = None,
+    unit: str | None = None,
+) -> QuerySet[Recording]:
+    """Narrow recordings by the slugs of the nodes above them."""
+    if division is not None:
+        queryset = queryset.filter(**{f"{_CORPUS}__key": division})
+    if divisions is not None:
+        queryset = queryset.filter(**{f"{_CORPUS}__key__in": divisions})
+    if segment is not None:
+        queryset = queryset.filter(**{f"{_GROUP}__slug": segment})
+    if section is not None:
+        queryset = queryset.filter(**{f"{_BOOK}__slug": section})
+    if unit is not None:
+        queryset = queryset.filter(**{f"{_UNIT}__slug": unit})
+    return queryset
+
+
+def slugs(queryset: QuerySet[Recording], level: str) -> list[str]:
+    """The slugs of one level (`section`, `unit`...) of each recording, in order."""
+    path = {"section": _BOOK, "unit": _UNIT}[level]
+    return list(queryset.values_list(f"{path}__slug", flat=True))
+
+
+def lessons(queryset: QuerySet[Recording], teamim: bool = False) -> list[Lesson]:
+    """The recordings as the pages read them (with their teamim readings if asked)."""
+    if teamim:
+        queryset = queryset.prefetch_related(
+            Prefetch(
+                "teamim_readings",
+                queryset=TeamimReading.objects.select_related("reader").order_by("id"),
+            )
+        )
+    return [lesson_of(recording, teamim) for recording in queryset]
+
+
+def talmud_recordings(include_tests: bool = False) -> QuerySet[Recording]:
+    """Recordings of the Talmud in the order they were made (the pages leave out
+    test classes; the feeds never did)."""
+    queryset = with_nodes(Recording.objects.all()).filter(**{f"{_CORPUS}__key": TALMUD})
+    if not include_tests:
+        queryset = queryset.exclude(teacher__lname="Testing")
+    return queryset.order_by("id")
+
+
+def talmud_lessons(queryset: QuerySet[Recording]) -> list[TalmudLesson]:
+    return [talmud_lesson_of(recording) for recording in queryset]
+
+
+def _schedule_recordings() -> QuerySet[Recording]:
+    """Every recording a schedule walks through, in order."""
+    return (
+        with_nodes(Recording.objects.all())
+        # show perakim starting with neviim rishonim (sequence 2)...
+        .filter(**{f"{_CORPUS}__sequence__gte": 2})
+        # ...through ketuvim (sequence 5), inclusive
+        .filter(**{f"{_CORPUS}__sequence__lte": 5})
+        # TODO(joey): only show one class if the perek has multiple parts
+        # introductions should be counted on the same day as chapter 1
+        .exclude(**{f"{_UNIT}__slug": "0"})
+        .order_by(*LISTING_ORDERING)
+    )
+
+
+def schedule_lessons(limit: int) -> list[Lesson]:
+    """The first `limit` classes a schedule walks through."""
+    return lessons(_schedule_recordings()[:limit])
+
+
+def schedule_lesson_count() -> int:
+    """How many classes a schedule walks through in all."""
+    return _schedule_recordings().count()
 
 
 _INTEGER_KEY = re.compile(r"0|[1-9][0-9]{0,8}")
@@ -87,7 +194,7 @@ def neighbors[T](keys: Sequence[T], key: T) -> tuple[T | None, T | None]:
     return previous, following
 
 
-def teachers_of(records: Iterable[Class | TalmudStudy]) -> list[dict[str, str]]:
+def teachers_of(records: Iterable[Lesson | TalmudLesson]) -> list[dict[str, str]]:
     """The distinct teachers of some records, in order of first appearance."""
     seen: set[tuple[str, str, str | None, str]] = set()
     teachers: list[dict[str, str]] = []
@@ -117,32 +224,23 @@ def sefer_path(sefer: str) -> str:
 
 def nach_sefer_order() -> list[str]:
     """The sefarim of Neviim and Ketuvim, in the order of the site's navigation."""
-    sections = (
-        classes().filter(division__in=NACH_DIVISIONS).values_list("section", flat=True)
-    )
+    sections = slugs(where(recordings(), divisions=NACH_DIVISIONS), "section")
     return list(dict.fromkeys(sections))
 
 
-def nach_sefer_records(sefer: str) -> list[Class]:
-    return list(
-        with_teachers(classes().filter(division__in=NACH_DIVISIONS, section=sefer))
-    )
+def nach_sefer_records(sefer: str) -> list[Lesson]:
+    return lessons(where(recordings(), divisions=NACH_DIVISIONS, section=sefer))
 
 
-def nach_perek_records(sefer: str, perek: str) -> list[Class]:
-    return list(
-        with_teachers_and_teamim(
-            classes().filter(division__in=NACH_DIVISIONS, section=sefer, unit=perek)
-        )
+def nach_perek_records(sefer: str, perek: str) -> list[Lesson]:
+    return lessons(
+        where(recordings(), divisions=NACH_DIVISIONS, section=sefer, unit=perek),
+        teamim=True,
     )
 
 
 def nach_perek_order(sefer: str) -> list[str]:
-    units = (
-        classes()
-        .filter(division__in=NACH_DIVISIONS, section=sefer)
-        .values_list("unit", flat=True)
-    )
+    units = slugs(where(recordings(), divisions=NACH_DIVISIONS, section=sefer), "unit")
     return js_key_order(units)
 
 

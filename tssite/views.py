@@ -1,9 +1,13 @@
-from collections import defaultdict
-
 from django.http import HttpRequest, JsonResponse
 
-from tssite.catalog.api import Class, TalmudStudy, Teamim
-from tssite.people.api import Teacher
+from tssite.catalog.api import (
+    LISTING_ORDERING,
+    lessons,
+    talmud_lessons,
+    talmud_recordings,
+    with_nodes,
+)
+from tssite.media.api import Recording
 
 
 def _blank_to_none[T](value: T | str | None) -> T | str | None:
@@ -14,21 +18,18 @@ def _blank_to_none[T](value: T | str | None) -> T | str | None:
 def all(request: HttpRequest) -> JsonResponse:
     values: list[dict[str, object]] = []
 
-    teachers_map: dict[int, Teacher] = {}
-    for teacher in Teacher.objects.all():
-        teachers_map[teacher.id] = teacher
-
-    teamim_map: defaultdict[int | None, list[Teamim]] = defaultdict(list)
-    for teamim_row in Teamim.objects.all():
-        teamim_map[teamim_row.post_id].append(teamim_row)
-
-    all_classes = Class.objects.all()
-    for c in all_classes:
+    # (the Talmud is listed after the rest, below)
+    records = (
+        with_nodes(Recording.objects.all())
+        .exclude(part__unit__book__group__corpus__key="talmud")
+        .order_by(*LISTING_ORDERING)
+    )
+    for c in lessons(records, teamim=True):
         teamim: list[dict[str, object]] = []
-        for t in teamim_map[c.id]:
-            if t.reader_id is None:
-                raise ValueError(f"teamim {t.pk} has no reader")
-            this_reader = teachers_map[t.reader_id]
+        for t in c.teamim:
+            this_reader = t.reader
+            if this_reader is None:
+                raise ValueError(f"teamim {t.id} has no reader")
             teamim.append(
                 {
                     "reader_title": _blank_to_none(this_reader.title),
@@ -38,9 +39,9 @@ def all(request: HttpRequest) -> JsonResponse:
                     "audio_url": t.audio.url,
                 }
             )
-        if c.teacher_id is None:
-            raise ValueError(f"class {c.pk} has no teacher")
-        this_teacher = teachers_map[c.teacher_id]
+        this_teacher = c.teacher
+        if this_teacher is None:
+            raise ValueError(f"class {c.id} has no teacher")
         values.append(
             {
                 "division": _blank_to_none(c.division),
@@ -92,10 +93,10 @@ def all(request: HttpRequest) -> JsonResponse:
             }
         )
 
-    for study in TalmudStudy.objects.all():
-        if study.teacher_id is None:
-            raise ValueError(f"talmud study {study.pk} has no teacher")
-        this_teacher = teachers_map[study.teacher_id]
+    for study in talmud_lessons(talmud_recordings(include_tests=True)):
+        this_teacher = study.teacher
+        if this_teacher is None:
+            raise ValueError(f"talmud study {study.id} has no teacher")
         values.append(
             {
                 "division": "talmud",
@@ -108,7 +109,7 @@ def all(request: HttpRequest) -> JsonResponse:
                 "segment_title": study.seder.title(),
                 "segment_sponsor": None
                 if not study.seder_sponsor
-                else str(study.seder_sponsor),
+                else study.seder_sponsor,
                 "segment_sequence": None
                 if not study.seder_sequence
                 else study.seder_sequence,
@@ -117,16 +118,14 @@ def all(request: HttpRequest) -> JsonResponse:
                 "section_title": study.masechet.title(),
                 "section_sponsor": None
                 if not study.masechet_sponsor
-                else str(study.masechet_sponsor),
+                else study.masechet_sponsor,
                 "section_sequence": None
                 if not study.masechet_sequence
                 else study.masechet_sequence,
                 "unit": study.daf,
                 "unit_name": "Daf",
                 "unit_title": study.daf,
-                "unit_sponsor": None
-                if not study.daf_sponsor
-                else str(study.daf_sponsor),
+                "unit_sponsor": None if not study.daf_sponsor else study.daf_sponsor,
                 "unit_sequence": study.daf,
                 "part": "",
                 "part_name": "",

@@ -8,8 +8,8 @@ row, then creates, updates and deletes to match. Recordings it did not create
 
 A node (a book, a unit...) is shared by many legacy rows, which each carried their
 own copy of its title, sponsor and sequence. Where the copies disagree, the node
-keeps the value of the first row in the order the pages list them (so the pages do
-not change); every disagreement is returned in `BackfillReport.conflicts`.
+takes the most common value (a tie goes to the first row in the order the pages list
+them); every disagreement is returned in `BackfillReport.conflicts`.
 """
 
 from dataclasses import dataclass, field
@@ -96,19 +96,44 @@ def _talmud_sponsor_text(lines: tuple[object, object, object]) -> str | None:
 
 @dataclass
 class _Nodes:
-    """What each level of the tree should hold, keyed by the path to the node."""
+    """What each level of the tree should hold, keyed by the path to the node.
+
+    Every legacy row votes for the attributes of the nodes above it. A node takes
+    the most common vote; a tie goes to the first row in page order.
+    """
 
     level: str
-    wanted: dict[Key, Attrs] = field(default_factory=dict)
-    seen_conflicts: set[tuple[Key, str]] = field(default_factory=set)
+    votes: dict[Key, list[Attrs]] = field(default_factory=dict)
 
-    def want(self, key: Key, attrs: Attrs, report: BackfillReport) -> None:
-        kept = self.wanted.setdefault(key, attrs)
-        if kept is not attrs and kept != attrs:
-            marker = (key, repr(sorted(attrs.items(), key=str)))
-            if marker not in self.seen_conflicts:
-                self.seen_conflicts.add(marker)
-                report.conflicts.append(Conflict(self.level, key, kept, attrs))
+    def want(self, key: Key, attrs: Attrs) -> None:
+        self.votes.setdefault(key, []).append(attrs)
+
+    @property
+    def wanted(self) -> dict[Key, Attrs]:
+        chosen: dict[Key, Attrs] = {}
+        for key, votes in self.votes.items():
+            counts: dict[str, int] = {}
+            for attrs in votes:
+                marker = repr(sorted(attrs.items(), key=str))
+                counts[marker] = counts.get(marker, 0) + 1
+            best = max(counts.values())
+            chosen[key] = next(
+                attrs
+                for attrs in votes
+                if counts[repr(sorted(attrs.items(), key=str))] == best
+            )
+        return chosen
+
+    def conflicts(self) -> list[Conflict]:
+        found: list[Conflict] = []
+        for key, kept in self.wanted.items():
+            seen: set[str] = set()
+            for attrs in self.votes[key]:
+                marker = repr(sorted(attrs.items(), key=str))
+                if attrs != kept and marker not in seen:
+                    seen.add(marker)
+                    found.append(Conflict(self.level, key, kept, attrs))
+        return found
 
 
 def _sync(
@@ -239,10 +264,10 @@ def backfill(apps: Apps) -> BackfillReport:
                 "sponsor_text": _blank_none(row[f"{prefix}_sponsor"]),
             }
 
-        corpora.want(corpus_key, level("division"), report)
-        groups.want(group_key, level("segment"), report)
-        books.want(book_key, level("section"), report)
-        units.want(unit_key, level("unit"), report)
+        corpora.want(corpus_key, level("division"))
+        groups.want(group_key, level("segment"))
+        books.want(book_key, level("section"))
+        units.want(unit_key, level("unit"))
         parts.want(
             part_key,
             {
@@ -252,9 +277,8 @@ def backfill(apps: Apps) -> BackfillReport:
                 "end_chapter": _str(row["end_chapter"]),
                 "end_verse": _str(row["end_verse"]),
             },
-            report,
         )
-        series.want(series_key, level("series"), report)
+        series.want(series_key, level("series"))
 
         legacy_key = f"class:{row['id']}"
         recording_placements[legacy_key] = Placement(part_key, series_key)
@@ -283,7 +307,6 @@ def backfill(apps: Apps) -> BackfillReport:
         corpora.want(
             ("talmud",),
             {"name": None, "title": "Talmud", "sequence": 7, "sponsor_text": None},
-            report,
         )
         groups.want(
             ("talmud", seder),
@@ -293,7 +316,6 @@ def backfill(apps: Apps) -> BackfillReport:
                 "sequence": _int(row["seder_sequence"]) or None,
                 "sponsor_text": talmud_sponsor("seder_sponsor"),
             },
-            report,
         )
         books.want(
             ("talmud", seder, masechet),
@@ -303,7 +325,6 @@ def backfill(apps: Apps) -> BackfillReport:
                 "sequence": _int(row["masechet_sequence"]) or None,
                 "sponsor_text": talmud_sponsor("masechet_sponsor"),
             },
-            report,
         )
         units.want(
             ("talmud", seder, masechet, daf),
@@ -313,7 +334,6 @@ def backfill(apps: Apps) -> BackfillReport:
                 "sequence": _int(row["daf"]),
                 "sponsor_text": talmud_sponsor("daf_sponsor"),
             },
-            report,
         )
         part_key = ("talmud", seder, masechet, daf, "")
         parts.want(
@@ -328,12 +348,10 @@ def backfill(apps: Apps) -> BackfillReport:
                 "end_chapter": None,
                 "end_verse": None,
             },
-            report,
         )
         series.want(
             ("talmud", ""),
             {"name": None, "title": None, "sequence": None, "sponsor_text": None},
-            report,
         )
         legacy_key = f"talmud:{row['id']}"
         recording_placements[legacy_key] = Placement(part_key, ("talmud", ""))
@@ -344,6 +362,9 @@ def backfill(apps: Apps) -> BackfillReport:
             "video_url": None,
             "date": row["date"],
         }
+
+    for nodes in (corpora, groups, books, units, parts, series):
+        report.conflicts.extend(nodes.conflicts())
 
     # Sponsors: one row per distinct text.
     texts = {
