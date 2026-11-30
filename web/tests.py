@@ -218,3 +218,39 @@ class ScheduleTests(TestCase):
         self.assertEqual(later.get_classes(), [])
         response = self.client.get(f"/schedules/{later.id}/")
         self.assertContains(response, "Starts ")
+
+
+class ParashaSponsorTests(TestCase):
+    """A book's sponsor can hold the two-character sequence backslash-n for a line
+    break; the sefer page and the parasha page both show it as two lines."""
+
+    def test_a_two_line_sponsor_is_two_lines_on_the_parasha_page(self):
+        Class.objects.create(
+            division="torah",
+            division_sequence=1,
+            section="bereshit",
+            section_title="Bereshit",
+            section_sponsor="In Memory of A\\nAbraham B",
+            unit="noah",
+            unit_title="Noach",
+            part="1",
+        )
+        response = self.client.get("/parasha-study/perakim/bereshit/noah/")
+        self.assertContains(
+            response, '<h4 class="center">In Memory of A<br>Abraham B</h4>'
+        )
+        self.assertNotContains(response, "\\n")
+
+    def test_a_one_line_sponsor_is_unchanged(self):
+        Class.objects.create(
+            division="torah",
+            division_sequence=1,
+            section="bereshit",
+            section_title="Bereshit",
+            section_sponsor="In Memory of A",
+            unit="noah",
+            unit_title="Noach",
+            part="1",
+        )
+        response = self.client.get("/parasha-study/perakim/bereshit/noah/")
+        self.assertContains(response, '<h4 class="center">In Memory of A</h4>')

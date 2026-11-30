@@ -112,6 +112,7 @@ def parasha_page(request, sefer, parasha):
             "section_label": section_label,
             "unit_label": unit_label,
             "sponsor": first.section_sponsor,
+            "sponsor_lines": _sponsor_lines(first.section_sponsor),
             "unit_sponsor": first.unit_sponsor,
             "sefer_url": torah.sefer_path(sefer),
             "previous_url": torah.parasha_path(sefer, previous) if previous else None,
