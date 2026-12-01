@@ -7,7 +7,8 @@ import gunicorn
 from django.conf import settings
 from django.test import SimpleTestCase, TestCase, override_settings
 
-from tssite.models import Class, Schedule, SchedulePause
+from tssite.models import Schedule, SchedulePause, Sponsor
+from tssite.testing import make_recording
 from web.schemas import (
     marketing_pages,
     parts_file,
@@ -158,13 +159,7 @@ class ScheduleTests(TestCase):
 
     def setUp(self) -> None:
         for n in range(1, 6):
-            Class.objects.create(
-                division="neviim_rishonim",
-                division_sequence=2,
-                section="yehoshua",
-                section_title="Yehoshua",
-                unit=str(n),
-            )
+            make_recording(unit=str(n))
         self.today = datetime.date.today()
         self.schedule = Schedule.objects.create(
             name="Test schedule", start_date=self.today - datetime.timedelta(days=2)
@@ -237,17 +232,21 @@ class ParashaSponsorTests(TestCase):
     """A book's sponsor can hold the two-character sequence backslash-n for a line
     break; the sefer page and the parasha page both show it as two lines."""
 
-    def test_a_two_line_sponsor_is_two_lines_on_the_parasha_page(self) -> None:
-        Class.objects.create(
+    def make(self, sponsor: str) -> None:
+        recording = make_recording(
             division="torah",
-            division_sequence=1,
             section="bereshit",
             section_title="Bereshit",
-            section_sponsor="In Memory of A\\nAbraham B",
             unit="noah",
             unit_title="Noach",
             part="1",
         )
+        book = recording.part.unit.book
+        book.sponsor = Sponsor.objects.create(text=sponsor)
+        book.save()
+
+    def test_a_two_line_sponsor_is_two_lines_on_the_parasha_page(self) -> None:
+        self.make("In Memory of A\\nAbraham B")
         response = self.client.get("/parasha-study/perakim/bereshit/noah/")
         self.assertContains(
             response, '<h4 class="center">In Memory of A<br>Abraham B</h4>'
@@ -255,15 +254,6 @@ class ParashaSponsorTests(TestCase):
         self.assertNotContains(response, "\\n")
 
     def test_a_one_line_sponsor_is_unchanged(self) -> None:
-        Class.objects.create(
-            division="torah",
-            division_sequence=1,
-            section="bereshit",
-            section_title="Bereshit",
-            section_sponsor="In Memory of A",
-            unit="noah",
-            unit_title="Noach",
-            part="1",
-        )
+        self.make("In Memory of A")
         response = self.client.get("/parasha-study/perakim/bereshit/noah/")
         self.assertContains(response, '<h4 class="center">In Memory of A</h4>')

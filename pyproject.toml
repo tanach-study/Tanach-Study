@@ -215,9 +215,9 @@ ignore_imports = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "The legacy models are private to the catalog and the migrations"
+name = "The legacy models are used only by the migrations and the backfill"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.media", "tssite.library", "tssite.people", "tssite.core"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.catalog", "tssite.media", "tssite.library", "tssite.people", "tssite.core"]
 forbidden_modules = ["tssite.legacy"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"

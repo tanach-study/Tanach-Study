@@ -1,12 +1,14 @@
 import datetime
 from unittest import mock
 
+from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 from hdate import HDate
 
 from tssite.library.schemas import DATA_DIR, book_texts
-from tssite.models import Class, Schedule, Teacher
+from tssite.models import Schedule, Teacher
 from tssite.schedules import holidays
+from tssite.testing import make_recording
 
 
 def hdate_says_skip(day: datetime.date) -> bool:
@@ -82,13 +84,7 @@ class SkipDaysTableTests(SimpleTestCase):
 class GetClassesTests(TestCase):
     def test_schedule_skips_shabbat_and_yom_tov(self) -> None:
         for n in range(1, 21):
-            Class.objects.create(
-                division="neviim_rishonim",
-                division_sequence=2,
-                section="yehoshua",
-                section_title="Yehoshua",
-                unit=str(n),
-            )
+            make_recording(unit=str(n))
         schedule = Schedule.objects.create(
             name="Pesach", start_date=datetime.date(2025, 4, 10)
         )
@@ -105,12 +101,10 @@ class AllEndpointTests(TestCase):
         teacher = Teacher.objects.create(
             title="Mr.", fname="Jesse", lname="Salem", short_bio="s", long_bio="l"
         )
-        Class.objects.create(
+        make_recording(
             division="torah",
-            division_sequence=1,
             section="bereshit",
             section_title="Bereshit",
-            section_sponsor="",
             unit="noah",
             teacher=teacher,
         )
@@ -131,3 +125,66 @@ class TextFileTests(SimpleTestCase):
             for path in sorted((DATA_DIR / group).glob("*.json")):
                 with self.subTest(path=path.name):
                     self.assertTrue(book_texts(group, path.stem))
+
+
+class AdminTests(TestCase):
+    """The admin edits the normalized models (the old tables are no longer listed)."""
+
+    def setUp(self) -> None:
+        user = get_user_model().objects.create_superuser("root", "r@example.com", "pw")
+        self.client.force_login(user)
+        self.recording = make_recording(
+            teacher=Teacher.objects.create(
+                title="Mr.", fname="J", lname="S", short_bio="s", long_bio="l"
+            )
+        )
+
+    def test_every_list_page_opens(self) -> None:
+        for model in (
+            "sponsor",
+            "corpus",
+            "bookgroup",
+            "book",
+            "unit",
+            "part",
+            "series",
+            "recording",
+            "teacher",
+            "schedule",
+        ):
+            with self.subTest(model=model):
+                response = self.client.get(f"/admin/tssite/{model}/")
+                self.assertEqual(response.status_code, 200)
+
+    def test_a_recording_opens_with_its_teamim_readings(self) -> None:
+        response = self.client.get(
+            f"/admin/tssite/recording/{self.recording.pk}/change/"
+        )
+        self.assertContains(response, "teamim_readings")
+
+    def test_the_old_tables_are_not_in_the_admin(self) -> None:
+        for model in ("class", "talmudstudy", "teamim", "talmudsponsor"):
+            with self.subTest(model=model):
+                self.assertEqual(
+                    self.client.get(f"/admin/tssite/{model}/").status_code, 404
+                )
+
+
+class AllEndpointListsEachRecordingOnceTests(TestCase):
+    def test_talmud_recordings_are_listed_once_after_the_rest(self) -> None:
+        teacher = Teacher.objects.create(
+            title="Mr.", fname="J", lname="S", short_bio="s", long_bio="l"
+        )
+        make_recording(
+            division="torah", section="bereshit", unit="noah", teacher=teacher
+        )
+        make_recording(
+            division="talmud",
+            segment="zeraim",
+            section="berachot",
+            unit="2",
+            series="",
+            teacher=teacher,
+        )
+        rows = self.client.get("/all").json()
+        self.assertEqual([row["division"] for row in rows], ["torah", "talmud"])

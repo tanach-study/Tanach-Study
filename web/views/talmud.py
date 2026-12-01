@@ -2,7 +2,7 @@
 
 from django.http import Http404, HttpRequest, HttpResponse
 
-from tssite.catalog.api import TalmudSponsor, catalog, talmud
+from tssite.catalog.api import catalog, talmud
 from tssite.core.files import file_url
 from tssite.people.api import player_name
 
@@ -12,8 +12,8 @@ from .common import render_page
 PROGRAM = "tanachstudy"
 
 
-def _sponsor(sponsor: TalmudSponsor | None) -> str | None:
-    return str(sponsor) if sponsor else None
+def _sponsor(sponsor: str | None) -> str | None:
+    return sponsor or None
 
 
 def masechet(request: HttpRequest, seder: str, masechet: str) -> HttpResponse:

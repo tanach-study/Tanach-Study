@@ -5,7 +5,7 @@ import uuid
 
 from django.db import models
 
-from tssite.catalog.api import Class, schedule_classes
+from tssite.catalog.api import Lesson, schedule_lessons
 from tssite.schedules.holidays import is_holiday_skip
 
 
@@ -20,14 +20,9 @@ class Schedule(models.Model):
     def __str__(self) -> str:
         return f"{self.name} ({self.id})"
 
-    @staticmethod
-    def class_queryset() -> models.QuerySet[Class]:
-        """Every class a schedule walks through, in order."""
-        return schedule_classes()
-
     def get_classes(
         self, until: datetime.date | None = None
-    ) -> list[tuple[datetime.date, Class]]:
+    ) -> list[tuple[datetime.date, Lesson]]:
         """The [date, class] pairs from the start date through `until`.
 
         `until` defaults to today; pass a later date to see what is coming.
@@ -38,10 +33,9 @@ class Schedule(models.Model):
         if diff.days < 0:
             return []
 
-        classes = self.class_queryset()
         # only get the number of classes between the start date and today
         # (at most one per day, the start date included)
-        classes = classes[: diff.days + 1]
+        classes = schedule_lessons(diff.days + 1)
 
         date_iterator = 0
         class_iterator = 0
@@ -49,7 +43,7 @@ class Schedule(models.Model):
 
         schedule_pauses = self.schedulepause_set.all()
 
-        to_return: list[tuple[datetime.date, Class]] = []
+        to_return: list[tuple[datetime.date, Lesson]] = []
         while curr_date <= today and class_iterator < len(classes):
             # get the next date to display
 

@@ -16,7 +16,7 @@ import uuid
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 
-from tssite.catalog.api import Class
+from tssite.catalog.api import Lesson, schedule_lesson_count
 from tssite.core.files import cdn_url, file_url
 from tssite.core.paths import perek_path
 from tssite.schedules.api import Schedule, SchedulePause
@@ -37,7 +37,7 @@ def _range(first: datetime.date, last: datetime.date) -> str:
     return _day(first) if first == last else f"{_day(first)} – {_day(last)}"
 
 
-def _label(record: Class) -> str:
+def _label(record: Lesson) -> str:
     return f"{record.section_title} {record.unit}"
 
 
@@ -56,11 +56,11 @@ def _month_end(year: int, month: int) -> datetime.date:
     return datetime.date(year, month, calendar.monthrange(year, month)[1])
 
 
-def _audio(record: Class) -> str:
+def _audio(record: Lesson) -> str:
     return file_url(record.audio) or cdn_url(record.audio_url)
 
 
-def _next_up(schedule: Schedule, today: datetime.date) -> tuple[Class | None, str]:
+def _next_up(schedule: Schedule, today: datetime.date) -> tuple[Lesson | None, str]:
     """Today's class as (label, record), or a sentence about why there is none."""
     if schedule.start_date > today:
         return None, f"Starts {_day(schedule.start_date)}"
@@ -72,7 +72,7 @@ def _next_up(schedule: Schedule, today: datetime.date) -> tuple[Class | None, st
 
 def schedule_list(request: HttpRequest) -> HttpResponse:
     today = datetime.date.today()
-    total = Schedule.class_queryset().count()
+    total = schedule_lesson_count()
     rows: list[Context] = []
     for schedule in Schedule.objects.all():
         _record, text = _next_up(schedule, today)

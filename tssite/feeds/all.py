@@ -3,9 +3,29 @@ import datetime
 from django.contrib.syndication.views import Feed
 from django.utils.feedgenerator import Atom1Feed
 
-from tssite.catalog.api import Class, TalmudStudy
+from tssite.catalog.api import (
+    LISTING_ORDERING,
+    Lesson,
+    TalmudLesson,
+    lessons,
+    talmud_lessons,
+    talmud_recordings,
+    with_nodes,
+)
+from tssite.media.api import Recording
 
-AllItem = tuple[str, Class | TalmudStudy]
+AllItem = tuple[str, Lesson | TalmudLesson]
+
+# The corpora in the order the feed lists them (by their old division number).
+CORPORA = (
+    "torah",
+    "parasha",
+    "neviim_rishonim",
+    "neviim_aharonim",
+    "tere_assar",
+    "ketuvim",
+    "mishna",
+)
 
 
 class RSSAllFeed(Feed[AllItem, None]):
@@ -15,43 +35,24 @@ class RSSAllFeed(Feed[AllItem, None]):
 
     def items(self) -> list[AllItem]:
         items: list[AllItem] = []
-        for torah in Class.objects.exclude(date__isnull=True).filter(
-            division_sequence=1, date__lte=datetime.datetime.now()
-        )[:500]:
-            items.append((torah.division, torah))
+        for corpus in CORPORA:
+            recordings = (
+                with_nodes(Recording.objects.all())
+                .exclude(date__isnull=True)
+                .filter(
+                    part__unit__book__group__corpus__key=corpus,
+                    date__lte=datetime.datetime.now(),
+                )
+                .order_by(*LISTING_ORDERING)
+            )
+            items.extend(
+                (lesson.division, lesson) for lesson in lessons(recordings[:500])
+            )
 
-        for parasha in Class.objects.exclude(date__isnull=True).filter(
-            division_sequence=7, date__lte=datetime.datetime.now()
-        )[:500]:
-            items.append((parasha.division, parasha))
-
-        for neviim_rishonim in Class.objects.exclude(date__isnull=True).filter(
-            division_sequence=2, date__lte=datetime.datetime.now()
-        )[:500]:
-            items.append((neviim_rishonim.division, neviim_rishonim))
-
-        for neviim_aharonim in Class.objects.exclude(date__isnull=True).filter(
-            division_sequence=3, date__lte=datetime.datetime.now()
-        )[:500]:
-            items.append((neviim_aharonim.division, neviim_aharonim))
-
-        for tere_assar in Class.objects.exclude(date__isnull=True).filter(
-            division_sequence=4, date__lte=datetime.datetime.now()
-        )[:500]:
-            items.append((tere_assar.division, tere_assar))
-
-        for ketuvim in Class.objects.exclude(date__isnull=True).filter(
-            division_sequence=5, date__lte=datetime.datetime.now()
-        )[:500]:
-            items.append((ketuvim.division, ketuvim))
-
-        for mishna in Class.objects.exclude(date__isnull=True).filter(
-            division_sequence=6, date__lte=datetime.datetime.now()
-        )[:500]:
-            items.append((mishna.division, mishna))
-
-        for i in TalmudStudy.objects.all().order_by("-date", "-teacher")[:500]:
-            items.append(("talmud", i))
+        talmud = talmud_recordings(include_tests=True).order_by(
+            "-date", "-teacher_id", "id"
+        )
+        items.extend(("talmud", lesson) for lesson in talmud_lessons(talmud[:500]))
         return items
 
     def item_title(self, item: AllItem) -> str:
@@ -69,7 +70,7 @@ class RSSAllFeed(Feed[AllItem, None]):
         # title = str(item)
         # teacher = str(item.teacher)
         class_title: str | None = ""
-        if isinstance(item, TalmudStudy):
+        if isinstance(item, TalmudLesson):
             seder = item.seder.title()
             masechet = item.masechet.title()
             # link = item.get_location()
@@ -91,7 +92,7 @@ class RSSAllFeed(Feed[AllItem, None]):
             if daf_sponsor:
                 description = f"{description}<br />{daf_sponsor}"
 
-        elif not isinstance(item, Class):
+        elif not isinstance(item, Lesson):
             raise Exception(f"unsupported division {tup[0]}")
 
         elif tup[0] == "parasha":

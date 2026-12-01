@@ -4,10 +4,10 @@ import uuid
 from django.contrib.syndication.views import Feed
 from django.http import HttpRequest
 
-from tssite.catalog.api import Class
+from tssite.catalog.api import Lesson
 from tssite.schedules.api import Schedule
 
-ScheduleItem = tuple[datetime.date, Class]
+ScheduleItem = tuple[datetime.date, Lesson]
 
 
 class ScheduleFeed(Feed[ScheduleItem, Schedule]):
