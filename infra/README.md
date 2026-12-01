@@ -35,8 +35,10 @@ These had to exist before Terraform could run:
    the default branch needs a hand edit of its trust policy in IAM. The
    Terraform workflow assumes it, so changing who can reach it is the most
    sensitive edit in the account.
-4. **GitHub environment `production`** limited to the `main` branch. (Required
-   reviewers need a paid plan, so there is no approval click.)
+4. **GitHub environment `production`** limited to the `main` branch, with the
+   maintainer as required reviewer. A Terraform plan or apply waits for their
+   approval before it can assume the role, so a collaborator with Write access
+   cannot run one on their own.
 
 Never use the root user's keys for any of this.
 
