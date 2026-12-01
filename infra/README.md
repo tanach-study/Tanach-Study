@@ -100,9 +100,10 @@ charges):
 - **The server and its containers**: the Datadog Agent runs as a container beside
   the app, started by `tanach-deploy` on every Deploy (image `gcr.io/datadoghq/agent:7`,
   memory-capped by `DD_MEMORY` in the script). It reports CPU, memory, disk and
-  Docker metrics, tagged `env:prod`, `service:tanach-study`. The app and the Agent
-  share a Docker network (`tanach-net`), so the app finds the Agent by name and the
-  Agent's port is not published on the host.
+  Docker metrics, tagged `env:prod`. The Agent adds no `service` tag of its own, so
+  the app's `service:tanach-study-app` (on its logs, traces and container) is the
+  only one. The app and the Agent share a Docker network (`tanach-net`), so the app
+  finds the Agent by name and the Agent's port is not published on the host.
 - **Logs**: the Agent collects the app container's output (gunicorn's access and
   error logs) and tags it `service:tanach-study-app`, the same service name the
   traces use, so logs and traces link up in Datadog. Each line of a Python traceback
