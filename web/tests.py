@@ -9,8 +9,6 @@ from django.test import SimpleTestCase, TestCase, override_settings
 
 from tssite.models import Class, Schedule, SchedulePause
 from web.schemas import (
-    DATA_DIR,
-    book_texts,
     marketing_pages,
     parts_file,
     yerushalmi,
@@ -19,12 +17,6 @@ from web.schemas import (
 
 class DataFileTests(SimpleTestCase):
     """Every JSON file under web/data/ parses into its schema."""
-
-    def test_text_files_parse(self) -> None:
-        for group in ("tanach", "mishna"):
-            for path in sorted((DATA_DIR / group).glob("*.json")):
-                with self.subTest(path=path.name):
-                    self.assertTrue(book_texts(group, path.stem))
 
     def test_part_lists_and_yerushalmi_parse(self) -> None:
         self.assertTrue(parts_file("mishna_parts"))

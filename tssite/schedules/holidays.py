@@ -5,7 +5,7 @@ Schedule.get_classes skips it itself.)
 
 `hdate` rebuilds a whole year's table of holidays every time it is asked about a
 single day, about 10 ms a call, so a schedule that has run for two years took
-seconds to work out. The days are kept in `tssite/data/skip_days.json` instead,
+seconds to work out. The days are kept in `tssite/schedules/data/skip_days.json` instead,
 written by `manage.py generate_skip_days`, and read once per process. A date the
 file does not cover is worked out with `hdate` a year at a time, so nothing
 breaks when the file runs out; the tests fail well before that so it gets

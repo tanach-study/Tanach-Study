@@ -3,7 +3,7 @@
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.templatetags.static import static
 
-from web.links import (
+from tssite.core.paths import (
     offset_classes_for_chapters,
     offset_classes_for_parts,
     perek_path,

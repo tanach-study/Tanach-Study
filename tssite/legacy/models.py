@@ -1,52 +1,18 @@
-import datetime
-import uuid
+"""The original, denormalized models: one `Class` row per recording, with the whole
+ancestry (division, segment, section, unit, part, series) copied onto it, and a
+separate `TalmudStudy`. Scheduled to be replaced by the normalized models in
+`tssite.library` and `tssite.media`; nothing new should depend on this module.
+"""
 
-from django.conf import settings
 from django.db import models
-from django.db.models.fields.files import FieldFile
 
-from tssite import client
-from tssite.holidays import is_holiday_skip
-
-from .validators import validate_file_extension
+from tssite.people.api import Teacher
+from tssite.validators import validate_file_extension
 
 masechetot_by_seder = [
     ("Zeraim", (("berachot", "Berachot"),)),
     ("Moed", (("shabbat", "Shabbat"),)),
 ]
-
-
-class Teacher(models.Model):
-    id = models.BigAutoField(primary_key=True)
-    title = models.CharField(max_length=20)
-    fname = models.CharField(max_length=40)
-    mname = models.CharField(max_length=10, default=None, null=True, blank=True)
-    lname = models.CharField(max_length=40)
-    short_bio = models.CharField(max_length=256)
-    long_bio = models.TextField()
-    image_url = models.CharField(max_length=1024, null=True, blank=True)
-    image = models.FileField(upload_to="uploads/", null=True, blank=True)
-
-    def __str__(self) -> str:
-        if self.mname:
-            return f"{self.title} {self.fname} {self.mname} {self.lname}"
-        return f"{self.title} {self.fname} {self.lname}"
-
-    @property
-    def teacher_string(self) -> str:
-        string = ""
-        if self.mname:
-            title = self.title.replace(".", "").lower()
-            first = self.fname.lower()
-            middle = self.mname.replace(".", "").lower()
-            last = self.lname.lower()
-            string = f"{title}-{first}-{middle}-{last}"
-        else:
-            title = self.title.replace(".", "").lower()
-            first = self.fname.lower()
-            last = self.lname.lower()
-            string = f"{title}-{first}-{last}"
-        return string
 
 
 def get_class_audio_location(instance: "Class", filename: str) -> str:
@@ -99,29 +65,6 @@ def get_class_audio_location(instance: "Class", filename: str) -> str:
         raise Exception(f"division is invalid: {instance.division}")
 
     return path
-
-
-def create_transcoder_job(audio_field: FieldFile) -> None:
-    if client is None:
-        raise Exception("client not initialized")
-    pipeline_id = settings.AWS_TRANSCODER_PIPELINE_ID
-    preset_id = settings.AWS_TRANSCODER_PRESET_ID
-    if pipeline_id is None or preset_id is None:
-        raise Exception("the Elastic Transcoder pipeline and preset are not set")
-
-    s3_key = str(audio_field)
-
-    client.create_job(
-        PipelineId=pipeline_id,
-        Input={
-            "Key": s3_key,
-        },
-        Output={
-            "Key": s3_key,
-            "PresetId": preset_id,
-        },
-    )
-    print("created transcoder job")
 
 
 class Class(models.Model):
@@ -412,99 +355,3 @@ class TalmudStudy(models.Model):
     def get_location(self) -> str:
         teacher = str(self.teacher).lower().replace(".", "").replace(" ", "-")
         return f"/talmud-study/dapim/{self.seder}/{self.masechet}/{self.daf}?{teacher}"
-
-
-class Schedule(models.Model):
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4)
-    name = models.CharField(max_length=256)
-    start_date = models.DateField()
-
-    class Meta:
-        ordering = ["start_date", "name"]
-
-    def __str__(self) -> str:
-        return f"{self.name} ({self.id})"
-
-    @staticmethod
-    def class_queryset() -> models.QuerySet[Class]:
-        """Every class a schedule walks through, in order."""
-        # show perakim starting with neviim rishonim (division=2)...
-        classes = Class.objects.filter(division_sequence__gte=2)
-        # ...through ketuvim (division=5), inclusive
-        classes = classes.filter(division_sequence__lte=5)
-        # TODO(joey): only show one class if the perek has multiple parts
-        # classes = classes.filter(part='')
-        # introductions should be counted on the same day as chapter 1
-        return classes.exclude(unit="0")
-
-    def get_classes(
-        self, until: datetime.date | None = None
-    ) -> list[tuple[datetime.date, Class]]:
-        """The [date, class] pairs from the start date through `until`.
-
-        `until` defaults to today; pass a later date to see what is coming.
-        """
-        start_date = self.start_date
-        today = until or datetime.date.today()
-        diff = today - start_date
-        if diff.days < 0:
-            return []
-
-        classes = self.class_queryset()
-        # only get the number of classes between the start date and today
-        # (at most one per day, the start date included)
-        classes = classes[: diff.days + 1]
-
-        date_iterator = 0
-        class_iterator = 0
-        curr_date = start_date + datetime.timedelta(days=date_iterator)
-
-        schedule_pauses = self.schedulepause_set.all()
-
-        to_return: list[tuple[datetime.date, Class]] = []
-        while curr_date <= today and class_iterator < len(classes):
-            # get the next date to display
-
-            # skip any date in a SchedulePause
-            for pause in schedule_pauses:
-                if pause.start_date == curr_date:
-                    pause_dur = pause.end_date - pause.start_date
-                    skipped_days = pause_dur.days
-                    if skipped_days == 0:
-                        skipped_days = 1
-                    date_iterator += skipped_days
-                    curr_date = start_date + datetime.timedelta(days=date_iterator)
-
-            # always skip saturdays and yom tov
-            skip_date = False
-            if curr_date.weekday() == 5:  # Monday = 0; Sunday = 6
-                skip_date = True
-            if is_holiday_skip(curr_date):
-                skip_date = True
-
-            if skip_date:
-                date_iterator += 1
-                curr_date = start_date + datetime.timedelta(days=date_iterator)
-                continue
-
-            # output the class with the date
-            to_return.append((curr_date, classes[class_iterator]))
-
-            date_iterator += 1
-            class_iterator += 1
-            curr_date = start_date + datetime.timedelta(days=date_iterator)
-
-        return to_return
-
-
-class SchedulePause(models.Model):
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4)
-    start_date = models.DateField()
-    end_date = models.DateField()
-    schedule = models.ForeignKey(Schedule, on_delete=models.SET_DEFAULT, default=None)
-
-    class Meta:
-        ordering = ["start_date", "end_date"]
-
-    def __str__(self) -> str:
-        return f"{self.schedule.name}: {self.start_date} to {self.end_date}"

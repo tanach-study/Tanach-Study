@@ -1,6 +1,6 @@
 """Parasha Study Plus: extra study tracks (Rashi, Ramban, Midrash...) per sefer."""
 
-from tssite.models import Class
+from tssite.legacy.models import Class
 
 from .catalog import classes, with_teachers
 

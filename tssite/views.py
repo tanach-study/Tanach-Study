@@ -2,7 +2,8 @@ from collections import defaultdict
 
 from django.http import HttpRequest, JsonResponse
 
-from .models import Class, TalmudStudy, Teacher, Teamim
+from tssite.library.api import Class, TalmudStudy, Teamim
+from tssite.people.api import Teacher
 
 
 def _blank_to_none[T](value: T | str | None) -> T | str | None:

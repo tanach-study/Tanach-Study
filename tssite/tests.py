@@ -4,8 +4,9 @@ from unittest import mock
 from django.test import SimpleTestCase, TestCase
 from hdate import HDate
 
-from tssite import holidays
+from tssite.library.schemas import DATA_DIR, book_texts
 from tssite.models import Class, Schedule, Teacher
+from tssite.schedules import holidays
 
 
 def hdate_says_skip(day: datetime.date) -> bool:
@@ -91,7 +92,7 @@ class GetClassesTests(TestCase):
         schedule = Schedule.objects.create(
             name="Pesach", start_date=datetime.date(2025, 4, 10)
         )
-        with mock.patch("tssite.models.datetime") as fake:
+        with mock.patch("tssite.schedules.models.datetime") as fake:
             fake.date.today.return_value = datetime.date(2025, 4, 22)
             fake.timedelta = datetime.timedelta
             items = schedule.get_classes()
@@ -120,3 +121,13 @@ class AllEndpointTests(TestCase):
         self.assertEqual(row["section_title"], "Bereshit")
         self.assertNotIn("section_sponsor", row)
         self.assertEqual(row["teacher_lname"], "Salem")
+
+
+class TextFileTests(SimpleTestCase):
+    """Every Hebrew and English text file parses into its schema."""
+
+    def test_text_files_parse(self) -> None:
+        for group in ("tanach", "mishna"):
+            for path in sorted((DATA_DIR / group).glob("*.json")):
+                with self.subTest(path=path.name):
+                    self.assertTrue(book_texts(group, path.stem))

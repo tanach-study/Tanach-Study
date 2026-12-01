@@ -4,7 +4,8 @@ import uuid
 from django.contrib.syndication.views import Feed
 from django.http import HttpRequest
 
-from tssite.models import Class, Schedule
+from tssite.library.api import Class
+from tssite.schedules.api import Schedule
 
 ScheduleItem = tuple[datetime.date, Class]
 

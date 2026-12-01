@@ -2,11 +2,10 @@
 
 from django.http import Http404, HttpRequest, HttpResponse
 
-from tssite.models import Teacher
-from web import catalog, texts
-from web.files import file_url
-from web.links import perek_path
-from web.people import player_name, reader_name
+from tssite.core.files import file_url
+from tssite.core.paths import perek_path
+from tssite.library.api import catalog, texts
+from tssite.people.api import Teacher, player_name, reader_name
 from web.programs import DEFAULT_PROGRAM
 
 from .common import render_page

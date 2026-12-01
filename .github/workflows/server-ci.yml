@@ -35,6 +35,9 @@ jobs:
     - name: Run Ruff formatting check
       run: uv run --offline ruff format --check .
 
+    - name: Check module boundaries
+      run: uv run --offline lint-imports
+
     - name: Run mypy
       env:
         CI: "true"

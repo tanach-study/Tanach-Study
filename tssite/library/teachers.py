@@ -5,11 +5,10 @@ Reproduces how gatsby-node.js built the list from the recordings.
 
 from functools import cmp_to_key
 
-from tssite.models import Teacher
+from tssite.people.api import Teacher, display_name, teacher_slug
 
 from . import talmud
 from .catalog import classes
-from .people import display_name, teacher_slug
 
 
 def _js_compare(a: str | None, b: str | None) -> int:
