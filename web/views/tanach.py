@@ -1,7 +1,8 @@
 """Tanach Study: the sefarim of Neviim and Ketuvim and their perakim."""
 
-from django.http import Http404
+from django.http import Http404, HttpRequest, HttpResponse
 
+from tssite.models import Teacher
 from web import catalog, texts
 from web.files import file_url
 from web.links import perek_path
@@ -11,7 +12,7 @@ from web.programs import DEFAULT_PROGRAM
 from .common import render_page
 
 
-def sefer(request, sefer):
+def sefer(request: HttpRequest, sefer: str) -> HttpResponse:
     records = catalog.nach_sefer_records(sefer)
     if not records:
         raise Http404
@@ -38,14 +39,14 @@ def sefer(request, sefer):
     )
 
 
-def _teacher_fields(teacher):
+def _teacher_fields(teacher: Teacher | None) -> tuple[str | None, str, str]:
     if teacher is None:
         return None, "", ""
     names = (teacher.title, teacher.fname, teacher.mname, teacher.lname)
     return teacher.image_url, player_name(*names), teacher.short_bio
 
 
-def perek(request, sefer, perek):
+def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
     records = catalog.nach_perek_records(sefer, perek)
     if not records:
         raise Http404
@@ -102,10 +103,7 @@ def perek(request, sefer, perek):
     book_text = texts.load_text_file("tanach", selected.division).get(sefer)
     index = texts.chapter_index(perek)
     hebrew = texts.chapter_lines(book_text, index)
-    english = []
-    if index is not None:
-        english_chapters = (book_text or {}).get("english") or []
-        english = english_chapters[index] if index < len(english_chapters) else []
+    english = texts.english_chapter_lines(book_text, index)
     hebrew_verses, english_verses, parallel_verses = texts.verse_rows(hebrew, english)
 
     previous_url, next_url = catalog.perek_links(sefer, perek)

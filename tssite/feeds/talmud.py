@@ -1,10 +1,11 @@
 from django.contrib.syndication.views import Feed
+from django.db.models import QuerySet
 from django.utils.feedgenerator import Atom1Feed
 
 from tssite.models import TalmudStudy
 
 
-class RSSTalmudFeed(Feed):
+class RSSTalmudFeed(Feed[TalmudStudy, None]):
     title = "Talmud Study"
     link = "/feeds/rss/talmud-study"
     description = "Talmud Study is an initiative to promote the independent study of the Talmud Bavli through a web-based platform and weekly class. Our program aims to provide the Jewish community with immediate access to Torah knowledge in the form of a daily e-mail/podcast to complete and understand the Talmud with the Daf Yomi cycle. Talmud Study hopes to broaden Torah learning, to increase knowledge of our Jewish history, heighten our Yirat Shamayim, Ahavat Hashem, and strengthen our personal as well as our national identity."
@@ -12,13 +13,13 @@ class RSSTalmudFeed(Feed):
     item_author_name = "Talmud Study"
     item_author_email = "info@tanachstudy.com"
 
-    def items(self):
+    def items(self) -> QuerySet[TalmudStudy]:
         return TalmudStudy.objects.all().order_by("-date", "-teacher")[:500]
 
-    def item_title(self, item):
+    def item_title(self, item: TalmudStudy) -> str:
         return str(item)
 
-    def item_description(self, item):
+    def item_description(self, item: TalmudStudy) -> str:
         title = str(item)
         seder = item.seder.title()
         masechet = item.masechet.title()
@@ -45,11 +46,11 @@ class RSSTalmudFeed(Feed):
             description = f"{description}<br /><br />Daf {item.daf}<br /><i>Sponsorship available</i>"
         return description
 
-    def item_link(self, item):
+    def item_link(self, item: TalmudStudy) -> str:
         host = "https://tanachstudy.com"
         return f"{host}{item.get_location()}"
 
-    def item_enclosure_url(self, item):
+    def item_enclosure_url(self, item: TalmudStudy) -> str:
         return f"https://cdn.tanachstudy.com/{item.audio}"
 
     item_enclosure_mime_type = "audio/mpeg"

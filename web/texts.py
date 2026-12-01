@@ -5,52 +5,60 @@ are rendered into the page by the server. The files are identical to the ones
 on the CDN.
 """
 
-import json
-from functools import lru_cache
-from pathlib import Path
+from web.schemas import BookText, book_texts
 
 from .gematriya import gematriya
 
-DATA_DIR = Path(__file__).resolve().parent / "data"
+VerseRow = dict[str, str | int]
 
 
-@lru_cache(maxsize=4)
-def load_text_file(group, name):
+def load_text_file(group: str, name: str) -> dict[str, BookText]:
     """Load web/data/<group>/<name>.json (kept in memory, a few at a time)."""
-    path = DATA_DIR / group / f"{name}.json"
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    return book_texts(group, name)
 
 
-def chapter_index(perek):
+def chapter_index(perek: str | int | None) -> int | None:
     """The zero-based chapter index for a perek number, or None if it has none."""
+    if perek is None:
+        return None
     try:
         index = int(perek) - 1
-    except (TypeError, ValueError):
+    except ValueError:
         return None
     return index if index >= 0 else None
 
 
-def chapter_lines(book_text, index):
-    """The verses (or mishnayot) of one chapter, as lists of strings."""
-    if index is None:
+def chapter_lines(book_text: BookText | None, index: int | None) -> list[str]:
+    """The Hebrew verses (or mishnayot) of one chapter."""
+    if index is None or book_text is None:
         return []
-    book_text = book_text or {}
-    chapters = book_text.get("hebrew") or []
+    chapters = book_text.hebrew
     return chapters[index] if index < len(chapters) else []
 
 
-def verse_rows(hebrew, english):
+def english_chapter_lines(book_text: BookText | None, index: int | None) -> list[str]:
+    """The English verses (or mishnayot) of one chapter."""
+    if index is None or book_text is None:
+        return []
+    chapters = book_text.english
+    return chapters[index] if index < len(chapters) else []
+
+
+def verse_rows(
+    hebrew: list[str], english: list[str]
+) -> tuple[list[VerseRow], list[VerseRow], list[VerseRow]]:
     """Build what the three text layouts show for one chapter's verses.
 
     Returns (hebrew_verses, english_verses, parallel_verses). The parallel
     layout stops at the shorter of the two languages, as the Gatsby site did.
     """
-    hebrew_verses = [
+    hebrew_verses: list[VerseRow] = [
         {"number": gematriya(i + 1), "text": text} for i, text in enumerate(hebrew)
     ]
-    english_verses = [{"number": i + 1, "text": text} for i, text in enumerate(english)]
-    parallel_verses = [
+    english_verses: list[VerseRow] = [
+        {"number": i + 1, "text": text} for i, text in enumerate(english)
+    ]
+    parallel_verses: list[VerseRow] = [
         {
             "number": i + 1,
             "hebrew_number": gematriya(i + 1),

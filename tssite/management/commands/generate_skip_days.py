@@ -1,6 +1,6 @@
 import json
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandParser
 
 from tssite import holidays
 
@@ -12,11 +12,13 @@ class Command(BaseCommand):
         "it is running out."
     )
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("--first-year", type=int, default=holidays.FIRST_YEAR)
         parser.add_argument("--last-year", type=int, default=holidays.LAST_YEAR)
 
-    def handle(self, *args, first_year, last_year, **options):
+    def handle(
+        self, *args: object, first_year: int, last_year: int, **options: object
+    ) -> None:
         days = holidays.compute_skip_days(first_year, last_year)
         data = {
             "first": f"{first_year}-01-01",

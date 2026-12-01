@@ -9,5 +9,5 @@ register.filter("cdn_url", files.cdn_url)
 
 
 @register.filter
-def gematriya(value):
+def gematriya(value: int | str) -> str:
     return to_gematriya(value)

@@ -6,6 +6,11 @@ and Torah.jsx from the Gatsby site.
 
 import re
 
+from django.db.models import QuerySet
+
+from tssite.models import Class
+from web.schemas import BookText
+
 from . import texts
 from .catalog import classes, with_teachers
 from .gematriya import gematriya
@@ -13,38 +18,38 @@ from .gematriya import gematriya
 TORAH_DIVISION = "torah"
 
 
-def sefer_path(sefer):
+def sefer_path(sefer: str) -> str:
     return f"/parasha-study/sefarim/{sefer}/"
 
 
-def parasha_path(sefer, parasha):
+def parasha_path(sefer: str, parasha: str) -> str:
     return f"/parasha-study/perakim/{sefer}/{parasha}/"
 
 
-def torah_classes():
+def torah_classes() -> QuerySet[Class]:
     return classes().filter(division=TORAH_DIVISION)
 
 
-def sefer_order():
+def sefer_order() -> list[str]:
     """The five sefarim of the Torah, in order."""
     return list(dict.fromkeys(torah_classes().values_list("section", flat=True)))
 
 
-def sefer_records(sefer):
+def sefer_records(sefer: str) -> list[Class]:
     return list(with_teachers(torah_classes().filter(section=sefer)))
 
 
-def parasha_records(sefer, parasha):
+def parasha_records(sefer: str, parasha: str) -> list[Class]:
     return list(with_teachers(torah_classes().filter(section=sefer, unit=parasha)))
 
 
-def parasha_order(sefer):
+def parasha_order(sefer: str) -> list[str]:
     """The parashot of a sefer, in order (parashot are named, not numbered)."""
     units = torah_classes().filter(section=sefer).values_list("unit", flat=True)
     return list(dict.fromkeys(units))
 
 
-def to_title_case(value):
+def to_title_case(value: str) -> str:
     """Port of toTitleCase in TorahPerekItem.jsx, quirks included.
 
     Only the first hyphen becomes a space, and a word is "\\w\\S*", so a name
@@ -60,19 +65,21 @@ def to_title_case(value):
     )
 
 
-def _js_text(value):
+def _js_text(value: str | None) -> str:
     """How a JavaScript template literal prints a possibly missing value."""
     return "undefined" if value in (None, "") else str(value)
 
 
-def _positive(value):
+def _positive(value: str | None) -> bool:
+    if value is None:
+        return False
     try:
         return float(value) > 0
-    except (TypeError, ValueError):
+    except ValueError:
         return False
 
 
-def part_label(part):
+def part_label(part: Class) -> str:
     """The text next to "Part N:" in the list of parts of a parasha."""
     title = part.part_title
     if not title:
@@ -88,14 +95,16 @@ def part_label(part):
     return f"{title} {portion}"
 
 
-def _int(value):
+def _int(value: str | None) -> int | None:
+    if value is None:
+        return None
     try:
         return int(value)
-    except (TypeError, ValueError):
+    except ValueError:
         return None
 
 
-def part_range(part):
+def part_range(part: Class) -> tuple[int, int, int | None] | None:
     """(start chapter, end chapter, end verse) of a part, or None if unusable.
 
     A part can have chapter 0 (the data has one with 0:0 to 0:0, which the
@@ -107,7 +116,11 @@ def part_range(part):
     return start, end, _int(part.end_verse)
 
 
-def is_visible(chapter, verse, selected_range):
+def is_visible(
+    chapter: int,
+    verse: int | None,
+    selected_range: tuple[int, int, int | None] | None,
+) -> bool:
     """Whether a verse (or, with verse None, a chapter heading) is shown.
 
     A part shows its chapters from verse 1 of the first one: the Gatsby site
@@ -124,7 +137,9 @@ def is_visible(chapter, verse, selected_range):
     return verse <= end_verse
 
 
-def torah_text(sefer, parts, selected_index):
+def torah_text(
+    sefer: str, parts: list[Class], selected_index: int
+) -> list[dict[str, object]]:
     """The chapters and verses of a parasha for the three text layouts.
 
     Every chapter that any part covers is included, with each verse tagged for
@@ -137,17 +152,17 @@ def torah_text(sefer, parts, selected_index):
     first = min(r[0] for r in usable)
     last = max(r[1] for r in usable)
 
-    book = texts.load_text_file("tanach", TORAH_DIVISION).get(sefer) or {}
-    hebrew = book.get("hebrew") or []
-    english = book.get("english") or []
+    book = texts.load_text_file("tanach", TORAH_DIVISION).get(sefer) or BookText()
+    hebrew = book.hebrew
+    english = book.english
     selected = ranges[selected_index] if selected_index < len(ranges) else None
 
-    chapters = []
+    chapters: list[dict[str, object]] = []
     for number in range(first, last + 1):
         # (chapter 0 has no verses; a negative index must not wrap around)
         hebrew_verses = hebrew[number - 1] if 0 <= number - 1 < len(hebrew) else []
         english_verses = english[number - 1] if 0 <= number - 1 < len(english) else []
-        verses = []
+        verses: list[dict[str, object]] = []
         for j, text in enumerate(hebrew_verses):
             verses.append(
                 {

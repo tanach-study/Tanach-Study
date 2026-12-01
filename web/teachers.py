@@ -12,7 +12,7 @@ from .catalog import classes
 from .people import display_name, teacher_slug
 
 
-def _js_compare(a, b):
+def _js_compare(a: str | None, b: str | None) -> int:
     """Compare two values the way JavaScript's > and < operators do.
 
     A missing value (None) is neither greater nor less than anything.
@@ -22,7 +22,7 @@ def _js_compare(a, b):
     return (a > b) - (a < b)
 
 
-def _order(a, b):
+def _order(a: Teacher, b: Teacher) -> int:
     """The Gatsby site's sort: last name, then first name, then middle name."""
     for field in ("lname", "fname", "mname"):
         result = _js_compare(getattr(a, field), getattr(b, field))
@@ -31,13 +31,13 @@ def _order(a, b):
     return 0
 
 
-def all_teachers():
+def all_teachers() -> list[Teacher]:
     """Teachers with a recording, sorted as on the Teachers page.
 
     Matches the Gatsby site: test classes are skipped, a teacher is counted once
     (by name), and someone without a title, first name and last name is left out.
     """
-    teacher_ids = list(classes().values_list("teacher_id", flat=True))
+    teacher_ids: list[int | None] = list(classes().values_list("teacher_id", flat=True))
     teacher_ids += talmud.talmud_studies().values_list("teacher_id", flat=True)
     teachers_by_id = Teacher.objects.in_bulk(
         [teacher_id for teacher_id in teacher_ids if teacher_id is not None]
@@ -59,17 +59,18 @@ def all_teachers():
     return sorted(teachers, key=cmp_to_key(_order))
 
 
-def slug_of(teacher):
+def slug_of(teacher: Teacher) -> str:
     return teacher_slug(teacher.title, teacher.fname, teacher.mname, teacher.lname)
 
 
-def list_name(teacher):
+def list_name(teacher: Teacher) -> str:
     """The name on the Teachers page's cards (a plain join, unlike the others)."""
-    parts = [teacher.title, teacher.fname, teacher.mname, teacher.lname]
-    if not teacher.mname:
-        parts.pop(2)
+    parts = [teacher.title, teacher.fname]
+    if teacher.mname:
+        parts.append(teacher.mname)
+    parts.append(teacher.lname)
     return " ".join(parts)
 
 
-def full_name(teacher):
+def full_name(teacher: Teacher) -> str:
     return display_name(teacher.title, teacher.fname, teacher.mname, teacher.lname)

@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.forms import ModelForm
+from django.http import HttpRequest
 
 # Register your models here.
 from .models import (
@@ -13,7 +15,7 @@ from .models import (
 )
 
 
-class ClassAdmin(admin.ModelAdmin):
+class ClassAdmin(admin.ModelAdmin[Class]):
     search_fields = ["division", "segment", "section", "unit", "part", "series"]
     list_display = [
         "__str__",
@@ -26,7 +28,9 @@ class ClassAdmin(admin.ModelAdmin):
         "date",
     ]
 
-    def save_model(self, request, obj, form, change):
+    def save_model(
+        self, request: HttpRequest, obj: Class, form: ModelForm[Class], change: bool
+    ) -> None:
         super().save_model(request, obj, form, change)
 
         update_fields = []
@@ -39,10 +43,16 @@ class ClassAdmin(admin.ModelAdmin):
                 create_transcoder_job(obj.audio)
 
 
-class TalmudStudyAdmin(admin.ModelAdmin):
+class TalmudStudyAdmin(admin.ModelAdmin[TalmudStudy]):
     search_fields = ["seder", "masechet"]
 
-    def save_model(self, request, obj, form, change):
+    def save_model(
+        self,
+        request: HttpRequest,
+        obj: TalmudStudy,
+        form: ModelForm[TalmudStudy],
+        change: bool,
+    ) -> None:
         super().save_model(request, obj, form, change)
 
         update_fields = []
@@ -55,7 +65,7 @@ class TalmudStudyAdmin(admin.ModelAdmin):
                 create_transcoder_job(obj.audio)
 
 
-class TeamimAdmin(admin.ModelAdmin):
+class TeamimAdmin(admin.ModelAdmin[Teamim]):
     search_fields = ["post", "reader"]
     raw_id_fields = (
         "post",
@@ -66,7 +76,13 @@ class TeamimAdmin(admin.ModelAdmin):
         "reader",
     )
 
-    def save_model(self, request, obj, form, change):
+    def save_model(
+        self,
+        request: HttpRequest,
+        obj: Teamim,
+        form: ModelForm[Teamim],
+        change: bool,
+    ) -> None:
         super().save_model(request, obj, form, change)
         if "audio" in form.changed_data and obj.audio:
             if change:
@@ -76,11 +92,11 @@ class TeamimAdmin(admin.ModelAdmin):
             create_transcoder_job(obj.audio)
 
 
-class SchedulePauseInline(admin.TabularInline):
+class SchedulePauseInline(admin.TabularInline[SchedulePause, Schedule]):
     model = SchedulePause
 
 
-class ScheduleAdmin(admin.ModelAdmin):
+class ScheduleAdmin(admin.ModelAdmin[Schedule]):
     inlines = [
         SchedulePauseInline,
     ]

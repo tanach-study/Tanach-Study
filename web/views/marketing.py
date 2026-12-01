@@ -10,10 +10,12 @@ page shows them all, and each one links to its neighbours.
 from functools import cache
 
 from django.conf import settings
-from django.http import Http404
+from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 
-from .common import load_data
+from web.schemas import CollectionBlock, MarketingPage, marketing_pages
+
+from .common import Context
 
 NAV = (
     ("Home", "/"),
@@ -25,7 +27,7 @@ NAV = (
 )
 
 
-def nav():
+def nav() -> tuple[tuple[str, str], ...]:
     """The menu. "Sign In" appears once Google sign-in is configured.
 
     It is the same link for everyone: the pages are cached and shared, so they
@@ -37,7 +39,7 @@ def nav():
     return NAV
 
 
-def chrome(request):
+def chrome(request: HttpRequest) -> Context:
     """What marketing/base.html needs around any page's content."""
     return {
         "nav": nav(),
@@ -47,15 +49,17 @@ def chrome(request):
 
 
 @cache
-def collections():
-    lists = {}
-    for page in load_data("marketing/pages.json").values():
-        if "collection" in page:
-            lists.setdefault(page["collection"], []).append(page)
+def collections() -> dict[str, list[MarketingPage]]:
+    lists: dict[str, list[MarketingPage]] = {}
+    for page in marketing_pages().values():
+        if page.collection:
+            lists.setdefault(page.collection, []).append(page)
     return lists
 
 
-def base_context(request, title, path, wide=False):
+def base_context(
+    request: HttpRequest, title: str, path: str, wide: bool = False
+) -> Context:
     """What marketing/base.html needs, for pages that are not in pages.json."""
     return {
         "page": {"wide": wide},
@@ -67,28 +71,26 @@ def base_context(request, title, path, wide=False):
     }
 
 
-def marketing_page(request, key):
-    page = load_data("marketing/pages.json").get(key)
+def marketing_page(request: HttpRequest, key: str) -> HttpResponse:
+    page = marketing_pages().get(key)
     if page is None:
         raise Http404(key)
-    siblings = collections().get(page.get("collection"), [])
+    siblings = collections().get(page.collection, [])
     i = siblings.index(page) if siblings else 0
-    listed = next(
-        (b["name"] for b in page["blocks"] if b["type"] == "collection"), None
-    )
+    listed = next((b.name for b in page.blocks if isinstance(b, CollectionBlock)), None)
     return render(
         request,
         "marketing/page.html",
         {
             "page": page,
             "page_title": "Tanach Study"
-            if page["path"] == "/"
-            else f"{page['title']} — Tanach Study",
-            "canonical_url": f"{request.scheme}://{request.get_host()}{page['path']}",
+            if page.path == "/"
+            else f"{page.title} — Tanach Study",
+            "canonical_url": f"{request.scheme}://{request.get_host()}{page.path}",
             "cdn_base_url": settings.CDN_BASE_URL,
             "nav": nav(),
-            "nav_current": page["path"],
-            "listing": collections().get(listed, []),
+            "nav_current": page.path,
+            "listing": collections().get(listed, []) if listed else [],
             "prev": siblings[i - 1] if i else None,
             "next": siblings[i + 1] if i + 1 < len(siblings) else None,
         },

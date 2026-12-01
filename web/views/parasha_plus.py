@@ -1,6 +1,6 @@
 """Parasha Study Plus: one sefer of one study track."""
 
-from django.http import Http404
+from django.http import Http404, HttpRequest, HttpResponse
 
 from web import parasha_plus
 from web.files import file_url
@@ -11,7 +11,7 @@ from .common import render_page
 PROGRAM = "parashastudyplus"
 
 
-def sefer(request, track, sefer):
+def sefer(request: HttpRequest, track: str, sefer: str) -> HttpResponse:
     records = parasha_plus.plus_records(track, sefer)
     if not records:
         raise Http404

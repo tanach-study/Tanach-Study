@@ -5,14 +5,16 @@ from django.utils.feedgenerator import Atom1Feed
 
 from tssite.models import Class, TalmudStudy
 
+AllItem = tuple[str, Class | TalmudStudy]
 
-class RSSAllFeed(Feed):
+
+class RSSAllFeed(Feed[AllItem, None]):
     title = "Tanach Study Daily Updates"
     link = "/feeds/rss/all"
     description = "Description of Tanach Study Daily Updates"
 
-    def items(self):
-        items = []
+    def items(self) -> list[AllItem]:
+        items: list[AllItem] = []
         for torah in Class.objects.exclude(date__isnull=True).filter(
             division_sequence=1, date__lte=datetime.datetime.now()
         )[:500]:
@@ -52,22 +54,22 @@ class RSSAllFeed(Feed):
             items.append(("talmud", i))
         return items
 
-    def item_title(self, item):
+    def item_title(self, item: AllItem) -> str:
         return str(item[1])
 
-    def item_pubdate(self, item):
+    def item_pubdate(self, item: AllItem) -> datetime.datetime | None:
         return item[1].date
 
-    def item_author_name(self, item):
+    def item_author_name(self, item: AllItem) -> str:
         return item[1].teacher.__str__()
 
-    def item_description(self, tup):
+    def item_description(self, tup: AllItem) -> str:
         description = ""
         item = tup[1]
         # title = str(item)
         # teacher = str(item.teacher)
-        class_title = ""
-        if tup[0] == "talmud":
+        class_title: str | None = ""
+        if isinstance(item, TalmudStudy):
             seder = item.seder.title()
             masechet = item.masechet.title()
             # link = item.get_location()
@@ -88,6 +90,9 @@ class RSSAllFeed(Feed):
             description = f"{description}<br />Daf {item.daf}"
             if daf_sponsor:
                 description = f"{description}<br />{daf_sponsor}"
+
+        elif not isinstance(item, Class):
+            raise Exception(f"unsupported division {tup[0]}")
 
         elif tup[0] == "parasha":
             description = f"Sefer {item.section_title}"
@@ -145,11 +150,11 @@ class RSSAllFeed(Feed):
             return f'<b>{class_title}</b><br />{description}<br /><audio controls=""><source src="https://cdn.tanachstudy.com/{item.audio}"></audio>'
         return f'{description}<br /><audio controls=""><source src="https://cdn.tanachstudy.com/{item.audio}"></audio>'
 
-    def item_link(self, tup):
+    def item_link(self, tup: AllItem) -> str:
         host = "https://tanachstudy.com"
         return f"{host}{tup[1].get_location()}"
 
-    def item_enclosure_url(self, item):
+    def item_enclosure_url(self, item: AllItem) -> str:
         return f"https://cdn.tanachstudy.com/{item[1].audio}"
 
     item_enclosure_mime_type = "audio/mpeg"

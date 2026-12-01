@@ -13,11 +13,13 @@ dependencies = [
     "django==5.2.17",
     "django-allauth[socialaccount]==65.22.1",
     "django-storages==1.14.4",
+    "django-stubs-ext==6.1.2",
     "gunicorn==23.0.0",
     "hdate==0.11.1",
     "jmespath==1.0.1",
     "packaging==24.2",
     "psycopg2==2.9.10",
+    "pydantic==2.14.4",
     "python-dateutil==2.9.0.post0",
     "python-dotenv==1.2.2",
     "pytz==2024.2",
@@ -42,11 +44,28 @@ select = [
     "B",  # flake8-bugbear
     "C4", # flake8-comprehensions
     "UP", # pyupgrade
+    "ANN", # annotations; ANN401 bans `Any` in signatures
+    "TC", # imports only used for typing go under TYPE_CHECKING
+    "TID", # banned and relative imports
+    "SLF", # no access to another object's private members
+    "PGH", # blanket `type: ignore` and `noqa`
+    "RET", # return statements
+    "SIM", # simplifications
+    "ARG", # unused arguments
+    "PYI", # type stubs and typing conventions
+    "PT",  # pytest style (kept for when tests move)
+    "RUF", # ruff's own rules
 ]
 ignore = [
     "E501",  # line too long, handled by ruff format
     "B008",  # do not perform function calls in argument defaults
     "C901",  # too complex
+    "ANN002", "ANN003",  # *args and **kwargs are annotated per use
+    "ARG001", "ARG002",  # views and Django hooks must accept arguments they do not use
+    "RUF012",  # Django's Meta and admin class attributes are not mutable defaults
+    "RUF001", "RUF002", "RUF003",  # Hebrew and typographic characters are intended
+    "PT009", "PT027",  # Django's TestCase uses unittest assertions
+    "TC001", "TC002", "TC003",  # runtime-vs-typing imports are not worth the churn in Django modules
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -58,5 +77,34 @@ known-first-party = ["tssite", "tsAdmin"]
 
 [dependency-groups]
 dev = [
+    "django-stubs[compatible-mypy]>=6.1.2",
+    "mypy>=2.4.1",
     "ruff>=0.14.1",
 ]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["mypy_django_plugin.main", "pydantic.mypy"]
+# No `Any`, anywhere: not written out, not inferred into a signature.
+disallow_any_explicit = true
+disallow_any_generics = true
+disallow_any_unimported = true
+disallow_any_decorated = false
+warn_return_any = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+exclude = ["^\\.venv/", "^tssite/migrations/"]
+
+[tool.django-stubs]
+django_settings_module = "tsAdmin.settings"
+
+[[tool.mypy.overrides]]
+# Third-party packages without type information.
+module = ["gunicorn.*", "hdate.*", "astral.*", "storages.*", "allauth.*", "boto3.*", "botocore.*"]
+ignore_missing_imports = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true

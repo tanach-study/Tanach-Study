@@ -1,6 +1,8 @@
+from collections.abc import Callable
+
 from django.conf import settings
 from django.core.exceptions import DisallowedHost
-from django.http import Http404, HttpResponseRedirect
+from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect
 from django.utils.cache import add_never_cache_headers
 from django.views.defaults import page_not_found
 
@@ -13,10 +15,10 @@ class ContentSecurityPolicyMiddleware:
     browser console, so it can be tried out before it is enforced.
     """
 
-    def __init__(self, get_response):
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
         self.get_response = get_response
 
-    def __call__(self, request):
+    def __call__(self, request: HttpRequest) -> HttpResponse:
         response = self.get_response(request)
         if response.get("Content-Type", "").startswith("text/html"):
             response.headers.setdefault(
@@ -37,10 +39,10 @@ class NoIndexMiddleware:
     must stay indexable.
     """
 
-    def __init__(self, get_response):
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
         self.get_response = get_response
 
-    def __call__(self, request):
+    def __call__(self, request: HttpRequest) -> HttpResponse:
         response = self.get_response(request)
         try:
             host = request.get_host().split(":")[0].lower()
@@ -63,17 +65,19 @@ class AccountsMiddleware:
 
     PREFIX = "/accounts/"
 
-    def __init__(self, get_response):
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
         self.get_response = get_response
 
-    def __call__(self, request):
+    def __call__(self, request: HttpRequest) -> HttpResponse:
         if not request.path.startswith(self.PREFIX):
             return self.get_response(request)
         host = settings.ACCOUNTS_HOST
         if not settings.GOOGLE_LOGIN_ENABLED:
             # Render the 404 here: an exception raised from a middleware becomes
             # a response only after it has left this one, without our headers.
-            response = page_not_found(request, Http404("Sign-in is not configured"))
+            response: HttpResponse = page_not_found(
+                request, Http404("Sign-in is not configured")
+            )
         elif host and request.get_host().split(":")[0].lower() != host:
             response = HttpResponseRedirect(
                 f"{request.scheme}://{host}{request.get_full_path()}"

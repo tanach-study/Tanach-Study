@@ -13,19 +13,40 @@ regenerated.
 """
 
 import datetime
-import json
 from functools import cache
 from pathlib import Path
+from typing import Protocol
 
 from hdate import HDate
 from hdate.htables import HolidayTypes
+from pydantic import BaseModel, ConfigDict
 
 SKIP_DAYS_FILE = Path(__file__).resolve().parent / "data" / "skip_days.json"
 FIRST_YEAR = 2020  # the first class on the site is from 2020
 LAST_YEAR = 2036
 
 
-def _skipped_name(entries):
+class Holiday(Protocol):
+    """The parts of an `hdate` holiday this module reads (hdate ships no types)."""
+
+    @property
+    def type(self) -> object: ...
+
+    @property
+    def name(self) -> str: ...
+
+
+class SkipDays(BaseModel):
+    """The shape of skip_days.json."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    first: str
+    last: str
+    days: dict[str, str]
+
+
+def _skipped_name(entries: list[Holiday]) -> str | None:
     """The name of the holiday if a class is skipped for it, else None.
 
     This is `HDate.is_yom_tov` and `HDate.holiday_name`, including their quirk
@@ -42,12 +63,12 @@ def _skipped_name(entries):
 
 
 @cache
-def _year_skips(hebrew_year, any_day):
+def _year_skips(hebrew_year: int, any_day: datetime.date) -> dict[datetime.date, str]:
     """{date: holiday name} for one Hebrew year, straight from `hdate`."""
-    by_day = {}
+    by_day: dict[datetime.date, list[Holiday]] = {}
     for holiday, day in HDate(any_day, diaspora=True).get_holidays_for_year():
         by_day.setdefault(day.gdate, []).append(holiday)
-    skips = {}
+    skips: dict[datetime.date, str] = {}
     for day, entries in by_day.items():
         name = _skipped_name(entries)
         if name:
@@ -55,11 +76,13 @@ def _year_skips(hebrew_year, any_day):
     return skips
 
 
-def compute_skip_days(first_year=FIRST_YEAR, last_year=LAST_YEAR):
+def compute_skip_days(
+    first_year: int = FIRST_YEAR, last_year: int = LAST_YEAR
+) -> dict[datetime.date, str]:
     """{date: holiday name} for the Gregorian years first_year to last_year."""
     start = datetime.date(first_year, 1, 1)
     end = datetime.date(last_year, 12, 31)
-    skips = {}
+    skips: dict[datetime.date, str] = {}
     day = start
     while day <= end:
         hebrew_year = HDate(day, diaspora=True).hdate.year
@@ -70,19 +93,18 @@ def compute_skip_days(first_year=FIRST_YEAR, last_year=LAST_YEAR):
 
 
 @cache
-def _table():
-    with open(SKIP_DAYS_FILE, encoding="utf-8") as f:
-        data = json.load(f)
+def skip_table() -> tuple[datetime.date, datetime.date, frozenset[datetime.date]]:
+    data = SkipDays.model_validate_json(SKIP_DAYS_FILE.read_bytes())
     return (
-        datetime.date.fromisoformat(data["first"]),
-        datetime.date.fromisoformat(data["last"]),
-        frozenset(datetime.date.fromisoformat(d) for d in data["days"]),
+        datetime.date.fromisoformat(data.first),
+        datetime.date.fromisoformat(data.last),
+        frozenset(datetime.date.fromisoformat(d) for d in data.days),
     )
 
 
-def is_holiday_skip(day):
+def is_holiday_skip(day: datetime.date) -> bool:
     """Whether no class is held on this date for a holiday."""
-    first, last, days = _table()
+    first, last, days = skip_table()
     if first <= day <= last:
         return day in days
     return day in _year_skips(HDate(day, diaspora=True).hdate.year, day)

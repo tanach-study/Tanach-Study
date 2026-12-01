@@ -5,7 +5,7 @@ port of its number-to-letters direction with the options the site used
 (punctuate and geresh on), so the output matches character for character.
 """
 
-_LETTERS = {
+_LETTERS: dict[int, str] = {
     0: "",
     1: "א",
     2: "ב",
@@ -41,14 +41,14 @@ GERESH = "׳"
 GERSHAYIM = "״"
 
 
-def _letters_for(digit, position):
+def _letters_for(digit: str, position: int) -> str:
     value = int(digit) * 10**position
     if value > 1000:
         return _letters_for(digit, position - 3)
     return _LETTERS[value]
 
 
-def gematriya(number):
+def gematriya(number: int | str) -> str:
     """Return number as Hebrew numerals, e.g. 15 -> "ט״ו" and 3 -> "ג׳"."""
     digits = str(number)[::-1]
     text = "".join(reversed([_letters_for(d, i) for i, d in enumerate(digits)]))

@@ -11,13 +11,16 @@ days from the start), so it always agrees with the classes it shows.
 
 import calendar
 import datetime
+import uuid
 
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 
-from tssite.models import Schedule
+from tssite.models import Class, Schedule, SchedulePause
 from web.files import cdn_url, file_url
 from web.links import perek_path
 
+from .common import Context
 from .marketing import base_context
 
 LIST_DAYS_BEFORE = 7
@@ -25,38 +28,38 @@ LIST_DAYS_AFTER = 30
 CALENDAR_MONTHS_AFTER = 2
 
 
-def _day(d):
+def _day(d: datetime.date) -> str:
     return f"{d:%a %b} {d.day}"
 
 
-def _range(first, last):
+def _range(first: datetime.date, last: datetime.date) -> str:
     return _day(first) if first == last else f"{_day(first)} – {_day(last)}"
 
 
-def _label(record):
+def _label(record: Class) -> str:
     return f"{record.section_title} {record.unit}"
 
 
-def _paused_days(pause):
+def _paused_days(pause: SchedulePause) -> tuple[datetime.date, datetime.date]:
     """The first and last day a pause skips."""
     days = max(1, (pause.end_date - pause.start_date).days)
     return pause.start_date, pause.start_date + datetime.timedelta(days=days - 1)
 
 
-def _add_months(year, month, n):
+def _add_months(year: int, month: int, n: int) -> tuple[int, int]:
     index = year * 12 + month - 1 + n
     return index // 12, index % 12 + 1
 
 
-def _month_end(year, month):
+def _month_end(year: int, month: int) -> datetime.date:
     return datetime.date(year, month, calendar.monthrange(year, month)[1])
 
 
-def _audio(record):
+def _audio(record: Class) -> str:
     return file_url(record.audio) or cdn_url(record.audio_url)
 
 
-def _next_up(schedule, today):
+def _next_up(schedule: Schedule, today: datetime.date) -> tuple[Class | None, str]:
     """Today's class as (label, record), or a sentence about why there is none."""
     if schedule.start_date > today:
         return None, f"Starts {_day(schedule.start_date)}"
@@ -66,12 +69,12 @@ def _next_up(schedule, today):
     return None, "No class today"
 
 
-def schedule_list(request):
+def schedule_list(request: HttpRequest) -> HttpResponse:
     today = datetime.date.today()
     total = Schedule.class_queryset().count()
-    rows = []
+    rows: list[Context] = []
     for schedule in Schedule.objects.all():
-        record, text = _next_up(schedule, today)
+        _record, text = _next_up(schedule, today)
         done = len(schedule.get_classes(until=today))
         rows.append(
             {
@@ -88,7 +91,7 @@ def schedule_list(request):
     return render(request, "web/schedules/list.html", context)
 
 
-def schedule_detail(request, schedule_id):
+def schedule_detail(request: HttpRequest, schedule_id: uuid.UUID) -> HttpResponse:
     schedule = get_object_or_404(Schedule, id=schedule_id)
     today = datetime.date.today()
     pauses = list(schedule.schedulepause_set.all())
@@ -101,19 +104,19 @@ def schedule_detail(request, schedule_id):
         anchor.year, anchor.month, CALENDAR_MONTHS_AFTER
     )
     by_date = dict(schedule.get_classes(until=_month_end(last_year, last_month)))
-    paused = set()
+    paused: set[datetime.date] = set()
     for pause in pauses:
         first, last = _paused_days(pause)
         paused.update(
             first + datetime.timedelta(days=n) for n in range((last - first).days + 1)
         )
 
-    months = []
+    months: list[Context] = []
     year, month = first_year, first_month
     while (year, month) <= (last_year, last_month):
-        weeks = []
+        weeks: list[list[Context | None]] = []
         for week in calendar.Calendar(firstweekday=6).monthdatescalendar(year, month):
-            cells = []
+            cells: list[Context | None] = []
             for d in week:
                 if d.month != month:
                     cells.append(None)
@@ -149,7 +152,7 @@ def schedule_detail(request, schedule_id):
     # The list: a week back to a month ahead, with pauses between the days
     window_start = today - datetime.timedelta(days=LIST_DAYS_BEFORE)
     window_end = today + datetime.timedelta(days=LIST_DAYS_AFTER)
-    events = [
+    events: list[tuple[datetime.date, int, Context]] = [
         (
             d,
             1,
@@ -179,7 +182,7 @@ def schedule_detail(request, schedule_id):
             )
     rows = [e[2] for e in sorted(events, key=lambda e: (e[0], e[1]))]
 
-    pause_list = [
+    pause_list: list[Context] = [
         {
             "range": _range(pause.start_date, pause.end_date),
             "status": "Past"

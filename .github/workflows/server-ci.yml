@@ -35,6 +35,12 @@ jobs:
     - name: Run Ruff formatting check
       run: uv run --offline ruff format --check .
 
+    - name: Run mypy
+      env:
+        CI: "true"
+        SECRET_KEY: ci-only
+      run: uv run --offline mypy .
+
     - name: Set environment variables
       run: |
         echo "DJANGO_SETTINGS_MODULE=tsAdmin.settings" >> $GITHUB_ENV

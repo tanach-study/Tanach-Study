@@ -5,11 +5,11 @@ including its quirks, so the pages read the same.
 """
 
 
-def _middle(mname):
+def _middle(mname: str | None) -> str:
     return f" {mname} " if mname else " "
 
 
-def display_name(title, fname, mname, lname):
+def display_name(title: str, fname: str, mname: str | None, lname: str) -> str:
     """ "Mr. Jesse Salem", or "Mr. Jesse S. Salem" with a middle name.
 
     Used for the teacher chips and cards.
@@ -17,7 +17,7 @@ def display_name(title, fname, mname, lname):
     return f"{title} {fname}{_middle(mname)}{lname}"
 
 
-def player_name(title, fname, mname, lname):
+def player_name(title: str, fname: str, mname: str | None, lname: str) -> str:
     """The name shown in the media player.
 
     With no middle name this has two spaces in a row ("Mr. Jesse  Salem"), which
@@ -26,7 +26,7 @@ def player_name(title, fname, mname, lname):
     return f"{title} {fname} {mname or ''} {lname}"
 
 
-def reader_name(title, fname, mname, lname):
+def reader_name(title: str, fname: str, mname: str | None, lname: str) -> str:
     """The name of a teamim reader.
 
     With a middle name there is no space before the last name, as on the Gatsby
@@ -35,7 +35,7 @@ def reader_name(title, fname, mname, lname):
     return f"{title} {fname} {mname or ''}{lname}"
 
 
-def teacher_slug(title, fname, mname, lname):
+def teacher_slug(title: str, fname: str, mname: str | None, lname: str) -> str:
     """The path segment of a teacher's page: "mr-jesse-salem".
 
     One function for every link to a teacher. (The Gatsby site built these two

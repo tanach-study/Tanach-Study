@@ -1,95 +1,82 @@
 from collections import defaultdict
 
-from django.http import JsonResponse
+from django.http import HttpRequest, JsonResponse
 
-from .models import Class, TalmudSponsor, TalmudStudy, Teacher, Teamim
+from .models import Class, TalmudStudy, Teacher, Teamim
 
 
-def all(request):
-    values = []
+def _blank_to_none[T](value: T | str | None) -> T | str | None:
+    """The API leaves out a field that is None or an empty string."""
+    return value if value != "" else None
 
-    teachers_map = {}
-    for t in Teacher.objects.all():
-        teachers_map[t.id] = t
 
-    teamim_map = defaultdict(list)
-    for t in Teamim.objects.all():
-        teamim_map[t.post_id].append(t)
+def all(request: HttpRequest) -> JsonResponse:
+    values: list[dict[str, object]] = []
+
+    teachers_map: dict[int, Teacher] = {}
+    for teacher in Teacher.objects.all():
+        teachers_map[teacher.id] = teacher
+
+    teamim_map: defaultdict[int | None, list[Teamim]] = defaultdict(list)
+    for teamim_row in Teamim.objects.all():
+        teamim_map[teamim_row.post_id].append(teamim_row)
 
     all_classes = Class.objects.all()
     for c in all_classes:
-        teamim = []
+        teamim: list[dict[str, object]] = []
         for t in teamim_map[c.id]:
+            if t.reader_id is None:
+                raise ValueError(f"teamim {t.pk} has no reader")
             this_reader = teachers_map[t.reader_id]
             teamim.append(
                 {
-                    "reader_title": this_reader.title
-                    if this_reader.title != ""
-                    else None,
-                    "reader_fname": this_reader.fname
-                    if this_reader.fname != ""
-                    else None,
-                    "reader_mname": this_reader.mname
-                    if this_reader.mname != ""
-                    else None,
-                    "reader_lname": this_reader.lname
-                    if this_reader.lname != ""
-                    else None,
+                    "reader_title": _blank_to_none(this_reader.title),
+                    "reader_fname": _blank_to_none(this_reader.fname),
+                    "reader_mname": _blank_to_none(this_reader.mname),
+                    "reader_lname": _blank_to_none(this_reader.lname),
                     "audio_url": t.audio.url,
                 }
             )
+        if c.teacher_id is None:
+            raise ValueError(f"class {c.pk} has no teacher")
         this_teacher = teachers_map[c.teacher_id]
         values.append(
             {
-                "division": c.division if c.division != "" else None,
-                "division_name": c.division_name if c.division_name != "" else None,
-                "division_title": c.division_title if c.division_title != "" else None,
-                "division_sponsor": c.division_sponsor
-                if c.division_sponsor != ""
-                else None,
-                "division_sequence": c.division_sequence
-                if c.division_sequence != ""
-                else None,
-                "segment": c.segment if c.segment != "" else None,
-                "segment_name": c.segment_name if c.segment_name != "" else None,
-                "segment_title": c.segment_title if c.segment_title != "" else None,
-                "segment_sponsor": c.segment_sponsor
-                if c.segment_sponsor != ""
-                else None,
-                "segment_sequence": c.segment_sequence
-                if c.segment_sequence != ""
-                else None,
-                "section": c.section if c.section != "" else None,
-                "section_name": c.section_name if c.section_name != "" else None,
-                "section_title": c.section_title if c.section_title != "" else None,
-                "section_sponsor": c.section_sponsor
-                if c.section_sponsor != ""
-                else None,
-                "section_sequence": c.section_sequence
-                if c.section_sequence != ""
-                else None,
-                "unit": c.unit if c.unit != "" else None,
-                "unit_name": c.unit_name if c.unit_name != "" else None,
-                "unit_title": c.unit_title if c.unit_title != "" else None,
-                "unit_sponsor": c.unit_sponsor if c.unit_sponsor != "" else None,
-                "unit_sequence": c.unit_sequence if c.unit_sequence != "" else None,
-                "part": c.part if c.part != "" else None,
-                "part_name": c.part_name if c.part_name != "" else None,
-                "part_title": c.part_title if c.part_title != "" else None,
-                "part_sponsor": c.part_sponsor if c.part_sponsor != "" else None,
-                "part_sequence": c.part_sequence if c.part_sequence != "" else None,
-                "series": c.series if c.series != "" else None,
-                "series_name": c.series_name if c.series_name != "" else None,
-                "series_title": c.series_title if c.series_title != "" else None,
-                "series_sponsor": c.series_sponsor if c.series_sponsor != "" else None,
-                "series_sequence": c.series_sequence
-                if c.series_sequence != ""
-                else None,
-                "start_chapter": c.start_chapter if c.start_chapter != "" else None,
-                "start_verse": c.start_verse if c.start_verse != "" else None,
-                "end_chapter": c.end_chapter if c.end_chapter != "" else None,
-                "end_verse": c.end_verse if c.end_verse != "" else None,
-                "audio_url": c.audio_url if c.audio_url != "" else None,
+                "division": _blank_to_none(c.division),
+                "division_name": _blank_to_none(c.division_name),
+                "division_title": _blank_to_none(c.division_title),
+                "division_sponsor": _blank_to_none(c.division_sponsor),
+                "division_sequence": _blank_to_none(c.division_sequence),
+                "segment": _blank_to_none(c.segment),
+                "segment_name": _blank_to_none(c.segment_name),
+                "segment_title": _blank_to_none(c.segment_title),
+                "segment_sponsor": _blank_to_none(c.segment_sponsor),
+                "segment_sequence": _blank_to_none(c.segment_sequence),
+                "section": _blank_to_none(c.section),
+                "section_name": _blank_to_none(c.section_name),
+                "section_title": _blank_to_none(c.section_title),
+                "section_sponsor": _blank_to_none(c.section_sponsor),
+                "section_sequence": _blank_to_none(c.section_sequence),
+                "unit": _blank_to_none(c.unit),
+                "unit_name": _blank_to_none(c.unit_name),
+                "unit_title": _blank_to_none(c.unit_title),
+                "unit_sponsor": _blank_to_none(c.unit_sponsor),
+                "unit_sequence": _blank_to_none(c.unit_sequence),
+                "part": _blank_to_none(c.part),
+                "part_name": _blank_to_none(c.part_name),
+                "part_title": _blank_to_none(c.part_title),
+                "part_sponsor": _blank_to_none(c.part_sponsor),
+                "part_sequence": _blank_to_none(c.part_sequence),
+                "series": _blank_to_none(c.series),
+                "series_name": _blank_to_none(c.series_name),
+                "series_title": _blank_to_none(c.series_title),
+                "series_sponsor": _blank_to_none(c.series_sponsor),
+                "series_sequence": _blank_to_none(c.series_sequence),
+                "start_chapter": _blank_to_none(c.start_chapter),
+                "start_verse": _blank_to_none(c.start_verse),
+                "end_chapter": _blank_to_none(c.end_chapter),
+                "end_verse": _blank_to_none(c.end_verse),
+                "audio_url": _blank_to_none(c.audio_url),
                 "audio": c.audio.url if c.audio else "",
                 "teamim": teamim if teamim else None,
                 "teacher_title": this_teacher.title,
@@ -104,13 +91,10 @@ def all(request):
             }
         )
 
-    talmud_sponsors_map = {}
-    for s in TalmudSponsor.objects.all():
-        talmud_sponsors_map[s.id] = str(s)
-
-    talmud_classes = TalmudStudy.objects.all()
-    for c in talmud_classes:
-        this_teacher = teachers_map[c.teacher_id]
+    for study in TalmudStudy.objects.all():
+        if study.teacher_id is None:
+            raise ValueError(f"talmud study {study.pk} has no teacher")
+        this_teacher = teachers_map[study.teacher_id]
         values.append(
             {
                 "division": "talmud",
@@ -118,29 +102,31 @@ def all(request):
                 "division_title": "Talmud",
                 "division_sponsor": None,
                 "division_sequence": 7,
-                "segment": c.seder,
+                "segment": study.seder,
                 "segment_name": "Seder",
-                "segment_title": c.seder.title(),
+                "segment_title": study.seder.title(),
                 "segment_sponsor": None
-                if not c.seder_sponsor
-                else talmud_sponsors_map[c.seder_sponsor],
-                "segment_sequence": None if not c.seder_sequence else c.seder_sequence,
-                "section": c.masechet,
+                if not study.seder_sponsor
+                else str(study.seder_sponsor),
+                "segment_sequence": None
+                if not study.seder_sequence
+                else study.seder_sequence,
+                "section": study.masechet,
                 "section_name": "Masechet",
-                "section_title": c.masechet.title(),
+                "section_title": study.masechet.title(),
                 "section_sponsor": None
-                if not c.masechet_sponsor
-                else talmud_sponsors_map[c.masechet_sponsor],
+                if not study.masechet_sponsor
+                else str(study.masechet_sponsor),
                 "section_sequence": None
-                if not c.masechet_sequence
-                else c.masechet_sequence,
-                "unit": c.daf,
+                if not study.masechet_sequence
+                else study.masechet_sequence,
+                "unit": study.daf,
                 "unit_name": "Daf",
-                "unit_title": c.daf,
+                "unit_title": study.daf,
                 "unit_sponsor": None
-                if not c.daf_sponsor
-                else talmud_sponsors_map[c.daf_sponsor],
-                "unit_sequence": c.daf,
+                if not study.daf_sponsor
+                else str(study.daf_sponsor),
+                "unit_sequence": study.daf,
                 "part": "",
                 "part_name": "",
                 "part_title": "",
@@ -151,7 +137,7 @@ def all(request):
                 "series_title": "",
                 "series_sponsor": "",
                 "series_sequence": "",
-                "audio": c.audio.url if c.audio else "",
+                "audio": study.audio.url if study.audio else "",
                 "teamim": "",
                 "teacher_title": this_teacher.title,
                 "teacher_fname": this_teacher.fname,
@@ -160,7 +146,7 @@ def all(request):
                 "teacher_short_bio": this_teacher.short_bio,
                 "teacher_long_bio": this_teacher.long_bio,
                 "teacher_image_url": this_teacher.image_url,
-                "date": c.date,
+                "date": study.date,
             }
         )
     values = [{k: v for k, v in obj.items() if v is not None} for obj in values]

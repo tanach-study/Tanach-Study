@@ -1,7 +1,8 @@
 from django.conf import settings
+from django.db.models.fields.files import FieldFile
 
 
-def cdn_url(value):
+def cdn_url(value: str | None) -> str:
     """Turn a stored file path into a full URL on the CDN.
 
     Uploaded files are stored as paths like "/archives/Torah/...mp3". Absolute
@@ -16,7 +17,7 @@ def cdn_url(value):
     return f"{settings.CDN_BASE_URL}/{value.lstrip('/')}"
 
 
-def file_url(field_file):
+def file_url(field_file: FieldFile | None) -> str:
     """The CDN URL of a FileField's file, or "" if there is no file."""
     if not field_file:
         return ""
