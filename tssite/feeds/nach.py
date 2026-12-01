@@ -4,8 +4,8 @@ from django.contrib.syndication.views import Feed
 from django.db.models import Q, QuerySet
 from django.utils.feedgenerator import Atom1Feed, SyndicationFeed
 
+from tssite.catalog.api import Class
 from tssite.feeds.itunes import iTunesFeed
-from tssite.library.api import Class
 
 
 class RSSNachFeed(Feed[Class, None]):

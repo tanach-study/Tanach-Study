@@ -1,36 +1,27 @@
-"""The public surface of `tssite.library`: the catalog of books, perakim and recordings.
+"""The public surface of `tssite.library`: the structure of what is studied, and its text."""
 
-Other packages import from here and nowhere else in `tssite.library`
-(import-linter enforces it). The submodules are exposed as namespaces for now;
-once the recordings move to the normalized models they become typed functions
-that return plain objects instead of ORM rows.
-"""
-
-from tssite.legacy.models import Class, TalmudSponsor, TalmudStudy, Teamim
-from tssite.library import (
-    catalog,
-    mishna,
-    parasha_plus,
-    talmud,
-    teachers,
-    texts,
-    torah,
-)
-from tssite.library.catalog import schedule_classes
+from tssite.library import texts
 from tssite.library.gematriya import gematriya
+from tssite.library.models import (
+    Book,
+    BookGroup,
+    Corpus,
+    Part,
+    Series,
+    Sponsor,
+    Unit,
+)
+from tssite.library.schemas import BookText
 
 __all__ = [
-    "Class",
-    "TalmudSponsor",
-    "TalmudStudy",
-    "Teamim",
-    "catalog",
+    "Book",
+    "BookGroup",
+    "BookText",
+    "Corpus",
+    "Part",
+    "Series",
+    "Sponsor",
+    "Unit",
     "gematriya",
-    "mishna",
-    "parasha_plus",
-    "schedule_classes",
-    "talmud",
-    "teachers",
     "texts",
-    "torah",
 ]

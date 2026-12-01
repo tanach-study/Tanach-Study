@@ -2,7 +2,7 @@
 
 from django.http import Http404, HttpRequest, HttpResponse
 
-from tssite.library.api import teachers
+from tssite.catalog.api import teachers
 
 from .common import render_page
 

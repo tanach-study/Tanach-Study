@@ -2,8 +2,8 @@
 
 from django.http import Http404, HttpRequest, HttpResponse
 
+from tssite.catalog.api import catalog, torah
 from tssite.core.files import file_url
-from tssite.library.api import catalog, torah
 from tssite.people.api import player_name
 from web.programs import get_program
 

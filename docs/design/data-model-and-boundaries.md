@@ -70,24 +70,27 @@ people.Teacher                       (existing, unchanged)
 
 library.Corpus      key PK ('torah', 'neviim_rishonim', ..., 'mishna', 'talmud', 'parasha')
                     name, title, sequence, sponsor -> Sponsor?
-library.Group       corpus, slug, name ('Seder'), title, sequence, sponsor?     seder | track
-library.Book        corpus, group?, slug, name ('Sefer'/'Masechet'), title, sequence, sponsor?
+library.BookGroup   corpus, slug, name ('Seder'), title, sequence, sponsor?     seder | track
+library.Book        group, slug, name ('Sefer'/'Masechet'), title, sequence, sponsor?
 library.Unit        book, slug, name ('Perek'/'Parasha'/'Daf'), title, sequence, sponsor?
 library.Part        unit, slug ('' = the whole unit), name, title, sequence, sponsor?,
                     start_chapter, start_verse, end_chapter, end_verse
-library.Series      slug ('first', 'second'), title, sequence
+library.Series      corpus, slug ('first', 'second'; '' = none), name, title, sequence
 library.Sponsor     text (unique)  -- one row per distinct dedication; Talmud's three lines joined
 
-media.Recording     part, series?, teacher?, audio (file, nullable), audio_url, video_url, date?
-media.Teamim        recording, reader (Teacher), audio
+media.Recording     part, series, teacher?, audio (file, nullable), audio_url, video_url, date?,
+                    legacy_key (until PR 5)
+media.TeamimReading recording, reader (Teacher), audio, legacy_key (until PR 5)
 
 schedules.Schedule, schedules.SchedulePause   (existing, moved)
 ```
 
 Rules the schema enforces:
 
-- `UNIQUE (corpus, slug)` on `Group` and `Book` (within a group), `(book, slug)` on `Unit`,
+- `UNIQUE (corpus, slug)` on `BookGroup` and `Series`, `(group, slug)` on `Book`, `(book, slug)` on `Unit`,
   `(unit, slug)` on `Part`: the keys that URLs are built from.
+- Every book has a group and every recording a series, however empty: slug `""`
+  means "none" (no seder, no series), which keeps every unique key a plain column.
 - A `Recording` points at the finest node, a `Part`. A whole-unit recording points
   at the unit's `Part` with slug `''`, so there is exactly one way to address a
   recording (today's `part_sequence = 1` for such rows keeps its meaning).
@@ -144,13 +147,14 @@ Until the text is moved, `web/data/` stays as it is.
 `tssite` and `web` stay. Packages inside them are the modules (as built in PR 2):
 
 ```
-tssite/core        shared helpers: CDN urls (files.py), page paths (paths.py)
+tssite/core        shared helpers: CDN urls (files.py), page paths (paths.py), upload paths (audio_paths.py)
 tssite/validators  upload validation (kept at its old path: migrations name it)
 tssite/people      Teacher, name formatting
-tssite/library     the catalog: queries, text loading, gematriya, teachers list; data/ (Tanach, Mishna text)
-tssite/media       Elastic Transcoder client
+tssite/library     the structure: Corpus, BookGroup, Book, Unit, Part, Series, Sponsor; text loading, gematriya; data/ (Tanach, Mishna text)
+tssite/media       Recording, TeamimReading, the Elastic Transcoder client
+tssite/catalog     what the pages ask: books, perakim and their recordings, teachers lists (reads `legacy` until PR 4)
 tssite/schedules   Schedule, SchedulePause, holidays (+ skip_days.json)
-tssite/legacy      Class, Teamim, TalmudStudy, TalmudSponsor until PR 5 deletes it
+tssite/legacy      Class, Teamim, TalmudStudy, TalmudSponsor and the backfill, until PR 5 deletes it
 tssite/feeds, tssite/views, tssite/urls    RSS / Atom / podcast / schedule feeds, /all
 tssite/models      the one place Django imports models from; re-exports the above
 web/               views, templates, marketing, accounts
@@ -162,17 +166,18 @@ Layers, enforced by **import-linter** (a failing contract fails CI; run `uv run 
 tssite.urls
 web | tssite.views | tssite.feeds
 tssite.schedules
-tssite.library
-tssite.legacy
+tssite.catalog
+tssite.media
+tssite.library | tssite.legacy
 tssite.people
-tssite.core | tssite.validators | tssite.media
+tssite.core | tssite.validators
 ```
 
-- A package exposes its public surface in `api.py` (`people`, `library`,
-  `schedules`, `media`); everything else in the package is private. `legacy` has
-  no `api`: only the library reads it. `tssite.models` is imported only by Django
+- A package exposes its public surface in `api.py` (`people`, `library`, `media`,
+  `catalog`, `schedules`); everything else in the package is private. `legacy` has
+  no `api`: only the catalog reads it. `tssite.models` is imported only by Django
   and the migrations.
-- `library.api` exposes its submodules as namespaces for now. PR 4 narrows them to
+- `catalog.api` exposes its submodules as namespaces for now. PR 4 narrows them to
   functions that return plain typed objects, once the recordings are normalized.
 - Models are shared across packages (one app, one migration history); a
   cross-package foreign key or query goes through the owning package's `api`.
@@ -206,30 +211,35 @@ A rollback after PR 3 or PR 4 is safe: the old table is untouched until PR 5.
 ### Data to fix before the backfill
 
 A normalized model has one value per node, so rows that disagree about a node
-need a decision. These are all the disagreements in the 30 Nov dump (everything
-else normalizes exactly). They look like typos and half-finished edits:
+need a decision. `manage.py backfill_library --report` lists them; these are all
+of them in the 30 Nov dump (everything else, about 13,600 nodes, normalizes
+exactly). They look like typos and half-finished edits:
 
-| Node | Values (row count) |
+| Node | Values |
 |---|---|
-| mishna division sponsor | `... A"H` (4,263), `... A\"H` (2) |
-| mishna / introduction segment sponsor | Stephanie Sultan (39), Leon & Dorothy Segal (1) |
-| mishna / nezikin / bava-kamma section sponsor | Joe Zalta family (62), none (26) |
-| mishna / introduction / perek-helek section sponsor | Stephanie Sultan (14), none (1) |
-| torah / bereshit section sponsor | `Al Gindi, Abraham...` (66), `Al Gindi\nAbraham...` (6) |
-| mishna / moed / moed-katan section sponsor | Saka family (9), none (15) |
-| mishna / moed / hagiga section sponsor | Mazal bat Adella (20), none (3) |
-| mishna / nezikin / bava-batra section sponsor | Franco family (76), none (10) |
+| mishna corpus sponsor | `... A"H` (4,263 rows), `... A\"H` (2) |
+| mishna / introduction group sponsor | Stephanie Sultan (39), Leon & Dorothy Segal (1) |
+| mishna / nezikin / bava-kamma book sponsor | Joe Zalta family (62), none (26) |
+| mishna / introduction / perek-helek book sponsor | Stephanie Sultan (14), none (1) |
+| torah / bereshit book sponsor | `Al Gindi, Abraham...` (66), `Al Gindi\nAbraham...` (6) |
+| mishna / moed / moed-katan book sponsor | Saka family (9), none (15) |
+| mishna / moed / hagiga book sponsor | Mazal bat Adella (20), none (3) |
+| mishna / nezikin / bava-batra book sponsor | Franco family (76), none (10) |
 | parasha / haftara / shemot / vaera unit name | `Divine Debut and Deja Vu` (1), none (1) |
 | mishna / introduction / perek-helek / 10 unit title | `Perek Helek` (1), none (14) |
 | neviim_rishonim / melachim1 / 22 unit title | `22` (1), `The Battle at Ramot Gilad...` (1) |
 | neviim_rishonim / melachim2 / 23 unit title | `23` (1), `Yoshiyahu's Reformation` (1) |
 | mishna / moed / yoma / 1 unit title | none (7), `Additional Preparations for Yom Kippur` (1) |
+| mishna series `first` | title `First` (25) or none; sequence 1, 0, 2 or none (about 330 rows) |
+| talmud / moed group and shabbat book sequence | 1 and 2 (group); 1, 2 and -3 (book) |
 
-The backfill takes the value the page shows today (the first row in page order)
-and prints this list, so the pages and the golden crawl do not change. Feeds and
-`/all` print the node value for every row, so they change for the minority rows
-in the list. The fix is in the data: edit the minority rows in the admin to
-match before PR 4 ships, or approve the small change.
+Where a node's rows disagree it keeps the value of the first row in the order the
+pages list them (`division, section, unit, part, series, segment` sequence, newest
+first, then id), so the pages do not change. Feeds and `/all` print the value of
+every row, so they change for the minority rows. The fix is in the data: edit the
+minority rows in the admin to match before PR 4 ships, or approve the small change.
+The backfill also keeps empty-string versus null exactly as stored (the feeds print
+them differently), so it changes nothing there either.
 
 ## The pull requests
 

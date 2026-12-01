@@ -227,10 +227,11 @@ split into packages so people can work in parallel; `web` holds the pages.
 tssite.urls
 web | tssite.views | tssite.feeds          presentation: pages, /all, RSS/Atom/podcast
 tssite.schedules                           Schedule, SchedulePause, holiday skip days
-tssite.library                             the catalog: books, perakim, recordings; text files
-tssite.legacy                              the original Class / TalmudStudy models (to be replaced)
+tssite.catalog                             what the pages ask: books, perakim, recordings, teachers
+tssite.media                               Recording, TeamimReading, the transcoder
+tssite.library | tssite.legacy             the structure (Corpus ... Part); the original Class models
 tssite.people                              Teacher and how names are written
-tssite.core | tssite.validators | tssite.media    shared helpers: CDN urls, page paths; transcoder
+tssite.core | tssite.validators            shared helpers: CDN urls, page paths, upload paths
 ```
 
 A package imports only from packages below it. Another package's code is
@@ -244,4 +245,10 @@ To add a model, put it in the owning package's `models.py`, export it from that
 package's `api.py` and from `tssite/models/__init__.py`, and run
 `makemigrations`. Text files for the library live in `tssite/library/data/` and
 are parsed by `tssite/library/schemas.py`.
+
+Until the normalized models take over (see
+[docs/design/data-model-and-boundaries.md](design/data-model-and-boundaries.md)),
+`manage.py backfill_library` copies the legacy `Class`, `Teamim` and
+`TalmudStudy` rows into them; it is safe to repeat and `--report` lists the nodes
+whose legacy rows disagree.
 

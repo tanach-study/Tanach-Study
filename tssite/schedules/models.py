@@ -5,7 +5,7 @@ import uuid
 
 from django.db import models
 
-from tssite.library.api import Class, schedule_classes
+from tssite.catalog.api import Class, schedule_classes
 from tssite.schedules.holidays import is_holiday_skip
 
 
