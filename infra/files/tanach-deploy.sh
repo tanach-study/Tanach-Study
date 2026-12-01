@@ -153,7 +153,7 @@ ensure_datadog_agent() {
     cat > "$DD_DIR/env" <<ENV
 DD_API_KEY=$api_key
 DD_SITE=$DD_SITE
-DD_TAGS=env:prod service:tanach-study
+DD_TAGS=env:prod
 DD_EC2_PREFER_IMDSV2=true
 DD_APM_ENABLED=true
 DD_APM_NON_LOCAL_TRAFFIC=true
@@ -183,7 +183,6 @@ instances:
     ssl: require
     tags:
       - env:prod
-      - service:tanach-study
 YAML
     )
     mounts+=(-v "$DD_DIR/conf.d/postgres.d:/etc/datadog-agent/conf.d/postgres.d:ro")
