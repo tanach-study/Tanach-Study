@@ -1,6 +1,6 @@
 # Data model, typing and module boundaries
 
-Status: **in progress** (PRs 1 to 4 are written; PR 5 removes the legacy models after PR 4 has been deployed). This is the long-lived spec for the clean-up described in
+Status: **implemented** in five pull requests. PR 5 (dropping the legacy tables) must wait until PR 4 has been deployed and checked, and a database snapshot taken. This is the long-lived spec for the clean-up described in
 the five pull requests at the end. It is written so a person or an agent can pick
 up one PR without reading the conversation that produced it. When a PR changes
 what is described here, change this file in the same PR.
@@ -78,9 +78,8 @@ library.Part        unit, slug ('' = the whole unit), name, title, sequence, spo
 library.Series      corpus, slug ('first', 'second'; '' = none), name, title, sequence
 library.Sponsor     text (unique)  -- one row per distinct dedication; Talmud's three lines joined
 
-media.Recording     part, series, teacher?, audio (file, nullable), audio_url, video_url, date?,
-                    legacy_key (until PR 5)
-media.TeamimReading recording, reader (Teacher), audio, legacy_key (until PR 5)
+media.Recording     part, series, teacher?, audio (file, nullable), audio_url, video_url, date?
+media.TeamimReading recording, reader (Teacher), audio
 
 schedules.Schedule, schedules.SchedulePause   (existing, moved)
 ```
@@ -154,7 +153,6 @@ tssite/library     the structure: Corpus, BookGroup, Book, Unit, Part, Series, S
 tssite/media       Recording, TeamimReading, the Elastic Transcoder client
 tssite/catalog     what the pages ask: books, perakim and their recordings, teachers lists, as `Lesson` objects
 tssite/schedules   Schedule, SchedulePause, holidays (+ skip_days.json)
-tssite/legacy      Class, Teamim, TalmudStudy, TalmudSponsor and the backfill, until PR 5 deletes it
 tssite/feeds, tssite/views, tssite/urls    RSS / Atom / podcast / schedule feeds, /all
 tssite/models      the one place Django imports models from; re-exports the above
 web/               views, templates, marketing, accounts
@@ -168,14 +166,13 @@ web | tssite.views | tssite.feeds
 tssite.schedules
 tssite.catalog
 tssite.media
-tssite.library | tssite.legacy
+tssite.library
 tssite.people
 tssite.core | tssite.validators
 ```
 
 - A package exposes its public surface in `api.py` (`people`, `library`, `media`,
-  `catalog`, `schedules`); everything else in the package is private. `legacy` has
-  no `api`: only the migrations and the backfill use it, until PR 5 deletes it. `tssite.models` is imported only by Django
+  `catalog`, `schedules`); everything else in the package is private. `tssite.models` is imported only by Django
   and the migrations.
 - `catalog.api` exposes its submodules as namespaces for now. PR 4 narrows them to
   functions that return plain typed objects, once the recordings are normalized.
@@ -198,7 +195,7 @@ each step works with the previous code too.
    feeds, schedules and the admin read and write the new models. `Class` is
    no longer written.
 3. **PR 5, contract.** After PR 4 has been deployed and checked, drop the old
-   tables and `tssite/legacy`.
+   tables, the backfill and the `legacy_key` columns.
 
 Verification, not trust: a **golden crawl** loads the production dump into
 SQLite and fetches every public URL, every feed and `/all`, storing a hash per
@@ -247,12 +244,12 @@ old code on the fixed data (except the two Talmud feeds, which carry a timestamp
 
 | # | Title | Acceptance |
 |---|---|---|
+| 0 | Data fixes | migration `0034_fix_legacy_data`: the old rows agree with each other |
 | 1 | Typing baseline | `mypy --strict` and the new ruff rules pass in CI; pydantic parses the JSON files; no `Any` outside a documented allowlist |
 | 2 | Boundaries | packages and `api.py` surfaces in place; import-linter contracts in CI; `models` split by package; golden crawl unchanged |
-| 0 | Data fixes | migration `0034_fix_legacy_data`: the old rows agree with each other |
 | 3 | New models, expand migration | tables and idempotent backfill; backfill test against fixture data; golden crawl unchanged |
 | 4 | Cut over | `Lesson` read layer on the new models; feeds, `/all`, schedules and the admin use them; migration 0037 repeats the backfill; golden crawl unchanged |
-| 5 | Contract | `Class`, `TalmudStudy`, `TalmudSponsor` dropped; docs updated |
+| 5 | Contract | `Class`, `Teamim`, `TalmudStudy`, `TalmudSponsor` and the `legacy_key` columns dropped (migration 0038); the backfill and its command removed |
 
 Each PR carries browser screenshots (AGENTS.md, `validate-changes`).
 

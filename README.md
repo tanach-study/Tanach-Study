@@ -17,7 +17,7 @@ container on EC2 behind CloudFront.
 | Path | What |
 |---|---|
 | `manage.py`, `tsAdmin/` | Django project: settings, URLs, WSGI |
-| `tssite/` | Everything but the pages: the Django app (one app, one migration history) split into packages — `core`, `people`, `library`, `media`, `catalog`, `schedules`, `legacy` — plus the admin, `/all` and the feeds. See [docs/architecture.md](docs/architecture.md#modules) |
+| `tssite/` | Everything but the pages: the Django app (one app, one migration history) split into packages — `core`, `people`, `library`, `media`, `catalog`, `schedules` — plus the admin, `/all` and the feeds. See [docs/architecture.md](docs/architecture.md#modules) |
 | `web/` | The public pages: views, templates, static files and the data layer. The marketing pages' content is `web/data/marketing/pages.json`, drawn by `web/templates/marketing/` |
 | `web/data/` | JSON files the pages render (marketing pages, part lists); `web/schemas.py` holds the typed models that parse them. The Tanach and Mishna text is in `tssite/library/data/` |
 | `Dockerfile`, `.dockerignore` | The production image |
