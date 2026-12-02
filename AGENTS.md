@@ -69,6 +69,9 @@ and `web` explicitly).
   only warns. The image runs gunicorn under `ddtrace-run` with tracing off by
   default; only the deploy turns it on, and only while the Agent is running.
 - Don't release or detach the server's Elastic IP; it is CloudFront's origin.
+- Pin every `uses:` in `.github/workflows/` to a full commit SHA, with the tag in a
+  comment (`uses: actions/checkout@<sha> # v6`). Dependabot keeps them current. The
+  jobs that assume AWS roles must not run code or actions you have not pinned.
 
 ## Pull requests
 

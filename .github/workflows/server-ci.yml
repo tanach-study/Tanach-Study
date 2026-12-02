@@ -1,10 +1,11 @@
 name: Server CI
 
+# Runs on every pull request (the ruleset on main requires it, so it must not be
+# path-filtered) and on every push to main.
 on:
   push:
-    paths-ignore:
-      - 'infra/**'
-      - 'docs/**'
+    branches: [main]
+  pull_request:
 
 jobs:
   lint-and-migrate:
@@ -12,49 +13,82 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v6
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      with:
+        # For pull requests this is the merge commit: its first parent is main,
+        # so one extra commit is enough to diff against.
+        fetch-depth: 2
+
+    # A pull request that only touches infra/ or docs/ has nothing for the steps
+    # below to check, so they are skipped. The job still runs and reports success,
+    # which keeps this a safe required check. Pushes to main always run in full,
+    # and so does anything this step cannot work out.
+    - name: Decide whether any code changed
+      id: scope
+      env:
+        EVENT: ${{ github.event_name }}
+      run: |
+        code=true
+        if [ "$EVENT" = pull_request ] && files=$(git diff --name-only HEAD^1 HEAD) && [ -n "$files" ]; then
+          if ! printf '%s\n' "$files" | grep -qvE '^(infra|docs)/'; then
+            code=false
+          fi
+        fi
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+        echo "Run the checks: $code" | tee -a "$GITHUB_STEP_SUMMARY"
 
     - name: Install uv
-      uses: astral-sh/setup-uv@v7
+      if: steps.scope.outputs.code == 'true'
+      uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
       with:
         version: "latest"
         enable-cache: true
         cache-dependency-glob: uv.lock
 
     - name: "Set up Python"
-      uses: actions/setup-python@v6
+      if: steps.scope.outputs.code == 'true'
+      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
       with:
         python-version-file: ".python-version"
 
     - name: Install dependencies
+      if: steps.scope.outputs.code == 'true'
       run: uv sync --locked --all-extras --dev
 
     - name: Run Ruff linting
+      if: steps.scope.outputs.code == 'true'
       run: uv run --offline ruff check .
 
     - name: Run Ruff formatting check
+      if: steps.scope.outputs.code == 'true'
       run: uv run --offline ruff format --check .
 
     - name: Check module boundaries
+      if: steps.scope.outputs.code == 'true'
       run: uv run --offline lint-imports
 
     - name: Run mypy
+      if: steps.scope.outputs.code == 'true'
       env:
         CI: "true"
         SECRET_KEY: ci-only
       run: uv run --offline mypy .
 
     - name: Set environment variables
+      if: steps.scope.outputs.code == 'true'
       run: |
         echo "DJANGO_SETTINGS_MODULE=tsAdmin.settings" >> $GITHUB_ENV
 
     - name: Run tests
+      if: steps.scope.outputs.code == 'true'
       env:
         SECRET_KEY: ci-only
       run: uv run --offline python manage.py test
 
     - name: Run Django migration check
+      if: steps.scope.outputs.code == 'true'
       run: uv run --offline python manage.py makemigrations --check --dry-run
 
     - name: Apply migrations
+      if: steps.scope.outputs.code == 'true'
       run: uv run --offline python manage.py migrate
