@@ -56,10 +56,13 @@ uv run python manage.py makemigrations --check --dry-run
 
 1. Merge to `main`. The **Server image** workflow builds the image, smoke-tests
    it and pushes it to ECR as `latest` (and under the 12-character commit tag).
-2. Wait for that workflow to finish, then run **Actions > Deploy > Run workflow**.
-   An empty tag deploys `latest`; a commit tag deploys that image (a rollback).
-   The deploy applies any pending database migrations before it starts the new
-   container; if a migration fails, the running container is left alone.
+2. When that workflow succeeds, the **Deploy** workflow runs by itself and
+   deploys `latest`. It applies any pending database migrations before it starts
+   the new container; if a migration fails, the running container is left alone.
+   Merges that change only docs or `infra/` build no image, so they do not deploy.
+3. To deploy by hand (a Parameter Store change, or a rollback), run **Actions >
+   Deploy > Run workflow**. An empty tag deploys `latest`; a commit tag deploys
+   that image.
 
 Configuration lives in AWS Parameter Store, not in the repository. Infrastructure
 changes go through the **Terraform** workflow. Details are in

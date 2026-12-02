@@ -1,16 +1,22 @@
 name: Terraform
 
 # Checks (format, validate) run on every pull request that touches infra/.
-# Plan and apply run by hand: Actions tab > Terraform > Run workflow (the
-# GitHub mobile app works too). They run in the "production" environment, so
-# they wait for your approval and can only run from main. That environment's
-# approval is what guards the AWS role below, which can change anything in the
-# account.
+# A merge to main that touches infra/ plans and applies. By hand: Actions tab >
+# Terraform > Run workflow (plan only, or plan and apply). Both run in the
+# "production" environment, so they wait for the required reviewer's approval
+# and can only run from main. That approval is what guards the AWS role below,
+# which can change anything in the account: if the environment ever loses its
+# required reviewer, a merge to infra/ applies with nobody watching, and anyone
+# with Write access can start an apply by hand.
 on:
   pull_request:
     paths:
       - "infra/**"
       - ".github/workflows/terraform.yml"
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
   workflow_dispatch:
     inputs:
       action:
@@ -48,7 +54,7 @@ jobs:
       - run: terraform validate
 
   run:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: production
     permissions:
@@ -82,5 +88,5 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Apply
-        if: inputs.action == 'apply'
+        if: github.event_name == 'push' || inputs.action == 'apply'
         run: terraform apply -input=false tfplan

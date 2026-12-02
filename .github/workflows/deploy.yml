@@ -1,9 +1,15 @@
 name: Deploy
 
-# Actions tab > Deploy > Run workflow (the GitHub mobile app works too).
-# Leave "tag" empty to deploy the image tagged "latest" (the newest main build);
-# give a commit tag to deploy an older one (a rollback).
+# Runs by itself after the "Server image" workflow succeeds on a push to main,
+# i.e. after every merge that changes the app, and deploys "latest".
+# By hand (config changes in Parameter Store, rollbacks): Actions tab > Deploy >
+# Run workflow. Leave "tag" empty to deploy "latest"; give a 12-character commit
+# tag to deploy an older image.
 on:
+  workflow_run:
+    workflows: ["Server image"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       tag:
@@ -22,6 +28,16 @@ env:
 
 jobs:
   deploy:
+    # A workflow_run trigger runs in the context of main with AWS access, so only
+    # accept a successful push build of this repository's main branch: never a pull
+    # request, a fork, or a failed build. Nothing from the triggering run is used
+    # except this check; the job checks out main and deploys "latest".
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: read
