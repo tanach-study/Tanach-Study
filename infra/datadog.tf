@@ -5,15 +5,11 @@
 # CloudWatch metrics. The Datadog Agent on the server is started by
 # files/tanach-deploy.sh, not by Terraform.
 #
-# The API key is not in this repository. It is read from Parameter Store
-# (var.datadog_ssm_parameter_path/DD_API_KEY, created by hand; see
-# infra/README.md), so it ends up in the Terraform state (private bucket) and
-# nowhere else.
-
-data "aws_ssm_parameter" "datadog_api_key" {
-  name            = "${var.datadog_ssm_parameter_path}/DD_API_KEY"
-  with_decryption = true
-}
+# The API key is deliberately not managed here. Terraform records every value it
+# sends to AWS in the state, and the Firehose HTTP endpoint's access_key has no
+# write-only variant, so managing it would put the key in the state. Instead the
+# stream is created without a key and the key is set by hand, once, from
+# Parameter Store (see "Datadog" in infra/README.md). Terraform ignores it.
 
 # Firehose keeps whatever Datadog refused or could not take in this bucket, so a
 # Datadog outage does not lose logs outright. Two weeks is plenty to notice.
@@ -107,7 +103,6 @@ resource "aws_kinesis_firehose_delivery_stream" "datadog_cloudfront" {
   http_endpoint_configuration {
     name               = "Datadog"
     url                = var.datadog_firehose_url
-    access_key         = data.aws_ssm_parameter.datadog_api_key.value
     role_arn           = aws_iam_role.firehose.arn
     s3_backup_mode     = "FailedDataOnly"
     buffering_size     = 4 # MiB; Datadog's intake takes at most 4
@@ -141,6 +136,10 @@ resource "aws_kinesis_firehose_delivery_stream" "datadog_cloudfront" {
   }
 
   depends_on = [aws_iam_role_policy.firehose]
+
+  lifecycle {
+    ignore_changes = [http_endpoint_configuration[0].access_key]
+  }
 }
 
 # Standard logging (v2): a delivery source (the distribution), a destination
