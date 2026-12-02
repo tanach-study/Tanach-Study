@@ -45,10 +45,8 @@ Never use the root user's keys for any of this.
 ## Workflows
 
 - **Terraform** (`terraform.yml`): format and validate on pull requests that
-  touch `infra/`. A merge to `main` that touches `infra/` plans and applies, after
-  the maintainer approves the run in the `production` environment (read the plan
-  in the run summary). *Actions > Terraform > Run workflow* on `main` with `plan`
-  only looks; with `apply` it applies.
+  touch `infra/`. *Actions > Terraform > Run workflow* on `main` with `plan`
+  (read it in the run summary), then again with `apply`.
 - **Server image** (`server-image.yml`): builds and smoke-tests the image on
   pull requests that touch the Django app or the Dockerfile. On `main` it also pushes the commit tag
   and moves `latest` (only if the commit is still the head of `main`).
@@ -92,8 +90,8 @@ Never use the root user's keys for any of this.
   can renew it.
 - **Adding a hostname**: add it to `additional_hostnames` in `variables.tf`
   (the wildcard certificate already covers any name under `tanachstudy.com`),
-  add it to `HOST` in Parameter Store, merge (Terraform applies after your
-  approval), run Deploy by hand, then add its CNAME at Squarespace.
+  add it to `HOST` in Parameter Store, merge and apply Terraform, run Deploy,
+  then add its CNAME at Squarespace.
 - **Elastic IP**: CloudFront's origin is the server's Elastic IP, so keep it
   attached; releasing it breaks the site.
 
@@ -156,7 +154,7 @@ It is in `additional_hostnames`, so CloudFront already accepts it; nothing
 reaches it until the DNS record changes. The wildcard certificate covers it. The
 bare `tanachstudy.com` is out of scope and stays where it is.
 
-1. Merge, and approve the Terraform run (it adds the `www.` alias to the distribution).
+1. Merge and apply Terraform (it adds the `www.` alias to the distribution).
 2. In Parameter Store add `www.tanachstudy.com` to `HOST`, and run **Deploy**.
    Check `https://sorek.tanachstudy.com/` shows the marketing home page and the
    marketing pages look right, with all their images (they are on the CDN under
@@ -181,7 +179,6 @@ or `preload`, because the bare `tanachstudy.com` is served by Squarespace.
 
 ## Changing infrastructure
 
-Edit `.tf` files in a pull request and merge. The Terraform workflow then plans
-and applies once you approve the run in the `production` environment; read the
-plan in the run summary before approving. Don't change Terraform-managed
-resources in the console; the next plan will want to undo it.
+Edit `.tf` files in a pull request, merge, then run the Terraform workflow
+(`plan`, read it, `apply`). Don't change Terraform-managed resources in the
+console; the next plan will want to undo it.

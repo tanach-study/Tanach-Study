@@ -57,10 +57,9 @@ and `web` explicitly).
 
 ## Infrastructure
 
-- Terraform in `infra/` runs only through the **Terraform** GitHub workflow. A
-  merge to `main` that touches `infra/` plans and applies after the maintainer
-  approves it in the `production` environment. Don't run it locally and don't
-  change Terraform-managed resources in the console.
+- Terraform in `infra/` runs only through the **Terraform** GitHub workflow
+  (`plan`, then `apply`, both from `main`, run by hand). Don't run it locally and
+  don't change Terraform-managed resources in the console.
 - Deploys are automatic: when the **Server image** workflow succeeds on a push to
   `main`, the **Deploy** workflow deploys `latest`. Config changes in Parameter
   Store still need a manual **Deploy** run to take effect.
