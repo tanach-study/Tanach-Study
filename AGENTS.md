@@ -58,11 +58,14 @@ and `web` explicitly).
 ## Infrastructure
 
 - Terraform in `infra/` runs only through the **Terraform** GitHub workflow
-  (`plan`, then `apply`, both from `main`). Don't run it locally and don't
-  change Terraform-managed resources in the console.
-- Deploys are manual: after the **Server image** workflow finishes on `main`,
-  run the **Deploy** workflow. Config changes in Parameter Store also need a
-  Deploy to take effect.
+  (`plan`, then `apply`, both from `main`, run by hand). Don't run it locally and
+  don't change Terraform-managed resources in the console.
+- Deploys are automatic: when the **Server image** workflow succeeds on a push to
+  `main`, the **Deploy** workflow deploys `latest`. Config changes in Parameter
+  Store still need a manual **Deploy** run to take effect.
+- A workflow that can assume an AWS role must never use `pull_request_target`, and
+  must never run code or artifacts from a pull request or a fork. The Deploy
+  workflow's `workflow_run` trigger only accepts a successful push build of `main`.
 - Datadog secrets live under `/tanach-study/datadog/` in Parameter Store, never
   under `/tanach-study/prod/` (everything there becomes an app environment variable).
   Monitoring must never fail a deploy: `ensure_datadog_agent` in `tanach-deploy.sh`

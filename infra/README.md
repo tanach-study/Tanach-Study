@@ -50,9 +50,11 @@ Never use the root user's keys for any of this.
 - **Server image** (`server-image.yml`): builds and smoke-tests the image on
   pull requests that touch the Django app or the Dockerfile. On `main` it also pushes the commit tag
   and moves `latest` (only if the commit is still the head of `main`).
-- **Deploy** (`deploy.yml`): *Actions > Deploy > Run workflow*. An empty tag
-  deploys `latest`; a 12-character commit tag deploys that one (a rollback). It
-  copies the current `tanach-deploy.sh` to the server and runs it over SSM.
+- **Deploy** (`deploy.yml`): runs by itself when Server image succeeds on a push
+  to `main` and deploys `latest`. By hand (*Actions > Deploy > Run workflow*) an
+  empty tag deploys `latest`; a 12-character commit tag deploys that one (a
+  rollback). It copies the current `tanach-deploy.sh` to the server and runs it
+  over SSM. It only trusts a successful push build of this repository's `main`.
 
 ## The server
 
