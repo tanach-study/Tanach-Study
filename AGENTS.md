@@ -64,8 +64,12 @@ and `web` explicitly).
   `main`, the **Deploy** workflow deploys `latest`. Config changes in Parameter
   Store still need a manual **Deploy** run to take effect.
 - A workflow that can assume an AWS role must never use `pull_request_target`, and
-  must never run code or artifacts from a pull request or a fork. The Deploy
-  workflow's `workflow_run` trigger only accepts a successful push build of `main`.
+  must never run code or artifacts from a pull request or a fork. The one
+  exception is the Terraform `plan` job, which plans the pull request's own
+  Terraform on `pull_request` with the read-only `github-actions-terraform-plan`
+  role (infra/github_plan.tf) and never for a fork; keep that role read-only and
+  unable to read secrets. The Deploy workflow's `workflow_run` trigger only
+  accepts a successful push build of `main`.
 - Datadog secrets live under `/tanach-study/datadog/` in Parameter Store, never
   under `/tanach-study/prod/` (everything there becomes an app environment variable).
   Monitoring must never fail a deploy: `ensure_datadog_agent` in `tanach-deploy.sh`
