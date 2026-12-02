@@ -137,14 +137,31 @@ under `prod/` becomes an environment variable of the app container.
 
 | Parameter (SecureString) | Used by |
 |---|---|
-| `DD_API_KEY` | Terraform (the Firehose stream, so it also ends up in the Terraform state; `plan` needs it to exist) and the server (the Agent, at every Deploy). Without it no Agent starts and the app runs untraced |
+| `DD_API_KEY` | The server (the Agent, at every Deploy) and the Firehose stream, which gets it by hand (below), never through Terraform. Without it no Agent starts and the app runs untraced |
 | `DD_POSTGRES_PASSWORD` | The server, for the Postgres check. Without it the Agent runs but skips that check |
 
 The `datadog` database user is made by hand, not by Terraform: a member of
 `pg_monitor` that can read `pg_stat_database`, with the password above.
 
-To rotate a key, change the parameter, run Terraform `apply` (Firehose) and
-Deploy (Agent).
+Terraform does not manage the Firehose stream's `access_key` (it ignores it), so
+the key never enters the Terraform state. Set it on the stream yourself, from a
+shell with AWS access, after the stream is first created and whenever you rotate
+the key:
+
+```
+KEY=$(aws ssm get-parameter --name /tanach-study/datadog/DD_API_KEY \
+  --with-decryption --query Parameter.Value --output text)
+S=tanach-study-cloudfront-to-datadog
+read -r VID DID < <(aws firehose describe-delivery-stream --delivery-stream-name $S \
+  --query 'DeliveryStreamDescription.[VersionId,Destinations[0].DestinationId]' --output text)
+aws firehose update-destination --delivery-stream-name $S \
+  --current-delivery-stream-version-id "$VID" --destination-id "$DID" \
+  --http-endpoint-destination-update "{\"EndpointConfiguration\":{\"Url\":\"https://aws-kinesis-http-intake.logs.datadoghq.com/v1/input\",\"Name\":\"Datadog\",\"AccessKey\":\"$KEY\"}}"
+```
+
+(Use the same URL as `datadog_firehose_url`.) Until the key is set, Firehose
+cannot deliver and logs pile up in the backup bucket for two weeks. To rotate a
+key, change the parameter, run the commands above (Firehose) and Deploy (Agent).
 
 ## Moving www.tanachstudy.com from Squarespace to this site
 
