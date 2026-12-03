@@ -10,7 +10,7 @@ import datetime
 from typing import ClassVar
 
 from django.contrib.syndication.views import Feed
-from django.db.models import QuerySet
+from django.db.models import F, QuerySet
 
 from tssite.catalog.api import Lesson, catalog, lessons
 from tssite.core.files import cdn_url
@@ -18,6 +18,11 @@ from tssite.feeds.itunes import iTunesFeed
 from tssite.media.api import Recording
 
 SITE = "https://www.tanachstudy.com"
+
+# Many older recordings have no date, but a podcast item needs a `pubDate`. They
+# get a fixed date far in the past plus a minute per recording id: stable between
+# requests, oldest in the list, and in id order.
+UNDATED = datetime.datetime(2018, 1, 1, tzinfo=datetime.UTC)
 
 MISHNA_DESCRIPTION = (
     "Our mission is to create a platform that provides an accessible and "
@@ -68,7 +73,7 @@ class PodcastFeed(Feed[Lesson, None]):
             catalog.where(catalog.recordings(), division=self.division)
             .exclude(audio__isnull=True)
             .exclude(audio="")
-            .order_by("-date", "-id")
+            .order_by(F("date").desc(nulls_last=True), "-id")
         )
         return lessons(recordings)
 
@@ -98,8 +103,8 @@ class PodcastFeed(Feed[Lesson, None]):
 
     item_guid_is_permalink = False
 
-    def item_pubdate(self, item: Lesson) -> datetime.datetime | None:
-        return item.date
+    def item_pubdate(self, item: Lesson) -> datetime.datetime:
+        return item.date or UNDATED + datetime.timedelta(minutes=item.id)
 
     def item_author_name(self, item: Lesson) -> str:
         return str(item.teacher) if item.teacher else self.author_name

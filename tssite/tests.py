@@ -238,3 +238,25 @@ class PodcastFeedTests(TestCase):
                 self.assertIn("https://cdn.tanachstudy.com/", body)
                 self.assertIn("<itunes:image", body)
                 self.assertIn("<itunes:email>info@tanachstudy.com</itunes:email>", body)
+
+    def test_undated_recordings_get_a_pubdate_and_come_last(self) -> None:
+        make_recording(
+            division="mishna",
+            segment="zeraim",
+            section="peah",
+            unit="1",
+            part="1",
+            audio="archives/mishna/zeraim/peah/old.mp3",
+        )
+        make_recording(
+            division="mishna",
+            segment="zeraim",
+            section="peah",
+            unit="1",
+            part="2",
+            date=datetime.datetime(2024, 3, 1, tzinfo=datetime.UTC),
+            audio="archives/mishna/zeraim/peah/new.mp3",
+        )
+        body = self.client.get("/feeds/podcast/mishna-study").content.decode()
+        self.assertEqual(body.count("<pubDate>"), 2)
+        self.assertLess(body.index("new.mp3"), body.index("old.mp3"))
