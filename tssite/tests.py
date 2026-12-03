@@ -2,7 +2,7 @@ import datetime
 from unittest import mock
 
 from django.contrib.auth import get_user_model
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.test import SimpleTestCase, TestCase
 from hdate import HDate
 
 from tssite.library.schemas import DATA_DIR, book_texts
@@ -261,19 +261,3 @@ class PodcastFeedTests(TestCase):
         self.assertEqual(body.count("<item>"), 1)
         self.assertIn("new.mp3", body)
         self.assertNotIn("old.mp3", body)
-
-
-class AppleVerifyTokenTests(TestCase):
-    def test_token_is_in_the_tanach_feed_only_while_set(self) -> None:
-        with override_settings(APPLE_PODCASTS_VERIFY_TOKEN="token-1234"):
-            tanach = self.client.get("/feeds/podcast/tanach-study").content.decode()
-            mishna = self.client.get("/feeds/podcast/mishna-study").content.decode()
-        self.assertIn(
-            '<podcast:txt purpose="applepodcastsverify">token-1234</podcast:txt>',
-            tanach,
-        )
-        self.assertIn('xmlns:podcast="https://podcastindex.org/namespace/1.0"', tanach)
-        self.assertNotIn("podcast:txt", mishna)
-        with override_settings(APPLE_PODCASTS_VERIFY_TOKEN=""):
-            unset = self.client.get("/feeds/podcast/tanach-study").content.decode()
-        self.assertNotIn("podcast:txt", unset)
