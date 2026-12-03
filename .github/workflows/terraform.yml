@@ -79,9 +79,12 @@ jobs:
 
       # -lock=false: the role cannot write to the state bucket, and a pull
       # request plan must not hold the lock against a real apply.
+      # shell: bash turns on pipefail, so a failed plan still fails the step
+      # even though its output goes through tee.
       - name: Plan
+        shell: bash
         run: |
-          terraform plan -input=false -lock=false -no-color > plan.txt
+          terraform plan -input=false -lock=false -no-color | tee plan.txt
           {
             echo '## terraform plan (read-only, this pull request)'
             echo '```'
