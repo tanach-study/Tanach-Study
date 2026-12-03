@@ -10,6 +10,7 @@ needs a terminal or an AWS login on their own machine.
 |---|---|
 | `ecr.tf` | ECR repository `tanach-study-server` (commit tags immutable, `latest` can move, newest 10 images kept) |
 | `github_oidc.tf` | `github-actions-image-push` role: CI on `main` may push images |
+| `github_plan.tf` | `github-actions-terraform-plan` role: the plan on pull requests, read-only (no secrets, no writes) |
 | `github_deploy.tf` | `github-actions-deploy` role: the Deploy workflow may run `tanach-deploy` on the server over SSM |
 | `ec2.tf`, `iam_app.tf` | The app server `tanach-study-app` (t3.small, Ubuntu 24.04, 10 GB), its security group, its instance role, and the rule letting it reach RDS |
 | `edge.tf` | Elastic IP, the origin port (8080, open to CloudFront only), and the wildcard certificate `*.tanachstudy.com` |
@@ -44,9 +45,11 @@ Never use the root user's keys for any of this.
 
 ## Workflows
 
-- **Terraform** (`terraform.yml`): format and validate on pull requests that
-  touch `infra/`. *Actions > Terraform > Run workflow* on `main` with `plan`
-  (read it in the run summary), then again with `apply`.
+- **Terraform** (`terraform.yml`): format, validate and a read-only plan on pull
+  requests that touch `infra/` (the plan is in the run summary; it uses the
+  `github-actions-terraform-plan` role and does not wait for approval). The real
+  plan and apply are by hand: *Actions > Terraform > Run workflow* on `main` with
+  `plan` (read it in the run summary), then again with `apply`.
 - **Server image** (`server-image.yml`): builds and smoke-tests the image on
   pull requests that touch the Django app or the Dockerfile. On `main` it also pushes the commit tag
   and moves `latest` (only if the commit is still the head of `main`).
