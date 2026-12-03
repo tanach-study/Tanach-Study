@@ -244,6 +244,12 @@ NOINDEX_HOSTS = [
 ]
 # Base URL that audio and other uploaded files are served from
 CDN_BASE_URL = os.getenv("CDN_BASE_URL", "https://cdn.tanachstudy.com").rstrip("/")
+
+# Apple Podcasts "Claim Existing Show" token. While it is set, the Tanach Study
+# podcast feed carries it as <podcast:txt purpose="applepodcastsverify">. Apple
+# gives a token for one show and it expires after 7 days; unset it once the show
+# has moved into the Apple Podcasts Connect account.
+APPLE_PODCASTS_VERIFY_TOKEN = os.getenv("APPLE_PODCASTS_VERIFY_TOKEN", "").strip()
 # How long a CDN may cache the public pages (s-maxage), in seconds; 0 means do
 # not cache. Pages built only from JSON files get the longer time, pages that
 # read the database the shorter one. Browsers keep a page BROWSER_CACHE_SECONDS.
