@@ -1,3 +1,4 @@
+# Throwaway change to exercise the pull request plan job; do not merge.
 terraform {
   required_version = ">= 1.10"
 
