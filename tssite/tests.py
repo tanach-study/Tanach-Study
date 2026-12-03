@@ -188,3 +188,53 @@ class AllEndpointListsEachRecordingOnceTests(TestCase):
         )
         rows = self.client.get("/all").json()
         self.assertEqual([row["division"] for row in rows], ["torah", "talmud"])
+
+
+class PodcastFeedTests(TestCase):
+    def test_each_program_lists_only_its_recordings_with_audio(self) -> None:
+        when = datetime.datetime(2024, 3, 1, tzinfo=datetime.UTC)
+        mishna = make_recording(
+            division="mishna",
+            segment="zeraim",
+            section="peah",
+            section_title="Peah",
+            unit="8",
+            part="9",
+            date=when,
+            audio="archives/mishna/zeraim/peah/zeraim-peah-8-9-x.mp3",
+        )
+        make_recording(division="mishna", section="berachot", unit="1", part="1")
+        torah = make_recording(
+            division="torah",
+            section="shemot",
+            section_title="Shemot",
+            unit="pekude",
+            unit_title="Pekude",
+            part="6",
+            date=when,
+            audio="archives/Torah/Shemot/pekude-6.mp3",
+        )
+        plus = make_recording(
+            division="parasha",
+            segment="rashi",
+            section="shemot",
+            unit="tetzave",
+            date=when,
+            audio="archives/parasha/rashi/rashi-shemot-tetzave-x.mp3",
+        )
+        for slug, recording in (
+            ("mishna-study", mishna),
+            ("parasha-study", torah),
+            ("parasha-plus-study", plus),
+        ):
+            with self.subTest(feed=slug):
+                response = self.client.get(f"/feeds/podcast/{slug}")
+                self.assertEqual(response.status_code, 200)
+                body = response.content.decode()
+                self.assertEqual(body.count("<item>"), 1)
+                self.assertIn(f"urn:tanachstudy:{slug}:{recording.pk}", body)
+                self.assertIn('isPermaLink="false"', body)
+                self.assertIn('type="audio/mpeg"', body)
+                self.assertIn("https://cdn.tanachstudy.com/", body)
+                self.assertIn("<itunes:image", body)
+                self.assertIn("<itunes:email>info@tanachstudy.com</itunes:email>", body)

@@ -66,6 +66,21 @@ Terraform and sends no security headers.
 Public page URLs end in a slash; a request without one is redirected
 (`APPEND_SLASH`).
 
+### Podcast feeds
+
+| Feed | Program | Recordings |
+|---|---|---|
+| `/feeds/podcast/tanach-study` | Tanach Study | Nach (`tssite/feeds/nach.py`) |
+| `/feeds/podcast/mishna-study` | Mishna Study | corpus `mishna` |
+| `/feeds/podcast/parasha-study` | Parasha Study | corpus `torah` |
+| `/feeds/podcast/parasha-plus-study` | Parasha Study Plus | corpus `parasha` |
+
+The last three (`tssite/feeds/podcast.py`) list every recording that has audio,
+newest first, with no item limit. Each item's GUID is `urn:tanachstudy:<program>:<recording id>`
+(not a permalink), so it never changes for a recording. The audio is the CDN file and the
+enclosure length is 0 (the database does not store sizes). The `itunes:owner` email is
+`info@tanachstudy.com` for all three (Apple Podcasts Connect uses it to verify the owner). Like all feeds they are not cached by CloudFront.
+
 ## Schedules and holidays
 
 `Schedule.get_classes` skips Shabbat, yom tov, Purim and Tisha B'Av. The holiday
