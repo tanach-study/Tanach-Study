@@ -68,9 +68,8 @@ Terraform and sends no security headers.
 The last three (`tssite/feeds/podcast.py`) list every recording that has audio,
 newest first, with no item limit. Each item's GUID is `urn:tanachstudy:<program>:<recording id>`
 (not a permalink), so it never changes for a recording. The audio is the CDN file and the
-enclosure length is 0 (the database does not store sizes). The `itunes:owner` email
-is the one the program's old FeedBurner feed had; Apple Podcasts Connect uses it to verify
-the owner, so change it only deliberately. Like all feeds they are not cached by CloudFront.
+enclosure length is 0 (the database does not store sizes). The `itunes:owner` email is
+`info@tanachstudy.com` for all three (Apple Podcasts Connect uses it to verify the owner). Like all feeds they are not cached by CloudFront.
 
 Apple and Spotify listed these three programs through FeedBurner feeds sourced from Blogger
 blogs (`mishnastudy.`, `parashastudy.` and `parashaplusstudy.blogspot.com`). To move one: check

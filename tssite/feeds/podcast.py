@@ -53,9 +53,8 @@ class PodcastFeed(Feed[Lesson, None]):
     slug: ClassVar[str]
     image: ClassVar[str]
 
-    # The `itunes:owner` email is what Apple Podcasts Connect uses to verify the
-    # owner, so each feed keeps the one its FeedBurner feed has always had.
-    author_email: str
+    # The `itunes:owner` email, which Apple Podcasts Connect uses to verify the owner.
+    author_email = "info@tanachstudy.com"
 
     def feed_extra_kwargs(self, obj: None) -> dict[str, object]:
         return {
@@ -127,7 +126,6 @@ class MishnaPodcastFeed(PodcastFeed):
     link = f"{SITE}/mishna-study/"
     description = MISHNA_DESCRIPTION
     author_name = "Mishna Study"
-    author_email = "mishnastudy101@gmail.com"
 
 
 class ParashaPodcastFeed(PodcastFeed):
@@ -139,7 +137,6 @@ class ParashaPodcastFeed(PodcastFeed):
     link = f"{SITE}/parasha-study/"
     description = TANACH_DESCRIPTION
     author_name = "Parasha Study"
-    author_email = "tanachstudy101@gmail.com"
 
 
 class ParashaPlusPodcastFeed(PodcastFeed):
@@ -151,4 +148,3 @@ class ParashaPlusPodcastFeed(PodcastFeed):
     link = f"{SITE}/parasha-plus-study/"
     description = TANACH_DESCRIPTION
     author_name = "Parasha Study Plus"
-    author_email = "info@tanachstudy.com"

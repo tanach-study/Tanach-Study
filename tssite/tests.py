@@ -237,3 +237,4 @@ class PodcastFeedTests(TestCase):
                 self.assertIn('type="audio/mpeg"', body)
                 self.assertIn("https://cdn.tanachstudy.com/", body)
                 self.assertIn("<itunes:image", body)
+                self.assertIn("<itunes:email>info@tanachstudy.com</itunes:email>", body)
