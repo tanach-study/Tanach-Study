@@ -75,7 +75,7 @@ Public page URLs end in a slash; a request without one is redirected
 | `/feeds/podcast/parasha-study` | Parasha Study | corpus `torah` |
 | `/feeds/podcast/parasha-plus-study` | Parasha Study Plus | corpus `parasha` |
 
-The last three (`tssite/feeds/podcast.py`) list every recording that has audio,
+The last three (`tssite/feeds/podcast.py`) list every dated recording that has audio,
 newest first, with no item limit. Each item's GUID is `urn:tanachstudy:<program>:<recording id>`
 (not a permalink), so it never changes for a recording. The audio is the CDN file and the
 enclosure length is 0 (the database does not store sizes). The `itunes:owner` email is

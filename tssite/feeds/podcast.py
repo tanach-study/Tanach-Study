@@ -1,6 +1,6 @@
 """Podcast feeds for the three programs that used to be served by Blogger blogs.
 
-Mishna Study, Parasha Study and Parasha Study Plus each list every recording in
+Mishna Study, Parasha Study and Parasha Study Plus each list every dated recording in
 the database that has audio, newest first. The audio is on the CDN. The feeds
 replace `feeds.feedburner.com/MishnaStudy`, `/ParashaStudy` and `/parashaplusstudy`:
 point each FeedBurner source at its feed here.
@@ -68,6 +68,8 @@ class PodcastFeed(Feed[Lesson, None]):
             catalog.where(catalog.recordings(), division=self.division)
             .exclude(audio__isnull=True)
             .exclude(audio="")
+            # A podcast item needs a pubDate, and many older recordings have no date.
+            .exclude(date__isnull=True)
             .order_by("-date", "-id")
         )
         return lessons(recordings)
