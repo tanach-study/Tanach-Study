@@ -55,6 +55,16 @@ Terraform and sends no security headers.
 | `/admin/` | Django admin |
 | `/all` | JSON of all classes |
 | `/feeds/rss/...`, `/feeds/atom/...`, `/feeds/podcast/...` | Feeds (`tssite/feeds/`) |
+| `/schedules/`, `/schedules/<id>/` | Schedules: a list, and a page for each with today's perek, a calendar and list, and its pauses (`web/views/schedules.py`). `/schedule/<id>` and `/schedules` redirect here |
+| `/tanach-study/...`, `/parasha-study/...`, `/mishna-study/parts/`, `/mishna-study/masechet/...`, `/parasha-plus-study/...`, `/talmud-study/...`, `/yerushalmi/`, `/teachers/...` | Public pages (`web/`) |
+| `/`, `/about/`, `/events/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, `/privacy/` (privacy policy) and `/terms/` (terms of use), and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/sefer-study/` | Marketing pages (`web/data/marketing/pages.json`) |
+| `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...`, `/events/...` and a few unlinked draft pages | More marketing pages, kept at their Squarespace addresses |
+| `/accounts/...` | Sign in with Google and the account page (see [Accounts](#accounts)); off until configured |
+| `/robots.txt` | Crawler file: allows everything, the same on every host |
+| `/manifest.webmanifest` | Web app manifest |
+
+Public page URLs end in a slash; a request without one is redirected
+(`APPEND_SLASH`).
 
 ### Podcast feeds
 
@@ -70,22 +80,6 @@ newest first, with no item limit. Each item's GUID is `urn:tanachstudy:<program>
 (not a permalink), so it never changes for a recording. The audio is the CDN file and the
 enclosure length is 0 (the database does not store sizes). The `itunes:owner` email is
 `info@tanachstudy.com` for all three (Apple Podcasts Connect uses it to verify the owner). Like all feeds they are not cached by CloudFront.
-
-Apple and Spotify listed these three programs through FeedBurner feeds sourced from Blogger
-blogs (`mishnastudy.`, `parashastudy.` and `parashaplusstudy.blogspot.com`). To move one: check
-the new feed, then change the source URL of its FeedBurner feed to
-`https://www.tanachstudy.com/feeds/podcast/<program>`. The old items had Blogger GUIDs, so
-players may list the episodes as new once.
-| `/schedules/`, `/schedules/<id>/` | Schedules: a list, and a page for each with today's perek, a calendar and list, and its pauses (`web/views/schedules.py`). `/schedule/<id>` and `/schedules` redirect here |
-| `/tanach-study/...`, `/parasha-study/...`, `/mishna-study/parts/`, `/mishna-study/masechet/...`, `/parasha-plus-study/...`, `/talmud-study/...`, `/yerushalmi/`, `/teachers/...` | Public pages (`web/`) |
-| `/`, `/about/`, `/events/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, `/privacy/` (privacy policy) and `/terms/` (terms of use), and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/sefer-study/` | Marketing pages (`web/data/marketing/pages.json`) |
-| `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...`, `/events/...` and a few unlinked draft pages | More marketing pages, kept at their Squarespace addresses |
-| `/accounts/...` | Sign in with Google and the account page (see [Accounts](#accounts)); off until configured |
-| `/robots.txt` | Crawler file: allows everything, the same on every host |
-| `/manifest.webmanifest` | Web app manifest |
-
-Public page URLs end in a slash; a request without one is redirected
-(`APPEND_SLASH`).
 
 ## Schedules and holidays
 
