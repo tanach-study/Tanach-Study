@@ -1,5 +1,6 @@
 import datetime
 
+from django.conf import settings
 from django.contrib.syndication.views import Feed
 from django.utils.feedgenerator import Atom1Feed, SyndicationFeed
 
@@ -84,4 +85,5 @@ class PodcastNachFeed(AtomNachFeed):
             "itunes_image_url": "https://cdn.tanachstudy.com/assets/images/ts-podcast.jpg",
             "itunes_explicit": False,
             "itunes_categories": (("Religion & Spirituality", "Judaism"), "Education"),
+            "apple_verify_token": settings.APPLE_PODCASTS_VERIFY_TOKEN,
         }

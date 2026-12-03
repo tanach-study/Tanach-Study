@@ -151,8 +151,17 @@ Set in Parameter Store under `/tanach-study/prod/` (one SecureString each):
 
 Optional: `DB_CONN_MAX_AGE` (default 60 seconds), `CDN_BASE_URL`,
 `PAGE_CACHE_SECONDS`, `STATIC_PAGE_CACHE_SECONDS`,
-`BROWSER_CACHE_SECONDS`, `DEBUG`. The server has no AWS access keys; it uses its
+`BROWSER_CACHE_SECONDS`, `DEBUG`, `APPLE_PODCASTS_VERIFY_TOKEN` (see below). The server has no AWS access keys; it uses its
 instance role.
+
+## Claiming a show in Apple Podcasts Connect
+
+Apple's "Claim Existing Show" gives a token that expires in 7 days and works for one show.
+Set it as `APPLE_PODCASTS_VERIFY_TOKEN` in Parameter Store and run the **Deploy** workflow:
+`/feeds/podcast/tanach-study` then carries `<podcast:txt purpose="applepodcastsverify">`
+in its channel (the Mishna, Parasha and Parasha Plus feeds never do). Apple finds it
+through whichever feed it reads for the show, so a show behind FeedBurner needs FeedBurner's
+original feed set to ours. Remove the parameter and deploy again once the show has moved.
 
 ## Accounts
 
