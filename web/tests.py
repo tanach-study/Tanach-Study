@@ -94,9 +94,9 @@ class MarketingPagesTests(SimpleTestCase):
         self.assertContains(episode, 'href="/emunah-study/episode-9/"')
         self.assertContains(episode, "youtube.com/embed/")
 
-    @override_settings(ALLOWED_HOSTS=["testserver", "lachish.tanachstudy.com"])
+    @override_settings(ALLOWED_HOSTS=["testserver", "www.tanachstudy.com"])
     def test_robots_is_the_same_on_every_host(self) -> None:
-        for host in ("testserver", "lachish.tanachstudy.com"):
+        for host in ("testserver", "www.tanachstudy.com"):
             with self.subTest(host=host):
                 robots = self.client.get("/robots.txt", HTTP_HOST=host).content
                 self.assertEqual(robots.decode(), "User-agent: *\nDisallow:\n")

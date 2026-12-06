@@ -58,22 +58,16 @@ variable "s3_bucket_names" {
   default     = ["raw.tanachstudy.com"]
 }
 
-variable "staging_hostname" {
-  description = "The test hostname served through CloudFront (indexing disabled by NOINDEX_HOSTS)"
-  type        = string
-  default     = "sorek.tanachstudy.com"
-}
-
 variable "certificate_domain" {
   description = "Name on the certificate CloudFront serves; a wildcard covers every hostname under it"
   type        = string
   default     = "*.tanachstudy.com"
 }
 
-variable "additional_hostnames" {
-  description = "More hostnames CloudFront serves; each also needs a CNAME at the DNS provider and an entry in HOST"
+variable "hostnames" {
+  description = "The hostnames CloudFront serves; each also needs a CNAME at the DNS provider and an entry in HOST"
   type        = list(string)
-  default     = ["app.tanachstudy.com", "lachish.tanachstudy.com", "www.tanachstudy.com"]
+  default     = ["www.tanachstudy.com"]
 }
 
 variable "hsts_max_age_seconds" {

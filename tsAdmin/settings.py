@@ -238,9 +238,7 @@ CONTENT_SECURITY_POLICY_REPORT_ONLY = "; ".join(
 # Public site (the web app)
 # Hostnames whose responses get "X-Robots-Tag: noindex", comma-separated
 NOINDEX_HOSTS = [
-    h.strip().lower()
-    for h in os.getenv("NOINDEX_HOSTS", "lachish.tanachstudy.com").split(",")
-    if h.strip()
+    h.strip().lower() for h in os.getenv("NOINDEX_HOSTS", "").split(",") if h.strip()
 ]
 # Base URL that audio and other uploaded files are served from
 CDN_BASE_URL = os.getenv("CDN_BASE_URL", "https://cdn.tanachstudy.com").rstrip("/")
