@@ -140,15 +140,23 @@ resource "aws_cloudfront_distribution" "cdn" {
   price_class     = "PriceClass_100"
   aliases         = ["cdn.tanachstudy.com"]
 
+  default_root_object = "index.html"
+
   origin {
     origin_id   = "S3-cdn.tanachstudy.com"
     domain_name = "cdn.tanachstudy.com.s3.amazonaws.com"
 
-    # An S3 origin with no origin access identity and no origin access control:
-    # CloudFront reads the bucket as the public.
-    s3_origin_config {
-      origin_access_identity = ""
-    }
+    # The S3 REST endpoint with no origin access identity and no origin access
+    # control: CloudFront reads the bucket as the public. (No s3_origin_config
+    # block: with an empty identity the provider records none.)
+    connection_attempts = 3
+    connection_timeout  = 10
+  }
+
+  logging_config {
+    bucket          = "tanach-study-cdn-access-logs.s3.amazonaws.com"
+    prefix          = "cdn-logs/"
+    include_cookies = false
   }
 
   default_cache_behavior {
