@@ -1,5 +1,18 @@
-data "aws_iam_openid_connect_provider" "github" {
-  url = "https://token.actions.githubusercontent.com"
+import {
+  to = aws_iam_openid_connect_provider.github
+  id = "arn:aws:iam::396299985109:oidc-provider/token.actions.githubusercontent.com"
+}
+
+# GitHub's OIDC provider, which every role below trusts. It predates Terraform
+# and was imported. thumbprint_list is left to AWS: it no longer checks one for
+# GitHub's provider.
+resource "aws_iam_openid_connect_provider" "github" {
+  url            = "https://token.actions.githubusercontent.com"
+  client_id_list = ["sts.amazonaws.com"]
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 data "aws_iam_policy_document" "github_trust" {
@@ -8,7 +21,7 @@ data "aws_iam_policy_document" "github_trust" {
 
     principals {
       type        = "Federated"
-      identifiers = [data.aws_iam_openid_connect_provider.github.arn]
+      identifiers = [aws_iam_openid_connect_provider.github.arn]
     }
 
     condition {
