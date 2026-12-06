@@ -9,9 +9,10 @@ needs a terminal or an AWS login on their own machine.
 | File | What |
 |---|---|
 | `ecr.tf` | ECR repository `tanach-study-server` (commit tags immutable, `latest` can move, newest 10 images kept) |
-| `github_oidc.tf` | `github-actions-image-push` role: CI on `main` may push images |
+| `github_oidc.tf` | GitHub's OIDC provider (imported) and the `github-actions-image-push` role: CI on `main` may push images |
 | `github_plan.tf` | `github-actions-terraform-plan` role: the plan on pull requests, read-only (no secrets, no writes) |
 | `github_deploy.tf` | `github-actions-deploy` role: the Deploy workflow may run `tanach-deploy` on the server over SSM |
+| `github_terraform.tf` | The `github-actions-terraform` role (AdministratorAccess) the Terraform workflow assumes, imported. It trusts the OIDC provider only for the `production` environment from `main`, and has `prevent_destroy` |
 | `ec2.tf`, `iam_app.tf` | The app server `tanach-study-app` (t3.small, Ubuntu 24.04, 10 GB), its security group, its instance role, and the rule letting it reach RDS |
 | `rds.tf` | The production database `studydata` (Postgres 16, db.t3.micro) and its security group `TS-Data`. Both predate Terraform and were imported; both have `prevent_destroy`, and the password is not in Terraform at all (see below) |
 | `edge.tf` | Elastic IP, the origin port (8080, open to CloudFront only), and the wildcard certificate `*.tanachstudy.com` |
@@ -38,14 +39,16 @@ These had to exist before Terraform could run:
 1. **State bucket** `tanachstudy-terraform-state` (S3, us-east-1, versioned,
    all public access blocked, default encryption). State can contain secrets.
 2. **OIDC provider** for GitHub: URL `https://token.actions.githubusercontent.com`
-   (no trailing slash), audience `sts.amazonaws.com`.
+   (no trailing slash), audience `sts.amazonaws.com`. Now in Terraform
+   (`github_oidc.tf`).
 3. **Role `github-actions-terraform`** with `AdministratorAccess`, trusting that
    provider only for `repo:tanach-study/Tanach-Study:environment:production`
    and `refs/heads/main`. Both must hold: the workflow runs in the `production`
-   environment from `main`. This role is not managed by Terraform, so renaming
-   the default branch needs a hand edit of its trust policy in IAM. The
-   Terraform workflow assumes it, so changing who can reach it is the most
-   sensitive edit in the account.
+   environment from `main`. Now in Terraform (`github_terraform.tf`), with
+   `prevent_destroy`. Renaming the default branch means editing its trust policy
+   there, and that edit changes the role the workflow itself runs as: the apply
+   that changes it is the last one the old trust policy allows, so get it right.
+   Changing who can reach it is the most sensitive edit in the account.
 4. **GitHub environment `production`** limited to the `main` branch, with the
    maintainer as required reviewer. A Terraform plan or apply waits for their
    approval before it can assume the role, so a collaborator with Write access

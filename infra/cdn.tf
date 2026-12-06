@@ -1,53 +1,11 @@
 # cdn.tanachstudy.com: the S3 bucket that holds the audio, images and static
 # text, the CloudFront distribution in front of it, and its certificate. All
-# three predate Terraform and are brought in by the `import` blocks below, so
-# every value mirrors what was in the account at the time. A plan must show no
-# change to them apart from the Project/ManagedBy tags. Once the import has been
-# applied, delete the `import` blocks.
+# three predate Terraform and were imported (applied 2026-12-06), so every value
+# mirrors what was in the account at the time.
 #
 # This is the public face of the site's media: every piece of audio is served
 # from here, so nothing in this file may be replaced. All three resources have
 # prevent_destroy.
-
-import {
-  to = aws_s3_bucket.cdn
-  id = "cdn.tanachstudy.com"
-}
-
-import {
-  to = aws_s3_bucket_server_side_encryption_configuration.cdn
-  id = "cdn.tanachstudy.com"
-}
-
-import {
-  to = aws_s3_bucket_public_access_block.cdn
-  id = "cdn.tanachstudy.com"
-}
-
-import {
-  to = aws_s3_bucket_policy.cdn
-  id = "cdn.tanachstudy.com"
-}
-
-import {
-  to = aws_s3_bucket_cors_configuration.cdn
-  id = "cdn.tanachstudy.com"
-}
-
-import {
-  to = aws_s3_bucket_website_configuration.cdn
-  id = "cdn.tanachstudy.com"
-}
-
-import {
-  to = aws_acm_certificate.cdn
-  id = "arn:aws:acm:us-east-1:396299985109:certificate/0229aae4-7297-4b50-a5ee-9fdbb38c917d"
-}
-
-import {
-  to = aws_cloudfront_distribution.cdn
-  id = "ELTAW1I0NAYKJ"
-}
 
 resource "aws_s3_bucket" "cdn" {
   bucket = "cdn.tanachstudy.com"
