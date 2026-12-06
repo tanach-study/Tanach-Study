@@ -80,3 +80,82 @@ resource "aws_db_instance" "studydata" {
     ignore_changes = [password, engine_version]
   }
 }
+
+# ---------------------------------------------------------------------------
+# studydata-new: the replacement for `studydata`, which is not encrypted, sits on
+# gp2 and has 21 GB for about 30 MB of data. RDS can neither encrypt nor shrink
+# a database in place, so this is a second instance that the data is copied into
+# (pg_dump / pg_restore, run by a workflow, not from here), then swapped in.
+# Both run side by side until the swap, so expect about $12 a month extra until
+# the old one is deleted.
+#
+# It is created empty and idle: nothing points at it yet. The swap keeps the
+# name `studydata` (and so the host name in DB_HOST) by renaming the two
+# instances with the RDS API, which Terraform cannot do in place (changing
+# `identifier` replaces the instance), so it is done outside Terraform and the
+# state is repointed afterwards. That comes in later changes.
+# ---------------------------------------------------------------------------
+
+# The master password is a throwaway. It is ephemeral (never in state, plan or
+# any file) and write-only, so nobody ever knows it: the migration sets a real
+# one, taken from Parameter Store, before it connects.
+ephemeral "random_password" "studydata_new" {
+  length  = 40
+  special = false
+}
+
+resource "aws_db_instance" "studydata_new" {
+  identifier = "studydata-new"
+
+  engine         = "postgres"
+  engine_version = "16.13"
+  instance_class = var.db_instance_class
+
+  # 20 GB is the smallest RDS allows for Postgres on gp3.
+  allocated_storage = 20
+  storage_type      = "gp3"
+  storage_encrypted = true # the AWS-managed key aws/rds
+
+  db_name             = "tsprod"
+  username            = "samson"
+  password_wo         = ephemeral.random_password.studydata_new.result
+  password_wo_version = 1
+
+  port                   = 5432
+  availability_zone      = var.availability_zone
+  multi_az               = false
+  publicly_accessible    = false
+  db_subnet_group_name   = "default"
+  vpc_security_group_ids = [aws_security_group.data.id]
+
+  parameter_group_name = "default.postgres16"
+  option_group_name    = "default:postgres-16"
+
+  backup_retention_period = 7
+  backup_window           = "07:39-08:09"
+  maintenance_window      = "thu:03:54-thu:04:24"
+  copy_tags_to_snapshot   = true
+
+  auto_minor_version_upgrade          = true
+  iam_database_authentication_enabled = false
+  monitoring_interval                 = 0
+
+  database_insights_mode                = "standard"
+  performance_insights_enabled          = true
+  performance_insights_retention_period = 7
+
+  deletion_protection       = true
+  skip_final_snapshot       = false
+  final_snapshot_identifier = "studydata-new-final"
+
+  tags = {
+    Name = "studydata-new"
+  }
+
+  lifecycle {
+    prevent_destroy = true
+
+    # engine_version: see studydata above.
+    ignore_changes = [engine_version]
+  }
+}
