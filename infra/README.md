@@ -13,13 +13,22 @@ needs a terminal or an AWS login on their own machine.
 | `github_plan.tf` | `github-actions-terraform-plan` role: the plan on pull requests, read-only (no secrets, no writes) |
 | `github_deploy.tf` | `github-actions-deploy` role: the Deploy workflow may run `tanach-deploy` on the server over SSM |
 | `ec2.tf`, `iam_app.tf` | The app server `tanach-study-app` (t3.small, Ubuntu 24.04, 10 GB), its security group, its instance role, and the rule letting it reach RDS |
+| `rds.tf` | The production database `studydata` (Postgres 16, db.t3.micro) and its security group `TS-Data`. Both predate Terraform and were imported; both have `prevent_destroy`, and the password is not in Terraform at all (see below) |
 | `edge.tf` | Elastic IP, the origin port (8080, open to CloudFront only), and the wildcard certificate `*.tanachstudy.com` |
 | `cloudfront.tf` | The CloudFront distribution (Terraform name `staging`) serving `www.tanachstudy.com` |
 | `datadog.tf` | CloudFront access logs to Datadog: standard logging (v2), a Firehose stream, its role, and a bucket for failed deliveries |
 | `files/` | The boot script and `tanach-deploy`, the script that deploys on the server |
 
-Not managed by Terraform: the RDS database, the S3 buckets (except the Firehose
+Not managed by Terraform: the S3 buckets (except the Firehose
 backup bucket), DNS records, the Datadog account, and the hand-made pieces below.
+
+**Imported resources.** Things that predate Terraform are brought in with an
+`import` block (`import { to = ..., id = ... }`) next to the resource's
+configuration. The pull request plan shows each as "will be imported", and the
+configuration must match the account closely enough that the plan shows no other
+change (apart from the `Project` and `ManagedBy` tags). Fix the configuration, not
+the resource, when it does not. After the apply has recorded the resource in
+state, delete its `import` block.
 
 ## One-time setup (done by hand)
 

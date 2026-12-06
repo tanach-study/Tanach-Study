@@ -32,7 +32,7 @@ resource "aws_security_group" "app" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "rds_from_app" {
-  security_group_id            = var.rds_security_group_id
+  security_group_id            = aws_security_group.data.id
   referenced_security_group_id = aws_security_group.app.id
   ip_protocol                  = "tcp"
   from_port                    = 5432
