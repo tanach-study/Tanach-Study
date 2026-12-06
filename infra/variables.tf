@@ -28,12 +28,6 @@ variable "availability_zone" {
   default     = "us-east-1a"
 }
 
-variable "rds_security_group_id" {
-  description = "Security group of the RDS instance; gets a rule allowing the app server"
-  type        = string
-  default     = "sg-08992369258d90df5"
-}
-
 variable "ssm_parameter_path" {
   description = "Parameter Store path prefix holding the app's environment variables"
   type        = string
