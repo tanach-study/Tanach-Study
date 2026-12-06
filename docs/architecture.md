@@ -10,7 +10,7 @@ browser -> CloudFront -> EC2 (Docker: gunicorn + Django, port 8080) -> RDS Postg
 browser -> cdn.tanachstudy.com (S3 + CloudFront): audio and images
 ```
 
-- **CloudFront** serves `www.`, `app.`, `lachish.` and `sorek.tanachstudy.com` from one
+- **CloudFront** serves `www.tanachstudy.com` from one
   distribution with a wildcard certificate (`*.tanachstudy.com`). It redirects
   HTTP to HTTPS, compresses responses (Brotli and gzip), and caches only what
   the application marks cacheable. Its origin is the server's Elastic IP on port
@@ -26,8 +26,9 @@ browser -> cdn.tanachstudy.com (S3 + CloudFront): audio and images
 
 `HOST` (comma-separated) lists every hostname Django accepts; it also sets the
 allowed CSRF origins. `NOINDEX_HOSTS` lists the hostnames that get
-`X-Robots-Tag: noindex`; `app.` is not among them. On every hostname `/`
-serves the marketing home page.
+`X-Robots-Tag: noindex`; it is empty in production, because `www.` is the only
+hostname and it is indexed (set it if you add a hostname for testing). On every
+hostname `/` serves the marketing home page.
 CloudFront adds `CloudFront-Forwarded-Proto`, which Django trusts through
 `SECURE_PROXY_SSL_HEADER`.
 

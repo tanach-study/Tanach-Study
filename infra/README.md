@@ -14,7 +14,7 @@ needs a terminal or an AWS login on their own machine.
 | `github_deploy.tf` | `github-actions-deploy` role: the Deploy workflow may run `tanach-deploy` on the server over SSM |
 | `ec2.tf`, `iam_app.tf` | The app server `tanach-study-app` (t3.small, Ubuntu 24.04, 10 GB), its security group, its instance role, and the rule letting it reach RDS |
 | `edge.tf` | Elastic IP, the origin port (8080, open to CloudFront only), and the wildcard certificate `*.tanachstudy.com` |
-| `cloudfront.tf` | The CloudFront distribution (Terraform name `staging`) serving `sorek.`, `app.` and `lachish.tanachstudy.com` |
+| `cloudfront.tf` | The CloudFront distribution (Terraform name `staging`) serving `www.tanachstudy.com` |
 | `datadog.tf` | CloudFront access logs to Datadog: standard logging (v2), a Firehose stream, its role, and a bucket for failed deliveries |
 | `files/` | The boot script and `tanach-deploy`, the script that deploys on the server |
 
@@ -77,24 +77,34 @@ Never use the root user's keys for any of this.
   8080), checks `/mishna-study/parts/` answers, and rolls back if it doesn't.
   The old container keeps serving during the migration, so a migration must work
   with the previous version's code too, and a rollback does not undo migrations.
-- **Hostnames**: `sorek.`, `app.`, `lachish.` and `www.tanachstudy.com` all go through
-  the one CloudFront distribution. Pages are cached as the application marks
+- **Hostnames**: `www.tanachstudy.com` is the only hostname. It goes through
+  the one CloudFront distribution (`app.`, `lachish.` and `sorek.` were retired in
+  December 2026). Pages are cached as the application marks
   them (see [../docs/architecture.md](../docs/architecture.md)); the admin is
   never cached, and neither is `/accounts/` (sign-in and the account page): it has
   its own cache behavior that disables caching and still passes cookies to the
   application, so it holds even if a page there sends cache headers by mistake.
   The cache key includes the `Host` header, so each hostname has
   its own cached copy (pages name their own hostname in their canonical URLs).
-  `HOST` in Parameter Store must list every hostname.
-- **DNS** is at Squarespace. Each hostname is a CNAME to the
-  `staging_cloudfront_domain` output (`*.cloudfront.net`): `app`, `lachish` and
-  `sorek`. The wildcard certificate's validation CNAME (see the
-  `wildcard_certificate_validation_records` output) must stay in place so ACM
-  can renew it.
-- **Adding a hostname**: add it to `additional_hostnames` in `variables.tf`
+  `HOST` in Parameter Store must list every hostname (today only
+  `www.tanachstudy.com`).
+- **DNS** is at Squarespace (the name servers are the `ns-cloud-*.googledomains.com`
+  ones Squarespace Domains uses). `www` is a CNAME to the
+  `staging_cloudfront_domain` output (`*.cloudfront.net`). The bare
+  `tanachstudy.com` points at the Squarespace site, and its MX and SPF records
+  are Google Workspace; leave them alone. The wildcard certificate's validation
+  CNAME (see the `wildcard_certificate_validation_records` output) must stay in
+  place so ACM can renew it.
+- **Adding a hostname**: add it to `hostnames` in `variables.tf`
   (the wildcard certificate already covers any name under `tanachstudy.com`),
   add it to `HOST` in Parameter Store, merge and apply Terraform, run Deploy,
-  then add its CNAME at Squarespace.
+  then add its CNAME at Squarespace. A hostname for testing should also go in
+  `NOINDEX_HOSTS`.
+- **Removing a hostname**: delete its CNAME at Squarespace first, wait out the
+  record's TTL (the records were 4 hours), then remove it from `hostnames`, merge
+  and apply Terraform, take it out of `HOST` in Parameter Store and run Deploy.
+  Doing it in this order means nobody is sent to CloudFront for a name it no
+  longer accepts.
 - **Elastic IP**: CloudFront's origin is the server's Elastic IP, so keep it
   attached; releasing it breaks the site.
 
@@ -185,7 +195,7 @@ bare `tanachstudy.com` is out of scope and stays where it is.
    other record. Keep the Squarespace site live until you have checked
    `https://www.tanachstudy.com/` and `/robots.txt`.
 5. **Rollback**: point `www` back at Squarespace's value.
-6. Once `www.` is serving, add the site to Google Search Console. `app.`, `sorek.` and `lachish.` keep serving as they do today.
+6. Once `www.` is serving, add the site to Google Search Console. (`app.`, `sorek.` and `lachish.`, which served the app during the migration, have since been retired.)
 
 ## Security headers
 

@@ -6,10 +6,7 @@ container on EC2 behind CloudFront.
 
 | Hostname | What it serves |
 |---|---|
-| `www.tanachstudy.com` | The whole site: the marketing pages and the study pages. Once it is live (see [infra/README.md](infra/README.md)) it is the hostname search engines index; until then it is the Squarespace site |
-| `app.tanachstudy.com` | The same application; it keeps serving the same pages |
-| `lachish.tanachstudy.com` | The same application (admin, feeds, `/all`) |
-| `sorek.tanachstudy.com` | The same application, used for testing |
+| `www.tanachstudy.com` | The whole site: the marketing pages, the study pages, the admin, the feeds and `/all`. It is the hostname search engines index and the only one this application serves |
 | `cdn.tanachstudy.com` | Audio, images and static text (S3 + CloudFront, not part of this repo) |
 
 ## Layout

@@ -1,5 +1,10 @@
 # Plan: move the Squarespace site into Django
 
+> **Historical (December 2026).** The migration is done: `www.` serves this
+> application, and the `app.`, `lachish.` and `sorek.` hostnames mentioned below
+> have been retired. `www.tanachstudy.com` is the only hostname the application
+> serves (see [../infra/README.md](../infra/README.md#the-server)).
+
 Status: **built and deployed** (to `app.` and the test hosts); `www.` still serves
 Squarespace. Left to do: the DNS change that moves `www` here
 ([infra/README.md](../infra/README.md)) and the Map page (the `hatanakh.com` frame
