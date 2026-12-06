@@ -16,11 +16,12 @@ needs a terminal or an AWS login on their own machine.
 | `rds.tf` | The production database `studydata` (Postgres 16, db.t3.micro) and its security group `TS-Data`. Both predate Terraform and were imported; both have `prevent_destroy`, and the password is not in Terraform at all (see below) |
 | `edge.tf` | Elastic IP, the origin port (8080, open to CloudFront only), and the wildcard certificate `*.tanachstudy.com` |
 | `cloudfront.tf` | The CloudFront distribution (Terraform name `staging`) serving `www.tanachstudy.com` |
+| `cdn.tf` | `cdn.tanachstudy.com`, imported: the S3 bucket (public read, no origin access control), the CloudFront distribution `ELTAW1I0NAYKJ` in front of it, and the `cdn.tanachstudy.com` certificate. All three have `prevent_destroy` |
 | `datadog.tf` | CloudFront access logs to Datadog: standard logging (v2), a Firehose stream, its role, and a bucket for failed deliveries |
 | `files/` | The boot script and `tanach-deploy`, the script that deploys on the server |
 
-Not managed by Terraform: the S3 buckets (except the Firehose
-backup bucket), DNS records, the Datadog account, and the hand-made pieces below.
+Not managed by Terraform: the other S3 buckets (only `cdn.tanachstudy.com` and the
+Firehose backup bucket are), DNS records, the Datadog account, and the hand-made pieces below.
 
 **Imported resources.** Things that predate Terraform are brought in with an
 `import` block (`import { to = ..., id = ... }`) next to the resource's

@@ -1,18 +1,6 @@
 # The production database and its security group. Both predate Terraform and
-# were imported by the `import` blocks below, so every value here mirrors what
-# was in the account at the time; a plan must show no change to them apart from
-# the Project/ManagedBy tags. Once the import has been applied, the `import`
-# blocks can be deleted.
-
-import {
-  to = aws_security_group.data
-  id = "sg-08992369258d90df5"
-}
-
-import {
-  to = aws_db_instance.studydata
-  id = "studydata"
-}
+# were imported (applied 2026-12-06); every value here mirrors what was in the
+# account at the time.
 
 # The group's one ingress rule (Postgres from the app server) is its own
 # resource, `rds_from_app` in ec2.tf. Do not add inline ingress or egress blocks
