@@ -1,8 +1,9 @@
 """Spec 28: the library: every recording, filtered by program, teacher and sefer."""
 
 import datetime
+from pathlib import Path
 
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from tssite.media.api import Recording, TeamimReading, Video, VideoLink
 from tssite.people.api import Teacher
@@ -268,3 +269,15 @@ class LibraryPagingTests(TestCase):
     def test_a_teacher_filter_adds_one_query(self) -> None:
         with self.assertNumQueries(6):
             self.client.get("/library/", {"teacher": "rabbi-ikey-tawil"})
+
+
+class LibraryStylesheetTests(SimpleTestCase):
+    def test_the_chips_and_pager_are_not_painted_like_materializes_red_nav_bar(
+        self,
+    ) -> None:
+        # found in the visual QA pass: <nav> is a red 56 px bar in Materialize, so
+        # the program chips sat on a red band and spilled out of it on a phone
+        css = (Path(__file__).parent / "static/web/css/library.css").read_text()
+        rule = css[css.index(".library-page nav {") :].split("}")[0]
+        for declaration in ("background: none", "height: auto", "box-shadow: none"):
+            self.assertIn(declaration, rule)
