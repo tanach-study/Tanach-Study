@@ -153,11 +153,72 @@ KOLLEL_IYUN_HADAF: dict[str, str] = {
 KOLLEL_HOME = "https://www.dafyomi.co.il/"
 
 
+# --- 3D: the Mishkan and the Mikdash (spec 45) -----------------------------
+
+# The Mishkan is in the Torah, which the site presents by parasha: Terumah to Pekudei
+# (Ki Tisa is in, for the altar of incense and the Kiyor). The Mikdash is in Nach, by
+# perek. Links show on these pages only.
+MISHKAN_PARASHOT = ("teruma", "tetzave", "ki-tisa", "vayakhel", "pekude")
+MIKDASH_PERAKIM = {"melachim1": (6, 7), "yehezkel": tuple(range(40, 49))}
+VIRTUAL_MISHKAN = "https://alhatorah.org/Parashat_Terumah/VirtualMishkan"
+BETH_HAMIKDASH = "https://bethhamikdach.com/"
+PLAYTIME613 = "https://www.playtime613.com/"
+
+
+def three_d_parasha_links(sefer: str, parasha: str) -> list[FurtherLink]:
+    """The Mishkan in 3D, on the parashot Terumah to Pekudei and no others."""
+    if sefer != "shemot" or parasha not in MISHKAN_PARASHOT:
+        return []
+    return _blocked_filter(
+        [
+            FurtherLink(
+                "virtual-mishkan",
+                "AlHaTorah",
+                "See the Mishkan in 3D",
+                VIRTUAL_MISHKAN,
+                "Navigable 3D models of the Mishkan, its structure and its vessels "
+                "(by David Rabinowitz), showing the different ways to read the "
+                "details the Torah leaves open.",
+            ),
+            FurtherLink(
+                "playtime613",
+                "Playtime613",
+                "For kids: Jewish games and apps",
+                PLAYTIME613,
+                "Games and apps for children. Not about this parasha in particular, "
+                "and some are paid.",
+            ),
+        ]
+    )
+
+
+def _blocked_filter(links: list[FurtherLink]) -> list[FurtherLink]:
+    blocked = _blocked()
+    return [link for link in links if link.resource not in blocked]
+
+
+def three_d_links(sefer: str, perek: int) -> list[FurtherLink]:
+    """The Beit HaMikdash in 3D, on Melachim Aleph 6-7 and Yechezkel 40-48."""
+    if perek not in MIKDASH_PERAKIM.get(sefer, ()):
+        return []
+    return [
+        FurtherLink(
+            "bethhamikdach",
+            "Beit HaMikdach",
+            "Walk through the Beit HaMikdash in 3D",
+            BETH_HAMIKDASH,
+            "The Temple rebuilt in three dimensions to the measures of the "
+            "Mishna: free, no install, and you walk in on foot (in French, "
+            "English and Hebrew).",
+        )
+    ]
+
+
 # --- computed links --------------------------------------------------------
 
 
 def perek_links(
-    sefer: str, perek: str, *, steinsaltz: bool = False
+    sefer: str, perek: str, *, steinsaltz: bool = False, three_d: bool = False
 ) -> list[FurtherLink]:
     """The tools that have a page for this perek, from its address pattern."""
     book = _book(sefer)
@@ -247,6 +308,8 @@ def perek_links(
                 "verse by verse.",
             )
         )
+    if three_d:
+        links = [*three_d_links(sefer, number), *links]
     return links
 
 
@@ -352,7 +415,9 @@ def _arranged(
     return sorted(both, key=_rank)  # stable: staff's order, then the tools'
 
 
-def for_perek(sefer: str, perek: str, *, steinsaltz: bool = False) -> list[FurtherLink]:
+def for_perek(
+    sefer: str, perek: str, *, steinsaltz: bool = False, three_d: bool = False
+) -> list[FurtherLink]:
     """Everything linked from a perek of Nach, in order."""
     here = Q(
         unit__slug=perek,
@@ -368,7 +433,8 @@ def for_perek(sefer: str, perek: str, *, steinsaltz: bool = False) -> list[Furth
         daf_ref="",
     )
     return _arranged(
-        perek_links(sefer, perek, steinsaltz=steinsaltz), _curated(here | whole)
+        perek_links(sefer, perek, steinsaltz=steinsaltz, three_d=three_d),
+        _curated(here | whole),
     )
 
 

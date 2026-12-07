@@ -1,0 +1,117 @@
+{
+ "title_en": "David's sons born in Hebron",
+ "title_he": "הַבָּנִים שֶׁנּוֹלְדוּ לְדָוִד בְּחֶבְרוֹן",
+ "verses": "II Samuel 3:2-5",
+ "people": [
+  {
+   "id": "david",
+   "en": "David",
+   "he": "דָּוִד"
+  },
+  {
+   "id": "achinoam",
+   "en": "Achinoam",
+   "he": "אֲחִינֹעַם",
+   "parents": [
+    "david"
+   ],
+   "kind": "wife",
+   "note": "the Yizre'elite"
+  },
+  {
+   "id": "amnon",
+   "en": "Amnon",
+   "he": "אַמְנוֹן",
+   "parents": [
+    "achinoam"
+   ]
+  },
+  {
+   "id": "avigail",
+   "en": "Avigail",
+   "he": "אֲבִיגַיִל",
+   "parents": [
+    "david"
+   ],
+   "kind": "wife",
+   "note": "formerly wife of Naval the Carmelite"
+  },
+  {
+   "id": "kilav",
+   "en": "Kil'av",
+   "he": "כִּלְאָב",
+   "parents": [
+    "avigail"
+   ]
+  },
+  {
+   "id": "maacha",
+   "en": "Ma'acha",
+   "he": "מַעֲכָה",
+   "parents": [
+    "david"
+   ],
+   "kind": "wife",
+   "note": "daughter of Talmai, king of Geshur"
+  },
+  {
+   "id": "avshalom",
+   "en": "Avshalom",
+   "he": "אַבְשָׁלוֹם",
+   "parents": [
+    "maacha"
+   ]
+  },
+  {
+   "id": "chaggit",
+   "en": "Chaggit",
+   "he": "חַגִּית",
+   "parents": [
+    "david"
+   ],
+   "kind": "wife"
+  },
+  {
+   "id": "adoniyah",
+   "en": "Adoniyah",
+   "he": "אֲדֹנִיָּה",
+   "parents": [
+    "chaggit"
+   ]
+  },
+  {
+   "id": "avital",
+   "en": "Avital",
+   "he": "אֲבִיטָל",
+   "parents": [
+    "david"
+   ],
+   "kind": "wife"
+  },
+  {
+   "id": "shefatya",
+   "en": "Shefatya",
+   "he": "שְׁפַטְיָה",
+   "parents": [
+    "avital"
+   ]
+  },
+  {
+   "id": "egla",
+   "en": "Egla",
+   "he": "עֶגְלָה",
+   "parents": [
+    "david"
+   ],
+   "kind": "wife"
+  },
+  {
+   "id": "yitream",
+   "en": "Yitre'am",
+   "he": "יִתְרְעָם",
+   "parents": [
+    "egla"
+   ]
+  }
+ ]
+}

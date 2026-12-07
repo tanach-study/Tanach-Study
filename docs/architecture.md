@@ -61,6 +61,8 @@ Terraform and sends no security headers.
 | `/`, `/about/`, `/events/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, `/privacy/` (privacy policy) and `/terms/` (terms of use), and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/sefer-study/` | Marketing pages (`web/data/marketing/pages.json`) |
 | `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...`, `/events/...` and a few unlinked draft pages | More marketing pages, kept at their Squarespace addresses |
 | `/accounts/...` | Sign in with Google, the account page and the learner's own pages and endpoints (see [Accounts](#accounts)); off until configured |
+| `/credits/images/` | Image credits: author, licence and source of every picture shown in See it (`web/views/images.py`); a 404 until `SEE_IT_ENABLED` |
+| `/admin/see-it/<sefer>/<perek>/` | Staff-only preview of a perek with its pending pictures (`web/views/tanach.py` `perek_preview`); never cached |
 | `/robots.txt` | Crawler file: allows everything, the same on every host |
 | `/manifest.webmanifest` | Web app manifest |
 
@@ -159,7 +161,7 @@ Views are wrapped with `cache_control` helpers in `web/urls.py`:
 |---|---|---|---|
 | Pages built only from JSON files (`static_page`) | 30 minutes | 60 seconds | `STATIC_PAGE_CACHE_SECONDS` |
 | Pages that read the database (`db_page`) | 5 minutes | 60 seconds | `PAGE_CACHE_SECONDS` |
-| Admin, feeds, `/all`, `/accounts/`, errors | not cached | | |
+| Admin (including the See it staff preview), feeds, `/all`, `/accounts/`, errors | not cached | | |
 
 The browser time is `BROWSER_CACHE_SECONDS`. After a deploy or a content
 change, cached pages can lag by up to the times above.
@@ -190,7 +192,7 @@ Set in Parameter Store under `/tanach-study/prod/` (one SecureString each):
 | `ACCOUNTS_HOST` | The one hostname that serves `/accounts/`, e.g. `www.tanachstudy.com` |
 | `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_CUSTOM_DOMAIN`, `AWS_REGION` | Where the admin stores uploads |
 
-Optional: `DB_CONN_MAX_AGE` (default 60 seconds), `CDN_BASE_URL`,
+Optional: `PLACES_MAP_ENABLED` and `FAMILY_CHARTS_ENABLED` (the perek map and the family charts, spec 44), `PICTURE_SUGGESTIONS_ENABLED` (the suggestion and AI-picture staff commands, spec 43) and `THREE_D_ENABLED` (spec 45), `SEE_IT_ENABLED` (the public See it panel and the credits page; off until decision D-2), `LOCAL_CDN_ROOT` (development only: a folder that stands in for the CDN bucket for pictures), `DB_CONN_MAX_AGE` (default 60 seconds), `CDN_BASE_URL`,
 `PAGE_CACHE_SECONDS`, `STATIC_PAGE_CACHE_SECONDS`,
 `BROWSER_CACHE_SECONDS`, `DEBUG`. The server has no AWS access keys; it uses its
 instance role.
@@ -400,6 +402,60 @@ the launch notes.
   not change what CloudFront caches.
 - Known gap: a perek with only text cannot be marked learned (there is no
   recording to hang the mark on), and tracks skip it.
+
+### See it: pictures on the perek page (release 6, spec 42)
+
+- `tssite.images` holds `Image` (file key on the CDN under `assets/images/`, credit,
+  licence, `sensitive`, `rav_flag_*`, `review_status`) and `ImageUse` (which pesukim
+  of which perek it illustrates; `suggested`, `confirmed` or `rejected`). The files
+  are never in the repo or the image; the database holds the key and pages link to
+  `CDN_BASE_URL` (in development, to `LOCAL_CDN_ROOT` served at `/local-cdn/`).
+- **What the public sees** (`tssite.images.api.images_for_perek`): a picture whose
+  `review_status` is `approved`, whose use is `confirmed`, and, if it is sensitive,
+  that has a reviewer and review time on record. Review notes and rav flags are
+  never rendered on public pages. A DB constraint stops a sensitive picture being
+  approved without a review time.
+- **Who approves**: any staff member for an ordinary picture; only the
+  "Image reviewers" group for a sensitive one (`tssite.images.review`, used by the
+  admin queue at `/admin/tssite/image/review/` and the list actions; the review
+  fields are read-only on the form). Approving confirms the picture's suggested
+  uses. Editing the credit, licence or flags of an approved picture sends it back to
+  the queue; so does an import that changes them.
+- **Caching**: the public perek page is the same for every visitor (it never reads
+  `request.user`) and is a `db_page`. Staff see pending pictures at
+  `/admin/see-it/<sefer>/<perek>/`, a different, never-cached address (`?public=1`
+  flips it to the public view). The panel, its script and stylesheet are only in the
+  page when the perek has pictures, and nothing shows until `SEE_IT_ENABLED` is on.
+- **Importing**: `manage.py import_see_it <pilot.json>` (see
+  `tssite/images/importer.py`): validates everything first, stores the files, and
+  creates pictures as pending and uses as suggested. Safe to run again.
+- **Release 6 foundation (spec 40)**: one migration, `0046_release_6_see_it`, creates
+  `Image`, `ImageUse`, `ImageSuggestion` (a proposed match, kept so a rejected one is
+  not proposed again), `Place` and `PlaceMention` (specs 43 and 44 add no migration).
+  An `ai` picture is always `sensitive` (set in `Image.save`).
+- **Importing one picture by address (spec 41)**: `manage.py import_image <url>
+  --use "Judges 6:11"` and `/admin/tssite/image/import/` read Wikimedia Commons (the
+  `imageinfo` API: `Artist`, `LicenseShortName`, `LicenseUrl`), the Met (Open Access,
+  CC0 only) and the Library of Congress (`no known restrictions` only) through a
+  `Fetcher` Protocol (`tssite/images/importers.py`). A licence that is not public
+  domain, CC0, CC BY or CC BY-SA is refused with a message (D-3). The picture arrives
+  pending. The tests use answers saved from the real APIs and make no request.
+  The starter list of realia (`tssite/images/data/starter_realia.json`, 51 words,
+  edited by Jesse, C-4) and `tssite.images.api.coverage()` say which words have a
+  picture. Not done: resizing to 400/800/1600 px (needs Pillow, ask Joey) and the
+  UBS MARBLE XML importer (no sample of the file format to build against).
+- **The eye and the link-outs (spec 42)**: a pasuk that has a confirmed picture gets
+  a small eye (`web/partials/see_it_eye.html`) linking to `#see-it-N`; with
+  JavaScript it opens that pasuk's first picture in the lightbox, without it the
+  link jumps to the strip. The list of such pasuk numbers is part of the cached page
+  (the same for everyone). Pictures carry a `srcset` of the 480 px thumbnail and the
+  full file. Under the strip, "More pictures elsewhere" lists the sources we cannot
+  copy (`tssite/images/links.py`: BiblePlaces (paid), the IAA, the Israel Museum,
+  BibleWalks, BAS, Google Arts & Culture), as credited links. A perek with no pictures
+  shows no panel, no eyes and no link-outs. The panel text is English only (not yet in
+  the Hebrew interface).
+- Thumbnails (480 px) are made outside the app (the repo has no image library) and
+  imported from `thumbs/` beside the JSON; a picture with none uses its full file.
 
 ### The brand refresh (launch slice 09)
 
@@ -995,6 +1051,103 @@ right to left, the gloss stays left to right, blocks wrap at 390 px, words are
 `he-text` so טעמים/vowel choices apply). A bad file, an unknown book or a missing
 file means no linear English and no error. `LINEAR_ENGLISH_DIR` points elsewhere.
 
+## Release 6: See it (week 6)
+
+Specs 40-42 (the picture tables, importers and the See it panel) are described under
+"See it" above (`tssite/images`, `web/views/images.py`). The rest of the week:
+
+### Spec 44: a map of the places, and family charts
+
+Both are off until their settings are on (`PLACES_MAP_ENABLED`,
+`FAMILY_CHARTS_ENABLED`), and neither adds a script, a tile server or an outside host.
+
+**Map.** `import_openbible_places <ancient.jsonl>` (`--dry-run` first) reads
+OpenBible.info's Bible-Geocoding-Data (<https://github.com/openbibleinfo/Bible-Geocoding-Data>,
+`data/ancient.jsonl`; **CC BY 4.0**, so the credit "Place data: OpenBible.info, CC BY 4.0"
+with links to the source and the licence is on every map and is part of
+`places_for_perek`'s result). It keeps the best identification of each place that has a
+position and its verses in the Nevi'im and Ketuvim; the Torah and the New Testament are
+skipped. OpenBible numbers verses as the English Bible does, so `to_hebrew` moves the
+verses of Joel, Malachi, Jonah, Hosea, Shemuel, Melachim, Yeshayahu, Yirmeyahu,
+Yechezkel, Daniel, Micha, Nachum, Iyov, Nechemya and Divrei HaYamim A to the Hebrew
+numbers (Tehillim is left alone: a titled psalm can be off by a verse, the perek is
+right). Running it again changes nothing.
+`places_for_perek(sefer, perek)` returns the places OpenBible is at least 50% sure of
+(score 500, `LIKELY`) as numbered dots on a server-drawn SVG with a hand-placed,
+schematic outline of the coast, Kinneret, the Dead Sea and the Jordan (approximate:
+it is a picture to orient by, not a survey), and lists the rest as "location
+uncertain" in text. Every place is also in a numbered list, so the picture is never the
+only way to read it. The class `tssite.images.landmap` does the drawing; the
+data are `Place`/`PlaceMention` from spec 40.
+
+**Family charts.** `tssite/library/data/families/<sefer>-<perek>.json` (a title and
+`people`, each with `id`, `en`, `he`, `parents` and an optional `kind` of `wife` and
+a `note`). `family_chart(sefer, perek)` checks the file (duplicate ids, unknown or
+circular parents are refused), lays the tree out generation by generation
+(parents centred over their children) and gives an SVG; a tree of more than
+`MAX_SVG_LEAVES` (12) leaves comes back as an indented list instead, and the same
+people are always in a collapsible list under the picture. Two charts ship: Ruth 4:18-22
+(Peretz to David) and 2 Shemuel 3:2-5 (David's sons born in Hebron). To add one, add a
+file; no code. Hebrew is in Hebrew script.
+
+### Spec 45: 3D (Mishkan, Mikdash, models you can turn around)
+
+Behind `THREE_D_ENABLED` (off). No migration.
+
+**Links.** `seed_external_resources` adds Virtual Mishkan (AlHaTorah, David Rabinowitz),
+bethhamikdach.com and Playtime613 (kids; not about the parasha, some paid) as `tool`
+resources. They are *computed* by place, not curated rows: `three_d_parasha_links`
+(Shemot: Terumah, Tetzaveh, Ki Tisa, Vayakhel, Pekudei; the Torah is shown by parasha,
+so the link is a "Go further" block on the parasha page) and `three_d_links` (Melachim
+Aleph 6-7, Yechezkel 40-48, in each perek's Go further tab). A resource whose
+permission is set to "none" in the admin is never linked. Verified addresses:
+alhatorah.org/Parashat_Terumah/VirtualMishkan (the older /Virtual_Mishkan is a 404),
+bethhamikdach.com.
+
+**Models.** A Sketchfab model is an `Image` of kind `3d-still` with `cdn_key` =
+`sketchfab:<32-hex id>`, `source_url` = the model page, and `thumb_cdn_key` = a poster
+still copied to our CDN at import. `import_3d <address or id> --use "Judges 6:11"`
+reads Sketchfab's public Data API (no key), accepts CC0, CC BY and CC BY-SA only
+(Sketchfab's standard and editorial licences and every NC/ND licence are refused, D-3;
+the IAA's models need permission), and leaves the model pending for review. In See it
+the model is a poster with "Turn it around · 3D", credit and licence; the viewer iframe
+(`https://sketchfab.com/models/<id>/embed?dnt=1`) is created by `see-it.js` only when
+the poster is tapped, so nothing is requested from sketchfab.com and no Sketchfab script
+runs before that (checked in a browser, `screenshots/45-network-*`). A 3D picture with
+a bad key is never shown. The report-only CSP lists `https://sketchfab.com` under
+`frame-src`; the enforced policy does not change.
+
+### Spec 43: picture suggestions and AI illustrations (plumbing only)
+
+Behind `PICTURE_SUGGESTIONS_ENABLED` (off), which lets two staff commands run. No
+migration (the tables are spec 40's). **Nothing here calls an AI service, and no AI
+image is made by the site.** Decision D-27 (what an AI picture may show) is open.
+
+**Suggestions** (`tssite/images/matching.py`, `suggest_images`). Four matchers write
+`ImageSuggestion` rows and never publish: MARBLE links (from a small JSON file; the
+conversion of MARBLE's own XML is not done), ACAI-style realia words (a pasuk that names a
+word from the starter list gets the pictures already tied to that word; it matches by
+consonant skeleton with one prefix letter, so it also proposes false friends such as
+גּוַּת for גַּת, which is why a person confirms), OpenBible places that have a picture,
+and an AI ranker behind the `Ranker` protocol (`rank`, `estimate`). No ranker ships. One is
+used only if staff name it (`--ranker module:function`), it needs `--book`, `--chapter`
+and `--limit N` (the most calls), prints its dollar estimate before the first call, and
+refuses to run when `CI` is set. `propose` never offers a pair again once it was rejected
+(by any matcher), nor a pair that already has a use. `--dry-run` counts only.
+
+**Review** (`suggestions.py`, the admin "Image suggestions" list): bulk Confirm creates (or
+confirms) an `ImageUse` for that pasuk; bulk Reject is remembered. Confirming does not
+publish: the picture must also be approved. A suggestion for a sensitive picture can be
+confirmed only by an Image reviewer, the rule for approving it (D-2).
+
+**AI illustrations** (`ai_images.py`, `add_ai_image`): made elsewhere, recorded with the
+prompt, tool and date (all required); kind `ai`, always sensitive (enforced in
+`Image.save`), pending, so only an Image reviewer can approve one; shown after the real
+photos with the badge "Illustration made with AI". `check_policy` flags a title, caption or
+prompt that mentions the Mikdash and its vessels or a prophet or forefather for the rav
+(`rav_flag_type` "ai-policy") as a safety net while D-27 is undecided; it is not the
+policy. The upload reads PNG/JPEG sizes from the header (no image library is installed).
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic
@@ -1034,7 +1187,7 @@ tssite.reminders                           the daily email reminder
 tssite.progress                            each learner's positions, perakim learned, learning days, settings
 tssite.schedules                           Schedule, SchedulePause, ScheduleFollow, tracks, holiday skip days
 tssite.catalog | tssite.content            what the pages ask (Lesson objects) | perek summaries and daily posts
-tssite.media                               Recording, TeamimReading, the transcoder, media status and the link checks
+tssite.media | tssite.images               Recording, TeamimReading, the transcoder, media status and the link checks | the image library: Image, ImageUse, review rules, credit lines, the importer
 tssite.library                             the structure: Corpus, BookGroup, Book, Unit, Part, Series, Sponsor; texts
 tssite.people                              Teacher and how names are written
 tssite.core | tssite.validators            shared helpers: CDN urls, page paths, upload paths

@@ -2,9 +2,11 @@
 
 import datetime
 
+from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import catalog, lessons_by_id, parasha_plus, torah
+from tssite.content.api import three_d_parasha_links
 from tssite.media.api import videos_for_perek
 from tssite.people.api import player_name
 from tssite.schedules.api import (
@@ -138,6 +140,9 @@ def parasha_page(request: HttpRequest, sefer: str, parasha: str) -> HttpResponse
             "players": players,
             "watch_cards": videos_for_perek(("torah", "parasha"), sefer, parasha),
             "tabs": tabs,
+            "three_d_links": three_d_parasha_links(sefer, parasha)
+            if settings.THREE_D_ENABLED
+            else [],
             "tikkun_url": torah.tikkun_path(sefer, parasha)
             if torah.tikkun_parts(parts)
             else "",

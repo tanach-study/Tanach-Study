@@ -1,0 +1,465 @@
+{
+ "note": "Starter list of realia for the See it pictures (spec 41, J41d). Jesse edits this list (C-4). 'sensitive' words (the Mikdash and its vessels, idols) need a rav's approval before any picture of them shows (D-2).",
+ "words": [
+  {
+   "word": "גת",
+   "english": "winepress",
+   "example_verses": [
+    "Judges 6:11",
+    "Isaiah 5:2",
+    "Joel 4:13"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "גורן",
+   "english": "threshing floor",
+   "example_verses": [
+    "Judges 6:37",
+    "II Samuel 24:18",
+    "Ruth 3:2"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "מורג",
+   "english": "threshing sledge",
+   "example_verses": [
+    "Isaiah 41:15",
+    "II Samuel 24:22"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "שופר",
+   "english": "shofar",
+   "example_verses": [
+    "Joshua 6:4",
+    "Judges 7:20"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "לפיד",
+   "english": "torch",
+   "example_verses": [
+    "Judges 7:16",
+    "Judges 15:4"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "נר",
+   "english": "oil lamp",
+   "example_verses": [
+    "I Samuel 3:3",
+    "I Kings 11:36"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "כד",
+   "english": "jar",
+   "example_verses": [
+    "Judges 7:16",
+    "I Kings 17:12"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "שער העיר",
+   "english": "city gate",
+   "example_verses": [
+    "Judges 16:3",
+    "Ruth 4:1"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "מגדל",
+   "english": "tower",
+   "example_verses": [
+    "Judges 9:51",
+    "II Kings 9:17"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "בור",
+   "english": "cistern, pit",
+   "example_verses": [
+    "Jeremiah 38:6",
+    "Genesis 37:24"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "מזבח",
+   "english": "altar",
+   "example_verses": [
+    "Joshua 8:30",
+    "I Kings 18:30"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "חומה",
+   "english": "city wall",
+   "example_verses": [
+    "Joshua 6:20",
+    "II Samuel 11:20"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "חרב",
+   "english": "sword",
+   "example_verses": [
+    "Judges 3:16",
+    "I Samuel 17:51"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "קשת",
+   "english": "bow",
+   "example_verses": [
+    "II Kings 9:24",
+    "I Samuel 18:4"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "חנית",
+   "english": "spear",
+   "example_verses": [
+    "I Samuel 17:7",
+    "I Samuel 18:11"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "כידון",
+   "english": "javelin",
+   "example_verses": [
+    "I Samuel 17:6",
+    "Joshua 8:18"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "צנה",
+   "english": "large shield",
+   "example_verses": [
+    "I Samuel 17:7",
+    "I Kings 10:16"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "קלע",
+   "english": "sling",
+   "example_verses": [
+    "I Samuel 17:40",
+    "Judges 20:16"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "מרכבה",
+   "english": "chariot",
+   "example_verses": [
+    "Judges 4:3",
+    "I Kings 18:44"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "יתד",
+   "english": "tent peg",
+   "example_verses": [
+    "Judges 4:21",
+    "Isaiah 33:20"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "אהל",
+   "english": "tent",
+   "example_verses": [
+    "Judges 4:17",
+    "I Samuel 4:10"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "צמד בקר",
+   "english": "yoke of oxen",
+   "example_verses": [
+    "I Kings 19:19",
+    "I Samuel 11:7"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "עול",
+   "english": "yoke",
+   "example_verses": [
+    "I Kings 12:4",
+    "Jeremiah 28:10"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "חמור",
+   "english": "donkey",
+   "example_verses": [
+    "Judges 15:15",
+    "I Samuel 9:3"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "גמל",
+   "english": "camel",
+   "example_verses": [
+    "Judges 6:5",
+    "I Kings 10:2"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "כרם",
+   "english": "vineyard",
+   "example_verses": [
+    "I Kings 21:1",
+    "Judges 14:5"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "תאנה",
+   "english": "fig tree",
+   "example_verses": [
+    "I Kings 5:5",
+    "Joel 1:7"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "זית",
+   "english": "olive tree",
+   "example_verses": [
+    "Judges 9:8",
+    "I Kings 6:23"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "שקמה",
+   "english": "sycamore",
+   "example_verses": [
+    "I Kings 10:27",
+    "Amos 7:14"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "ארז",
+   "english": "cedar",
+   "example_verses": [
+    "I Kings 5:20",
+    "II Kings 14:9"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "עמוד",
+   "english": "pillar",
+   "example_verses": [
+    "I Kings 7:21",
+    "Judges 16:29"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "מעקה",
+   "english": "parapet",
+   "example_verses": [
+    "Deuteronomy 22:8"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "גג",
+   "english": "flat roof",
+   "example_verses": [
+    "II Samuel 11:2",
+    "Joshua 2:6"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "עליה",
+   "english": "upper room",
+   "example_verses": [
+    "II Kings 4:10",
+    "Judges 3:20"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "מטה",
+   "english": "bed",
+   "example_verses": [
+    "II Kings 4:10",
+    "II Samuel 4:7"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "חלון",
+   "english": "window",
+   "example_verses": [
+    "Joshua 2:15",
+    "Judges 5:28"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "חבל",
+   "english": "cord",
+   "example_verses": [
+    "Joshua 2:18",
+    "Judges 16:11"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "תנור",
+   "english": "oven",
+   "example_verses": [
+    "Hosea 7:4",
+    "Leviticus 2:4"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "רכב",
+   "english": "war chariot team",
+   "example_verses": [
+    "Joshua 11:4",
+    "Judges 1:19"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "רחים",
+   "english": "millstone",
+   "example_verses": [
+    "Judges 9:53",
+    "II Samuel 11:21"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "פך",
+   "english": "flask of oil",
+   "example_verses": [
+    "I Samuel 10:1",
+    "II Kings 9:1"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "קרן",
+   "english": "horn of oil",
+   "example_verses": [
+    "I Samuel 16:1",
+    "I Kings 1:39"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "אפוד",
+   "english": "ephod",
+   "example_verses": [
+    "I Samuel 2:18",
+    "I Samuel 23:9"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "חצוצרה",
+   "english": "trumpet",
+   "example_verses": [
+    "II Kings 11:14",
+    "Numbers 10:2"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "מסגר",
+   "english": "metal smith's tools",
+   "example_verses": [
+    "II Kings 24:14",
+    "I Samuel 13:19"
+   ],
+   "sensitive": false
+  },
+  {
+   "word": "ים",
+   "english": "molten sea (Mikdash)",
+   "example_verses": [
+    "I Kings 7:23",
+    "II Kings 25:13"
+   ],
+   "sensitive": true
+  },
+  {
+   "word": "כיור",
+   "english": "laver (Mikdash)",
+   "example_verses": [
+    "I Kings 7:38",
+    "II Chronicles 4:6"
+   ],
+   "sensitive": true
+  },
+  {
+   "word": "מנורה",
+   "english": "menorah (Mikdash)",
+   "example_verses": [
+    "I Kings 7:49",
+    "Zechariah 4:2"
+   ],
+   "sensitive": true
+  },
+  {
+   "word": "ארון",
+   "english": "ark (Mikdash)",
+   "example_verses": [
+    "Joshua 3:3",
+    "I Samuel 4:3"
+   ],
+   "sensitive": true
+  },
+  {
+   "word": "כרוב",
+   "english": "keruvim (Mikdash)",
+   "example_verses": [
+    "I Kings 6:23",
+    "I Kings 8:6"
+   ],
+   "sensitive": true
+  },
+  {
+   "word": "תרפים",
+   "english": "household idols",
+   "example_verses": [
+    "I Samuel 19:13",
+    "Judges 17:5"
+   ],
+   "sensitive": true
+  }
+ ]
+}

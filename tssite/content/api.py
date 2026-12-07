@@ -11,6 +11,8 @@ from tssite.content.further import (
     hatanakh_book_number,
     perek_links,
     standard_order,
+    three_d_links,
+    three_d_parasha_links,
 )
 from tssite.content.importers import ImportReport, import_csv
 from tssite.content.intros import IntroView, book_links, intro_for, intros_by_sefer
@@ -70,5 +72,7 @@ __all__ = [
     "standard_order",
     "summaries_for_perek",
     "summaries_for_units",
+    "three_d_links",
+    "three_d_parasha_links",
     "whatsapp_text",
 ]

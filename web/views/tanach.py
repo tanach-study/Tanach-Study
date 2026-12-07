@@ -5,8 +5,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from django.conf import settings
+from django.contrib.auth.views import redirect_to_login
 from django.http import Http404, HttpRequest, HttpResponse
+from django.urls import reverse
 from django.utils.translation import gettext
+from django.views.decorators.cache import never_cache
 
 from tssite.catalog.api import catalog
 from tssite.content.api import (
@@ -19,8 +22,10 @@ from tssite.content.api import (
     summaries_for_perek,
 )
 from tssite.core.paths import perek_path
+from tssite.images.api import PICTURE_SOURCES, images_for_perek, places_for_perek
 from tssite.library.api import (
     BookText,
+    family_chart,
     gematriya,
     hebrew_book_name,
     linear,
@@ -35,6 +40,7 @@ from tssite.people.api import Teacher, player_name, reader_name, teacher_slug
 from web.programs import DEFAULT_PROGRAM
 
 from .common import Context, render_page
+from .private import signed_in_user
 
 
 def sefer(request: HttpRequest, sefer: str) -> HttpResponse:
@@ -123,7 +129,12 @@ class Tab:
 
 
 def _further(sefer: str, perek: str) -> list[FurtherLink]:
-    return for_perek(sefer, perek, steinsaltz=settings.GO_FURTHER_STEINSALTZ_ENABLED)
+    return for_perek(
+        sefer,
+        perek,
+        steinsaltz=settings.GO_FURTHER_STEINSALTZ_ENABLED,
+        three_d=settings.THREE_D_ENABLED,
+    )
 
 
 def _tabs(
@@ -219,7 +230,9 @@ def _linear_glosses(sefer: str, perek: str) -> dict[int, dict[int, str]]:
     return linear.chapter_glosses(sefer, perek, directory)
 
 
-def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
+def _text_only_perek(
+    request: HttpRequest, sefer: str, perek: str, see_it: Context
+) -> HttpResponse:
     """A perek with no class yet: its text, and where to hear or read more.
 
     Only for a real perek (one the sefer's text has); anything else is a 404.
@@ -257,15 +270,99 @@ def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpRespon
             "sefaria_url": sefaria_url(sefer, str(number)),
             "print_url": _print_url(sefer, str(number)),
             "text": _text_context(book_text, str(number), sefer),
+            **see_it,
+            **_maps_context(sefer, perek),
         },
         program=DEFAULT_PROGRAM,
     )
 
 
+def _see_it_context(
+    sefer: str, perek: str, *, preview: bool, staff_bar: bool
+) -> Context:
+    """What the "See it" panel needs.
+
+    The public page (`preview` False, `staff_bar` False) is built from approved
+    pictures only and never looks at who is asking, so the CDN may cache it. It
+    shows nothing at all until SEE_IT_ENABLED is on. The staff preview is a
+    different, uncached address (`perek_preview`), and is the only place the
+    pending pictures, their flags or the staff bar are ever rendered.
+    """
+    if not (preview or staff_bar) and not settings.SEE_IT_ENABLED:
+        return {
+            "see_it": [],
+            "see_it_verses": [],
+            "see_it_sources": (),
+            "see_it_preview": False,
+            "see_it_staff": None,
+        }
+    pictures = (
+        images_for_perek(
+            sefer, int(perek), preview=preview, three_d=settings.THREE_D_ENABLED
+        )
+        if perek.isdecimal() and len(perek) <= 3
+        else []
+    )
+    staff = None
+    if staff_bar:
+        here = reverse("see-it-preview", args=[sefer, perek])
+        staff = {
+            "preview": preview,
+            "toggle_url": here if not preview else f"{here}?public=1",
+            "public_url": perek_path(sefer, perek),
+            "queue_url": reverse("admin:tssite_image_review"),
+            "pending": sum(1 for p in pictures if p.review_status != "approved"),
+        }
+    return {
+        "see_it": pictures,
+        # The verses that have a picture: each gets the little eye in the text
+        "see_it_verses": sorted(
+            {n for p in pictures if not p.model_id for n in p.verse_numbers}
+        ),
+        "see_it_sources": PICTURE_SOURCES if pictures else (),
+        "see_it_preview": preview,
+        "see_it_staff": staff,
+        "see_it_book": catalog.sefer_title(sefer) or sefer.replace("-", " ").title(),
+    }
+
+
+def _maps_context(sefer: str, perek: str) -> Context:
+    """The map of the places in the perek and its family chart (spec 44), each off
+    until its setting is on. Both come from files and the places tables, never from
+    who is asking, so the page stays the same for everyone."""
+    places = None
+    if settings.PLACES_MAP_ENABLED and perek.isdecimal() and len(perek) <= 3:
+        places = places_for_perek(sefer, int(perek))
+    chart = family_chart(sefer, perek) if settings.FAMILY_CHARTS_ENABLED else None
+    return {"perek_places": places, "family_chart": chart}
+
+
 def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
+    """The public perek page (cached by the CDN; the same for every visitor)."""
+    return _perek_page(request, sefer, perek, preview=False, staff_bar=False)
+
+
+@never_cache
+def perek_preview(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
+    """The perek page as staff see it, with the pictures still waiting for review.
+
+    Under /admin/ and never cached. `?public=1` shows the page as visitors will
+    see it, so a reviewer can flip between the two.
+    """
+    user = signed_in_user(request)
+    if user is None or not user.is_staff:
+        return redirect_to_login(request.get_full_path(), "/admin/login/")
+    public_only = request.GET.get("public") == "1"
+    return _perek_page(request, sefer, perek, preview=not public_only, staff_bar=True)
+
+
+def _perek_page(
+    request: HttpRequest, sefer: str, perek: str, *, preview: bool, staff_bar: bool
+) -> HttpResponse:
+    see_it = _see_it_context(sefer, perek, preview=preview, staff_bar=staff_bar)
     records = catalog.nach_perek_records(sefer, perek)
     if not records:
-        return _text_only_perek(request, sefer, perek)
+        return _text_only_perek(request, sefer, perek, see_it)
     selected = records[0]
 
     section_label = (
@@ -360,6 +457,8 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
                 if any(p["teamim"] for p in parts)
                 else ""
             ),
+            **see_it,
+            **_maps_context(sefer, perek),
         },
         program=DEFAULT_PROGRAM,
     )

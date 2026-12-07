@@ -68,6 +68,15 @@ def english_chapter_lines(book_text: BookText | None, index: int | None) -> list
     return chapters[index] if index < len(chapters) else []
 
 
+def hebrew_verses(sefer: str, chapter: int) -> list[str]:
+    """The Hebrew verses (with nikud and teamim) of chapter `chapter` of a book of
+    Tanach, or [] when the book or chapter is not there."""
+    book = BY_KEY.get(sefer)
+    if book is None:
+        return []
+    return chapter_lines(load_text_file("tanach", book.file).get(book.key), chapter - 1)
+
+
 def verse_rows(
     hebrew: list[str], english: list[str]
 ) -> tuple[list[VerseRow], list[VerseRow], list[VerseRow]]:

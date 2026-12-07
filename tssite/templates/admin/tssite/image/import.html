@@ -1,0 +1,19 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div id="content-main">
+  <p>Paste the address of a picture on <b>Wikimedia Commons</b> (a <code>/wiki/File:…</code> page), the <b>Met</b> (Open Access) or the <b>Library of Congress</b>.
+    The licence and author are read from the source. Anything that is not public domain, CC0, CC BY or CC BY-SA is refused.
+    The picture arrives <b>pending</b>: nothing shows until it is approved in the <a href="{% url 'admin:tssite_image_review' %}">review queue</a>.</p>
+  <form method="post">{% csrf_token %}
+    <p><label for="url"><b>Address</b></label><br><input id="url" name="url" type="url" size="90" value="{{ url }}" required></p>
+    <p><label for="passages"><b>Passages it illustrates</b> (one per line, e.g. <code>Judges 6:11</code> or <code>Isaiah 5:2-4</code>)</label><br>
+      <textarea id="passages" name="passages" rows="4" cols="40">{{ passages }}</textarea></p>
+    <p><input type="submit" value="Import" class="default"></p>
+  </form>
+  {% if image %}
+    <h2>{{ image }}</h2>
+    <p>{{ credit.author }} · <a href="{{ credit.licence_url }}">{{ credit.licence_name }}</a> · <a href="{{ credit.source_url }}">{{ credit.source_name }}</a></p>
+    <p><a href="{% url 'admin:tssite_image_change' image.pk %}">Open the picture</a></p>
+  {% endif %}
+</div>
+{% endblock %}
