@@ -16,6 +16,7 @@ from .views import (
     pages,
     parasha,
     parasha_plus,
+    pwa,
     schedules,
     talmud,
     tanach,
@@ -65,7 +66,11 @@ urlpatterns = [
     # The Squarespace site's address for the home page, with or without the slash
     # (without this, "/home" first gets APPEND_SLASH's redirect to "/home/")
     re_path(r"^home/?$", RedirectView.as_view(url="/", permanent=True)),
-    path("manifest.webmanifest", static_page(pages.manifest)),
+    path("manifest.webmanifest", static_page(pwa.manifest)),
+    # The service worker: from the root so it controls every page, and not
+    # cached long (it sends no-cache itself) so a release reaches everyone
+    path("sw.js", pwa.service_worker),
+    path("offline/", static_page(pwa.offline)),
     path("mishna-study/parts/", static_page(pages.mishna_parts)),
     path("talmud-study/", static_page(pages.talmud_parts)),
     path("talmud-study/parts/", static_page(pages.talmud_parts)),

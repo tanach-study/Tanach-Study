@@ -7,6 +7,9 @@
   {% if page.description %}<meta name="description" content="{{ page.description }}">{% endif %}
   {% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
   <link rel="icon" href="{{ cdn_base_url }}/assets/marketing/f2c1c93c-favicon.ico">
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="anonymous">
+  <meta name="theme-color" content="#009fc1">
+  <link rel="apple-touch-icon" href="{% static 'web/icons/icon-192x192.png' %}">
   <meta property="og:site_name" content="Tanach Study">
   <meta property="og:title" content="{{ page_title }}">
   <meta property="og:url" content="{{ canonical_url }}">
@@ -38,6 +41,7 @@
   </div>
 </footer>
 <script src="{% static 'web/js/marketing.js' %}" defer></script>
+<script src="{% static 'web/js/pwa.js' %}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

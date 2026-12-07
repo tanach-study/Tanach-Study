@@ -290,6 +290,26 @@ listened, this week (Sunday to Shabbat) and a map of every perek of Nach.
 - Totals come from `learning_summary`: distinct perakim marked learned (the
   map), every completion (repeats included), listened seconds and counted days.
 
+### The installable app (PWA)
+
+`web/views/pwa.py` serves the manifest (`/manifest.webmanifest`, a
+`static_page`), the service worker (`/sw.js`, `no-cache` and
+`Service-Worker-Allowed: /`, never a `static_page`) and `/offline/`. Both base
+templates link the manifest and load `web/static/web/js/pwa.js`, which
+registers the worker; the learner's pages also offer "Add to home screen"
+(Chrome's install prompt, or a how-to line on iPhone Safari), once.
+
+- The installed app opens on `/accounts/today/?source=pwa` when sign-in is on
+  (`/` otherwise) and runs standalone.
+- The worker stores the static files and `/offline/` when it installs, keeps a
+  copy of up to 60 public pages a visitor opened (only responses marked
+  `public`, never `private`, `no-store` or `Vary: Cookie`), and falls back to
+  `/offline/`. It never handles `/accounts/`, `/admin/`, `/feeds/`, `/all/`,
+  `/api/`, non-GET requests, Range (audio) requests or other origins.
+- Its cache names carry `worker_version()`, a hash of the worker and the files
+  it stores, so changing either installs a new worker and drops the old caches.
+  Add a file to `PRECACHE_STATIC` to have it stored.
+
 ### Setting up Google sign-in
 
 1. In Google Cloud, create an OAuth consent screen (External) with the app name,

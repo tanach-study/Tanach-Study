@@ -1,7 +1,6 @@
 """Pages that are built from the static JSON files in web/data/."""
 
-from django.http import HttpRequest, HttpResponse, JsonResponse
-from django.templatetags.static import static
+from django.http import HttpRequest, HttpResponse
 
 from tssite.core.paths import (
     offset_classes_for_chapters,
@@ -106,30 +105,3 @@ def yerushalmi(request: HttpRequest) -> HttpResponse:
             )
         sections.append({"title": title, "books": books})
     return render_page(request, "web/yerushalmi.html", {"sections": sections})
-
-
-ICON_SIZES = (48, 72, 96, 144, 192, 256, 384, 512)
-
-
-def manifest(request: HttpRequest) -> HttpResponse:
-    """The web app manifest the Gatsby manifest plugin generated."""
-    return JsonResponse(
-        {
-            "name": "Tanach Study",
-            "short_name": "TS",
-            "description": "Tanach Study is a modern, web based platform for the study of the 24 books ofTanach",
-            "start_url": "/",
-            "background_color": "#009fc1",
-            "theme_color": "#009fc1",
-            "display": "minimal-ui",
-            "icons": [
-                {
-                    "src": static(f"web/icons/icon-{size}x{size}.png"),
-                    "sizes": f"{size}x{size}",
-                    "type": "image/png",
-                }
-                for size in ICON_SIZES
-            ],
-        },
-        content_type="application/manifest+json",
-    )
