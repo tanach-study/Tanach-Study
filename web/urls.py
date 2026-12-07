@@ -22,6 +22,7 @@ from .views import (
     tanach,
     teachers,
     videos,
+    webhooks,
 )
 
 
@@ -56,6 +57,8 @@ def _old_schedule_address(
 # Every public path ends in a trailing slash, like the Gatsby site's. A request
 # without one is redirected by Django's APPEND_SLASH handling.
 urlpatterns = [
+    # The WhatsApp Cloud API's callback (never cached; see web/views/webhooks.py)
+    path("hooks/whatsapp/", webhooks.whatsapp, name="whatsapp_webhook"),
     path(
         "robots.txt",
         static_page(

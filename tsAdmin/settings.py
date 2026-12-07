@@ -357,3 +357,26 @@ AI_API_KEY = os.getenv("AI_API_KEY", "")
 # D-31: when "1", rule-matched video links are only *suggested* on Shabbat and
 # yom tov, so nothing is published automatically then. OFF by default.
 VIDEOS_PAUSE_ON_SHABBAT = os.getenv("VIDEOS_PAUSE_ON_SHABBAT", "") == "1"
+
+# WhatsApp (spec 22). Everything here is OFF until Jesse decides (D-6: the phone
+# number, the approved message templates and a monthly cost cap).
+# Layer 1: the free WhatsApp group. Set the invite link and the pages show a
+# "Join the WhatsApp group" button; empty means no button.
+WHATSAPP_GROUP_URL = os.getenv("WHATSAPP_GROUP_URL", "")
+# Layers 2 and 3 (a personal daily message, reply "done"): the Cloud API of the
+# WhatsApp Business Platform. Off by default: no settings section, no sending, and
+# the webhook answers 404.
+WHATSAPP_ENABLED = os.getenv("WHATSAPP_ENABLED", "") == "1"
+WHATSAPP_PHONE_NUMBER_ID = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "")
+WHATSAPP_ACCESS_TOKEN = os.getenv("WHATSAPP_ACCESS_TOKEN", "")
+# Signs the webhook's POSTs (X-Hub-Signature-256) and the GET verification
+WHATSAPP_APP_SECRET = os.getenv("WHATSAPP_APP_SECRET", "")
+WHATSAPP_VERIFY_TOKEN = os.getenv("WHATSAPP_VERIFY_TOKEN", "")
+# The pre-approved templates (Meta must approve their text; drafts are in the
+# README): the daily message, and the 6-digit code that checks a number
+WHATSAPP_DAILY_TEMPLATE = os.getenv("WHATSAPP_DAILY_TEMPLATE", "tanach_daily")
+WHATSAPP_CODE_TEMPLATE = os.getenv("WHATSAPP_CODE_TEMPLATE", "tanach_code")
+# Cost guard: the most daily messages one run may send (each is billed)
+WHATSAPP_DAILY_CAP = int(os.getenv("WHATSAPP_DAILY_CAP") or 500)
+# How long inbound message bodies are kept
+MESSAGE_RETENTION_DAYS = int(os.getenv("MESSAGE_RETENTION_DAYS") or 90)

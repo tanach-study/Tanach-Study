@@ -17,6 +17,7 @@ from .views import (
     progress,
     reminders,
     today,
+    whatsapp,
 )
 
 urlpatterns = [
@@ -38,6 +39,10 @@ urlpatterns = [
         reminders.unsubscribe,
         name="reminders_unsubscribe",
     ),
+    # WhatsApp: link a number with a code, set the time, switch off (spec 22)
+    path("reminders/whatsapp/", whatsapp.start, name="whatsapp_start"),
+    path("reminders/whatsapp/verify/", whatsapp.verify, name="whatsapp_verify"),
+    path("reminders/whatsapp/settings/", whatsapp.update, name="whatsapp_settings"),
     # The learner's own schedule
     path("schedule/", my_schedule.schedule_home, name="my_schedule"),
     path("schedule/new/", my_schedule.schedule_new, name="my_schedule_new"),

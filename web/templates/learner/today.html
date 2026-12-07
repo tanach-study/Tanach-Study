@@ -37,5 +37,11 @@
 <p class="muted small">Want your own pace as well? <a href="{% url 'my_schedule_new' %}">Start your own schedule</a>.</p>
 {% endif %}
 {% endif %}
+{% if whatsapp_group_url %}
+<section class="panel quiet email-card">
+  <span><strong>Learn with others on WhatsApp</strong><br><span class="muted small">Today's perek, posted once a day in our group.</span></span>
+  <a class="button secondary" href="{{ whatsapp_group_url }}" rel="noopener">Join the WhatsApp group</a>
+</section>
+{% endif %}
 {% endblock %}
 {% block learner_scripts %}<script src="{% static 'web/js/progress.js' %}" defer></script>{% endblock %}

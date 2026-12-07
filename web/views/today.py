@@ -11,6 +11,7 @@ schedule they have not marked learned yet.
 import datetime
 import zoneinfo
 
+from django.conf import settings as django_settings
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
@@ -235,6 +236,7 @@ def today(request: HttpRequest) -> HttpResponse:
     kept = active_schedules_for(user, schedule)
     context: Context = {
         "page_title": "Today",
+        "whatsapp_group_url": django_settings.WHATSAPP_GROUP_URL,
         "streak": streak_chip(streak_for(user, day, paused_days(pauses))),
         "greeting": _greeting(user, now, zone),
         "date": long_day(day),

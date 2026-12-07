@@ -656,6 +656,21 @@ Wherever a **confirmed** `VideoLink` exists the page shows it: the Tanach perek 
 
 Listen or watch: `Schedule.media_pref`, set by the owner with `POST /accounts/schedule/<uuid>/media/` (`media=listen|watch`; a plain form post from the schedule page, or JSON with `Accept: application/json`; 404 for anyone else's or a featured schedule). With Watch, Today shows the first confirmed video of each perek in place of the audio (the audio still plays when a perek has no confirmed video, and the audio players stay below it), and the daily reminder email gets a `youtu.be` link per perek with a video ("Listen instead" replaces "Listen now"). A follower of a featured schedule stays on Listen: the preference lives on the schedule row, which is shared.
 
+## WhatsApp (Spec 22)
+
+Three layers, each usable without the next:
+
+1. **Group link.** `WHATSAPP_GROUP_URL` (environment) adds a "Join the WhatsApp group" button to /signup/, Today and /accounts/reminders/. Empty means no button.
+2. **A personal daily message** (`send_daily_whatsapp`, every 15 minutes next to `send_daily_reminders`). Same rules as the email: the learner's `whatsapp_time` and time zone, noon on Fridays and before yom tov, once a day (`last_whatsapp_on` is claimed first and released if the send fails), nothing on Shabbat, yom tov, a pause or before the start. `WHATSAPP_DAILY_CAP` stops a run after N messages. Every attempt is an `OutboundMessage` row; the webhook moves it to delivered/read/failed. Numbers are linked on the reminders page with a 6-digit code sent by template and kept in a signed session value (10 minutes, five tries, one a minute, five a day); a number belongs to one learner.
+3. **Replies** (`/hooks/whatsapp/`, `web/views/webhooks.py`). `parse_intent` reads English and Hebrew: done / סיימתי / ✅ marks today's perakim learned (once; a second "done" says "Already marked"), stop / עצור turns the messages off, help, and anything longer than three words is stored as a *question* for Ask (spec 52). On Shabbat and yom tov a reply is stored with `handled_at` empty and answered by the next `send_daily_whatsapp` after it ends; STOP is honoured at once and only its confirmation waits. A sender that is not a learner gets a generic answer and only a salted hash of the number is kept. `prune_messages` (daily) empties inbound bodies older than `MESSAGE_RETENTION_DAYS` (90).
+
+Everything but layer 1 is behind `WHATSAPP_ENABLED` (**off**, decision D-6): no form, the command refuses to run (`--dry-run` still works), the webhook is a 404. The webhook checks `X-Hub-Signature-256` with `WHATSAPP_APP_SECRET` and the GET verification with `WHATSAPP_VERIFY_TOKEN`. It needs a CloudFront behaviour for `/hooks/*` (POST, no cache, forward that header): infra change D-13. Sending goes through the `WhatsAppSender` protocol (`CloudApiSender`; `FakeSender` in tests), so no test touches the network and none was run against Meta.
+
+Template text for Meta to approve (utility category):
+
+- `tanach_daily` (en): "Good morning! Today's Tanach Study: {{1}}. Open it here: {{2}}  Reply *done* when you've learned, or *stop* to turn this off."
+- `tanach_code` (en): "{{1}} is your Tanach Study verification code. It expires in 10 minutes."
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic
