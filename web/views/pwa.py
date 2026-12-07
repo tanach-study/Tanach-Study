@@ -22,10 +22,20 @@ from django.templatetags.static import static
 from .common import Context
 from .marketing import base_context
 
-ICON_SIZES = (48, 72, 96, 144, 192, 256, 384, 512)
+# The app icons of the logo package (web/static/web/brand/): the ת tile, and a
+# full-bleed version with a safe zone that Android may crop to any shape
+ICONS = (
+    ("web/brand/android-chrome-192x192.png", "192x192", "any"),
+    ("web/brand/android-chrome-512x512.png", "512x512", "any"),
+    ("web/brand/maskable-icon-192x192.png", "192x192", "maskable"),
+    ("web/brand/maskable-icon-512x512.png", "512x512", "maskable"),
+)
+THEME_COLOR = "#00748d"
+BACKGROUND_COLOR = "#f6efe0"
 
 # Files the worker stores when it installs (besides /offline/)
 PRECACHE_STATIC = (
+    "web/css/brand.css",
     "web/css/marketing.css",
     "web/css/site.css",
     "web/css/learner.css",
@@ -34,7 +44,9 @@ PRECACHE_STATIC = (
     "web/js/private.js",
     "web/js/progress.js",
     "web/js/pwa.js",
-    "web/icons/icon-192x192.png",
+    "web/brand/logo-horizontal.svg",
+    "web/brand/icon.svg",
+    "web/brand/favicon.svg",
 )
 
 # Paths the worker leaves alone: personal, admin, machine-read, or itself
@@ -50,12 +62,8 @@ NEVER_CACHE_PREFIXES = (
 
 def _icons() -> list[dict[str, str]]:
     return [
-        {
-            "src": static(f"web/icons/icon-{size}x{size}.png"),
-            "sizes": f"{size}x{size}",
-            "type": "image/png",
-        }
-        for size in ICON_SIZES
+        {"src": static(path), "sizes": sizes, "type": "image/png", "purpose": purpose}
+        for path, sizes, purpose in ICONS
     ]
 
 
@@ -73,8 +81,8 @@ def manifest(request: HttpRequest) -> HttpResponse:
         ),
         "start_url": "/accounts/today/?source=pwa" if signed_in_app else "/",
         "scope": "/",
-        "background_color": "#ffffff",
-        "theme_color": "#009fc1",
+        "background_color": BACKGROUND_COLOR,
+        "theme_color": THEME_COLOR,
         "display": "standalone",
         "icons": _icons(),
     }

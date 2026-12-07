@@ -1,15 +1,5 @@
 /* The learner's own pages (Today, Schedule, My learning) under /accounts/.
-   Loaded after marketing.css by web/templates/learner/base.html. */
-:root {
-  --ts-teal: #00748d;
-  --ts-teal-dark: #005a6e;
-  --ts-gold: #b8893b;
-  --ts-spark: #f4d58a;
-  --ts-cream: #f6efe0;
-  --ts-ink: #2b2118;
-  --ts-line: #e6dcc8;
-  --ts-muted: #6b6257;
-}
+   Uses the colors in brand.css. Loaded after marketing.css by web/templates/learner/base.html. */
 
 .learner { max-width: 760px; margin: 0 auto; color: var(--ts-ink); }
 .learner h1, .learner h2 { font-family: Jost, sans-serif; color: var(--ts-ink); }
@@ -81,7 +71,7 @@
   padding: 0.5rem 0.75rem;
   border-radius: 6px;
   background: #e8f3f6;
-  color: #253551;
+  color: var(--ts-ink);
 }
 .resume-banner button,
 .learned-toast button {
@@ -128,7 +118,7 @@
 .learned-toast {
   padding: 0.35rem 0.75rem;
   border-radius: 6px;
-  background: #253551;
+  background: var(--ts-ink);
   color: #fff;
 }
 .learned-toast button {

@@ -61,7 +61,9 @@ class ProgramBlock(_Model):
     type: Literal["program"]
     image: str = ""
     alt: str = ""
-    animated: bool = False
+    # A logo from the logo package in the app's static files (web/brand/...),
+    # shown instead of image
+    brand_logo: str = ""
     links: list[str] = Field(default_factory=list)
     button: ProgramButton | None = None
 

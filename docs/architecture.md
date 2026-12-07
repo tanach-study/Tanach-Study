@@ -361,6 +361,32 @@ the launch notes.
 - Known gap: a perek with only text cannot be marked learned (there is no
   recording to hang the mark on), and tracks skip it.
 
+### The brand refresh (launch slice 09)
+
+- The logo package (v1.0, the ת with a gold dagesh) lives in
+  `web/static/web/brand/`: favicons (`favicon.ico`, `favicon.svg`), the Apple
+  touch icon, the manifest icons (`android-chrome-*` with purpose `any`,
+  `maskable-icon-*` with purpose `maskable`), the header lockup
+  `logo-horizontal.svg` (also `-on-dark`), the tile `icon.svg`, and the
+  program lockups in `divisions/` ("a Tanach Study program"). The old
+  `web/static/web/icons/` are gone. A marketing `program` block takes
+  `brand_logo` (a static path) in place of its CDN `image`; the home page's
+  logo and its eight program rows, and the Parasha Plus page, use them.
+- `web/static/web/css/brand.css` holds the colors as CSS variables
+  (`--ts-teal #00748d`, `--ts-gold #b8893b`, `--ts-spark #f4d58a`,
+  `--ts-cream #f6efe0`, `--ts-ink #2b2118`); both base templates load it
+  first, and `site.css`, `marketing.css` and `learner.css` use the variables.
+  The theme color (pages and manifest) is the teal; the manifest background is
+  the cream.
+- The program is called "Parasha Plus" (no "Study") in what the pages say.
+  Its URLs (`/parasha-plus-study/...`) and its podcast feed's title are
+  unchanged; renaming the feed renames the show in podcast apps, so that is a
+  decision to take with the podcast listings.
+- Other programs (Mishna, Haftara, Parasha, Moadim) keep their colors on the
+  study pages, and the other CDN images of the marketing pages (the program
+  pages' headers, the Instagram tiles, the social preview image) are as they
+  were.
+
 ### Setting up Google sign-in
 
 1. In Google Cloud, create an OAuth consent screen (External) with the app name,

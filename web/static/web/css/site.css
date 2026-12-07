@@ -20,16 +20,16 @@ h1, h2, h3, h4, h5 {
 }
 
 .tsblue {
-  background-color: #009FC1 !important;
+  background-color: var(--ts-teal) !important;
 }
 
 .tsblue-text {
-  color: #009FC1 !important;
+  color: var(--ts-teal) !important;
 }
 
 .tsblue-form input:focus {
-  border-bottom: 1px solid #009FC1 !important;
-  box-shadow: 0 1px 0 0 #009FC1 !important;
+  border-bottom: 1px solid var(--ts-teal) !important;
+  box-shadow: 0 1px 0 0 var(--ts-teal) !important;
 }
 
 .body {
@@ -168,7 +168,7 @@ h1, h2, h3, h4, h5 {
   }
 
   .nav-image {
-    height: 75px;
+    height: 56px;
     width: auto;
     margin-left: 5vw;
     margin-top: 5vh;
@@ -191,11 +191,12 @@ h1, h2, h3, h4, h5 {
 
   .nav-image-link {
     margin-left: 5%;
-    width: 10%;
   }
 
   .nav-image {
-    height: 50px;
+    height: 40px;
+    width: auto;
+    margin-top: 8px;
   }
 
   .nav-list:not(.is-active) {
@@ -226,7 +227,7 @@ h1, h2, h3, h4, h5 {
 /* Footer (Footer.module.css) */
 footer {
   padding: 1%;
-  background-color: #253551;
+  background-color: var(--ts-ink);
 }
 
 .footer-wrapper {
@@ -362,7 +363,7 @@ footer {
   padding: 0.5rem 0.75rem;
   border-radius: 6px;
   background: #e8f3f6;
-  color: #253551;
+  color: var(--ts-ink);
 }
 .resume-banner button,
 .learned-toast button {
@@ -371,7 +372,7 @@ footer {
   padding: 0;
   font: inherit;
   font-weight: 700;
-  color: #00748d;
+  color: var(--ts-teal);
   cursor: pointer;
   text-decoration: underline;
 }
@@ -387,10 +388,10 @@ footer {
   display: none;
 }
 .learned-button {
-  border: 2px solid #00748d;
+  border: 2px solid var(--ts-teal);
   border-radius: 999px;
   background: #fff;
-  color: #00748d;
+  color: var(--ts-teal);
   font: inherit;
   font-weight: 700;
   padding: 0.35rem 1rem;
@@ -409,7 +410,7 @@ footer {
 .learned-toast {
   padding: 0.35rem 0.75rem;
   border-radius: 6px;
-  background: #253551;
+  background: var(--ts-ink);
   color: #fff;
 }
 .learned-toast button {
@@ -417,6 +418,6 @@ footer {
 }
 
 /* Perek page: the Hebrew name, the note on a perek without a class, Sefaria */
-.perek-hebrew { margin-top: 0; font-family: Heebo, "Times New Roman", serif; color: #8a6a2e; }
-.text-only-note { border-left: 4px solid #b8893b; }
+.perek-hebrew { margin-top: 0; font-family: Heebo, "Times New Roman", serif; color: var(--ts-gold); }
+.text-only-note { border-left: 4px solid var(--ts-gold); }
 .sefaria-link { text-align: center; }

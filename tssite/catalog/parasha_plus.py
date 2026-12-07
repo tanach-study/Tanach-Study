@@ -1,4 +1,4 @@
-"""Parasha Study Plus: extra study tracks (Rashi, Ramban, Midrash...) per sefer."""
+"""Parasha Plus: extra study tracks (Rashi, Ramban, Midrash...) per sefer."""
 
 from .catalog import lessons, recordings, where
 from .lessons import Lesson

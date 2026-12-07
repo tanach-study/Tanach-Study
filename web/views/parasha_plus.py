@@ -1,4 +1,4 @@
-"""Parasha Study Plus: one sefer of one study track."""
+"""Parasha Plus: one sefer of one study track."""
 
 from django.http import Http404, HttpRequest, HttpResponse
 

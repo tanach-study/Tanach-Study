@@ -1,0 +1,12 @@
+/* Brand colors (Tanach Study logo package v1.0: the ת with a gold dagesh).
+   Loaded first by both base templates; every other stylesheet uses these. */
+:root {
+  --ts-teal: #00748d;
+  --ts-teal-dark: #005a6e;
+  --ts-gold: #b8893b;
+  --ts-spark: #f4d58a;
+  --ts-cream: #f6efe0;
+  --ts-ink: #2b2118;
+  --ts-line: #e6dcc8;
+  --ts-muted: #6b6257;
+}

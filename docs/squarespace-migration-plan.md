@@ -8,9 +8,9 @@
 Status: **built and deployed** (to `app.` and the test hosts); `www.` still serves
 Squarespace. Left to do: the DNS change that moves `www` here
 ([infra/README.md](../infra/README.md)) and the Map page (the `hatanakh.com` frame
-refuses to be embedded, so it shows nothing). The home page's logo is the
-Squarespace one, pasted verbatim with its own `<style>` blocks into
-`marketing/logo.svg.html`: the outlines draw themselves, then fill.
+refuses to be embedded, so it shows nothing). The home page's logo was the
+Squarespace one (an SVG whose outlines drew themselves); since launch slice 09
+it is the ת lockup of the logo package (`web/static/web/brand/`).
 
 ## Goal
 

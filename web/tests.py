@@ -51,7 +51,7 @@ class MarketingPagesTests(SimpleTestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "<title>Tanach Study</title>")
-        self.assertContains(response, "svg-elem-10")
+        self.assertContains(response, 'class="brand-logo"')
 
     def test_social_icons_are_inside_the_nav_for_the_mobile_menu(self) -> None:
         html = self.client.get("/about/").content.decode()
