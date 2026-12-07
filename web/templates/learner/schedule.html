@@ -17,6 +17,7 @@
 
 <section>
   <h2 class="section-title">Coming up</h2>
+  {% if print_enabled %}<p class="actions"><a class="button secondary" href="{% url 'my_print_week' %}">Print this week</a></p>{% endif %}
   <ol class="day-list">
     {% for day in coming %}
     <li class="{% if day.today %}is-today{% endif %}">

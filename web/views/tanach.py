@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import catalog
@@ -54,7 +55,7 @@ def _teacher_fields(teacher: Teacher | None) -> tuple[str | None, str, str]:
 NACH_TEXT_FILES = ("neviim_rishonim", "neviim_aharonim", "tere_assar", "ketuvim")
 
 
-def _book_text(sefer: str, division: str | None = None) -> BookText | None:
+def nach_book_text(sefer: str, division: str | None = None) -> BookText | None:
     """The sefer's Hebrew and English text (from its division's file, or found
     in any of Nach's when the division is not known)."""
     for name in (division,) if division else NACH_TEXT_FILES:
@@ -86,6 +87,11 @@ def _tabs(*, has_text: bool, has_audio: bool, videos: Sequence[object]) -> list[
     return tabs
 
 
+def _print_url(sefer: str, perek: str) -> str:
+    """The perek's printable page, once the print center is on (D-17)."""
+    return f"/print/perek/{sefer}/{perek}/" if settings.PRINT_CENTER_ENABLED else ""
+
+
 def _text_context(book_text: BookText | None, perek: str) -> Context:
     index = texts.chapter_index(perek)
     hebrew = texts.chapter_lines(book_text, index)
@@ -103,7 +109,7 @@ def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpRespon
 
     Only for a real perek (one the sefer's text has); anything else is a 404.
     """
-    book_text = _book_text(sefer)
+    book_text = nach_book_text(sefer)
     index = texts.chapter_index(perek)
     if book_text is None or index is None or index >= len(book_text.hebrew):
         raise Http404
@@ -128,6 +134,7 @@ def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpRespon
             "videos": [],
             "summaries": summaries_for_perek(sefer, str(number)),
             "sefaria_url": sefaria_url(sefer, str(number)),
+            "print_url": _print_url(sefer, str(number)),
             "text": _text_context(book_text, str(number)),
         },
         program=DEFAULT_PROGRAM,
@@ -187,7 +194,7 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
         if p["video_url"] and youtube_id_of(str(p["video_url"])) not in shown
     ]
 
-    text = _text_context(_book_text(sefer, selected.division), perek)
+    text = _text_context(nach_book_text(sefer, selected.division), perek)
 
     previous_url, next_url = catalog.perek_links(sefer, perek)
     return render_page(
@@ -215,6 +222,7 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
             # for PAGE_CACHE_SECONDS, so a new one shows up within that time)
             "summaries": summaries_for_perek(sefer, perek),
             "sefaria_url": sefaria_url(sefer, perek),
+            "print_url": _print_url(sefer, perek),
         },
         program=DEFAULT_PROGRAM,
     )

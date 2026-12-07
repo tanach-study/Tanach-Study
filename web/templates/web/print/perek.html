@@ -1,0 +1,4 @@
+{% extends "web/print/base.html" %}
+{% block body %}
+{% for item in sheets %}{% with sheet=item.sheet pt=item.pt pages=item.pages %}{% include "web/print/_sheet.html" %}{% endwith %}{% endfor %}
+{% endblock %}

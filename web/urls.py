@@ -24,6 +24,9 @@ from .views import (
     videos,
     webhooks,
 )
+from .views import (
+    print as print_views,
+)
 
 
 def cdn[**P](
@@ -59,6 +62,13 @@ def _old_schedule_address(
 urlpatterns = [
     # The WhatsApp Cloud API's callback (never cached; see web/views/webhooks.py)
     path("hooks/whatsapp/", webhooks.whatsapp, name="whatsapp_webhook"),
+    # Printable pages: one perek, and the week's packet (404 until D-17)
+    path(
+        "print/perek/<str:sefer>/<str:perek>/",
+        db_page(print_views.perek),
+        name="print_perek",
+    ),
+    path("print/week/", db_page(print_views.featured_week), name="print_week"),
     path(
         "robots.txt",
         static_page(

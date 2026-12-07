@@ -19,6 +19,9 @@ from .views import (
     today,
     whatsapp,
 )
+from .views import (
+    print as print_views,
+)
 
 urlpatterns = [
     path("whoami/", private.whoami, name="whoami"),
@@ -39,6 +42,8 @@ urlpatterns = [
         reminders.unsubscribe,
         name="reminders_unsubscribe",
     ),
+    # The week's printable packet for the schedules the learner keeps (spec 23)
+    path("print/week/", print_views.my_week, name="my_print_week"),
     # WhatsApp: link a number with a code, set the time, switch off (spec 22)
     path("reminders/whatsapp/", whatsapp.start, name="whatsapp_start"),
     path("reminders/whatsapp/verify/", whatsapp.verify, name="whatsapp_verify"),

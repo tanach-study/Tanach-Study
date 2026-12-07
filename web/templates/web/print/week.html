@@ -1,0 +1,22 @@
+{% extends "web/print/base.html" %}
+{% block body %}
+{% if empty %}
+<section class="sheet"><header class="sheet-head"><h1>{{ heading }}</h1></header><p>You have no schedule yet. Choose one under Schedule, then print its week here.</p></section>
+{% else %}
+<section class="sheet cover">
+  <header class="sheet-head">
+    <p class="eyebrow">Tanach Study <span lang="he" dir="rtl">תנ״ך סטאדי</span></p>
+    <h1>{{ heading }}</h1>
+    <p class="dates">{{ first }} to {{ last }}</p>
+    <p class="he" lang="he" dir="rtl">{{ first_he }}</p>
+  </header>
+  {% if parasha_en %}<p class="parasha"><b>This Shabbat:</b> {{ parasha_en }} <span class="he" lang="he" dir="rtl">{{ parasha_he }}</span>{% if haftara %}<br><b>Haftara:</b> {{ haftara }}{% endif %}</p>{% endif %}
+  <ol class="days">
+    {% for day in days %}<li class="{{ day.kind }}"><span class="day">{{ day.label }}</span><span class="he" lang="he" dir="rtl">{{ day.hebrew_date }}</span><span class="what">{{ day.text }}</span></li>{% endfor %}
+  </ol>
+  {% if skipped %}<p class="note">Not included (no printable text yet): {{ skipped|join:", " }}.</p>{% endif %}
+  <footer class="sheet-foot"><span>{{ footer_en }}</span><span lang="he" dir="rtl">{{ footer_he }}</span></footer>
+</section>
+{% for item in sheets %}{% with sheet=item.sheet pt=item.pt pages=item.pages %}{% include "web/print/_sheet.html" %}{% endwith %}{% endfor %}
+{% endif %}
+{% endblock %}

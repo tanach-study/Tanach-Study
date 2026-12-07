@@ -1,0 +1,27 @@
+{# One perek: its verses (Hebrew right, English left), then each summary on a sheet of its own #}
+<section class="sheet" style="--hebrew-pt: {{ pt }}pt">
+  <header class="sheet-head">
+    <h1>{{ sheet.title }}</h1>
+    <p class="he" lang="he" dir="rtl">{{ sheet.hebrew_title }}</p>
+  </header>
+  {% if pages > 1 %}<p class="two-pages-note">This perek is long: it takes {% if pages == 2 %}two pages{% else %}more than two pages{% endif %}.{% if mode == "both" %} <a href="?text=he" class="no-print">Hebrew only fits better.</a>{% endif %}</p>{% endif %}
+  <div class="verses{% if mode != 'both' %} single single-{{ mode }}{% endif %}">
+    {% for verse in sheet.verses %}
+    <div class="verse">
+      {% if mode != "he" %}<p class="en" lang="en"><b>{{ verse.number }}</b> {{ verse.english }}</p>{% endif %}
+      {% if mode != "en" %}<p class="he" lang="he" dir="rtl"><b>{{ verse.hebrew_number }}</b> {{ verse.hebrew }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <footer class="sheet-foot"><span>{{ footer_en }}</span><span lang="he" dir="rtl">{{ footer_he }}</span></footer>
+</section>
+{% for summary in sheet.summaries %}
+<section class="sheet summary-sheet">
+  <header class="sheet-head"><h1>{{ sheet.title }}: summary</h1><p class="he" lang="he" dir="rtl">{{ sheet.hebrew_title }}</p></header>
+  <div class="summary" dir="{{ summary.direction }}">
+    {% for paragraph in summary.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+    <p class="credit">{{ summary.credit_line }}</p>
+  </div>
+  <footer class="sheet-foot"><span>{{ footer_en }}</span><span lang="he" dir="rtl">{{ footer_he }}</span></footer>
+</section>
+{% endfor %}

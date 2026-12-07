@@ -380,3 +380,8 @@ WHATSAPP_CODE_TEMPLATE = os.getenv("WHATSAPP_CODE_TEMPLATE", "tanach_code")
 WHATSAPP_DAILY_CAP = int(os.getenv("WHATSAPP_DAILY_CAP") or 500)
 # How long inbound message bodies are kept
 MESSAGE_RETENTION_DAYS = int(os.getenv("MESSAGE_RETENTION_DAYS") or 90)
+
+# The print center (spec 23): /print/perek/…, /print/week/ and /accounts/print/week/.
+# OFF until a rav approves the שמות הקודש substitution table (decision D-17); while
+# off these addresses are 404s and no page links to them.
+PRINT_CENTER_ENABLED = os.getenv("PRINT_CENTER_ENABLED", "") == "1"

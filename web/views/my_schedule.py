@@ -14,6 +14,7 @@ import datetime
 import uuid
 
 from django import forms
+from django.conf import settings as django_settings
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
@@ -163,6 +164,7 @@ def schedule_home(request: HttpRequest) -> HttpResponse:
             for day, chunk in coming
         ],
     }
+    context["print_enabled"] = django_settings.PRINT_CENTER_ENABLED
     return render_learner(request, "learner/schedule.html", context, "schedule")
 
 

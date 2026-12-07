@@ -40,7 +40,7 @@
             <div class="card-content">
               {% if text.hebrew %}{% include "web/partials/verse_text.html" %}{% else %}<p>The text of this perek isn't on the site yet.{% if sefaria_url %} <a href="{{ sefaria_url }}" target="_blank" rel="noopener">Read it on Sefaria</a>.{% endif %}</p>{% endif %}
             </div>
-            {% if sefaria_url and text.hebrew %}<div class="card-action sefaria-link"><a href="{{ sefaria_url }}" target="_blank" rel="noopener">Read with commentaries on Sefaria</a></div>{% endif %}
+            {% if sefaria_url and text.hebrew %}<div class="card-action sefaria-link"><a href="{{ sefaria_url }}" target="_blank" rel="noopener">Read with commentaries on Sefaria</a>{% if print_url %} · <a href="{{ print_url }}">Print this perek</a>{% endif %}</div>{% endif %}
           </div>
         </div>
       </section>

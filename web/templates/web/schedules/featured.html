@@ -25,6 +25,7 @@
         <p class="small muted" data-follow-state hidden>Following ✓ It is on your <a href="/accounts/today/">Today</a> page.</p>
         <p class="small muted" data-follow-signin>Sign in to follow it: each day your Today page has the same {% if track.unit_kind == "daf" %}daf{% else %}perakim{% endif %} as everyone else.</p>
       </div>
+      {% if print_url %}<p class="small"><a href="{{ print_url }}">Print this week (before Shabbat)</a></p>{% endif %}
       <div class="notes small muted">
         {% if skips_shabbat %}
         <p>No class on Shabbat or yom tov.</p>

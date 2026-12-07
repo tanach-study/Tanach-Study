@@ -14,6 +14,7 @@ from tssite.library.models import (
 )
 from tssite.library.schemas import BookText
 from tssite.library.sefaria import sefaria_url
+from tssite.library.sheimot import print_safe, print_safe_english
 
 __all__ = [
     "SEFER_NAMES",
@@ -27,6 +28,8 @@ __all__ = [
     "Unit",
     "gematriya",
     "perek_name",
+    "print_safe",
+    "print_safe_english",
     "sefaria_url",
     "texts",
 ]

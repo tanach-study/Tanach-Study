@@ -671,6 +671,14 @@ Template text for Meta to approve (utility category):
 - `tanach_daily` (en): "Good morning! Today's Tanach Study: {{1}}. Open it here: {{2}}  Reply *done* when you've learned, or *stop* to turn this off."
 - `tanach_code` (en): "{{1}} is your Tanach Study verification code. It expires in 10 minutes."
 
+## Print center (Spec 23)
+
+`/print/perek/<sefer>/<perek>/` (one perek of Nach, cached like the perek page), `/print/week/?schedule=<slug>&week=<YYYY-MM-DD>` (a featured schedule's week) and `/accounts/print/week/` (the schedules a learner keeps, private) are plain HTML pages for the browser's Print or Save as PDF (`web/views/print.py`, `web/templates/web/print/`, `web/static/web/css/print.css`). A week is Sunday to Friday in the schedule's (or learner's) time zone; the packet is a cover (dates, the coming parasha, the haftara Sephardic reading first, each day or the yom tov that has no class), then one sheet per perek, each followed by its published summaries on a sheet of their own. Every sheet ends "Contains words of Torah: please treat with respect" in both languages.
+
+**שמות הקודש.** Every printed verse and summary goes through `tssite.library.sheimot.print_safe` (Hebrew) or `print_safe_english`; screen pages never call them (a test patches both and loads the perek page). The module's docstring is the table: it reads consonants, keeps vowels, and leaves what it cannot be sure of (אֲדֹנִי, שָׂדַי, אֶל, צִבְאוֹת). A test runs it over every verse of Torah, Neviim and Ketuvim and fails if a Name is left. It is the table of the spec plus the suffixed forms of אלהים (אלהי, אלהינו…), the Aramaic אֱלָהָא, a few more אֵל phrases and the English (L-RD, G-d), which a rav has to confirm (D-17). Everything is behind `PRINT_CENTER_ENABLED` (**off**): the three addresses are 404s and no page links to them.
+
+**Fitting a page.** `fit_size` picks the largest Hebrew size (11 to 7.5 pt) at which the perek fits one sheet, from the characters per line and the lines per page, fitted to Chrome's PDF output over 20 perakim (9 of the 408 size and page-count pairs were off by a page, 4 of them too optimistic; the browser has the last word). Hebrew beside English fits one page only for short perakim (Shofetim 6, 40 verses, needs two); `?text=he` (Hebrew only, two flowing columns) fits Shofetim 6 at 11 pt, Tehillim 119 takes two pages that way. A longer perek prints with a note saying so.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic
