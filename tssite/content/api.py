@@ -1,6 +1,17 @@
 """The public surface of `tssite.content`: perek summaries, daily posts, sefer
 intros and links to outside resources."""
 
+from tssite.content.external_import import LinkReport, import_links
+from tssite.content.further import (
+    FurtherLink,
+    chapter_number_929,
+    for_daf,
+    for_mishna,
+    for_perek,
+    hatanakh_book_number,
+    perek_links,
+    standard_order,
+)
 from tssite.content.importers import ImportReport, import_csv
 from tssite.content.intros import IntroView, book_links, intro_for, intros_by_sefer
 from tssite.content.links import OutsideLink, outside_teachers_for_perek
@@ -31,22 +42,32 @@ __all__ = [
     "DailyPost",
     "ExternalLink",
     "ExternalResource",
+    "FurtherLink",
     "ImportReport",
     "IntroView",
     "Language",
+    "LinkReport",
     "OutsideLink",
     "PerekSummary",
     "PostView",
     "Status",
     "SummaryView",
     "book_links",
+    "chapter_number_929",
     "excerpt",
+    "for_daf",
+    "for_mishna",
+    "for_perek",
+    "hatanakh_book_number",
     "import_csv",
+    "import_links",
     "intro_for",
     "intros_by_sefer",
     "outside_teachers_for_perek",
     "paragraphs",
+    "perek_links",
     "post_for",
+    "standard_order",
     "summaries_for_perek",
     "summaries_for_units",
     "whatsapp_text",

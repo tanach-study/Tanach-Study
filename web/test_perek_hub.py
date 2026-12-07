@@ -46,7 +46,7 @@ class HubTests(TestCase):
         make_recording(unit="1", audio="a/1.mp3")
         html = self.get("1")
         tabs = re.findall(r'role="tab"[^>]*>([^<]+)<', html)
-        self.assertEqual(tabs, ["Read", "Listen"])
+        self.assertEqual(tabs, ["Read", "Listen", "Go further"])
         self.assertIn('aria-selected="true"', html)
         self.assertNotIn(">Watch<", html)
 
@@ -56,15 +56,18 @@ class HubTests(TestCase):
         recording.save()
         html = self.get("1")
         self.assertEqual(
-            re.findall(r'role="tab"[^>]*>([^<]+)<', html), ["Read", "Listen", "Watch"]
+            re.findall(r'role="tab"[^>]*>([^<]+)<', html),
+            ["Read", "Listen", "Watch", "Go further"],
         )
         self.assertIn('id="watch"', html)
         self.assertIn("https://www.youtube.com/watch?v=abc", html)
 
-    def test_text_only_has_no_rail_and_no_tablist(self) -> None:
+    def test_text_only_has_no_rail_and_only_read_and_go_further_tabs(self) -> None:
         html = self.get("2")
         self.assertNotIn("data-listen-rail", html)
-        self.assertNotIn('role="tablist"', html)
+        self.assertEqual(
+            re.findall(r'role="tab"[^>]*>([^<]+)<', html), ["Read", "Go further"]
+        )
         self.assertIn("coming soon", html)
 
     def test_an_introduction_unit_zero(self) -> None:

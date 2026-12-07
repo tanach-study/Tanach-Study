@@ -1,6 +1,6 @@
 {% extends "web/base.html" %}
 {% load static %}
-{% block head %}<link rel="stylesheet" href="{% static 'web/css/summary.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/summary.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek.css' %}"><link rel="stylesheet" href="{% static 'web/css/further.css' %}">{% endblock %}
 {% block content %}
 <div class="container perek-hub">
   <h3>{{ page_title }}</h3>
@@ -52,6 +52,7 @@
         <ul>{% for video in videos %}<li><a href="{{ video.video_url }}" target="_blank" rel="noopener">{{ video.teacher }}{% if video.label %}, {{ video.label }}{% endif %} on YouTube</a></li>{% endfor %}</ul>
       </section>
       {% endif %}
+      {% if further %}{% include "web/partials/go_further.html" with links=further tab=True %}{% endif %}
     </div>
     {% block listen %}{% if parts %}{% include "web/partials/listen_rail.html" %}{% endif %}{% endblock %}
   </div>

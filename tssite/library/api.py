@@ -23,7 +23,7 @@ from tssite.library.search import (
     phrase_search,
     words_of,
 )
-from tssite.library.sefaria import sefaria_url
+from tssite.library.sefaria import sefaria_book, sefaria_url
 from tssite.library.sheimot import print_safe, print_safe_english
 
 
@@ -59,6 +59,7 @@ __all__ = [
     "phrase_search",
     "print_safe",
     "print_safe_english",
+    "sefaria_book",
     "sefaria_url",
     "texts",
     "words_of",

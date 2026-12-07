@@ -391,3 +391,8 @@ PRINT_CENTER_ENABLED = os.getenv("PRINT_CENTER_ENABLED", "") == "1"
 # OFF until Jesse names the outside teachers worth listing on a perek (decision
 # D-25); while off, a perek page shows only the teachers who recorded it here.
 OUTSIDE_TEACHERS_ENABLED = os.getenv("OUTSIDE_TEACHERS_ENABLED", "") == "1"
+
+# OFF until Steinsaltz Center / Koren say what we may show of Steinsaltz (D-9)
+# and the Sefaria address for it is checked: while off, Go further does not link
+# to Steinsaltz on Sefaria.
+GO_FURTHER_STEINSALTZ_ENABLED = os.getenv("GO_FURTHER_STEINSALTZ_ENABLED", "") == "1"

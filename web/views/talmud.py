@@ -5,6 +5,7 @@ import datetime
 from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import TalmudLesson, catalog, talmud
+from tssite.content.api import for_daf
 from tssite.core.files import cdn_url, file_url
 from tssite.media.api import videos_for_perek
 from tssite.people.api import player_name
@@ -107,6 +108,7 @@ def daf(request: HttpRequest, seder: str, masechet: str, daf: str) -> HttpRespon
             "next_url": next_url,
             "players": players,
             "watch_cards": videos_for_perek(("talmud",), masechet, str(number)),
+            "further": for_daf(masechet, str(number)),
             "sefaria_url": talmud.sefaria_link(masechet, number),
         },
         program=PROGRAM,
