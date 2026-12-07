@@ -22,8 +22,9 @@ resource "aws_security_group" "data" {
 }
 
 # The original production database, retired on 2026-12-07: the data was copied to
-# `production` below and the two were swapped by renaming. Kept for a few days as
-# the way back, then to be deleted (turn off deletion_protection first).
+# `production` below and the two were swapped by renaming. Being deleted in two
+# steps: this one turns off deletion_protection, the next change removes the
+# resource (Terraform takes a final snapshot, `studydata-final`, first).
 resource "aws_db_instance" "studydata_old" {
   identifier = "studydata-old"
 
@@ -71,7 +72,7 @@ resource "aws_db_instance" "studydata_old" {
   # The AWS-managed key aws/rds.
   performance_insights_kms_key_id = "arn:aws:kms:us-east-1:396299985109:key/7492e948-4423-492d-a522-c6e66ad970ed"
 
-  deletion_protection       = true
+  deletion_protection       = false
   skip_final_snapshot       = false
   final_snapshot_identifier = "studydata-final"
 
@@ -94,20 +95,8 @@ resource "aws_db_instance" "studydata_old" {
 # pg_restore, and then the instances were renamed with the RDS API (Terraform
 # cannot rename in place: changing `identifier` replaces the instance) so that
 # this one took the name `studydata` and with it the host name in DB_HOST. The
-# `moved` blocks below repoint the state to match.
+# state was repointed to match.
 # ---------------------------------------------------------------------------
-
-# Once this has been applied the moved blocks have done their job and can be
-# deleted.
-moved {
-  from = aws_db_instance.studydata
-  to   = aws_db_instance.studydata_old
-}
-
-moved {
-  from = aws_db_instance.studydata_new
-  to   = aws_db_instance.production
-}
 
 # The master password given at creation was a throwaway. It is ephemeral (never
 # in state, plan or any file) and write-only, so nobody ever knew it; the
