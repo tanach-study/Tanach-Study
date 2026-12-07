@@ -548,6 +548,40 @@ after Jesse's, `audio_url` = the enclosure), skipping ones already there.
 Writing needs `IMPORT_DANA=1` (decision D-10; off by default); `--dry-run`
 only reports.
 
+### Daf Yomi, R. Joseph Salem's archive and own-pace Talmud (spec 16)
+
+`tssite/catalog/talmud.py` has the Daf Yomi cycle as a typed table
+(`MASECHTOT`: seder, the site's slug, English and Hebrew names, hdate's name,
+the Internet Archive's name, Sefaria's name, last daf). `daf_yomi(day)` reads
+`HDate(day).daf_yomi_repr` (every day, Shabbat and Yom Tov too; the same in
+Israel). Meilah runs to daf 37 because the cycle numbers Kinnim, Tamid and
+Middot as part of it.
+
+`manage.py import_salem_archive [--dry-run] [--refresh]` imports
+R. Joseph Salem's 2,311 recordings (Berachot 2 to Menachot 110, and Chullin
+2-6; the archive lacks Shabbat 37, 41 and Eruvin 41) from
+`tssite/catalog/data/salem_archive.json` (item id and the MP3 name the
+archive's metadata gives; `--refresh` rebuilds it, asking the archive only
+about new items). It creates the Book/Unit/Part rows a masechet needs, one
+`Recording` per daf (series `salem-archive`, `audio_url` =
+`https://archive.org/download/<id>/<file>`), and is safe to run again. Imported
+Talmud series (`salem-archive`, `soffer`) are on the masechet and daf pages, R.
+Joseph Salem first, but never in the site's own Talmud RSS/Atom feeds or `/all`
+(they have no file on the CDN). The report-only CSP allows archive.org audio;
+SoundCloud hosts are added only with `IMPORT_SOFFER=1`.
+
+`/talmud-study/today/` shows the day's daf (`?date=YYYY-MM-DD`, else today in
+New York) with its players, the Sefaria link, and, after Menachot 110, "Not in
+the archive yet" with R. Salem's Spotify show. Tracks: `daf-yomi` (shared,
+calendar-driven) and `talmud-own:<masechet>` (personal, a daf a step, Salem's
+recording first), offered in the schedule picker as "One masechet of Talmud"
+for masechtot with recordings. My learning lists the masechtot with dapim
+learned ("Your Shas").
+
+`import_podcast_feed --source soffer` reads R. Joey Soffer's SoundCloud RSS,
+keeps "Arachin daf 2" items and skips Rashi and Shemirat Halashon; writing
+needs `IMPORT_SOFFER=1` (decision D-10; off by default).
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

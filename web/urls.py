@@ -72,6 +72,7 @@ urlpatterns = [
     path("sw.js", pwa.service_worker),
     path("offline/", static_page(pwa.offline)),
     path("mishna-study/parts/", static_page(pages.mishna_parts)),
+    path("talmud-study/today/", db_page(talmud.today)),
     path("talmud-study/", static_page(pages.talmud_parts)),
     path("talmud-study/parts/", static_page(pages.talmud_parts)),
     path("yerushalmi/", static_page(pages.yerushalmi)),

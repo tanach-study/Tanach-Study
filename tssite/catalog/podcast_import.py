@@ -17,7 +17,7 @@ from typing import Protocol
 import urllib3
 from django.db import transaction
 
-from tssite.catalog import mishna
+from tssite.catalog import mishna, talmud
 from tssite.library.api import Corpus, Part, Series, Unit
 from tssite.media.api import Recording
 from tssite.people.api import Teacher
@@ -183,7 +183,49 @@ DANA = Source(
     place=dana_place,
 )
 
-SOURCES: dict[str, Source] = {DANA.key: DANA}
+
+def _talmud_names() -> dict[str, talmud.Masechet]:
+    names: dict[str, talmud.Masechet] = {}
+    for m in talmud.MASECHTOT:
+        for name in (m.title, m.daf_yomi, m.archive, m.slug, m.sefaria):
+            names[re.sub(r"[^a-z]", "", name.lower())] = m
+    return names
+
+
+_DAF = re.compile(r"^(?P<name>[A-Za-z' -]+?)\s+daf\s+(?P<daf>\d+)\b", re.IGNORECASE)
+SOFFER_SKIP = ("rashi", "shemirat", "shmirat")
+
+
+def soffer_place(item: FeedItem) -> Place | None:
+    """ "Arachin daf 2" -> talmud / kadashim / arachin / 2; Rashi and Shemirat
+    Halashon episodes are skipped."""
+    if any(word in item.title.lower() for word in SOFFER_SKIP):
+        return None
+    match = _DAF.match(item.title.strip())
+    if not match:
+        return None
+    masechet = _talmud_names().get(re.sub(r"[^a-z]", "", match["name"].lower()))
+    if masechet is None:
+        return None
+    daf = int(match["daf"])
+    return Place(
+        "talmud", masechet.seder, masechet.slug, str(daf), "", f"{masechet.title} {daf}"
+    )
+
+
+SOFFER = Source(
+    key="soffer",
+    setting="IMPORT_SOFFER",
+    feed_url="https://feeds.soundcloud.com/users/soundcloud:users:1044681742/sounds.rss",
+    corpus="talmud",
+    series_slug="soffer",
+    series_title="R. Joey Soffer's Daf Yomi",
+    teacher=TeacherName("R.", "Joey", "Soffer"),
+    names=(),  # his own feed: every episode is his
+    place=soffer_place,
+)
+
+SOURCES: dict[str, Source] = {DANA.key: DANA, SOFFER.key: SOFFER}
 
 
 def register_source(source: Source) -> Source:
@@ -200,7 +242,7 @@ def plan(source: Source, items: list[FeedItem]) -> list[Planned]:
     planned: list[Planned] = []
     for item in items:
         text = f"{item.title}\n{item.description}"
-        if not any(name in text for name in source.names):
+        if source.names and not any(name in text for name in source.names):
             planned.append(Planned(item, None, "not this teacher"))
             continue
         place = source.place(item)
@@ -223,11 +265,14 @@ def write(source: Source, planned: list[Planned]) -> Result:
         slug=source.series_slug,
         defaults={"title": source.series_title, "sequence": source.series_sequence},
     )
-    teacher, _ = Teacher.objects.get_or_create(
+    teacher = Teacher.objects.filter(
+        fname=source.teacher.fname, lname=source.teacher.lname
+    ).first() or Teacher.objects.create(
         title=source.teacher.title,
         fname=source.teacher.fname,
         lname=source.teacher.lname,
-        defaults={"short_bio": "", "long_bio": ""},
+        short_bio="",
+        long_bio="",
     )
     created, existing = 0, 0
     no_unit: list[str] = []

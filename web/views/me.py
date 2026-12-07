@@ -9,7 +9,7 @@ from django.http import HttpRequest, HttpResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 
-from tssite.catalog.api import nach_units_by_sefer
+from tssite.catalog.api import nach_units_by_sefer, talmud
 from tssite.core.paths import perek_path
 from tssite.library.api import SEFER_NAMES, gematriya
 from tssite.progress.api import Streak, learning_summary, streak_for, week_of
@@ -92,5 +92,22 @@ def me(request: HttpRequest) -> HttpResponse:
             for day, counted, rest in week_of(user, today)
         ],
         "sefarim": sefarim,
+        "shas": [
+            {
+                "title": masechet.title,
+                "hebrew": masechet.hebrew,
+                "done": len(dapim),
+                "total": masechet.last_daf - 1,
+                "dapim": [
+                    {
+                        "label": f"{masechet.title} {daf}",
+                        "url": talmud.daf_path(masechet.seder, masechet.slug, str(daf)),
+                        "learned": daf in dapim,
+                    }
+                    for daf in range(2, masechet.last_daf + 1)
+                ],
+            }
+            for masechet, dapim in talmud.learned_dapim(set(learned))
+        ],
     }
     return render_learner(request, "learner/me.html", context, "me")

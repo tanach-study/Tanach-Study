@@ -217,6 +217,11 @@ CONTENT_SECURITY_POLICY = (
     # "Continue with Google" is a post that redirects to accounts.google.com
     "form-action 'self' https://accounts.google.com"
 )
+# archive.org: R. Joseph Salem's Daf Yomi archive (spec 16). SoundCloud only
+# once R. Joey Soffer's feed is allowed (IMPORT_SOFFER, decision D-10).
+_MEDIA_HOSTS = "https://cdn.tanachstudy.com https://archive.org https://*.archive.org"
+if os.getenv("IMPORT_SOFFER", "") == "1":
+    _MEDIA_HOSTS += " https://feeds.soundcloud.com https://*.sndcdn.com"
 CONTENT_SECURITY_POLICY_REPORT_ONLY = "; ".join(
     [
         "default-src 'self'",
@@ -225,7 +230,7 @@ CONTENT_SECURITY_POLICY_REPORT_ONLY = "; ".join(
         "font-src 'self' https://fonts.gstatic.com https://cdn.tanachstudy.com",
         # lh3.googleusercontent.com: Google profile pictures on the account page
         "img-src 'self' data: https://cdn.tanachstudy.com https://lh3.googleusercontent.com",
-        "media-src 'self' https://cdn.tanachstudy.com",
+        f"media-src 'self' {_MEDIA_HOSTS}",
         "frame-src https://www.youtube.com https://donorbox.org https://www.hatanakh.com",
         "connect-src 'self' https://donorbox.org",
         "object-src 'none'",
@@ -329,8 +334,9 @@ EMAIL_BACKEND = os.getenv(
 # Simchat Torah 5787); change it and run the command again.
 SHNAYIM_START_DATE = os.getenv("SHNAYIM_START_DATE", "2026-10-18")
 # D-10: importing a teacher's own feed waits on his permission. OFF by default;
-# `import_podcast_feed --source dana --dry-run` works either way.
+# `import_podcast_feed --source dana|soffer --dry-run` works either way.
 IMPORT_DANA = os.getenv("IMPORT_DANA", "") == "1"
+IMPORT_SOFFER = os.getenv("IMPORT_SOFFER", "") == "1"
 # D-12: Mishna in a year: start mid-5787 now or wait for Rosh Hashana 5788? Until
 # decided, /mishna-study/year/ is a 404 and the mishna-5787 schedule is not seeded.
 MISHNA_YEAR_PUBLISHED = os.getenv("MISHNA_YEAR_PUBLISHED", "") == "1"

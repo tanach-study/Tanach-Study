@@ -23,13 +23,15 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
 from tssite.schedules.api import (
-    TRACKS,
     Schedule,
+    Track,
+    all_tracks,
     finish_date,
     get_track,
     local_today,
     schedule_day,
     sefarim,
+    talmud_own_tracks,
     track_of,
     upcoming_days,
     valid_timezone,
@@ -47,13 +49,23 @@ from .learner import (
 from .private import bad_request, json_login_required, signed_in_user
 
 PREVIEW_DAYS = 7
+UNIT_WORDS = {"mishna": "mishnayot", "daf": "dapim", "parasha-part": "parts"}
 # How far back a start date may be (to join a cycle already under way)
 MAX_DAYS_BACK = 366
 
 
+PER_DAY = (1, 2, 3, 5)
+
+
+def _personal_tracks() -> list[Track]:
+    """The fixed personal tracks, then the own-pace Mishna track."""
+    return [track for track in all_tracks() if track.personal]
+
+
 def _track_choices() -> list[tuple[str, str]]:
-    choices = [(track.key, track.name) for track in TRACKS if track.personal]
+    choices = [(track.key, track.name) for track in _personal_tracks()]
     choices += [(f"sefer:{slug}", title) for slug, title in sefarim()]
+    choices += talmud_own_tracks()
     return choices
 
 
@@ -61,7 +73,12 @@ class ScheduleForm(forms.Form):
     track = forms.ChoiceField()
     start_date = forms.DateField(widget=forms.DateInput(attrs={"type": "date"}))
     per_day = forms.TypedChoiceField(
-        choices=[(1, "One perek a day"), (2, "Two perakim a day")],
+        choices=[
+            (1, "One perek a day"),
+            (2, "Two perakim a day"),
+            (3, "Three a day"),
+            (5, "Five a day"),
+        ],
         coerce=int,
         initial=1,
         widget=forms.RadioSelect,
@@ -153,6 +170,8 @@ def schedule_new(request: HttpRequest) -> HttpResponse:
         data = request.POST.copy()
         if data.get("track") == "sefer":  # "One sefer" without the script
             data["track"] = data.get("sefer", "")
+        if data.get("track") == "talmud":  # "One masechet" without the script
+            data["track"] = data.get("masechet", "")
         form = ScheduleForm(data, today=today)
         if form.is_valid():
             _create(user, form)
@@ -169,8 +188,9 @@ def schedule_new(request: HttpRequest) -> HttpResponse:
     context: Context = {
         "page_title": "Start a schedule",
         "form": form,
-        "tracks": [track for track in TRACKS if track.personal],
+        "tracks": _personal_tracks(),
         "sefarim": sefarim(),
+        "masechtot": talmud_own_tracks(),
         "current": current,
         "selected_track": form["track"].value() or "nach",
         "selected_per_day": str(form["per_day"].value() or 1),
@@ -218,7 +238,7 @@ def schedule_preview(request: HttpRequest, user: User) -> HttpResponse:
         per_day = int(request.GET.get("per_day", "1"))
     except ValueError:
         return bad_request("start must be YYYY-MM-DD and per_day a number")
-    if track is None or per_day not in (1, 2):
+    if track is None or per_day not in PER_DAY:
         return bad_request("unknown track or per_day")
     units = track.units()
     coming = upcoming_days(start, per_day, units, PREVIEW_DAYS)
@@ -228,6 +248,7 @@ def schedule_preview(request: HttpRequest, user: User) -> HttpResponse:
         {
             "track": track.name,
             "total": len(units),
+            "unit_word": UNIT_WORDS.get(track.unit_kind, "perakim"),
             "finish": finish.isoformat() if finish else None,
             "finish_label": long_day(finish) if finish else None,
             "days": [

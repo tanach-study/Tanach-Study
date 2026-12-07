@@ -17,17 +17,21 @@
   if (!form) {
     return;
   }
-  var seferRadio = form.querySelector('[data-sefer-radio]');
-  var seferSelect = form.querySelector('[data-sefer-select]');
+  // "One sefer" and "One masechet": a radio that takes its dropdown's value
+  var picks = Array.prototype.slice.call(form.querySelectorAll('[data-pick]')).map(function (card) {
+    return { radio: card.querySelector('input[type="radio"]'), select: card.querySelector('select') };
+  });
   var preview = form.querySelector('[data-preview]');
   var finish = form.querySelector('[data-preview-finish]');
   var days = form.querySelector('[data-preview-days]');
   var pending = 0;
 
   function syncSefer() {
-    if (seferRadio && seferSelect) {
-      seferRadio.value = seferSelect.value;
-    }
+    picks.forEach(function (pick) {
+      if (pick.radio && pick.select) {
+        pick.radio.value = pick.select.value;
+      }
+    });
   }
 
   function chosen(name) {
@@ -36,7 +40,7 @@
   }
 
   function render(data) {
-    finish.textContent = data.total + ' perakim · you would finish on ' + data.finish_label;
+    finish.textContent = data.total + ' ' + (data.unit_word || 'perakim') + ' · you would finish on ' + data.finish_label;
     days.textContent = '';
     data.days.forEach(function (day) {
       var li = document.createElement('li');
@@ -57,7 +61,7 @@
     syncSefer();
     var start = form.querySelector('input[name="start_date"]').value;
     var track = chosen('track');
-    if (!start || !track || track === 'sefer') {
+    if (!start || !track || track === 'sefer' || track === 'talmud') {
       return;
     }
     var ticket = ++pending;
@@ -70,13 +74,16 @@
     });
   }
 
-  if (seferSelect) {
-    seferSelect.addEventListener('change', function () {
-      seferRadio.checked = true;
+  picks.forEach(function (pick) {
+    if (!pick.radio || !pick.select) {
+      return;
+    }
+    pick.select.addEventListener('change', function () {
+      pick.radio.checked = true;
       update();
     });
-    seferSelect.addEventListener('click', function () { seferRadio.checked = true; });
-  }
+    pick.select.addEventListener('click', function () { pick.radio.checked = true; });
+  });
   form.addEventListener('change', update);
   syncSefer();
   update();

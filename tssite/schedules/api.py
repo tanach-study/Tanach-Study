@@ -1,6 +1,7 @@
 """The public surface of `tssite.schedules`: schedules, the days they skip, and
 the tracks a learner's own schedule walks through."""
 
+from tssite.schedules.daf import DAF_YOMI, daf_yomi_day
 from tssite.schedules.days import DayKind, DayPlan
 from tssite.schedules.follows import (
     KeptSchedule,
@@ -71,10 +72,12 @@ from tssite.schedules.tracks import (
     parasha_plus_tracks,
     register,
     sefarim,
+    talmud_own_tracks,
     unregister,
 )
 
 __all__ = [
+    "DAF_YOMI",
     "ENDORSEMENT",
     "MISHNA_OWN",
     "MISHNA_YEAR",
@@ -97,6 +100,7 @@ __all__ = [
     "active_schedules_for",
     "all_tracks",
     "compute_skip_days",
+    "daf_yomi_day",
     "daily_plan",
     "day_number",
     "featured_by_slug",
@@ -121,6 +125,7 @@ __all__ = [
     "schedule_day",
     "sefarim",
     "shabbat_of",
+    "talmud_own_tracks",
     "track_of",
     "unfollow",
     "unregister",

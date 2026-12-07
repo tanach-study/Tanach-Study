@@ -135,12 +135,21 @@ def lessons(queryset: QuerySet[Recording], teamim: bool = False) -> list[Lesson]
     return [lesson_of(recording, teamim) for recording in queryset]
 
 
-def talmud_recordings(include_tests: bool = False) -> QuerySet[Recording]:
+# Recordings imported from a teacher's own archive or feed: on the pages, never
+# in the site's own Talmud feeds (they have no file on the CDN)
+IMPORTED_TALMUD_SERIES = ("salem-archive", "soffer")
+
+
+def talmud_recordings(
+    include_tests: bool = False, include_imported: bool = False
+) -> QuerySet[Recording]:
     """Recordings of the Talmud in the order they were made (the pages leave out
     test classes; the feeds never did)."""
     queryset = with_nodes(Recording.objects.all()).filter(**{f"{_CORPUS}__key": TALMUD})
     if not include_tests:
         queryset = queryset.exclude(teacher__lname="Testing")
+    if not include_imported:
+        queryset = queryset.exclude(series__slug__in=IMPORTED_TALMUD_SERIES)
     return queryset.order_by("id")
 
 

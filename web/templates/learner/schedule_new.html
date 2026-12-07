@@ -22,7 +22,7 @@
         <span class="track-desc">{{ track.description }}</span>
       </label>
       {% endfor %}
-      <label class="track-card">
+      <label class="track-card" data-pick>
         <input type="radio" name="track" value="sefer" data-sefer-radio{% if selected_track|slice:":6" == "sefer:" %} checked{% endif %}>
         <span class="track-name">One sefer</span>
         <span class="he" lang="he" dir="rtl">ספר אחד</span>
@@ -30,6 +30,16 @@
           {% for slug, title in sefarim %}<option value="sefer:{{ slug }}"{% if selected_track == "sefer:"|add:slug %} selected{% endif %}>{{ title }}</option>{% endfor %}
         </select>
       </label>
+      {% if masechtot %}
+      <label class="track-card" data-pick>
+        <input type="radio" name="track" value="talmud"{% if selected_track|slice:":11" == "talmud-own:" %} checked{% endif %}>
+        <span class="track-name">One masechet of Talmud</span>
+        <span class="he" lang="he" dir="rtl">מסכת אחת</span>
+        <select name="masechet" aria-label="Masechet">
+          {% for key, title in masechtot %}<option value="{{ key }}"{% if selected_track == key %} selected{% endif %}>{{ title }}</option>{% endfor %}
+        </select>
+      </label>
+      {% endif %}
     </div>
   </fieldset>
 
@@ -38,6 +48,8 @@
     <div class="pace">
       <label><input type="radio" name="per_day" value="1"{% if selected_per_day == "1" %} checked{% endif %}> One perek a day</label>
       <label><input type="radio" name="per_day" value="2"{% if selected_per_day == "2" %} checked{% endif %}> Two perakim a day</label>
+      <label><input type="radio" name="per_day" value="3"{% if selected_per_day == "3" %} checked{% endif %}> Three a day</label>
+      <label><input type="radio" name="per_day" value="5"{% if selected_per_day == "5" %} checked{% endif %}> Five a day</label>
     </div>
   </fieldset>
 

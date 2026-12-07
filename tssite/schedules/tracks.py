@@ -15,12 +15,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
-from tssite.catalog.api import TrackUnit, catalog, track_units
+from tssite.catalog.api import TrackUnit, catalog, talmud, track_units
 from tssite.schedules.days import DayPlan
 
 NACH = ("neviim_rishonim", "neviim_aharonim", "tere_assar", "ketuvim")
 SEFER_PREFIX = "sefer:"
 PARASHA_PLUS_PREFIX = "parasha-plus:"
+TALMUD_OWN_PREFIX = "talmud-own:"
 
 UnitKind = Literal["perek", "parasha-part", "mishna", "daf", "mizmor", "episode"]
 DayPlanner = Callable[[datetime.date, str], DayPlan]
@@ -219,4 +220,25 @@ def get_track(key: str) -> Track | None:
                     unit_kind="parasha-part",
                     group=slug,
                 )
+    if key.startswith(TALMUD_OWN_PREFIX):
+        masechet = talmud.masechet_of(key.removeprefix(TALMUD_OWN_PREFIX))
+        if masechet is not None:
+            slug = masechet.slug
+            return Track(
+                key,
+                f"Talmud: {masechet.title}",
+                f"מסכת {masechet.hebrew}",
+                f"Masechet {masechet.title} at your own pace, a daf at a time.",
+                ("talmud",),
+                program="talmud",
+                unit_kind="daf",
+                unit_source=lambda: talmud.masechet_units(slug),
+            )
     return None
+
+
+def talmud_own_tracks() -> list[tuple[str, str]]:
+    """(key, title) of every masechet with recordings, for own-pace Talmud."""
+    return [
+        (f"{TALMUD_OWN_PREFIX}{m.slug}", m.title) for m in talmud.recorded_masechtot()
+    ]

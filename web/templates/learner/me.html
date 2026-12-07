@@ -47,4 +47,23 @@
     {% endfor %}
   </div>
 </section>
+{% if shas %}
+<section>
+  <h2 class="section-title">Your Shas <span class="he" lang="he" dir="rtl">ש״ס</span></h2>
+  <p class="muted small">The masechtot you have learned dapim of.</p>
+  <div class="map">
+    {% for masechet in shas %}
+    <div class="map-sefer{% if masechet.done == masechet.total %} complete{% endif %}">
+      <div class="map-title">
+        <span>{{ masechet.title }} <span class="he" lang="he" dir="rtl">{{ masechet.hebrew }}</span></span>
+        <span class="muted small">{{ masechet.done }}/{{ masechet.total }} dapim</span>
+      </div>
+      <div class="map-cells">
+        {% for daf in masechet.dapim %}<a href="{{ daf.url }}" class="cell{% if daf.learned %} learned{% endif %}" title="{{ daf.label }}{% if daf.learned %} · learned{% endif %}" aria-label="{{ daf.label }}{% if daf.learned %}, learned{% endif %}"></a>{% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}
