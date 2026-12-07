@@ -115,6 +115,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "web.context_processors.site_chrome",
+                "web.context_processors.sefaria_linker",
             ],
         },
     },
@@ -225,7 +226,8 @@ if os.getenv("IMPORT_SOFFER", "") == "1":
 CONTENT_SECURITY_POLICY_REPORT_ONLY = "; ".join(
     [
         "default-src 'self'",
-        "script-src 'self' https://donorbox.org",
+        # www.sefaria.org: the citation linker (SEFARIA_LINKER_ENABLED, spec 33)
+        "script-src 'self' https://donorbox.org https://www.sefaria.org",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tanachstudy.com",
         "font-src 'self' https://fonts.gstatic.com https://cdn.tanachstudy.com",
         # lh3.googleusercontent.com: Google profile pictures on the account page;
@@ -233,7 +235,7 @@ CONTENT_SECURITY_POLICY_REPORT_ONLY = "; ".join(
         "img-src 'self' data: https://cdn.tanachstudy.com https://lh3.googleusercontent.com https://i.ytimg.com",
         f"media-src 'self' {_MEDIA_HOSTS}",
         "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://donorbox.org https://www.hatanakh.com",
-        "connect-src 'self' https://donorbox.org",
+        "connect-src 'self' https://donorbox.org https://www.sefaria.org",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self' https://accounts.google.com",
@@ -396,3 +398,9 @@ OUTSIDE_TEACHERS_ENABLED = os.getenv("OUTSIDE_TEACHERS_ENABLED", "") == "1"
 # and the Sefaria address for it is checked: while off, Go further does not link
 # to Steinsaltz on Sefaria.
 GO_FURTHER_STEINSALTZ_ENABLED = os.getenv("GO_FURTHER_STEINSALTZ_ENABLED", "") == "1"
+
+# OFF until someone has tried it on a staging page (spec 33): Sefaria's Linker v3
+# turns a citation in a summary, intro or bio ("Genesis 22:2") into a pop-up with
+# the text. It loads a script from www.sefaria.org on those pages and tells Sefaria
+# the page address and the citations found, so it is a choice, not a default.
+SEFARIA_LINKER_ENABLED = os.getenv("SEFARIA_LINKER_ENABLED", "") == "1"

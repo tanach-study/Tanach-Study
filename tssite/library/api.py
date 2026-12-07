@@ -1,6 +1,7 @@
 """The public surface of `tssite.library`: the structure of what is studied, and its text."""
 
 from tssite.library import texts
+from tssite.library import topics as topics_file
 from tssite.library.books import BOOKS, BY_KEY, BookInfo
 from tssite.library.gematriya import gematriya
 from tssite.library.hebrew import SEFER_NAMES, perek_name
@@ -25,6 +26,7 @@ from tssite.library.search import (
 )
 from tssite.library.sefaria import sefaria_book, sefaria_url
 from tssite.library.sheimot import print_safe, print_safe_english
+from tssite.library.topics import Topic, topics_for
 
 
 def hebrew_book_name(slug: str) -> str:
@@ -47,6 +49,7 @@ __all__ = [
     "Reference",
     "Series",
     "Sponsor",
+    "Topic",
     "Unit",
     "VerseHit",
     "books_named",
@@ -62,5 +65,7 @@ __all__ = [
     "sefaria_book",
     "sefaria_url",
     "texts",
+    "topics_file",
+    "topics_for",
     "words_of",
 ]

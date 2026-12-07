@@ -56,6 +56,7 @@
     </div>
     {% block listen %}{% if parts %}{% include "web/partials/listen_rail.html" %}{% endif %}{% endblock %}
   </div>
+  {% include "web/tanach/_people_places.html" with topics=people_places %}
   {% if outside_teachers %}
   <section class="outside-teachers" aria-labelledby="outside-teachers-title">
     <h4 id="outside-teachers-title">Other teachers on this perek</h4>
@@ -67,6 +68,7 @@
   </section>
   {% endif %}
 </div>
+{% include "web/partials/sefaria_linker.html" %}
 <script src="{% static 'web/js/perek.js' %}" defer></script>
 <script src="{% static 'web/js/phrase-select.js' %}" defer></script>
 {% endblock %}

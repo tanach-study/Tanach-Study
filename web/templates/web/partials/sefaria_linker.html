@@ -1,0 +1,6 @@
+{% comment %}Sefaria's Linker v3 for a page with prose (summaries, intros, bios, descriptions), when SEFARIA_LINKER_ENABLED. The options live in sefaria-linker-init.js (no inline script). The main text of the page is excluded there.{% endcomment %}
+{% load static %}{% if sefaria_linker_enabled %}
+<p class="linker-credit">Citations linked by <a href="https://www.sefaria.org" target="_blank" rel="noopener">Sefaria</a>.</p>
+<script src="https://www.sefaria.org/linker.v3.js" charset="utf-8" defer></script>
+<script src="{% static 'web/js/sefaria-linker-init.js' %}" defer></script>
+{% endif %}

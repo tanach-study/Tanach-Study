@@ -246,9 +246,18 @@ class PageTests(TestCase):
         self.assertGreater(section.count("noopener"), 4)
 
     def test_no_new_frame_host_is_added(self) -> None:
-        source = (Path(__file__).parent.parent / "tsAdmin" / "settings.py").read_text()
+        policy = self.client.get("/tanach-study/perakim/yehoshua/1/")[
+            "Content-Security-Policy-Report-Only"
+        ]
+        frames = next(d for d in policy.split("; ") if d.startswith("frame-src"))
         for host in ("alhatorah", "sefaria", "929.org", "dafyomi", "korenpub"):
-            self.assertNotIn(host, source)
+            self.assertNotIn(host, frames)
+        self.assertNotIn(
+            "<iframe",
+            self.client.get("/tanach-study/perakim/yehoshua/1/")
+            .content.decode()
+            .split('id="further"')[1],
+        )
 
     def test_steinsaltz_shows_only_when_the_setting_is_on(self) -> None:
         url = "/tanach-study/perakim/yehoshua/1/"

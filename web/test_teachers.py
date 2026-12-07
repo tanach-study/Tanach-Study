@@ -138,7 +138,7 @@ class TeacherPageTests(TestCase):
         Teacher.objects.filter(pk=self.alex.pk).update(
             long_bio="הרב אלכס ישראל מלמד נביא"
         )
-        self.assertIn('<p dir="auto">הרב אלכס ישראל', self.page())
+        self.assertIn('<p dir="auto" class="teacher-bio">הרב אלכס ישראל', self.page())
 
     def test_the_list_puts_sephardic_teachers_first(self) -> None:
         ikey = teacher("Ikey", "Tawil", Teacher.Tradition.SEPHARDIC)

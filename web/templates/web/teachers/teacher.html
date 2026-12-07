@@ -12,7 +12,7 @@
           </div>
           <div class="col l8 m8 s12 valign">
             <h2 class="teacher-title">{{ name }}</h2>
-            {% if short_bio %}<div dir="auto"><i>{{ short_bio }}</i></div>{% endif %}
+            {% if short_bio %}<div dir="auto" class="teacher-bio"><i>{{ short_bio }}</i></div>{% endif %}
             {% if links %}
             <ul class="teacher-links" aria-label="{{ name }} elsewhere">
               {% for link in links %}<li><a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a></li>{% endfor %}
@@ -23,7 +23,7 @@
         {% if long_bio %}
         <div class="row">
           <div class="col l10 m12 s12 offset-l1">
-            <p dir="auto">{{ long_bio }}</p>
+            <p dir="auto" class="teacher-bio">{{ long_bio }}</p>
           </div>
         </div>
         {% endif %}
@@ -48,5 +48,6 @@
     </div>
     {% endif %}
   </div>
+  {% include "web/partials/sefaria_linker.html" %}
 </div>
 {% endblock %}

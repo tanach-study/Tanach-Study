@@ -59,5 +59,6 @@
     <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Sefer</a>{% endif %}</div>
   </div>
 </div>
+{% include "web/partials/sefaria_linker.html" %}
 <script src="{% static 'web/js/sefer.js' %}" defer></script>
 {% endblock %}

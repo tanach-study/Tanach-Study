@@ -434,3 +434,4 @@ footer {
 .text-only-note { border-left: 4px solid var(--ts-gold); }
 .sefaria-link { text-align: center; }
 
+.linker-credit { margin: 1rem 0 0; font-size: .8rem; color: #6b6257; }

@@ -24,6 +24,7 @@ from tssite.library.api import (
     perek_name,
     sefaria_url,
     texts,
+    topics_for,
 )
 from tssite.media.api import topic_hebrew, videos_for_perek, youtube_id_of
 from tssite.people.api import Teacher, player_name, reader_name, teacher_slug
@@ -189,6 +190,7 @@ def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpRespon
                 has_text=True, has_audio=False, videos=watch_cards, further=further
             ),
             "further": further,
+            "people_places": topics_for(sefer, str(number)),
             "watch_cards": watch_cards,
             "videos": [],
             "summaries": summaries_for_perek(sefer, str(number)),
@@ -279,6 +281,7 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
                 further=further,
             ),
             "further": further,
+            "people_places": topics_for(sefer, perek),
             # Confirmed videos play in the page (a lite embed); a recording's own
             # YouTube link that is not among them stays a plain link
             "watch_cards": watch_cards,
