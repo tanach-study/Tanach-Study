@@ -2,6 +2,11 @@
 {% block content %}
 <div class="container">
   <h3>{{ page_title }}</h3>
+  {# Filled in by progress.js for a signed-in learner; the same (hidden) for everyone else #}
+  <div class="learned" data-learned data-recording-id="{{ parts.0.recording_id }}" hidden>
+    <button type="button" class="learned-button" data-learned-button>Mark learned</button>
+    <span class="learned-count" data-learned-count></span>
+  </div>
   <div class="section row">
     <a class="left" href="{{ sefer_url }}"><i>Back to {{ section_label }}</i></a>
   </div>

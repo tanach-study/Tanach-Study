@@ -8,9 +8,14 @@ no-store). Each feature adds its routes here.
 
 from django.urls import path
 
-from .views import accounts, private
+from .views import accounts, private, progress
 
 urlpatterns = [
     path("whoami/", private.whoami, name="whoami"),
     path("delete/", accounts.delete_account, name="account_delete"),
+    # Resume where you stopped, and mark learned (web/static/web/js/progress.js)
+    path("progress/", progress.progress, name="progress"),
+    path("progress/position/", progress.position, name="progress_position"),
+    path("progress/learned/", progress.learned, name="progress_learned"),
+    path("progress/learned/undo/", progress.learned_undo, name="progress_undo"),
 ]

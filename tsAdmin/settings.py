@@ -266,6 +266,10 @@ AUTHENTICATION_BACKENDS = [
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
 LOGIN_URL = "/accounts/login/"
+# A cookie scripts may read, "1" while someone is signed in (set and cleared by
+# web.middleware.AccountsMiddleware on /accounts/ responses only), so the public
+# pages ask /accounts/ for personal data only when there may be some.
+SIGNED_IN_HINT_COOKIE = "ts_signed_in"
 LOGIN_REDIRECT_URL = "/accounts/profile/"
 ACCOUNT_LOGOUT_REDIRECT_URL = "/"
 # No local sign-up or passwords: Google is the only way in. One account per

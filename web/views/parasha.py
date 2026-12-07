@@ -80,6 +80,7 @@ def parasha_page(request: HttpRequest, sefer: str, parasha: str) -> HttpResponse
                 "teacher": player_name(*names),
                 "bio": teacher.short_bio if teacher else "",
                 "audio": file_url(part.audio),
+                "recording_id": part.id,
                 "tabs": None,
             }
         )

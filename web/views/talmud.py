@@ -81,6 +81,7 @@ def daf(request: HttpRequest, seder: str, masechet: str, daf: str) -> HttpRespon
                 "teacher": player_name(*names),
                 "bio": teacher.short_bio if teacher else "",
                 "audio": file_url(record.audio),
+                "recording_id": record.id,
                 "tabs": None,
             }
         )

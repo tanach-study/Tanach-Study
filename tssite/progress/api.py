@@ -6,10 +6,30 @@ from tssite.progress.models import (
     RecordingPosition,
     UnitCompletion,
 )
+from tssite.progress.services import (
+    MAX_RECORDINGS_PER_REQUEST,
+    Learned,
+    Position,
+    latest_unfinished,
+    learned_for,
+    mark_learned,
+    positions_for,
+    save_position,
+    undo_learned,
+)
 
 __all__ = [
+    "MAX_RECORDINGS_PER_REQUEST",
+    "Learned",
     "LearnerSettings",
     "LearningDay",
+    "Position",
     "RecordingPosition",
     "UnitCompletion",
+    "latest_unfinished",
+    "learned_for",
+    "mark_learned",
+    "positions_for",
+    "save_position",
+    "undo_learned",
 ]

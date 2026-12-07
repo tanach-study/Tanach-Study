@@ -212,6 +212,28 @@ is wrapped in `static_page` or `db_page`.
   (`web.views.private.json_login_required`); bodies are parsed by pydantic models.
 - Dates a learner's activity counts toward are their own: the browser sends its
   local date, believed only within a day of UTC (`web.views.private.local_day`).
+- A script-readable `ts_signed_in=1` cookie is set (and cleared) by
+  `AccountsMiddleware`, on `/accounts/` responses only. It holds nothing secret;
+  `private.js` makes no request at all without it, so anonymous visitors to the
+  cached study pages never reach the origin for personal data.
+
+#### Resume and mark learned
+
+Every study page's player carries `data-recording-id`, and
+`web/static/web/js/progress.js` (loaded by `web/base.html`) does the rest for a
+signed-in learner:
+
+| Endpoint | What it does |
+|---|---|
+| `GET /accounts/progress/?recordings=1,2` | Where they stopped in each (`position`, `duration`, `resumable`) and how many times they learned its perek (`times`, `last`). |
+| `POST /accounts/progress/position/` | `{recording, position, duration, listened, day}`, sent every 15 s while playing, on pause and on `pagehide` (`keepalive`). `listened` is wall-clock seconds played since the last save, capped at 120 per save, and adds to `LearningDay.listened_seconds`. |
+| `POST /accounts/progress/learned/` | `{recording, day}`: one more `UnitCompletion` for the recording's unit (learning a perek again counts again). |
+| `POST /accounts/progress/learned/undo/` | Deletes the learner's latest completion of that unit. |
+
+"Resume at 14:32" is offered between 10 s from the start and 10 s from the end
+(`tssite.progress.services`). "Learned" belongs to the unit, so every part and
+series of a perek shares one count. The "Mark learned" pill is on the Tanach
+perek page, hidden in the HTML and shown by the script.
 
 ### Setting up Google sign-in
 

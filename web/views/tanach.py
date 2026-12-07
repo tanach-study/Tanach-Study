@@ -85,6 +85,7 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
                 "teacher": teacher,
                 "bio": bio,
                 "audio": file_url(record.audio),
+                "recording_id": record.id,
                 "tabs": [
                     {
                         "index": j,

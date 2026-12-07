@@ -9,14 +9,29 @@
  *
  * Every call resolves to null (and never throws) when nobody is signed in
  * (401), sign-in is off (404), or anything else goes wrong, so callers can
- * simply do nothing.
+ * simply do nothing. Visitors who are not signed in (no ts_signed_in cookie,
+ * see web.middleware.AccountsMiddleware) cause no request at all.
  */
 (function () {
   'use strict';
 
   var who = null;
+  var HINT = 'ts_signed_in';
+
+  // Set by the server on /accounts/ responses while someone is signed in. With
+  // no hint there is nobody to ask about, so no request is made.
+  function maybeSignedIn() {
+    return document.cookie.split('; ').indexOf(HINT + '=1') !== -1;
+  }
+
+  function forgetHint() {
+    document.cookie = HINT + '=; Max-Age=0; Path=/; SameSite=Lax';
+  }
 
   function json(response) {
+    if (response.status === 401) {
+      forgetHint();
+    }
     if (!response.ok) {
       return null;
     }
@@ -24,6 +39,9 @@
   }
 
   function whoami() {
+    if (!maybeSignedIn()) {
+      return Promise.resolve(null);
+    }
     if (!who) {
       who = fetch('/accounts/whoami/', {
         credentials: 'same-origin',
@@ -34,6 +52,9 @@
   }
 
   function get(url) {
+    if (!maybeSignedIn()) {
+      return Promise.resolve(null);
+    }
     return fetch(url, {
       credentials: 'same-origin',
       headers: { 'Accept': 'application/json' }
@@ -77,6 +98,7 @@
   }
 
   window.tsPrivate = {
+    maybeSignedIn: maybeSignedIn,
     whoami: whoami,
     get: get,
     post: post,

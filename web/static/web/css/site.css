@@ -354,3 +354,64 @@ footer {
 [hidden] {
   display: none !important;
 }
+
+/* Resume and mark learned (web/static/web/js/progress.js): only ever shown to
+   a signed-in learner, after the page loads */
+.resume-banner {
+  margin: 0 0.75rem 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: #e8f3f6;
+  color: #253551;
+}
+.resume-banner button,
+.learned-toast button {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: #00748d;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.learned {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  position: relative;
+}
+.learned[hidden] {
+  display: none;
+}
+.learned-button {
+  border: 2px solid #00748d;
+  border-radius: 999px;
+  background: #fff;
+  color: #00748d;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.35rem 1rem;
+  cursor: pointer;
+}
+.learned.is-learned .learned-button {
+  background: #00748d;
+  color: #fff;
+}
+.learned.learned-nudge .learned-button {
+  box-shadow: 0 0 0 4px rgba(184, 137, 59, 0.45);
+}
+.learned-count {
+  color: #555;
+}
+.learned-toast {
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  background: #253551;
+  color: #fff;
+}
+.learned-toast button {
+  color: #f4d58a;
+}

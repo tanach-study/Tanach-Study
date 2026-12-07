@@ -93,6 +93,7 @@ def perek(request: HttpRequest, seder: str, masechet: str, perek: str) -> HttpRe
                 "teacher": player_name(*names),
                 "bio": teacher.short_bio if teacher else "",
                 "audio": file_url(record.audio),
+                "recording_id": record.id,
                 "video": record.video_url,
             }
         )
