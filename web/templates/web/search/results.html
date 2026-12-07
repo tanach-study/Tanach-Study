@@ -1,0 +1,92 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block head %}
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="{% static 'web/css/search.css' %}">
+<title>{% if q %}Search: {{ q }}{% else %}Search{% endif %} · Tanach Study</title>
+{% endblock %}
+{% block content %}
+<div class="container search-page">
+  <form class="search-big" action="{% if phrase_only %}{% url 'search_phrase' %}{% else %}{% url 'search' %}{% endif %}" method="get" role="search">
+    <label for="search-q">{% if phrase_only %}Find a Hebrew phrase in Tanach{% else %}Search classes, teachers and the text{% endif %}</label>
+    <div class="search-row">
+      <input id="search-q" name="q" type="search" dir="auto" value="{{ q }}" placeholder="Ruth 2, a teacher, a class, or חזק ואמץ" autocomplete="off" autofocus>
+      {% if scope and scope != "tanach" %}<input type="hidden" name="scope" value="{{ scope }}">{% endif %}
+      <button type="submit" class="btn">Search</button>
+    </div>
+  </form>
+
+  {% if not q %}
+  <p class="search-help">Try <a href="{% url 'search' %}?q=Ruth+2">Ruth 2</a>, <a href="{% url 'search' %}?q=Shmuel+Bet+3">Shmuel Bet 3</a>, <a href="{% url 'search' %}?q=%D7%97%D7%96%D7%A7+%D7%95%D7%90%D7%9E%D7%A5">חזק ואמץ</a>, or a teacher's name.</p>
+  {% endif %}
+
+  {% if references %}
+  <section class="search-group" aria-labelledby="sg-go">
+    <h2 id="sg-go">Go to</h2>
+    <ul class="search-cards">
+      {% for card in references %}
+      <li><a href="{{ card.url }}"{% if card.external %} target="_blank" rel="noopener"{% endif %}><strong>{{ card.label }}</strong> <span lang="he" dir="rtl">{{ card.hebrew }}</span>{% if card.external %} <small>on Sefaria</small>{% endif %}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if phrase %}
+  <section class="search-group" aria-labelledby="sg-text">
+    <h2 id="sg-text">In the text</h2>
+    <p class="search-phrase" lang="he" dir="rtl">{{ phrase }}</p>
+    {% if phrase_hint %}
+    <p class="search-hint">{{ phrase_hint }}</p>
+    {% else %}
+    <p class="search-count" data-total="{{ phrase_total }}">
+      {% if phrase_total == 0 %}No place in {% if scope_book %}{{ scope_book.english }}{% else %}Tanach{% endif %} has these words together, in this order.
+      {% elif phrase_total == 1 %}1 place{% else %}{{ phrase_total }} places{% endif %}{% if phrase_total %} in {% if scope_book %}{{ scope_book.english }}{% else %}{% for key, name in scopes %}{% if key == scope %}{{ name }}{% endif %}{% endfor %}{% endif %}.{% endif %}
+      {% if phrase_capped %}Showing the first {{ max_hits }}.{% endif %}
+    </p>
+    <p class="search-scopes" aria-label="Where to look">
+      {% for key, name in scopes %}{% if key == scope %}<strong>{{ name }}</strong>{% else %}<a href="{% url 'search_phrase' %}?q={{ phrase|urlencode }}&amp;scope={{ key }}">{{ name }}</a>{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}
+    </p>
+    <ol class="search-verses">
+      {% for row in phrase_rows %}
+      <li>
+        <div class="verse-ref"><a href="{{ row.url }}"{% if row.external %} target="_blank" rel="noopener"{% endif %}>{{ row.label }}</a> <span lang="he" dir="rtl">{{ row.hebrew }}</span></div>
+        <p class="verse-text" lang="he" dir="rtl">{{ row.html }}</p>
+        {% if row.taught %}<p class="verse-class">Class: <a href="{{ row.taught.url }}">{{ row.taught.label }}</a>{% if row.taught.teacher %} with {{ row.taught.teacher }}{% endif %}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% if other_sites %}
+    <p class="search-more">For other forms of these words (roots and similar phrases): <a href="{{ other_sites.sefaria }}" target="_blank" rel="noopener">Sefaria</a> · <a href="{{ other_sites.dicta }}" target="_blank" rel="noopener">Dicta</a></p>
+    {% endif %}
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if classes %}
+  <section class="search-group" aria-labelledby="sg-classes">
+    <h2 id="sg-classes">Classes</h2>
+    <ul class="search-classes">
+      {% for hit in classes %}
+      <li>
+        <a href="{{ hit.url }}"><strong>{{ hit.label }}</strong></a>{% if hit.teacher %} <span class="by">{{ hit.teacher }}</span>{% endif %}
+        {% if hit.snippet %}<p>{{ hit.snippet }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if teachers %}
+  <section class="search-group" aria-labelledby="sg-teachers">
+    <h2 id="sg-teachers">Teachers</h2>
+    <ul class="search-cards">
+      {% for teacher in teachers %}<li><a href="{{ teacher.url }}">{{ teacher.name }}</a></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if q and nothing %}
+  <p class="search-none">Nothing matches “{{ q }}”. Try a book and perek (Ruth 2), a teacher's name, or a Hebrew phrase of two words or more.</p>
+  {% endif %}
+</div>
+{% endblock %}

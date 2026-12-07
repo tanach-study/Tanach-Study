@@ -705,6 +705,18 @@ One migration for the whole week, `0042_release_4_library_and_links`; every new 
 - **Admin:** Teacher gets tradition, the four links and the slug; BookIntro textareas are `dir="auto"`; ExternalLink has a "Needs a synopsis" filter and publish actions.
 - **Tests:** `web/test_release4.py` (old-code inserts, constraints, the back-fill on 54 teachers against `catalog.teachers.slug_of` and the real `/teachers/<slug>/` pages, admin pages and actions).
 
+## Search (week 4, spec 27)
+
+One box (in the top bar and on `/search/`) that understands, in this order:
+
+1. **A reference** (`tssite/library/refs.py`): "Ruth 2", "רות ב", "rut 2", "Shmuel Bet 3", "I Samuel 3:4", "שמואל א׳ ג׳", "תהלים קיט". English and Hebrew names, the usual spellings and short forms, chapters as numbers or Hebrew letters. A perek of Nach redirects (302) to its page. "Samuel 3" with no number offers both books. A book alone, or any Torah reference, is shown as a card (Torah goes to Sefaria: the site has no perek pages for it). A chapter or verse the book does not have is not a reference.
+2. **An exact Hebrew phrase** (`tssite/library/search.py`): the 23,206 pesukim of the text files are reduced to consonants once per process (about 0.5 s on first use), and a query is a whole-word substring test (3 to 15 ms). Pointing, trope, ketiv/qere brackets, paseq and sof pasuk are ignored; maqaf is a word break; final letters stay as written. The hits come back in Tanach order with the matched words in `<mark>` in the pointed text; each Nach hit shows the perek's first class, Sephardic teachers first. One word of fewer than four letters is refused with a hint. "Yehoshua חזק ואמץ" searches only Joshua. `/search/phrase/?q=&scope=tanach|torah|neviim|ketuvim` is the page the "Find in Tanach" button opens. `חזק ואמץ` finds 9 places (the mockup's fixtures); the user story's "20" would need roots.
+3. **Classes and teachers** (`tssite/catalog/search.py`): every word must be in the sefer or perek title, the teacher's name, the description or the topics (so spec 26's fields are what make this useful). Sephardic teachers first, then teachers with no tradition set, then the rest. Talmud classes are not searched yet.
+
+`/search/suggest/?q=` returns `{"items": [{kind, label, url}]}` for the box; the box does not call it yet. `web/static/web/js/phrase-select.js` shows "Find in Tanach" over a selection of Hebrew text on a perek page (no request until the button is pressed). Search pages are the same for everyone, cached like other database pages, and carry `X-Robots-Tag: noindex`.
+
+**Roots and similar phrases (J19e)** are links to Sefaria's lemmatized search and to Dicta for the same phrase. The Sefaria link's parameters and the Dicta link (`?q=`) are not verified against the live sites. An in-house root search waits for Dicta access (D-24).
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

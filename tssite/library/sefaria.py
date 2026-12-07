@@ -5,6 +5,11 @@ from urllib.parse import quote
 
 # By the slugs the library uses (tssite/library/data/tanach/*.json)
 SEFARIA_BOOKS: dict[str, str] = {
+    "bereshit": "Genesis",
+    "shemot": "Exodus",
+    "vayikra": "Leviticus",
+    "bemidbar": "Numbers",
+    "devarim": "Deuteronomy",
     "yehoshua": "Joshua",
     "shofetim": "Judges",
     "shemuel1": "I Samuel",

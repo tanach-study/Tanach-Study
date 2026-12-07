@@ -18,6 +18,7 @@ from .views import (
     parasha_plus,
     pwa,
     schedules,
+    search,
     talmud,
     tanach,
     teachers,
@@ -126,6 +127,10 @@ urlpatterns = [
     ),
     path("videos/", db_page(videos.library)),
     path("videos/events/", db_page(videos.events)),
+    # Search (same results for everyone; never indexed)
+    path("search/", db_page(search.results), name="search"),
+    path("search/phrase/", db_page(search.phrase), name="search_phrase"),
+    path("search/suggest/", db_page(search.suggest), name="search_suggest"),
     path("teachers/", db_page(teachers.teacher_list)),
     path("teachers/<str:slug>/", db_page(teachers.teacher_page)),
 ]
