@@ -69,20 +69,22 @@ Never use the root user's keys for any of this.
 - **Deploy** (`deploy.yml`): runs by itself when Server image succeeds on a push
   to `main` and deploys `latest`. By hand (*Actions > Deploy > Run workflow*) an
   empty tag deploys `latest`; a 12-character commit tag deploys that one (a
-  rollback). It copies the current `tanach-deploy.sh` to the server and runs it
+  rollback). It copies the current `tanach-deploy.sh` (and `tanach-db-migrate.sh`) to the server and runs it
   over SSM. It only trusts a successful push build of this repository's `main`.
-- **Database migration** (`db-migrate.yml`, temporary): by hand on `main`, with the
-  `github-actions-deploy` role, it ships `tanach-db-migrate.sh` to the server over
-  SSM and runs it. `check` is read only; `copy` rehearses the move to
-  `studydata-new` (repeatable, the app keeps serving from the old database);
-  `cutover` (needs "cutover" typed in the confirmation) stops the app, copies
-  once more, renames `studydata` to `studydata-old` and `studydata-new` to
-  `studydata` (so `DB_HOST` does not change), restarts the app and checks it, and
-  puts the names back if anything fails. Afterwards Terraform's state no longer
-  matches the instances until the follow-up change repoints it: don't run a
-  Terraform apply in between. The server role has `rds:ModifyDBInstance` on the
-  three instances only for this; remove it with the workflow when the old
-  database is deleted.
+- **Database migration** (temporary): `infra/files/tanach-db-migrate.sh`, which
+  every Deploy installs on the server as `tanach-db-migrate` (so run a Deploy
+  after it changes). By hand in Session Manager: `sudo tanach-db-migrate check`
+  is read only; `copy` rehearses the move to `studydata-new` (repeatable, the app
+  keeps serving from the old database); `cutover yes` stops the app, copies once
+  more, renames `studydata` to `studydata-old` and `studydata-new` to `studydata`
+  (so `DB_HOST` does not change), restarts the app and checks it, and puts the
+  names back if anything fails. Start a cutover detached so a dropped session
+  can't interrupt it: `sudo systemd-run --unit=tanach-db-migrate --collect
+  /usr/local/bin/tanach-db-migrate cutover yes`, then `sudo journalctl -fu
+  tanach-db-migrate`. Afterwards Terraform's state no longer matches the
+  instances until the follow-up change repoints it: don't run a Terraform apply
+  in between. The server role has `rds:ModifyDBInstance` on the three instances
+  only for this; remove it with the script when the old database is deleted.
 
 ## The server
 

@@ -84,10 +84,14 @@ jobs:
       - name: Deploy over SSM
         run: |
           script=$(base64 -w0 infra/files/tanach-deploy.sh)
-          jq -n --arg script "$script" --arg tag "$TAG" '{commands: [
+          migrate=$(base64 -w0 infra/files/tanach-db-migrate.sh)
+          jq -n --arg script "$script" --arg migrate "$migrate" --arg tag "$TAG" '{commands: [
             "echo \($script) | base64 -d > /usr/local/bin/tanach-deploy.new",
             "chmod 0755 /usr/local/bin/tanach-deploy.new",
             "mv /usr/local/bin/tanach-deploy.new /usr/local/bin/tanach-deploy",
+            "echo \($migrate) | base64 -d > /usr/local/bin/tanach-db-migrate.new",
+            "chmod 0755 /usr/local/bin/tanach-db-migrate.new",
+            "mv /usr/local/bin/tanach-db-migrate.new /usr/local/bin/tanach-db-migrate",
             "/usr/local/bin/tanach-deploy \($tag)"
           ]}' > params.json
 

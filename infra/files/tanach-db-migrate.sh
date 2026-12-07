@@ -1,10 +1,14 @@
 #!/bin/bash
-# Usage: sudo tanach-db-migrate <check|copy|cutover>
+# Usage: sudo tanach-db-migrate check|copy|cutover yes
 #
 # Moves the production data from the old database instance (studydata) to its
-# encrypted replacement (studydata-new), run on the app server over SSM by the
-# "Database migration" workflow. The server is the only machine that can reach
-# the databases, and it already holds their credentials.
+# encrypted replacement (studydata-new). Run by hand on the app server (Session
+# Manager); every Deploy installs the current copy in /usr/local/bin. The server
+# is the only machine that can reach the databases, and it already holds their
+# credentials. A cutover takes minutes, so start it detached so a dropped
+# session cannot interrupt it:
+#   sudo systemd-run --unit=tanach-db-migrate --collect /usr/local/bin/tanach-db-migrate cutover yes
+#   sudo journalctl -fu tanach-db-migrate
 #
 #   check    Read only. Describes the instances and, if the copy has been made,
 #            compares row counts and sequences between old and new.
@@ -19,7 +23,7 @@
 #            studydata-new becomes studydata, so DB_HOST does not change.
 #            Restarts the app and checks it answers. If anything fails after
 #            the app is stopped, the names are put back and the app restarted
-#            against the old database.
+#            against the old database. Needs the word "yes" after "cutover".
 #
 # Secrets are passed to the Postgres client containers through the environment
 # (never on a command line), and the dump is deleted when the script exits.
@@ -27,7 +31,7 @@ set -euo pipefail
 
 . /etc/tanach-study/deploy.conf
 
-MODE="${1:?usage: tanach-db-migrate <check|copy|cutover>}"
+MODE="${1:?usage: tanach-db-migrate check|copy|cutover yes}"
 ENV_FILE=/etc/tanach-study/env
 APP=tanach-study
 PG_IMAGE="${PG_IMAGE:-postgres:18}"
@@ -361,6 +365,9 @@ mode_cutover() {
 case "$MODE" in
   check) mode_check ;;
   copy) mode_copy ;;
-  cutover) mode_cutover ;;
+  cutover)
+    [ "${2:-}" = yes ] || die "a cutover stops the app; run: tanach-db-migrate cutover yes"
+    mode_cutover
+    ;;
   *) die "unknown mode '$MODE'; use check, copy or cutover" ;;
 esac
