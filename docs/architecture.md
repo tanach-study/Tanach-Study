@@ -276,6 +276,20 @@ schedule's `schedule_day` for the learner's own date and shows:
 The Hebrew date comes from `hdate` (`schedules.hebrew_date`). Tests set the
 page's clock with `mock.patch("web.views.today._now")`.
 
+#### Streaks and My learning
+
+`/accounts/me/` shows the streak, the best streak, perakim learned, hours
+listened, this week (Sunday to Shabbat) and a map of every perek of Nach.
+
+- A day counts when the learner listened for a minute (`LearningDay.COUNTS_AFTER_SECONDS`)
+  or marked a perek learned. The streak (`tssite.progress.streaks.compute_streak`,
+  a pure function) is the run of counted days up to today. Shabbat, the
+  holidays the schedules skip and the learner's schedule pauses are rest days:
+  they never break it, and learning on one still counts. Today not done yet
+  keeps yesterday's streak alive. The streak shows on Today as a chip.
+- Totals come from `learning_summary`: distinct perakim marked learned (the
+  map), every completion (repeats included), listened seconds and counted days.
+
 ### Setting up Google sign-in
 
 1. In Google Cloud, create an OAuth consent screen (External) with the app name,

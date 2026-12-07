@@ -18,6 +18,15 @@ from tssite.progress.services import (
     save_position,
     undo_learned,
 )
+from tssite.progress.streaks import (
+    Streak,
+    Summary,
+    compute_streak,
+    is_rest_day,
+    learning_summary,
+    streak_for,
+    week_of,
+)
 
 __all__ = [
     "MAX_RECORDINGS_PER_REQUEST",
@@ -26,12 +35,19 @@ __all__ = [
     "LearningDay",
     "Position",
     "RecordingPosition",
+    "Streak",
+    "Summary",
     "UnitCompletion",
+    "compute_streak",
+    "is_rest_day",
     "latest_unfinished",
     "learned_for",
     "learned_unit_ids",
+    "learning_summary",
     "mark_learned",
     "positions_for",
     "save_position",
+    "streak_for",
     "undo_learned",
+    "week_of",
 ]

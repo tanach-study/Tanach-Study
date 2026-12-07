@@ -4,7 +4,7 @@
 <header class="learner-head today-head">
   <p class="eyebrow">{{ date }} · <span class="he" lang="he" dir="rtl">{{ hebrew_date }}</span></p>
   <h1>{{ greeting }}</h1>
-  <div data-streak-slot></div>
+  {% if streak %}<a class="streak-chip{% if not streak.today %} waiting{% endif %}" href="{% url 'my_learning' %}"><span class="spark" aria-hidden="true">✦</span> {{ streak.count }}-day streak{% if not streak.today %} · learn today to keep it going{% endif %}</a>{% endif %}
 </header>
 
 {% if continue %}

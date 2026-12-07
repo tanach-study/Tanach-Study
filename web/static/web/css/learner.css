@@ -166,3 +166,34 @@
 .bar.light span { background: var(--ts-spark); }
 .today-rest { background: linear-gradient(160deg, #7a5a24 0%, var(--ts-gold) 100%); }
 .today-finished { background: linear-gradient(160deg, var(--ts-gold) 0%, var(--ts-teal) 100%); }
+
+/* Streak chip (Today) */
+.streak-chip { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem; padding: 0.3rem 0.8rem; border-radius: 999px; background: var(--ts-cream); color: var(--ts-ink) !important; text-decoration: none; font-weight: 500; font-size: 14px; }
+.streak-chip .spark { color: var(--ts-gold); }
+.streak-chip.waiting { background: #fff7e3; }
+
+/* My learning */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin: 1rem 0; }
+.stat { display: flex; flex-direction: column; padding: 0.9rem 1rem; border-radius: 14px; background: var(--ts-cream); }
+.stat-value { font-family: Jost, sans-serif; font-size: 2rem; line-height: 1.1; color: var(--ts-teal); }
+.stat-label { font-size: 13px; color: var(--ts-muted); }
+.week-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.4rem; list-style: none; margin: 0.8rem 0 0.4rem; padding: 0; text-align: center; }
+.week li { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
+.week .he { color: var(--ts-ink); font-weight: 400; }
+.week .dot { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 2px solid var(--ts-line); color: #fff; font-weight: 600; }
+.week li.counted .dot { background: var(--ts-teal); border-color: var(--ts-teal); }
+.week li.rest .dot { background: var(--ts-cream); border-style: dashed; color: var(--ts-gold); }
+.week li.today .dot { box-shadow: 0 0 0 3px var(--ts-spark); }
+.week li.future { opacity: 0.55; }
+.map { display: grid; gap: 0.9rem; }
+.map-title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.3rem; }
+.map-cells { display: flex; flex-wrap: wrap; gap: 3px; }
+.cell { width: 14px; height: 14px; border-radius: 3px; background: var(--ts-line); }
+.cell:hover { outline: 2px solid var(--ts-gold); }
+.cell.learned { background: var(--ts-teal); }
+.map-sefer.complete .cell.learned { background: var(--ts-gold); }
+@media (max-width: 600px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .cell { width: 16px; height: 16px; }
+}

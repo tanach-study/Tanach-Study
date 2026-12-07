@@ -1,0 +1,50 @@
+{% extends "learner/base.html" %}
+{% block learner %}
+<header class="learner-head">
+  <p class="eyebrow">My learning</p>
+  <h1>{% if summary.perakim %}{{ summary.perakim }} perakim learned{% else %}Your learning starts here{% endif %}</h1>
+  {% if summary.perakim %}<p class="muted">{{ percent }}% of Nach · {{ summary.days }} day{{ summary.days|pluralize }} of learning</p>{% else %}<p class="muted">Mark a perek learned and it shows up on your map below.</p>{% endif %}
+</header>
+
+<section class="stats">
+  <div class="stat"><span class="stat-value">{{ streak.current }}</span><span class="stat-label">Day streak</span></div>
+  <div class="stat"><span class="stat-value">{{ streak.best }}</span><span class="stat-label">Best streak</span></div>
+  <div class="stat"><span class="stat-value">{{ summary.perakim }}</span><span class="stat-label">Perakim</span></div>
+  <div class="stat"><span class="stat-value">{{ summary.hours }}</span><span class="stat-label">Hours listened</span></div>
+</section>
+
+<section class="panel">
+  <div class="week-head">
+    <strong>This week</strong>
+    <span class="muted small">{% if streak.today %}Today counts ✓{% else %}Listen a minute or mark a perek learned to count today{% endif %}</span>
+  </div>
+  <ol class="week">
+    {% for day in week %}
+    <li class="{% if day.counted %}counted{% elif day.rest %}rest{% endif %}{% if day.today %} today{% endif %}{% if day.future %} future{% endif %}">
+      <span class="he" lang="he">{{ day.letter }}</span>
+      <span class="dot" aria-label="{% if day.counted %}learned{% elif day.rest %}rest day{% else %}not yet{% endif %}">{% if day.counted %}✓{% elif day.rest %}–{% endif %}</span>
+      <span class="small muted">{{ day.date }}</span>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="muted small">Shabbat and yom tov are rest days: they never break a streak.</p>
+</section>
+
+<section>
+  <h2 class="section-title">Your map of Nach</h2>
+  <p class="muted small">Every perek, sefer by sefer. Filled in once you mark it learned.</p>
+  <div class="map">
+    {% for sefer in sefarim %}
+    <div class="map-sefer{% if sefer.complete %} complete{% endif %}">
+      <div class="map-title">
+        <span>{{ sefer.title }}{% if sefer.hebrew %} <span class="he" lang="he" dir="rtl">{{ sefer.hebrew }}</span>{% endif %}</span>
+        <span class="muted small">{{ sefer.done }}/{{ sefer.total }}</span>
+      </div>
+      <div class="map-cells">
+        {% for perek in sefer.perakim %}<a href="{{ perek.url }}" class="cell{% if perek.learned %} learned{% endif %}" title="{{ perek.label }}{% if perek.learned %} · learned{% endif %}" aria-label="{{ perek.label }}{% if perek.learned %}, learned{% endif %}"></a>{% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

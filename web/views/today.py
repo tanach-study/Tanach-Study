@@ -21,13 +21,19 @@ from django.views.decorators.http import require_GET
 from tssite.catalog.api import TrackUnit, lessons_by_id
 from tssite.core.paths import perek_path
 from tssite.library.api import perek_name
-from tssite.progress.api import latest_unfinished, learned_for, learned_unit_ids
+from tssite.progress.api import (
+    latest_unfinished,
+    learned_for,
+    learned_unit_ids,
+    streak_for,
+)
 from tssite.schedules.api import (
     DayKind,
     DayPlan,
     Schedule,
     hebrew_date,
     local_today,
+    paused_days,
     schedule_day,
     track_of,
     valid_timezone,
@@ -43,6 +49,7 @@ from .learner import (
     short_day,
     step_views,
 )
+from .me import streak_chip
 from .private import signed_in_user
 
 # How far back "catch up" looks, and how many it lists
@@ -157,8 +164,10 @@ def today(request: HttpRequest) -> HttpResponse:
     schedule = active_schedule(user)
     zone = schedule.timezone if schedule else learner_settings(user).timezone
     day = local_today(zone, now)
+    pauses = list(schedule.schedulepause_set.all()) if schedule else []
     context: Context = {
         "page_title": "Today",
+        "streak": streak_chip(streak_for(user, day, paused_days(pauses))),
         "greeting": _greeting(user, now, zone),
         "date": long_day(day),
         "hebrew_date": hebrew_date(day),
@@ -170,7 +179,6 @@ def today(request: HttpRequest) -> HttpResponse:
 
     track = track_of(schedule.track)
     units = track.units()
-    pauses = list(schedule.schedulepause_set.all())
     plan = schedule_day(schedule, day, pauses, units)
     steps = step_views(list(plan.steps))
     today_ids = {listen.recording_id for s in steps for listen in s.listens}

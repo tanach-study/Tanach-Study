@@ -226,6 +226,35 @@ def track_units(divisions: Sequence[str], book: str | None = None) -> list[Track
     ]
 
 
+@dataclass(frozen=True)
+class SeferUnits:
+    """A sefer of Nach and its perakim that have classes (for a progress map)."""
+
+    slug: str
+    title: str
+    units: tuple[tuple[int, str], ...]  # (unit id, perek slug), in order
+
+
+def nach_units_by_sefer() -> list[SeferUnits]:
+    """Every sefer of Nach with its perakim that have classes, in Tanach order
+    (introductions and test classes left out)."""
+    rows = (
+        where(Recording.objects.all(), divisions=NACH_DIVISIONS)
+        .exclude(**{f"{_UNIT}__slug": "0"})
+        .exclude(teacher__lname="Testing")
+        .order_by(*_TRACK_ORDERING)
+        .values_list(f"{_BOOK}__slug", f"{_BOOK}__title", _UNIT, f"{_UNIT}__slug")
+    )
+    books: dict[str, tuple[str, dict[int, str]]] = {}
+    for slug, title, unit_id, unit_slug in rows:
+        book = books.setdefault(slug, (title or slug, {}))
+        book[1].setdefault(unit_id, unit_slug)
+    return [
+        SeferUnits(slug=slug, title=title, units=tuple(units.items()))
+        for slug, (title, units) in books.items()
+    ]
+
+
 def lessons_by_id(recording_ids: Iterable[int]) -> dict[int, Lesson]:
     """The lessons for these recordings, by recording id."""
     queryset = with_nodes(Recording.objects.filter(pk__in=list(recording_ids)))

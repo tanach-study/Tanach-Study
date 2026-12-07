@@ -27,6 +27,7 @@ from .common import Context
 TABS: tuple[tuple[str, str, str], ...] = (
     ("today", "Today", "/accounts/today/"),
     ("schedule", "Schedule", "/accounts/schedule/"),
+    ("me", "My learning", "/accounts/me/"),
     ("account", "Account", "/accounts/profile/"),
 )
 
