@@ -30,7 +30,7 @@ from tssite.library.search import (
     phrase_search,
     words_of,
 )
-from tssite.library.sefaria import sefaria_book, sefaria_url
+from tssite.library.sefaria import SEFARIA_BOOKS, sefaria_book, sefaria_url
 from tssite.library.sheimot import print_safe, print_safe_english
 from tssite.library.tikkun import cut_at_marks, scroll_letters, scroll_segments
 from tssite.library.topics import Topic, topics_for
@@ -46,6 +46,7 @@ __all__ = [
     "BOOKS",
     "DATA_DIR",
     "MAX_HITS",
+    "SEFARIA_BOOKS",
     "SEFER_NAMES",
     "Book",
     "BookGroup",

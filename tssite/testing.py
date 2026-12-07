@@ -3,11 +3,14 @@
 import datetime
 
 from django.contrib.auth.models import User
+from django.utils import timezone
 
 from tssite.models import (
     Book,
     BookGroup,
     Corpus,
+    Image,
+    ImageUse,
     Part,
     Recording,
     Series,
@@ -104,3 +107,59 @@ CDN_STORAGE: dict[str, object] = {
         },
     }
 }
+
+
+def make_image(
+    ref: str = "shoftim-06-1",
+    *,
+    review_status: str = Image.ReviewStatus.APPROVED,
+    sensitive: bool = False,
+    reviewed: bool | None = None,
+    **fields: str | int | bool | User | None,
+) -> Image:
+    """A picture for a test. `reviewed` (default: whenever it is approved) gives it
+    the reviewer and time that a real approval records."""
+    if reviewed is None:
+        reviewed = review_status == Image.ReviewStatus.APPROVED
+    values: dict[str, object] = {
+        "cdn_key": f"assets/images/test/{ref}.jpg",
+        "thumb_cdn_key": f"assets/images/test/thumbs/{ref}.jpg",
+        "width": 1600,
+        "height": 1067,
+        "thumb_width": 480,
+        "thumb_height": 320,
+        "title_en": "A rock-cut winepress",
+        "author": "Tombah",
+        "licence": Image.Licence.CC_BY_SA_4_0,
+        "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source_name": "Wikimedia Commons",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Winepress.jpg",
+        "attribution": "Tombah, CC BY-SA 4.0, via Wikimedia Commons",
+    }
+    values.update(fields)
+    image = Image(ref=ref, review_status=review_status, sensitive=sensitive, **values)
+    if reviewed:
+        image.reviewed_at = timezone.now()
+    image.save()
+    return image
+
+
+def make_use(
+    image: Image,
+    book: Book,
+    chapter: int = 6,
+    verse_start: int = 11,
+    verse_end: int | None = None,
+    *,
+    status: str = ImageUse.Status.CONFIRMED,
+    **fields: str | int,
+) -> ImageUse:
+    return ImageUse.objects.create(
+        image=image,
+        book=book,
+        chapter=chapter,
+        verse_start=verse_start,
+        verse_end=verse_start if verse_end is None else verse_end,
+        status=status,
+        **fields,
+    )

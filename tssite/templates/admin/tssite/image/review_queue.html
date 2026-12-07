@@ -1,0 +1,121 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    .rq-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 16px; }
+    .rq-tabs a { padding: 6px 12px; border: 1px solid var(--border-color, #ccc); border-radius: 16px; text-decoration: none; }
+    .rq-tabs a.is-on { background: var(--primary, #417690); color: #fff; border-color: transparent; }
+    .rq-card { display: grid; grid-template-columns: minmax(180px, 320px) 1fr; gap: 20px; padding: 16px; margin: 0 0 16px; border: 1px solid var(--border-color, #ccc); border-radius: 8px; background: var(--body-bg, #fff); }
+    .rq-card.is-flagged { border-color: #b3261e; border-width: 2px; }
+    .rq-card img { max-width: 100%; height: auto; border-radius: 4px; display: block; }
+    .rq-card h2 { margin: 0 0 4px; font-size: 1.1rem; }
+    .rq-meta { color: var(--body-quiet-color, #666); margin: 0 0 8px; }
+    .rq-flag { background: #fdecea; color: #7a1410; border-left: 4px solid #b3261e; padding: 8px 12px; margin: 8px 0; }
+    .rq-flag strong { text-transform: uppercase; letter-spacing: .04em; font-size: .75rem; }
+    .rq-uses { margin: 8px 0; padding-left: 18px; }
+    .rq-uses bdi { font-size: 1.05em; }
+    .rq-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+    .rq-actions form { display: contents; }
+    .rq-actions input[type=text] { flex: 1 1 200px; min-width: 160px; }
+    .rq-note { font-size: .85rem; color: var(--body-quiet-color, #666); }
+    @media (max-width: 720px) { .rq-card { grid-template-columns: 1fr; } }
+  </style>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a> &rsaquo;
+    <a href="{% url 'admin:app_list' app_label='tssite' %}">Tssite</a> &rsaquo;
+    <a href="{% url 'admin:tssite_image_changelist' %}">Images</a> &rsaquo; Review queue
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div id="content-main">
+    <nav class="rq-tabs" aria-label="Which pictures">
+      <a href="?show=pending" {% if show == "pending" %}class="is-on"{% endif %}>Pending ({{ counts.pending }})</a>
+      <a href="?show=flagged" {% if show == "flagged" %}class="is-on"{% endif %}>Flagged for a rav ({{ counts.flagged }})</a>
+      <a href="?show=ordinary" {% if show == "ordinary" %}class="is-on"{% endif %}>Not flagged</a>
+      <a href="?show=approved" {% if show == "approved" %}class="is-on"{% endif %}>Approved</a>
+      <a href="?show=rejected" {% if show == "rejected" %}class="is-on"{% endif %}>Rejected</a>
+    </nav>
+    {% if not is_reviewer %}
+      <p class="rq-note">You are not in the Image reviewers group, so you can approve ordinary pictures but not flagged or sensitive ones.</p>
+    {% endif %}
+
+    {% for item in items %}
+      {% with image=item.image %}
+        <article class="rq-card{% if image.sensitive or image.rav_flag_type %} is-flagged{% endif %}" id="image-{{ image.pk }}">
+          <div>
+            <a href="{{ item.url }}" target="_blank" rel="noopener"><img src="{{ item.url }}" alt="{{ image.title_en }}" loading="lazy" width="{{ image.width }}" height="{{ image.height }}"></a>
+          </div>
+          <div>
+            <h2>{{ image.title_en|default:image.ref }}{% if image.title_he %} <bdi lang="he" dir="rtl">{{ image.title_he }}</bdi>{% endif %}</h2>
+            <p class="rq-meta">
+              {{ image.get_kind_display }} &middot; {{ image.ref }} &middot; status: <strong>{{ image.get_review_status_display }}</strong>
+              {% if image.sensitive %}&middot; <strong>sensitive</strong>{% endif %}
+              &middot; <a href="{% url 'admin:tssite_image_change' image.pk %}">edit</a>
+            </p>
+            {% if image.rav_flag_type or image.sensitive %}
+              <div class="rq-flag">
+                <strong>Rav flag{% if image.rav_flag_type %}: {{ image.rav_flag_type }}{% endif %}</strong>
+                <div>{{ image.rav_flag_note|default:"Marked sensitive; needs an Image reviewer." }}</div>
+              </div>
+            {% endif %}
+            <p>
+              Credit: {{ item.credit.author }} &middot;
+              {% if item.credit.licence_url %}<a href="{{ item.credit.licence_url }}" rel="noopener">{{ item.credit.licence_name }}</a>{% else %}{{ item.credit.licence_name }}{% endif %}
+              {% if item.credit.source_name %}&middot; {% if item.credit.source_url %}<a href="{{ item.credit.source_url }}" rel="noopener">{{ item.credit.source_name }}</a>{% else %}{{ item.credit.source_name }}{% endif %}{% endif %}
+              {% if item.credit.adaptation %}({{ item.credit.adaptation }}){% endif %}
+            </p>
+            {% if image.rights_note %}<p class="rq-note"><strong>Rights note:</strong> {{ image.rights_note }}</p>{% endif %}
+            {% if image.review_note %}<p class="rq-note"><strong>Review note:</strong> {{ image.review_note }}</p>{% endif %}
+            <ul class="rq-uses">
+              {% for use in item.uses %}
+                <li><strong>{{ use.book.title|default:use.book.slug }} {{ use.chapter }}:{{ use.verse_start }}{% if use.verse_end != use.verse_start %}&ndash;{{ use.verse_end }}{% endif %}</strong>
+                  {% if use.word %}<bdi lang="he" dir="rtl">{{ use.word }}</bdi>{% endif %}
+                  {{ use.caption_en }}{% if use.why %} <span class="rq-note">&mdash; {{ use.why }}</span>{% endif %}
+                  <span class="rq-note">({{ use.get_status_display }})</span></li>
+              {% empty %}
+                <li class="rq-note">Not attached to any pasuk.</li>
+              {% endfor %}
+            </ul>
+            <div class="rq-actions">
+              <form method="post" action="{% url 'admin:tssite_image_decide' image.pk 'approve' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}#image-{{ image.pk }}">
+                <input type="text" name="note" placeholder="Note (optional)" aria-label="Review note">
+                <button type="submit" class="default"{% if not item.can_approve %} disabled title="Needs an Image reviewer"{% endif %}>Approve</button>
+              </form>
+              <form method="post" action="{% url 'admin:tssite_image_decide' image.pk 'reject' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <input type="hidden" name="note" value="">
+                <button type="submit">Reject</button>
+              </form>
+              {% if image.review_status != "pending" %}
+                <form method="post" action="{% url 'admin:tssite_image_decide' image.pk 'pending' %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit">Send back to pending</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% endwith %}
+    {% empty %}
+      <p>Nothing here.</p>
+    {% endfor %}
+
+    {% if page.has_other_pages %}
+      <p class="paginator">
+        {% if page.has_previous %}<a href="?show={{ show }}&page={{ page.previous_page_number }}">&larr; Newer</a>{% endif %}
+        Page {{ page.number }} of {{ page.paginator.num_pages }}
+        {% if page.has_next %}<a href="?show={{ show }}&page={{ page.next_page_number }}">Older &rarr;</a>{% endif %}
+      </p>
+    {% endif %}
+  </div>
+{% endblock %}

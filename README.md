@@ -45,6 +45,16 @@ database with a sample recording for every Nevi'im and Ketuvim perek; run the
 server with `AWS_STORAGE_BUCKET_NAME=dev AWS_S3_CUSTOM_DOMAIN=cdn.tanachstudy.com`
 so audio URLs can be built (no AWS access is used).
 
+To try the See it pictures locally, import a picture set into a folder that stands
+in for the CDN, switch the panel on, and open the staff preview
+(`/admin/see-it/shofetim/6/`; make a staff user with `manage.py createsuperuser`):
+
+```
+export LOCAL_CDN_ROOT=$HOME/local-cdn SEE_IT_ENABLED=1   # with DEBUG=1 and CI=true as above
+uv run python manage.py import_see_it path/to/see-it-shoftim.json
+uv run python manage.py runserver
+```
+
 Checks that CI runs on every push:
 
 ```

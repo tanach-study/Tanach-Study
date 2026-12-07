@@ -262,6 +262,14 @@ NOINDEX_HOSTS = [
 ]
 # Base URL that audio and other uploaded files are served from
 CDN_BASE_URL = os.getenv("CDN_BASE_URL", "https://cdn.tanachstudy.com").rstrip("/")
+# Development only: a folder that stands in for the CDN bucket. When set (and
+# DEBUG is on), pictures are written to it and the dev server serves it at
+# LOCAL_CDN_URL. Never set in production.
+LOCAL_CDN_ROOT = os.getenv("LOCAL_CDN_ROOT", "") if DEBUG else ""
+LOCAL_CDN_URL = "/local-cdn"
+# The "See it" picture panel and the credits page link. Off until decision D-2
+# (who reviews sensitive pictures) is made; the staff preview works either way.
+SEE_IT_ENABLED = _env_flag("SEE_IT_ENABLED")
 # How long a CDN may cache the public pages (s-maxage), in seconds; 0 means do
 # not cache. Pages built only from JSON files get the longer time, pages that
 # read the database the shorter one. Browsers keep a page BROWSER_CACHE_SECONDS.

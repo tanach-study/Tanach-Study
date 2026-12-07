@@ -61,6 +61,8 @@ Terraform and sends no security headers.
 | `/`, `/about/`, `/events/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, `/privacy/` (privacy policy) and `/terms/` (terms of use), and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/sefer-study/` | Marketing pages (`web/data/marketing/pages.json`) |
 | `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...`, `/events/...` and a few unlinked draft pages | More marketing pages, kept at their Squarespace addresses |
 | `/accounts/...` | Sign in with Google, the account page and the learner's own pages and endpoints (see [Accounts](#accounts)); off until configured |
+| `/credits/images/` | Image credits: author, licence and source of every picture shown in See it (`web/views/images.py`); a 404 until `SEE_IT_ENABLED` |
+| `/admin/see-it/<sefer>/<perek>/` | Staff-only preview of a perek with its pending pictures (`web/views/tanach.py` `perek_preview`); never cached |
 | `/robots.txt` | Crawler file: allows everything, the same on every host |
 | `/manifest.webmanifest` | Web app manifest |
 
@@ -119,7 +121,7 @@ Views are wrapped with `cache_control` helpers in `web/urls.py`:
 |---|---|---|---|
 | Pages built only from JSON files (`static_page`) | 30 minutes | 60 seconds | `STATIC_PAGE_CACHE_SECONDS` |
 | Pages that read the database (`db_page`) | 5 minutes | 60 seconds | `PAGE_CACHE_SECONDS` |
-| Admin, feeds, `/all`, `/accounts/`, errors | not cached | | |
+| Admin (including the See it staff preview), feeds, `/all`, `/accounts/`, errors | not cached | | |
 
 The browser time is `BROWSER_CACHE_SECONDS`. After a deploy or a content
 change, cached pages can lag by up to the times above.
@@ -150,7 +152,7 @@ Set in Parameter Store under `/tanach-study/prod/` (one SecureString each):
 | `ACCOUNTS_HOST` | The one hostname that serves `/accounts/`, e.g. `www.tanachstudy.com` |
 | `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_CUSTOM_DOMAIN`, `AWS_REGION` | Where the admin stores uploads |
 
-Optional: `DB_CONN_MAX_AGE` (default 60 seconds), `CDN_BASE_URL`,
+Optional: `SEE_IT_ENABLED` (the public See it panel and the credits page; off until decision D-2), `LOCAL_CDN_ROOT` (development only: a folder that stands in for the CDN bucket for pictures), `DB_CONN_MAX_AGE` (default 60 seconds), `CDN_BASE_URL`,
 `PAGE_CACHE_SECONDS`, `STATIC_PAGE_CACHE_SECONDS`,
 `BROWSER_CACHE_SECONDS`, `DEBUG`. The server has no AWS access keys; it uses its
 instance role.
@@ -360,6 +362,35 @@ the launch notes.
   not change what CloudFront caches.
 - Known gap: a perek with only text cannot be marked learned (there is no
   recording to hang the mark on), and tracks skip it.
+
+### See it: pictures on the perek page (release 6, spec 42)
+
+- `tssite.images` holds `Image` (file key on the CDN under `assets/images/`, credit,
+  licence, `sensitive`, `rav_flag_*`, `review_status`) and `ImageUse` (which pesukim
+  of which perek it illustrates; `suggested`, `confirmed` or `rejected`). The files
+  are never in the repo or the image; the database holds the key and pages link to
+  `CDN_BASE_URL` (in development, to `LOCAL_CDN_ROOT` served at `/local-cdn/`).
+- **What the public sees** (`tssite.images.api.images_for_perek`): a picture whose
+  `review_status` is `approved`, whose use is `confirmed`, and, if it is sensitive,
+  that has a reviewer and review time on record. Review notes and rav flags are
+  never rendered on public pages. A DB constraint stops a sensitive picture being
+  approved without a review time.
+- **Who approves**: any staff member for an ordinary picture; only the
+  "Image reviewers" group for a sensitive one (`tssite.images.review`, used by the
+  admin queue at `/admin/tssite/image/review/` and the list actions; the review
+  fields are read-only on the form). Approving confirms the picture's suggested
+  uses. Editing the credit, licence or flags of an approved picture sends it back to
+  the queue; so does an import that changes them.
+- **Caching**: the public perek page is the same for every visitor (it never reads
+  `request.user`) and is a `db_page`. Staff see pending pictures at
+  `/admin/see-it/<sefer>/<perek>/`, a different, never-cached address (`?public=1`
+  flips it to the public view). The panel, its script and stylesheet are only in the
+  page when the perek has pictures, and nothing shows until `SEE_IT_ENABLED` is on.
+- **Importing**: `manage.py import_see_it <pilot.json>` (see
+  `tssite/images/importer.py`): validates everything first, stores the files, and
+  creates pictures as pending and uses as suggested. Safe to run again.
+- Thumbnails (480 px) are made outside the app (the repo has no image library) and
+  imported from `thumbs/` beside the JSON; a picture with none uses its full file.
 
 ### The brand refresh (launch slice 09)
 
@@ -994,7 +1025,7 @@ tssite.reminders                           the daily email reminder
 tssite.progress                            each learner's positions, perakim learned, learning days, settings
 tssite.schedules                           Schedule, SchedulePause, ScheduleFollow, tracks, holiday skip days
 tssite.catalog | tssite.content            what the pages ask (Lesson objects) | perek summaries and daily posts
-tssite.media                               Recording, TeamimReading, the transcoder
+tssite.media | tssite.images               Recording, TeamimReading, the transcoder | the image library: Image, ImageUse, review rules, credit lines, the importer
 tssite.library                             the structure: Corpus, BookGroup, Book, Unit, Part, Series, Sponsor; texts
 tssite.people                              Teacher and how names are written
 tssite.core | tssite.validators            shared helpers: CDN urls, page paths, upload paths
