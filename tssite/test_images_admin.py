@@ -139,6 +139,13 @@ class AdminTests(TestCase):
         html = self.client.get(self.queue).content.decode()
         self.assertIn("grid-template-columns: minmax(0, 1fr)", html)
 
+    def test_a_long_credit_url_wraps_instead_of_widening_the_phone_page(self) -> None:
+        # found in the visual QA pass: imported credits can hold bare 100-character
+        # URLs, which made the queue scroll sideways (652 px on a 390 px phone)
+        self.login(self.admin)
+        html = self.client.get(self.queue).content.decode()
+        self.assertIn(".rq-card { overflow-wrap: anywhere; }", html)
+
     def test_the_flagged_tab_lists_only_flagged_pictures(self) -> None:
         self.login(self.admin)
         response = self.client.get(self.queue, {"show": "flagged"})
