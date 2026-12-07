@@ -344,3 +344,15 @@ MISHNA_YEAR_PUBLISHED = os.getenv("MISHNA_YEAR_PUBLISHED", "") == "1"
 # their permission. OFF by default: their summaries show a one-line excerpt and
 # the link (our own summary is shown instead when there is one).
 SHNAYIM_FULL_TEXT = os.getenv("SHNAYIM_FULL_TEXT", "") == "1"
+
+# Release 3 (week 3). Keys come from the environment and are never committed.
+# YOUTUBE_API_KEY: YouTube Data API v3 (`sync_youtube`); without it the command
+# stops with a clear message (or reads a yt-dlp export with --from-file).
+YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")
+YOUTUBE_CHANNEL_ID = os.getenv("YOUTUBE_CHANNEL_ID", "UC0b52aDc7f8VTtxT-Ktfb6Q")
+# AI_API_KEY: for an AI suggester of Nach video links. No provider is built in yet
+# (decision D-18), so `suggest_video_links --provider ai` stops with a message.
+AI_API_KEY = os.getenv("AI_API_KEY", "")
+# D-31: when "1", rule-matched video links are only *suggested* on Shabbat and
+# yom tov, so nothing is published automatically then. OFF by default.
+VIDEOS_PAUSE_ON_SHABBAT = os.getenv("VIDEOS_PAUSE_ON_SHABBAT", "") == "1"
