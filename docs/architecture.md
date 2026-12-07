@@ -235,6 +235,30 @@ signed-in learner:
 series of a perek shares one count. The "Mark learned" pill is on the Tanach
 perek page, hidden in the HTML and shown by the script.
 
+#### A learner's own schedule
+
+`/accounts/schedule/new/` lets a learner pick a track and a start date;
+`/accounts/schedule/` shows their schedule, its finish date and the coming days.
+
+- A personal schedule is a `Schedule` with an `owner`. `Schedule.objects.public()`
+  (no owner) is what `/schedules/`, `/schedules/<id>/` and the schedule feed
+  show; a learner's own is a 404 there. One schedule per learner is `active`;
+  starting another archives the last.
+- Tracks are in `tssite/schedules/tracks.py`: `nach`, `neviim`, `ketuvim`,
+  `tehillim` and `sefer:<slug>`. The key is stored on `Schedule.track`, so
+  never rename one. Their steps come from `catalog.track_units`: one step per
+  perek (every part of its first series), introductions and test classes left
+  out. The public schedules still walk every recording (`schedule_lessons`).
+- The days are the public schedules' days. `tssite.schedules.plan.learning_dates`
+  is the walk `Schedule.get_classes` always made (a test checks it against the
+  old loop), so no class on Shabbat, yom tov (as kept in the diaspora), Purim
+  or Tisha B'Av, or during a pause. `schedule_day(schedule, date)` says what is on
+  a day: perakim to learn, a rest day (with its name, in English and Hebrew, and
+  the next learning day), not started yet, or finished. `per_day` is 1 or 2.
+- "Today" is the learner's own: the browser's IANA time zone is saved on the
+  schedule and on `LearnerSettings` when the schedule is made, and
+  `plan.local_today(zone, now)` gives the date there (UTC for an unknown zone).
+
 ### Setting up Google sign-in
 
 1. In Google Cloud, create an OAuth consent screen (External) with the app name,

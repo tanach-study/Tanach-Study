@@ -102,6 +102,42 @@ def skip_table() -> tuple[datetime.date, datetime.date, frozenset[datetime.date]
     )
 
 
+@cache
+def _named_table() -> dict[datetime.date, str]:
+    data = SkipDays.model_validate_json(SKIP_DAYS_FILE.read_bytes())
+    return {datetime.date.fromisoformat(d): n for d, n in data.days.items()}
+
+
+# How the learner's pages name a day off (English, Hebrew)
+HOLIDAY_NAMES: dict[str, tuple[str, str]] = {
+    "rosh_hashana": ("Rosh Hashana", "ראש השנה"),
+    "yom_kippur": ("Yom Kippur", "יום כיפור"),
+    "sukkot": ("Sukkot", "סוכות"),
+    "shmini_atzeret": ("Shemini Atzeret", "שמיני עצרת"),
+    "simchat_torah": ("Simchat Torah", "שמחת תורה"),
+    "pesach": ("Pesach", "פסח"),
+    "shavuot": ("Shavuot", "שבועות"),
+    "purim": ("Purim", "פורים"),
+    "tisha_bav": ("Tisha B'Av", "תשעה באב"),
+}
+
+
+def holiday_name(day: datetime.date) -> tuple[str, str] | None:
+    """(English, Hebrew) name of the holiday no class is held for on this date."""
+    first, last, _days = skip_table()
+    if first <= day <= last:
+        key = _named_table().get(day)
+    else:
+        key = _year_skips(HDate(day, diaspora=True).hdate.year, day).get(day)
+    if key is None:
+        return None
+    # "pesach_vii" and "rosh_hashana_ii" are named for their holiday
+    for prefix, names in HOLIDAY_NAMES.items():
+        if key == prefix or key.startswith(prefix + "_"):
+            return names
+    return (key.replace("_", " ").title(), "")
+
+
 def is_holiday_skip(day: datetime.date) -> bool:
     """Whether no class is held on this date for a holiday."""
     first, last, days = skip_table()

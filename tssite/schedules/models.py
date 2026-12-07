@@ -8,7 +8,16 @@ from django.db import models
 from django.utils.timezone import now
 
 from tssite.catalog.api import Lesson, schedule_lessons
-from tssite.schedules.holidays import is_holiday_skip
+from tssite.schedules.plan import learning_dates
+
+
+class ScheduleQuerySet(models.QuerySet["Schedule"]):
+    def public(self) -> "ScheduleQuerySet":
+        """The schedules on the public pages and feeds: not a learner's own."""
+        return self.filter(owner__isnull=True)
+
+    def personal(self) -> "ScheduleQuerySet":
+        return self.filter(owner__isnull=False)
 
 
 class Schedule(models.Model):
@@ -35,6 +44,8 @@ class Schedule(models.Model):
     active = models.BooleanField(default=True, db_default=True)
     created_at = models.DateTimeField(default=now, null=True, blank=True)
 
+    objects = ScheduleQuerySet.as_manager()
+
     class Meta:
         ordering = ["start_date", "name"]
 
@@ -48,56 +59,14 @@ class Schedule(models.Model):
 
         `until` defaults to today; pass a later date to see what is coming.
         """
-        start_date = self.start_date
         today = until or datetime.date.today()
-        diff = today - start_date
-        if diff.days < 0:
+        if today < self.start_date:
             return []
-
         # only get the number of classes between the start date and today
         # (at most one per day, the start date included)
-        classes = schedule_lessons(diff.days + 1)
-
-        date_iterator = 0
-        class_iterator = 0
-        curr_date = start_date + datetime.timedelta(days=date_iterator)
-
-        schedule_pauses = self.schedulepause_set.all()
-
-        to_return: list[tuple[datetime.date, Lesson]] = []
-        while curr_date <= today and class_iterator < len(classes):
-            # get the next date to display
-
-            # skip any date in a SchedulePause
-            for pause in schedule_pauses:
-                if pause.start_date == curr_date:
-                    pause_dur = pause.end_date - pause.start_date
-                    skipped_days = pause_dur.days
-                    if skipped_days == 0:
-                        skipped_days = 1
-                    date_iterator += skipped_days
-                    curr_date = start_date + datetime.timedelta(days=date_iterator)
-
-            # always skip saturdays and yom tov
-            skip_date = False
-            if curr_date.weekday() == 5:  # Monday = 0; Sunday = 6
-                skip_date = True
-            if is_holiday_skip(curr_date):
-                skip_date = True
-
-            if skip_date:
-                date_iterator += 1
-                curr_date = start_date + datetime.timedelta(days=date_iterator)
-                continue
-
-            # output the class with the date
-            to_return.append((curr_date, classes[class_iterator]))
-
-            date_iterator += 1
-            class_iterator += 1
-            curr_date = start_date + datetime.timedelta(days=date_iterator)
-
-        return to_return
+        classes = schedule_lessons((today - self.start_date).days + 1)
+        dates = learning_dates(self.start_date, self.schedulepause_set.all(), today)
+        return list(zip(dates, classes, strict=False))
 
 
 class SchedulePause(models.Model):

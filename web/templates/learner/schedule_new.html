@@ -1,0 +1,63 @@
+{% extends "learner/base.html" %}
+{% load static %}
+{% block learner %}
+<header class="learner-head">
+  <p class="eyebrow">{% if current %}A new schedule{% else %}Welcome{% endif %}</p>
+  <h1>What would you like to learn?</h1>
+  <p class="muted">Pick a track and a start date. We will set out a perek for each day, skipping Shabbat and yom tov.</p>
+</header>
+
+<form method="post" class="schedule-form" data-schedule-form data-preview-url="{% url 'my_schedule_preview' %}">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+  <fieldset>
+    <legend>Track</legend>
+    {% if form.track.errors %}<div class="form-error">{{ form.track.errors }}</div>{% endif %}
+    <div class="track-grid">
+      {% for track in tracks %}
+      <label class="track-card">
+        <input type="radio" name="track" value="{{ track.key }}"{% if track.key == selected_track %} checked{% endif %}>
+        <span class="track-name">{{ track.name }}</span>
+        <span class="he" lang="he" dir="rtl">{{ track.hebrew }}</span>
+        <span class="track-desc">{{ track.description }}</span>
+      </label>
+      {% endfor %}
+      <label class="track-card">
+        <input type="radio" name="track" value="sefer" data-sefer-radio{% if selected_track|slice:":6" == "sefer:" %} checked{% endif %}>
+        <span class="track-name">One sefer</span>
+        <span class="he" lang="he" dir="rtl">ספר אחד</span>
+        <select name="sefer" data-sefer-select aria-label="Sefer">
+          {% for slug, title in sefarim %}<option value="sefer:{{ slug }}"{% if selected_track == "sefer:"|add:slug %} selected{% endif %}>{{ title }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Pace</legend>
+    <div class="pace">
+      <label><input type="radio" name="per_day" value="1"{% if selected_per_day == "1" %} checked{% endif %}> One perek a day</label>
+      <label><input type="radio" name="per_day" value="2"{% if selected_per_day == "2" %} checked{% endif %}> Two perakim a day</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend><label for="id_start_date">Start date</label></legend>
+    {% if form.start_date.errors %}<div class="form-error">{{ form.start_date.errors }}</div>{% endif %}
+    <input type="date" name="start_date" id="id_start_date" value="{{ start_value|date:'Y-m-d'|default:start_value }}" required>
+    <input type="hidden" name="timezone" value="UTC" data-timezone>
+  </fieldset>
+
+  <section class="panel preview" data-preview aria-live="polite" hidden>
+    <p class="preview-finish" data-preview-finish></p>
+    <ol class="day-list" data-preview-days></ol>
+  </section>
+
+  <p class="actions">
+    <button class="button" type="submit">{% if current %}Start this schedule{% else %}Start learning{% endif %}</button>
+    {% if current %}<a class="quiet-link" href="{% url 'my_schedule' %}">Keep my current schedule</a>{% endif %}
+  </p>
+  {% if current %}<p class="muted small">Your current schedule ({{ current.name }}) will be archived. Everything you have learned stays.</p>{% endif %}
+</form>
+{% endblock %}
+{% block learner_scripts %}<script src="{% static 'web/js/my_schedule.js' %}" defer></script>{% endblock %}

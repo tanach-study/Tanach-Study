@@ -3,6 +3,7 @@ import uuid
 
 from django.contrib.syndication.views import Feed
 from django.http import HttpRequest
+from django.shortcuts import get_object_or_404
 
 from tssite.catalog.api import Lesson
 from tssite.schedules.api import Schedule
@@ -12,9 +13,8 @@ ScheduleItem = tuple[datetime.date, Lesson]
 
 class ScheduleFeed(Feed[ScheduleItem, Schedule]):
     def get_object(self, request: HttpRequest, schedule_id: uuid.UUID) -> Schedule:
-        s = Schedule.objects.get(id=schedule_id)
-        print("in get_object; schedule_id:", schedule_id, "s:", s)
-        return s
+        # Only public schedules have a feed; a learner's own is private
+        return get_object_or_404(Schedule.objects.public(), id=schedule_id)
 
     def title(self, obj: Schedule) -> str:
         return f"Tanach Study: {obj.name}"

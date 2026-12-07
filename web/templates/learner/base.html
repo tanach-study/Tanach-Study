@@ -1,0 +1,22 @@
+{% extends "marketing/base.html" %}
+{% load static %}
+{# The learner's own pages, all under /accounts/ (never cached). #}
+{% block title %}{{ page_title }} — Tanach Study{% endblock %}
+{% block canonical %}{% endblock %}
+{% block head_extra %}
+  <meta name="robots" content="noindex">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'web/css/learner.css' %}">
+{% endblock %}
+{% block content %}
+<div class="learner">
+  <nav class="learner-tabs" aria-label="Your learning">
+    {% for tab in tabs %}<a href="{{ tab.url }}"{% if tab.current %} aria-current="page"{% endif %}>{{ tab.label }}</a>{% endfor %}
+  </nav>
+  {% block learner %}{% endblock %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'web/js/private.js' %}" defer></script>
+{% block learner_scripts %}{% endblock %}
+{% endblock %}

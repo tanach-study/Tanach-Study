@@ -1,0 +1,36 @@
+{% extends "learner/base.html" %}
+{% block learner %}
+<header class="learner-head">
+  <p class="eyebrow">Your schedule</p>
+  <h1>{{ track.name }}{% if track.hebrew %} <span class="he" lang="he" dir="rtl">{{ track.hebrew }}</span>{% endif %}</h1>
+  <p class="muted">{{ schedule.per_day }} {{ per_day_label }} a day · started {{ started }}{% if finish %} · finishes {{ finish }}{% endif %}</p>
+</header>
+
+<section class="panel">
+  <div class="progress-line">
+    <span>{{ plan.done_before }} of {{ plan.total }} perakim by the schedule</span>
+    <span>{{ plan.percent }}%</span>
+  </div>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ plan.percent }}"><span style="width: {{ plan.percent }}%"></span></div>
+  <p class="muted small">No class on Shabbat, yom tov, Purim or Tisha B'Av (as kept outside Israel); the schedule simply picks up the next day.</p>
+</section>
+
+<section>
+  <h2 class="section-title">Coming up</h2>
+  <ol class="day-list">
+    {% for day in coming %}
+    <li class="{% if day.today %}is-today{% endif %}">
+      <span class="day-date">{% if day.today %}Today{% else %}{{ day.date }}{% endif %}</span>
+      <span class="day-steps">
+        {% for step in day.steps %}<a href="{{ step.url }}">{{ step.label }}</a>{% if step.hebrew %} <span class="he" lang="he" dir="rtl">{{ step.hebrew }}</span>{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}
+      </span>
+    </li>
+    {% empty %}
+    <li>Nothing left: you have finished this schedule.</li>
+    {% endfor %}
+  </ol>
+</section>
+
+<p class="actions"><a class="button" href="{% url 'my_schedule_new' %}">Start a new schedule</a></p>
+<p class="muted small">Starting a new schedule keeps everything you have learned; only the plan changes.</p>
+{% endblock %}

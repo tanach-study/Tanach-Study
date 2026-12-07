@@ -2,6 +2,7 @@
 
 from tssite.library import texts
 from tssite.library.gematriya import gematriya
+from tssite.library.hebrew import SEFER_NAMES, perek_name
 from tssite.library.models import (
     Book,
     BookGroup,
@@ -14,6 +15,7 @@ from tssite.library.models import (
 from tssite.library.schemas import BookText
 
 __all__ = [
+    "SEFER_NAMES",
     "Book",
     "BookGroup",
     "BookText",
@@ -23,5 +25,6 @@ __all__ = [
     "Sponsor",
     "Unit",
     "gematriya",
+    "perek_name",
     "texts",
 ]

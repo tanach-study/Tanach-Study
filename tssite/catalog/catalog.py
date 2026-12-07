@@ -6,6 +6,7 @@ only fetch the rows a page needs.
 
 import re
 from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
 
 from django.db.models import Prefetch, QuerySet
 
@@ -171,6 +172,66 @@ def schedule_lesson_count() -> int:
     return _schedule_recordings().count()
 
 
+@dataclass(frozen=True)
+class TrackUnit:
+    """One step of a learner's track: a perek, and the recordings to play for
+    it (every part of its first series, in order)."""
+
+    unit_id: int
+    recording_ids: tuple[int, ...]
+
+
+# Tanach order: the corpus, the group (e.g. Tere Asar), the sefer, the perek
+_TRACK_ORDERING = (
+    f"{_CORPUS}__sequence",
+    f"{_GROUP}__sequence",
+    f"{_BOOK}__sequence",
+    f"{_UNIT}__sequence",
+    "series__sequence",
+    f"{_PART}__sequence",
+    "date",
+    "id",
+)
+
+
+def track_units(divisions: Sequence[str], book: str | None = None) -> list[TrackUnit]:
+    """The perakim of these corpora (or one sefer of them) in order, one step
+    each, for a learner's personal schedule.
+
+    Unlike `schedule_lessons` (which walks every recording, so a perek with two
+    parts or a second series takes two days), each perek is one step: the parts
+    of its first series. Introductions (unit "0") and test classes are left out;
+    a perek with no recording has no step.
+    """
+    queryset = Recording.objects.filter(**{f"{_CORPUS}__key__in": divisions})
+    if book is not None:
+        queryset = queryset.filter(**{f"{_BOOK}__slug": book})
+    rows = (
+        queryset.exclude(**{f"{_UNIT}__slug": "0"})
+        .exclude(teacher__lname="Testing")
+        .order_by(*_TRACK_ORDERING)
+        .values_list("id", _UNIT, "series", _PART)
+    )
+    steps: dict[int, tuple[int | None, list[int], set[int]]] = {}
+    for recording_id, unit_id, series_id, part_id in rows:
+        step = steps.setdefault(unit_id, (series_id, [], set()))
+        primary_series, recording_ids, parts = step
+        # the first series only, and one recording per part
+        if series_id == primary_series and part_id not in parts:
+            recording_ids.append(recording_id)
+            parts.add(part_id)
+    return [
+        TrackUnit(unit_id=unit_id, recording_ids=tuple(ids))
+        for unit_id, (_series, ids, _parts) in steps.items()
+    ]
+
+
+def lessons_by_id(recording_ids: Iterable[int]) -> dict[int, Lesson]:
+    """The lessons for these recordings, by recording id."""
+    queryset = with_nodes(Recording.objects.filter(pk__in=list(recording_ids)))
+    return {lesson.id: lesson for lesson in lessons(queryset)}
+
+
 _INTEGER_KEY = re.compile(r"0|[1-9][0-9]{0,8}")
 
 
@@ -220,6 +281,17 @@ def teachers_of(records: Iterable[Lesson | TalmudLesson]) -> list[dict[str, str]
 
 def sefer_path(sefer: str) -> str:
     return f"/tanach-study/sefarim/{sefer}/"
+
+
+def nach_sefer_titles() -> list[tuple[str, str | None]]:
+    """(slug, title) of every sefer of Nach with a class, in Tanach order."""
+    rows = (
+        where(Recording.objects.all(), divisions=NACH_DIVISIONS)
+        .exclude(teacher__lname="Testing")
+        .order_by(f"{_CORPUS}__sequence", f"{_GROUP}__sequence", f"{_BOOK}__sequence")
+        .values_list(f"{_BOOK}__slug", f"{_BOOK}__title")
+    )
+    return list(dict.fromkeys(rows))
 
 
 def nach_sefer_order() -> list[str]:

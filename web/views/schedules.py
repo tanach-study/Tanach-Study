@@ -74,7 +74,7 @@ def schedule_list(request: HttpRequest) -> HttpResponse:
     today = datetime.date.today()
     total = schedule_lesson_count()
     rows: list[Context] = []
-    for schedule in Schedule.objects.all():
+    for schedule in Schedule.objects.public():
         _record, text = _next_up(schedule, today)
         done = len(schedule.get_classes(until=today))
         rows.append(
@@ -93,7 +93,8 @@ def schedule_list(request: HttpRequest) -> HttpResponse:
 
 
 def schedule_detail(request: HttpRequest, schedule_id: uuid.UUID) -> HttpResponse:
-    schedule = get_object_or_404(Schedule, id=schedule_id)
+    # A learner's own schedule is theirs alone (it is under /accounts/schedule/)
+    schedule = get_object_or_404(Schedule.objects.public(), id=schedule_id)
     today = datetime.date.today()
     pauses = list(schedule.schedulepause_set.all())
 
