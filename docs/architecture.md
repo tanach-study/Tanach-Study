@@ -404,6 +404,16 @@ the launch notes.
   edited by Jesse, C-4) and `tssite.images.api.coverage()` say which words have a
   picture. Not done: resizing to 400/800/1600 px (needs Pillow, ask Joey) and the
   UBS MARBLE XML importer (no sample of the file format to build against).
+- **The eye and the link-outs (spec 42)**: a pasuk that has a confirmed picture gets
+  a small eye (`web/partials/see_it_eye.html`) linking to `#see-it-N`; with
+  JavaScript it opens that pasuk's first picture in the lightbox, without it the
+  link jumps to the strip. The list of such pasuk numbers is part of the cached page
+  (the same for everyone). Pictures carry a `srcset` of the 480 px thumbnail and the
+  full file. Under the strip, "More pictures elsewhere" lists the sources we cannot
+  copy (`tssite/images/links.py`: BiblePlaces (paid), the IAA, the Israel Museum,
+  BibleWalks, BAS, Google Arts & Culture), as credited links. A perek with no pictures
+  shows no panel, no eyes and no link-outs. The panel text is English only (not yet in
+  the Hebrew interface).
 - Thumbnails (480 px) are made outside the app (the repo has no image library) and
   imported from `thumbs/` beside the JSON; a picture with none uses its full file.
 

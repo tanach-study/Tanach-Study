@@ -11,6 +11,7 @@ from django.views.generic import RedirectView, TemplateView
 from web.schemas import marketing_pages
 
 from .views import (
+    images,
     intros,
     library,
     marketing,
@@ -85,6 +86,14 @@ localized_patterns = [
         name="tikkun",
     ),
     path("parasha-study/this-week/", db_page(parasha.this_week)),
+    # Staff only and never cached: the same page with the pictures that are
+    # still waiting for review (it sits before admin.site.urls in tsAdmin/urls)
+    path(
+        "admin/see-it/<str:sefer>/<str:perek>/",
+        tanach.perek_preview,
+        name="see-it-preview",
+    ),
+    path("credits/images/", db_page(images.credits), name="image-credits"),
     path("parasha-study/sefarim/<str:sefer>/", db_page(parasha.sefer_page)),
     path(
         "parasha-study/perakim/<str:sefer>/<str:parasha>/",

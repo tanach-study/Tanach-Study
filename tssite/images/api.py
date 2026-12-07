@@ -13,6 +13,7 @@ from tssite.images.importers import (
     licence_from_name,
     parse_passage,
 )
+from tssite.images.links import PICTURE_SOURCES, PictureSource
 from tssite.images.models import (
     LICENCE_NAMES,
     REVIEWERS_GROUP,
@@ -50,6 +51,7 @@ from tssite.images.storage import (
 
 __all__ = [
     "LICENCE_NAMES",
+    "PICTURE_SOURCES",
     "REVIEWERS_GROUP",
     "TANACH_CORPORA",
     "BadSource",
@@ -66,6 +68,7 @@ __all__ = [
     "NotAReviewer",
     "NotFree",
     "PerekImage",
+    "PictureSource",
     "Place",
     "PlaceMention",
     "SourcePicture",

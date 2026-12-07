@@ -244,3 +244,6 @@ msgstr "מילון: BDB, דרך ספריא"
 msgid "More on Sefaria"
 msgstr "עוד בספריא"
 
+
+msgid "Image credits"
+msgstr "קרדיט התמונות"
