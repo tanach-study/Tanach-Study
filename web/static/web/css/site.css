@@ -175,6 +175,21 @@ h1, h2, h3, h4, h5 {
   }
 }
 
+/* The bar now has eight links, a language switch and a search box: keep each
+   link on one line and tighten the spacing on narrower desktops so it fits */
+@media screen and (min-width:993px) {
+  .nav-list a { white-space: nowrap; }
+}
+@media screen and (min-width:993px) and (max-width:1366px) {
+  .nav-list { margin-inline-end: 1.5vw; }
+  .nav-list li a { padding: 0 8px; }
+  .nav-image { height: 44px; margin-inline-start: 2vw; }
+  .nav-search input[type=search] { width: 7rem; }
+}
+@media screen and (min-width:993px) and (max-width:1100px) {
+  .nav-list li a { padding: 0 5px; }
+}
+
 /* Smaller than desktop width */
 @media screen and (max-width:992px) {
   .tsnav.is-active {

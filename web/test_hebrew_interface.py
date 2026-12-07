@@ -421,6 +421,17 @@ class AccessibilityTests(TestCase):
         self.assertIn('aria-label="Play"', html)
         self.assertIn('aria-label="Playback speed"', html)
 
+    def test_the_top_bar_keeps_each_link_on_one_line_and_fits_narrow_desktops(
+        self,
+    ) -> None:
+        # found in the visual QA pass: "Contact" wrapped onto two lines and the
+        # page scrolled sideways between 993 and 1190 px
+        site = (Path(__file__).parent / "static/web/css/site.css").read_text()
+        self.assertIn(".nav-list a { white-space: nowrap; }", site)
+        self.assertIn("(min-width:993px) and (max-width:1366px)", site)
+        marketing = (Path(__file__).parent / "static/web/css/marketing.css").read_text()
+        self.assertIn(".site-header nav a { white-space: nowrap; }", marketing)
+
     def test_the_stylesheet_has_the_basics(self) -> None:
         css = (Path(__file__).parent / "static/web/css/a11y.css").read_text()
         for needle in (":focus-visible", ".skip-link", "prefers-reduced-motion"):
