@@ -1,4 +1,5 @@
 {# One recording in a list: where it is, who teaches it, and a play button. #}
+{% load i18n %}
 <li class="lesson-row">
   <div class="lesson-main">
     <p class="lesson-title"><a href="{{ row.url }}">{{ row.title }}</a>{% if row.hebrew %} <span class="lesson-he" lang="he" dir="rtl">{{ row.hebrew }}</span>{% endif %}</p>
@@ -11,5 +12,5 @@
     {% if row.snippet %}<p class="lesson-snippet" dir="auto">{{ row.snippet }}</p>{% endif %}
     {% if row.topics %}<ul class="topic-tags">{% for tag, hebrew in row.topics %}<li>{{ tag }}{% if hebrew %} <span lang="he" dir="rtl">{{ hebrew }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
   </div>
-  {% if row.audio %}<audio class="lesson-audio" src="{{ row.audio }}" data-recording-id="{{ row.id }}" controls preload="none"></audio>{% else %}<span class="lesson-noaudio">Not yet recorded</span>{% endif %}
+  {% if row.audio %}<audio class="lesson-audio" src="{{ row.audio }}" data-recording-id="{{ row.id }}" controls preload="none"></audio>{% else %}<span class="lesson-noaudio">{% translate "Not yet recorded" %}</span>{% endif %}
 </li>

@@ -556,3 +556,24 @@ class ContrastTests(SimpleTestCase):
                 self.assertNotRegex(
                     line, r"(?<![-\w])color:\s*var\(--ts-gold\)", sheet.name
                 )
+
+
+class MediaNoticeHebrewTests(SimpleTestCase):
+    """The media-fixes notices ("not yet recorded", "being restored") are chrome,
+    so they read in Hebrew on /he/ pages (DRAFT wording, see the strings CSV)."""
+
+    def render(self, state: str, language: str) -> str:
+        from django.template.loader import render_to_string
+
+        with translation.override(language):
+            return render_to_string("web/partials/media_notice.html", {"state": state})
+
+    def test_missing_and_restoring_are_translated_on_he_pages(self) -> None:
+        self.assertIn("עדיין לא הוקלט", self.render("missing", "he"))
+        self.assertIn("משוחזרת", self.render("restoring", "he"))
+
+    def test_english_is_unchanged(self) -> None:
+        self.assertIn("Not yet recorded.", self.render("missing", "en"))
+        self.assertIn(
+            "This recording is being restored.", self.render("restoring", "en")
+        )

@@ -644,3 +644,15 @@ msgstr "במעקב ✓ מופיע בעמוד"
 
 msgid "page."
 msgstr "שלכם."
+
+msgid "Not yet recorded."
+msgstr "עדיין לא הוקלט."
+
+msgid "Not yet recorded"
+msgstr "עדיין לא הוקלט"
+
+msgid "This recording is being restored."
+msgstr "ההקלטה הזו משוחזרת כעת."
+
+msgid "Please check back soon."
+msgstr "אנא חזרו בקרוב."
