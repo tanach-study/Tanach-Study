@@ -46,7 +46,7 @@
     <li class="see-it-item{% if pic.review_status and pic.review_status != 'approved' %} is-pending{% endif %}">
       <a class="see-it-thumb" href="{{ pic.url }}" data-see-it-open="{{ forloop.counter0 }}" data-verses="{{ pic.verse_numbers|join:',' }}" aria-haspopup="dialog">
         <img src="{{ pic.thumb_url }}"{% if pic.thumb_url != pic.url %} srcset="{{ pic.thumb_url }} {{ pic.thumb_width }}w, {{ pic.url }} {{ pic.width }}w" sizes="(min-width: 700px) 200px, 150px"{% endif %} alt="{{ pic.alt }}" width="{{ pic.thumb_width }}" height="{{ pic.thumb_height }}" loading="lazy" decoding="async">
-        {% if pic.kind == "ai" %}<span class="see-it-badge see-it-badge-ai">Illustration (AI)</span>{% endif %}
+        {% if pic.kind == "ai" %}<span class="see-it-badge see-it-badge-ai">Illustration made with AI</span>{% endif %}
         {% if see_it_staff %}<span class="see-it-badge see-it-badge-status see-it-status-{{ pic.review_status }}">{{ pic.review_status_label }}{% if pic.flag_type %} &middot; rav: {{ pic.flag_type }}{% elif pic.sensitive %} &middot; sensitive{% endif %}</span>{% endif %}
       </a>
       <p class="see-it-ref">{{ see_it_book }} {{ pic.verses }}</p>
@@ -55,7 +55,7 @@
         <p class="see-it-caption">{% if pic.caption_en %}{{ pic.caption_en }}{% endif %}{% if pic.caption_he %} <bdi lang="he" dir="rtl" class="see-it-caption-he">{{ pic.caption_he }}</bdi>{% endif %}</p>
         <p class="see-it-pasuk"><b>{{ see_it_book }} {{ pic.verses }}</b>{% if pic.word %} &middot; <bdi lang="he" dir="rtl">{{ pic.word }}</bdi>{% endif %}</p>
         {% if pic.why %}<p class="see-it-why">{{ pic.why }}</p>{% endif %}
-        {% if pic.kind == "ai" %}<p class="see-it-why"><b>Illustration (AI).</b> Made to help picture the scene; it is not a photograph of a real object.</p>{% endif %}
+        {% if pic.kind == "ai" %}<p class="see-it-why"><b>Illustration made with AI.</b> Made to help picture the scene; it is not a photograph of a real object.</p>{% endif %}
         {% if pic.flag_type or pic.flag_note %}<p class="see-it-flag"><b>Rav flag{% if pic.flag_type %}: {{ pic.flag_type }}{% endif %}.</b> {{ pic.flag_note }}</p>{% endif %}
         <p class="see-it-credit-full">
           {{ pic.credit.author }} &middot;

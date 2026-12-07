@@ -1,5 +1,11 @@
 """The public surface of `tssite.images`: the picture library and its review rules."""
 
+from tssite.images.ai_images import (
+    AiPicture,
+    add_ai_image,
+    check_policy,
+    image_size,
+)
 from tssite.images.credit import CreditLine, credit_line, safe_url
 from tssite.images.importer import ImportProblems, ImportReport, import_pilot
 from tssite.images.importers import (
@@ -14,6 +20,20 @@ from tssite.images.importers import (
     parse_passage,
 )
 from tssite.images.links import PICTURE_SOURCES, PictureSource
+from tssite.images.matching import (
+    AcaiMatcher,
+    AiMatcher,
+    MarbleLink,
+    MarbleMatcher,
+    Matcher,
+    PictureCard,
+    PlaceMatcher,
+    ProposeReport,
+    Ranked,
+    Ranker,
+    propose,
+    read_marble_links,
+)
 from tssite.images.models import (
     LICENCE_NAMES,
     REVIEWERS_GROUP,
@@ -64,6 +84,7 @@ from tssite.images.storage import (
     default_store,
     image_url,
 )
+from tssite.images.suggestions import Decided, confirm_suggestions, reject_suggestions
 
 __all__ = [
     "LICENCE_NAMES",
@@ -71,9 +92,13 @@ __all__ = [
     "PICTURE_SOURCES",
     "REVIEWERS_GROUP",
     "TANACH_CORPORA",
+    "AcaiMatcher",
+    "AiMatcher",
+    "AiPicture",
     "BadSource",
     "CreditEntry",
     "CreditLine",
+    "Decided",
     "Fetcher",
     "Image",
     "ImageStore",
@@ -82,22 +107,33 @@ __all__ = [
     "ImportProblems",
     "ImportReport",
     "LocalStore",
+    "MarbleLink",
+    "MarbleMatcher",
+    "Matcher",
     "NotAReviewer",
     "NotFree",
     "PerekImage",
     "PerekPlaces",
+    "PictureCard",
     "PictureSource",
     "Place",
+    "PlaceMatcher",
     "PlaceMention",
     "PlaceReport",
+    "ProposeReport",
+    "Ranked",
+    "Ranker",
     "SketchfabModel",
     "SourcePicture",
     "StarterWord",
     "UrlFetcher",
     "UsePlace",
     "WordCoverage",
+    "add_ai_image",
     "approve",
     "can_approve",
+    "check_policy",
+    "confirm_suggestions",
     "coverage",
     "credit_entries",
     "credit_line",
@@ -105,6 +141,7 @@ __all__ = [
     "embed_url",
     "ensure_reviewers_group",
     "fetch_picture",
+    "image_size",
     "image_url",
     "images_for_perek",
     "import_from_url",
@@ -118,8 +155,11 @@ __all__ = [
     "parse_model_ref",
     "parse_passage",
     "places_for_perek",
+    "propose",
     "public_images",
+    "read_marble_links",
     "reject",
+    "reject_suggestions",
     "reset_to_pending",
     "safe_url",
     "starter_words",

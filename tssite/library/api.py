@@ -33,6 +33,7 @@ from tssite.library.search import (
 )
 from tssite.library.sefaria import SEFARIA_BOOKS, sefaria_book, sefaria_url
 from tssite.library.sheimot import print_safe, print_safe_english
+from tssite.library.texts import hebrew_verses
 from tssite.library.tikkun import cut_at_marks, scroll_letters, scroll_segments
 from tssite.library.topics import Topic, topics_for
 
@@ -70,6 +71,7 @@ __all__ = [
     "family_chart",
     "gematriya",
     "hebrew_book_name",
+    "hebrew_verses",
     "hint_for",
     "linear",
     "mam",

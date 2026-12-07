@@ -6,7 +6,7 @@ public by editing it (only a member of "Image reviewers" can approve one). Editi
 a picture's credit or licence after it was approved sends it back to the queue.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 
 from django.contrib import admin, messages
 from django.contrib.auth.models import User
@@ -20,7 +20,7 @@ from django.urls import URLPattern, path, reverse
 from django.utils.html import format_html
 from django.views.decorators.http import require_POST
 
-from tssite.images import review
+from tssite.images import review, suggestions
 from tssite.images.credit import CreditLine, credit_line
 from tssite.images.importer import RIGHTS_FIELDS
 from tssite.images.importers import (
@@ -405,12 +405,59 @@ class ImageUseAdmin(admin.ModelAdmin[ImageUse]):
 class ImageSuggestionAdmin(admin.ModelAdmin[ImageSuggestion]):
     """Suggested matches. Nothing here shows to the public: a person confirms (spec 43)."""
 
-    list_display = ["image", "book", "chapter", "verse", "method", "score", "status"]
     list_filter = ["status", "method", "book"]
     list_select_related = ["image", "book"]
     search_fields = ["image__title_en", "image__ref", "note"]
     raw_id_fields = ["image", "book"]
     readonly_fields = ["decided_by", "created_at"]
+    actions = ["confirm_selected", "reject_selected"]
+    list_display = [
+        "image",
+        "book",
+        "chapter",
+        "verse",
+        "method",
+        "score",
+        "note",
+        "status",
+    ]
+
+    def _decide(
+        self,
+        request: HttpRequest,
+        queryset: QuerySet[ImageSuggestion],
+        decide: Callable[[Iterable[ImageSuggestion], User], suggestions.Decided],
+        verb: str,
+    ) -> None:
+        user = _staff_user(request)
+        result = decide(queryset.select_related("image", "book"), user)
+        text = f"{result.done} suggestion(s) {verb}."
+        if result.not_allowed:
+            text += (
+                f" {result.not_allowed} left for a reviewer (a sensitive picture"
+                " can only be confirmed by the Image reviewers)."
+            )
+        if result.already_decided:
+            text += f" {result.already_decided} had already been decided."
+        self.message_user(
+            request, text, messages.WARNING if result.not_allowed else messages.SUCCESS
+        )
+
+    @admin.action(
+        description="Confirm selected suggestions (attach the picture to the pasuk)"
+    )
+    def confirm_selected(
+        self, request: HttpRequest, queryset: QuerySet[ImageSuggestion]
+    ) -> None:
+        self._decide(request, queryset, suggestions.confirm_suggestions, "confirmed")
+
+    @admin.action(
+        description="Reject selected suggestions (they will not be offered again)"
+    )
+    def reject_selected(
+        self, request: HttpRequest, queryset: QuerySet[ImageSuggestion]
+    ) -> None:
+        self._decide(request, queryset, suggestions.reject_suggestions, "rejected")
 
 
 class PlaceMentionInline(admin.TabularInline[PlaceMention, Place]):

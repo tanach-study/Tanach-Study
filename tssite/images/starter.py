@@ -58,7 +58,7 @@ def skeleton(text: str) -> list[str]:
     ]
 
 
-def _names(tokens: list[str], word: str) -> bool:
+def names_word(tokens: list[str], word: str) -> bool:
     """Whether the words of a use name `word`, allowing one prefix letter (הגת, בגת)."""
     wanted = skeleton(word)
     size = len(wanted)
@@ -87,6 +87,6 @@ def coverage(words: list[StarterWord] | None = None) -> list[WordCoverage]:
     ):
         tokens = skeleton(text)
         for starter in wanted:
-            if _names(tokens, starter.word):
+            if names_word(tokens, starter.word):
                 found[starter.word].add(image_id)
     return [WordCoverage(w, len(found[w.word])) for w in wanted]

@@ -152,7 +152,7 @@ Set in Parameter Store under `/tanach-study/prod/` (one SecureString each):
 | `ACCOUNTS_HOST` | The one hostname that serves `/accounts/`, e.g. `www.tanachstudy.com` |
 | `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_CUSTOM_DOMAIN`, `AWS_REGION` | Where the admin stores uploads |
 
-Optional: `PLACES_MAP_ENABLED` and `FAMILY_CHARTS_ENABLED` (the perek map and the family charts, spec 44), `SEE_IT_ENABLED` (the public See it panel and the credits page; off until decision D-2), `LOCAL_CDN_ROOT` (development only: a folder that stands in for the CDN bucket for pictures), `DB_CONN_MAX_AGE` (default 60 seconds), `CDN_BASE_URL`,
+Optional: `PLACES_MAP_ENABLED` and `FAMILY_CHARTS_ENABLED` (the perek map and the family charts, spec 44), `PICTURE_SUGGESTIONS_ENABLED` (the suggestion and AI-picture staff commands, spec 43) and `THREE_D_ENABLED` (spec 45), `SEE_IT_ENABLED` (the public See it panel and the credits page; off until decision D-2), `LOCAL_CDN_ROOT` (development only: a folder that stands in for the CDN bucket for pictures), `DB_CONN_MAX_AGE` (default 60 seconds), `CDN_BASE_URL`,
 `PAGE_CACHE_SECONDS`, `STATIC_PAGE_CACHE_SECONDS`,
 `BROWSER_CACHE_SECONDS`, `DEBUG`. The server has no AWS access keys; it uses its
 instance role.
@@ -1076,6 +1076,37 @@ the poster is tapped, so nothing is requested from sketchfab.com and no Sketchfa
 runs before that (checked in a browser, `screenshots/45-network-*`). A 3D picture with
 a bad key is never shown. The report-only CSP lists `https://sketchfab.com` under
 `frame-src`; the enforced policy does not change.
+
+### Spec 43: picture suggestions and AI illustrations (plumbing only)
+
+Behind `PICTURE_SUGGESTIONS_ENABLED` (off), which lets two staff commands run. No
+migration (the tables are spec 40's). **Nothing here calls an AI service, and no AI
+image is made by the site.** Decision D-27 (what an AI picture may show) is open.
+
+**Suggestions** (`tssite/images/matching.py`, `suggest_images`). Four matchers write
+`ImageSuggestion` rows and never publish: MARBLE links (from a small JSON file; the
+conversion of MARBLE's own XML is not done), ACAI-style realia words (a pasuk that names a
+word from the starter list gets the pictures already tied to that word; it matches by
+consonant skeleton with one prefix letter, so it also proposes false friends such as
+גּוַּת for גַּת, which is why a person confirms), OpenBible places that have a picture,
+and an AI ranker behind the `Ranker` protocol (`rank`, `estimate`). No ranker ships. One is
+used only if staff name it (`--ranker module:function`), it needs `--book`, `--chapter`
+and `--limit N` (the most calls), prints its dollar estimate before the first call, and
+refuses to run when `CI` is set. `propose` never offers a pair again once it was rejected
+(by any matcher), nor a pair that already has a use. `--dry-run` counts only.
+
+**Review** (`suggestions.py`, the admin "Image suggestions" list): bulk Confirm creates (or
+confirms) an `ImageUse` for that pasuk; bulk Reject is remembered. Confirming does not
+publish: the picture must also be approved. A suggestion for a sensitive picture can be
+confirmed only by an Image reviewer, the rule for approving it (D-2).
+
+**AI illustrations** (`ai_images.py`, `add_ai_image`): made elsewhere, recorded with the
+prompt, tool and date (all required); kind `ai`, always sensitive (enforced in
+`Image.save`), pending, so only an Image reviewer can approve one; shown after the real
+photos with the badge "Illustration made with AI". `check_policy` flags a title, caption or
+prompt that mentions the Mikdash and its vessels or a prophet or forefather for the rav
+(`rav_flag_type` "ai-policy") as a safety net while D-27 is undecided; it is not the
+policy. The upload reads PNG/JPEG sizes from the header (no image library is installed).
 
 ## Known limitations
 

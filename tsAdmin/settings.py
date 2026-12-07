@@ -278,6 +278,11 @@ FAMILY_CHARTS_ENABLED = _env_flag("FAMILY_CHARTS_ENABLED")
 # 3D (spec 45): the Mishkan/Mikdash links on their perakim and the 3D models in See it
 # (a model loads from sketchfab.com only after a tap). Needs SEE_IT_ENABLED for the models.
 THREE_D_ENABLED = _env_flag("THREE_D_ENABLED")
+# Picture suggestions and AI illustrations (spec 43): lets the `suggest_images` and
+# `add_ai_image` staff commands run. Nothing they make shows to the public until a
+# person (a reviewer, for an AI picture) approves it. No AI service is ever called by
+# default (see docs/architecture.md and decision D-27).
+PICTURE_SUGGESTIONS_ENABLED = _env_flag("PICTURE_SUGGESTIONS_ENABLED")
 # How long a CDN may cache the public pages (s-maxage), in seconds; 0 means do
 # not cache. Pages built only from JSON files get the longer time, pages that
 # read the database the shorter one. Browsers keep a page BROWSER_CACHE_SECONDS.
