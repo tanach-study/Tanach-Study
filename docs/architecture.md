@@ -694,6 +694,17 @@ Template text for Meta to approve (utility category):
 - **Settings.** A checkbox on `/accounts/reminders/`. The weekly email's unsubscribe link carries `?list=weekly` and stops only the weekly email (the daily link only the daily one).
 - **Not done.** No Motzaei Shabbat timing (the spec leaves it out). The scheduler entry for `send_weekly_email` is an infra step for Joey.
 
+### Release 4 tables (week 4, spec 26)
+
+One migration for the whole week, `0042_release_4_library_and_links`; every new column has a `db_default` (or is null), so the previous container keeps inserting while Deploy migrates. Specs 27 to 33 add none.
+
+- **`Teacher`**: `slug` (unique once set; empty rows do not collide), `tradition` (`sephardic`, `ashkenazic` or empty: every teacher list sorts Sephardic first), `website_url`, `podcast_url`, `youtube_url`, `articles_url`, `is_active`. The slug is filled by `manage.py backfill_teacher_slugs` (not by the migration) from `people.teacher_slug`, the same function `/teachers/<slug>/` uses today. It is idempotent, keeps a slug a person chose, and reports and skips a teacher whose name makes a slug that is already taken (the page treats two rows with one name as one person; the first row wins). Run it once after deploy; `--dry-run` shows what it would do.
+- **`Recording`**: `description`, `topics` (a JSON list of strings), `duration_seconds`.
+- **`content.BookIntro`** (book, language) unique: `summary`, `body`, `timeline` and `key_people` (one entry per line, "year or name | what"), `map_url`, `status`, `published_at`.
+- **`content.ExternalResource`** (a site we link to, with the `permission` we have: `none`, `link-only` (the default), `excerpt`, `embed`, `full`) and **`content.ExternalLink`** (a page of it about a sefer, perek, mishna or daf, with a one or two line `synopsis`; draft until published; a link with no synopsis cannot be published from the admin). Index on (unit, status).
+- **Admin:** Teacher gets tradition, the four links and the slug; BookIntro textareas are `dir="auto"`; ExternalLink has a "Needs a synopsis" filter and publish actions.
+- **Tests:** `web/test_release4.py` (old-code inserts, constraints, the back-fill on 54 teachers against `catalog.teachers.slug_of` and the real `/teachers/<slug>/` pages, admin pages and actions).
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

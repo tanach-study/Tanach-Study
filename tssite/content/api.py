@@ -1,7 +1,16 @@
-"""The public surface of `tssite.content`: perek summaries and daily posts."""
+"""The public surface of `tssite.content`: perek summaries, daily posts, sefer
+intros and links to outside resources."""
 
 from tssite.content.importers import ImportReport, import_csv
-from tssite.content.models import DailyPost, Language, PerekSummary, Status
+from tssite.content.models import (
+    BookIntro,
+    DailyPost,
+    ExternalLink,
+    ExternalResource,
+    Language,
+    PerekSummary,
+    Status,
+)
 from tssite.content.views import (
     HAR_ETZION,
     PostView,
@@ -16,7 +25,10 @@ from tssite.content.whatsapp import compose as whatsapp_text
 
 __all__ = [
     "HAR_ETZION",
+    "BookIntro",
     "DailyPost",
+    "ExternalLink",
+    "ExternalResource",
     "ImportReport",
     "Language",
     "PerekSummary",

@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.core.exceptions import PermissionDenied
 from django.db import models
+from django.db.models import QuerySet
 from django.forms import BaseModelFormSet, ModelForm, Textarea
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404
@@ -19,8 +20,11 @@ from tssite.media.api import create_transcoder_job
 from tssite.models import (
     Book,
     BookGroup,
+    BookIntro,
     Corpus,
     DailyPost,
+    ExternalLink,
+    ExternalResource,
     InboundMessage,
     LearnerSettings,
     LearningDay,
@@ -354,18 +358,14 @@ class _PublishActions[M: models.Model](admin.ModelAdmin[M]):
     @admin.action(
         description="Publish the selected (visible on the site, in the email)"
     )
-    def publish_selected(
-        self, request: HttpRequest, queryset: models.QuerySet[M]
-    ) -> None:
+    def publish_selected(self, request: HttpRequest, queryset: QuerySet[M]) -> None:
         count = queryset.exclude(status=Status.PUBLISHED).update(
             status=Status.PUBLISHED, published_at=timezone.now()
         )
         self.message_user(request, f"Published {count}.")
 
     @admin.action(description="Back to draft (hidden from the site)")
-    def unpublish_selected(
-        self, request: HttpRequest, queryset: models.QuerySet[M]
-    ) -> None:
+    def unpublish_selected(self, request: HttpRequest, queryset: QuerySet[M]) -> None:
         count = queryset.update(status=Status.DRAFT, published_at=None)
         self.message_user(request, f"Moved {count} back to draft.")
 
@@ -507,5 +507,112 @@ class DailyPostAdmin(_PublishActions[DailyPost]):
         super().save_model(request, obj, form, change)
 
 
-admin.site.register(Teacher)
+@admin.register(Teacher)
+class TeacherAdmin(admin.ModelAdmin[Teacher]):
+    """Teachers and readers. `tradition` is what lists sort on (Sephardic first);
+    the links feed the teacher's own page."""
+
+    list_display = ["__str__", "slug", "tradition", "is_active"]
+    list_filter = ["tradition", "is_active"]
+    search_fields = ["fname", "lname", "slug"]
+    fieldsets = [
+        (None, {"fields": ["title", "fname", "mname", "lname", "slug", "is_active"]}),
+        ("Lists", {"fields": ["tradition"]}),
+        ("Bio", {"fields": ["short_bio", "long_bio", "image_url", "image"]}),
+        (
+            "Their own output",
+            {"fields": ["website_url", "podcast_url", "youtube_url", "articles_url"]},
+        ),
+    ]
+
+
+class BookIntroForm(ModelForm[BookIntro]):
+    class Meta:
+        model = BookIntro
+        fields = "__all__"
+        widgets = {
+            "summary": _auto_direction(),
+            "body": _auto_direction(),
+            "timeline": _auto_direction(),
+            "key_people": _auto_direction(),
+        }
+
+
+@admin.register(BookIntro)
+class BookIntroAdmin(_PublishActions[BookIntro]):
+    list_display = ["book", "language", "status", "published_at"]
+    list_filter = ["status", "language", "book__group__corpus"]
+    raw_id_fields = ["book"]
+    form = BookIntroForm
+
+
+@admin.register(ExternalResource)
+class ExternalResourceAdmin(admin.ModelAdmin[ExternalResource]):
+    list_display = ["name", "key", "kind", "permission", "site"]
+    list_filter = ["kind", "permission"]
+    search_fields = ["name", "key"]
+    prepopulated_fields = {"key": ["name"]}
+
+
+class NeedsSynopsis(admin.SimpleListFilter):
+    """Links with no synopsis yet: they stay hidden until someone writes one."""
+
+    title = "synopsis"
+    parameter_name = "synopsis"
+
+    def lookups(
+        self, request: HttpRequest, model_admin: admin.ModelAdmin[ExternalLink]
+    ) -> list[tuple[str, str]]:
+        return [("missing", "Needs a synopsis"), ("written", "Has a synopsis")]
+
+    def queryset(
+        self, request: HttpRequest, queryset: QuerySet[ExternalLink]
+    ) -> QuerySet[ExternalLink]:
+        if self.value() == "missing":
+            return queryset.filter(synopsis="")
+        if self.value() == "written":
+            return queryset.exclude(synopsis="")
+        return queryset
+
+
+@admin.register(ExternalLink)
+class ExternalLinkAdmin(admin.ModelAdmin[ExternalLink]):
+    actions = ["publish_selected", "unpublish_selected"]
+    list_display = [
+        "__str__",
+        "resource",
+        "unit",
+        "status",
+        "has_synopsis",
+        "checked_at",
+    ]
+    list_filter = ["status", "resource", NeedsSynopsis]
+    list_select_related = ["resource", "unit"]
+    raw_id_fields = ["book", "unit"]
+    search_fields = ["title", "url", "synopsis"]
+
+    @admin.action(description="Publish the selected (needs a synopsis)")
+    def publish_selected(
+        self, request: HttpRequest, queryset: QuerySet[ExternalLink]
+    ) -> None:
+        count = queryset.exclude(synopsis="").update(status=Status.PUBLISHED)
+        skipped = queryset.filter(synopsis="").count()
+        self.message_user(
+            request,
+            f"Published {count}."
+            + (f" {skipped} have no synopsis yet and stay draft." if skipped else ""),
+        )
+
+    @admin.action(description="Back to draft (hidden from the site)")
+    def unpublish_selected(
+        self, request: HttpRequest, queryset: QuerySet[ExternalLink]
+    ) -> None:
+        count = queryset.update(status=Status.DRAFT)
+        self.message_user(request, f"Moved {count} back to draft.")
+
+    @admin.display(boolean=True, description="Synopsis")
+    def has_synopsis(self, obj: ExternalLink) -> bool:
+        return bool(obj.synopsis)
+
+
 admin.site.register(SchedulePause)

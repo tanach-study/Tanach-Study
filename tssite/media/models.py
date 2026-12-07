@@ -76,6 +76,11 @@ class Recording(models.Model):
     audio_url = models.CharField(max_length=1024, null=True, blank=True)
     video_url = models.CharField(max_length=1024, null=True, blank=True)
     date = models.DateTimeField(null=True, blank=True)
+    # Release 4 (spec 26): what the class is about, for the library and search
+    description = models.TextField(blank=True, default="", db_default="")
+    # A list of short strings ("Gideon", "idolatry")
+    topics = models.JSONField(default=list, blank=True, db_default=[])
+    duration_seconds = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
         ordering = ["part", "series", "-date", "id"]
