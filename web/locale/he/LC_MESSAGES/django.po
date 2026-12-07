@@ -214,3 +214,33 @@ msgstr "מקומות מחוץ ל־Tanach Study ללמוד בהם עוד על ה�
 msgid "Tanach Study on Instagram, photo %(n)s"
 msgstr "Tanach Study באינסטגרם, תמונה %(n)s"
 
+msgid "Tap a word for its meaning"
+msgstr "הקשה על מילה להצגת פירושה"
+
+msgid "Linear English"
+msgstr "אנגלית מתחת לכל מילה"
+
+msgid "Dictionary form"
+msgstr "צורת המילון"
+
+msgid "Meaning"
+msgstr "פירוש"
+
+msgid "Looking it up…"
+msgstr "מחפש…"
+
+msgid "Couldn't reach the dictionary. Try again in a moment."
+msgstr "לא הצלחנו להגיע למילון. נסו שוב בעוד רגע."
+
+msgid "No meaning found for this word."
+msgstr "לא נמצא פירוש למילה הזו."
+
+msgid "Close"
+msgstr "סגירה"
+
+msgid "Dictionary: BDB, via Sefaria"
+msgstr "מילון: BDB, דרך ספריא"
+
+msgid "More on Sefaria"
+msgstr "עוד בספריא"
+

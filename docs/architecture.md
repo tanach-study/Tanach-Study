@@ -922,6 +922,39 @@ brand colours. It is not a replacement for an axe run with a browser (axe was no
 available offline); the keyboard walk-through (skip link, tab order, Play by
 keyboard, menu) was done by hand in headless Chrome.
 
+### Spec 39: tap a Hebrew word, and linear English
+
+**Tap a word** (`WORD_MEANINGS_ENABLED=1`, off by default). With "Tap a word for its
+meaning" ticked in the text toolbar (a new `words` text preference, saved like the
+others), tapping a Hebrew word opens a small pop-up with the word's dictionary
+form (the root, for a verb), transliteration, kind of word and short English
+meanings, with a link to the verse on Sefaria. The learner's browser asks
+`https://www.sefaria.org/api/words/<word>?lookup_ref=<Book.perek.verse>&never_split=1`
+(the verse puts the right entry first; inflected forms such as ויכתב find their
+verb) and keeps the answer in `sessionStorage`. Nothing goes through our server,
+and the pages stay identical for everyone. The enforced CSP has no `connect-src`
+and the report-only one already lists sefaria.org, so no CSP change was needed.
+`web/static/web/js/lexicon.js` holds the parts that are plain functions (which word
+was tapped, using the caret at the tap so the page's HTML is not changed; turning
+Sefaria's answer into an entry from the "BDB Augmented Strong" dictionary, whose
+meanings are short and plain, ignoring the long HTML dictionaries); the tests run
+them with node on trimmed copies of real answers (`web/test_data/sefaria_words.json`)
+and are skipped, and say so, when node is missing. `word-popup.js` builds the
+pop-up with `textContent` only. Limits: pointer or touch only (a keyboard user has
+no way to pick a word yet); the pop-up's labels are translated, the dictionary
+text is English; the lexicon's licence (Open Scriptures' BDB-based Strong's data
+via Sefaria) should be checked before switching it on (D-14).
+
+**Linear English** (`LINEAR_ENGLISH_ENABLED=1` plus data, off by default). No free
+linear translation exists (D-14), so none ships. When there is one, drop
+`tssite/library/data/linear/<book>.json` (`{"<chapter>": {"<verse>": [[word index,
+"gloss"], ...]}}`, indexes counting the space-separated words of the MAM verse; see
+`tssite/library/linear.py`). Only a book with a file gets the "Linear English"
+checkbox and the layout (each Hebrew word with its gloss under it; the Hebrew flows
+right to left, the gloss stays left to right, blocks wrap at 390 px, words are
+`he-text` so טעמים/vowel choices apply). A bad file, an unknown book or a missing
+file means no linear English and no error. `LINEAR_ENGLISH_DIR` points elsewhere.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

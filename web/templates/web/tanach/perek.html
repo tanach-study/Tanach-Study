@@ -34,7 +34,7 @@
   <div class="hub">
     <div class="hub-main">
       {% block text %}
-      <section id="read" class="hub-panel text-viewer" data-hub-panel data-text-viewer data-text-prefs data-view="verse" data-size="m" data-layout="hebrew">
+      <section id="read" class="hub-panel text-viewer" data-hub-panel data-text-viewer data-text-prefs data-view="verse" data-size="m" data-layout="hebrew"{% if text.words_enabled %} data-words-enabled data-lexicon-book="{{ text.lexicon_book }}" data-perek="{{ text.perek }}" data-t-root="{% translate "Dictionary form" %}" data-t-meaning="{% translate "Meaning" %}" data-t-loading="{% translate "Looking it up…" %}" data-t-error="{% translate "Couldn't reach the dictionary. Try again in a moment." %}" data-t-none="{% translate "No meaning found for this word." %}" data-t-close="{% translate "Close" %}" data-t-source="{% translate "Dictionary: BDB, via Sefaria" %}" data-t-more="{% translate "More on Sefaria" %}"{% endif %}{% if text.linear %} data-linear{% endif %}>
         {% include "web/partials/language_selector.html" with button_class=program.background_class %}
         {% if text.hebrew %}{% include "web/partials/text_toolbar.html" %}{% endif %}
         <div class="row">
@@ -73,5 +73,7 @@
 {% include "web/partials/sefaria_linker.html" %}
 <script src="{% static 'web/js/perek.js' %}" defer></script>
 <script src="{% static 'web/js/text-prefs.js' %}" defer></script>
+{% if text.words_enabled %}<script src="{% static 'web/js/lexicon.js' %}" defer></script>
+<script src="{% static 'web/js/word-popup.js' %}" defer></script>{% endif %}
 <script src="{% static 'web/js/phrase-select.js' %}" defer></script>
 {% endblock %}

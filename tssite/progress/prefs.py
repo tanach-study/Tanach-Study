@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 Size = Literal["s", "m", "l", "xl"]
-Layout = Literal["side", "stacked", "hebrew", "english"]
+Layout = Literal["side", "stacked", "hebrew", "english", "linear"]
 View = Literal["verse", "perek"]
 
 
@@ -22,6 +22,8 @@ class TextPrefs(BaseModel):
     # Spec 36: section breaks made visible, and the whole perek as one block
     sections: bool = False
     view: View = "verse"
+    # Spec 39: tap a Hebrew word for its meaning
+    words: bool = False
 
 
 class PostedTextPrefs(TextPrefs):

@@ -62,3 +62,28 @@
   .text-sizes { margin-inline-start: 0; }
 }
 @media print { .text-toolbar { display: none; } }
+
+/* Tap a word (spec 39): a hint that words can be tapped, and the pop-up */
+.text-viewer[data-words="on"] .he-text { cursor: pointer; }
+.word-popup { position: absolute; z-index: 60; box-sizing: border-box; width: min(22rem, calc(100vw - 16px)); padding: .6rem .8rem .7rem; background: #fff; color: var(--ts-ink, #2b2118); border: 1px solid var(--ts-line, #e6dcc8); border-radius: 12px; box-shadow: 0 8px 28px rgba(43, 33, 24, .22); font-size: .95rem; line-height: 1.45; text-align: start; }
+.word-popup:focus { outline: none; }
+.word-popup-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.word-popup-word { font-size: 1.5rem; font-family: "Frank Ruhl Libre", "Times New Roman", serif; }
+.word-popup-close { border: 0; background: none; font-size: 1.6rem; line-height: 1; padding: 0 .3rem; cursor: pointer; color: inherit; }
+.word-popup-body { margin-top: .25rem; }
+.word-popup-entry + .word-popup-entry { margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--ts-line, #e6dcc8); }
+.word-popup-root { margin: 0; }
+.word-popup-label { color: var(--ts-muted, #6b6257); }
+.word-popup-hebrew { font-size: 1.15rem; }
+.word-popup-detail { color: var(--ts-muted, #6b6257); font-size: .85rem; }
+.word-popup-meanings { margin: .25rem 0 0; padding-inline-start: 1.2rem; }
+.word-popup-foot { margin: .6rem 0 0; font-size: .8rem; color: var(--ts-muted, #6b6257); }
+
+/* Linear English (spec 39): each Hebrew word with its gloss beneath; the Hebrew
+   flows right to left, the gloss stays left to right, and the blocks wrap at 390 px */
+.linear-text { line-height: 1.2; }
+.linear-verse { margin: 0 0 1.1rem; }
+.linear-num { margin-inline-end: .4rem; }
+.lw { display: inline-flex; flex-direction: column; align-items: center; margin: 0 .3rem .7rem; vertical-align: top; text-align: center; }
+.lw-he { font-size: 1.4em; }
+.lw-en { margin-top: .15rem; font-size: .78rem; color: var(--ts-muted, #6b6257); max-width: 8.5em; overflow-wrap: anywhere; }

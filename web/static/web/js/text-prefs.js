@@ -24,10 +24,10 @@
   var KEY = 'ts.text';
   var TEAMIM = /[\u0591-\u05AF]/g;
   var NIKUD = /[\u05B0-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g;
-  var DEFAULTS = { teamim: false, nikud: true, size: 'm', layout: 'hebrew', high_contrast: false, sections: false, view: 'verse' };
+  var DEFAULTS = { teamim: false, nikud: true, size: 'm', layout: 'hebrew', high_contrast: false, sections: false, view: 'verse', words: false };
   var SIZES = ['s', 'm', 'l', 'xl'];
-  var LAYOUTS = ['side', 'stacked', 'hebrew', 'english'];
-  var LANGUAGE_OF = { hebrew: 'heb', english: 'eng', side: 'par', stacked: 'par' };
+  var LAYOUTS = ['side', 'stacked', 'hebrew', 'english', 'linear'];
+  var LANGUAGE_OF = { hebrew: 'heb', english: 'eng', side: 'par', stacked: 'par', linear: 'lin' };
   var api = window.tsPrivate;
 
   var toolbar = viewer.querySelector('[data-text-toolbar]');
@@ -46,7 +46,7 @@
     if (!raw || typeof raw !== 'object') {
       return out;
     }
-    ['teamim', 'nikud', 'high_contrast', 'sections'].forEach(function (k) {
+    ['teamim', 'nikud', 'high_contrast', 'sections', 'words'].forEach(function (k) {
       if (typeof raw[k] === 'boolean') { out[k] = raw[k]; }
     });
     if (SIZES.indexOf(raw.size) >= 0) { out.size = raw.size; }
@@ -89,11 +89,14 @@
     });
     viewer.setAttribute('data-size', prefs.size);
     viewer.setAttribute('data-view', prefs.view);
-    viewer.setAttribute('data-layout', prefs.layout);
+    // Linear English is for books that have it; elsewhere the Hebrew shows
+    var layout = prefs.layout === 'linear' && !viewer.querySelector('[data-language-variant="lin"]') ? 'hebrew' : prefs.layout;
+    viewer.setAttribute('data-layout', layout);
+    viewer.setAttribute('data-words', prefs.words ? 'on' : 'off');
     viewer.setAttribute('data-sections', prefs.sections ? 'on' : 'off');
     viewer.setAttribute('data-contrast', prefs.high_contrast ? 'high' : 'normal');
     // The verse-by-verse layouts: the one chosen is shown, the others hidden
-    var language = LANGUAGE_OF[prefs.layout];
+    var language = LANGUAGE_OF[layout];
     Array.prototype.forEach.call(viewer.querySelectorAll('[data-language-variant]'), function (variant) {
       variant.hidden = variant.getAttribute('data-language-variant') !== language;
     });
@@ -106,12 +109,14 @@
       setBox('nikud', prefs.nikud);
       setBox('sections', prefs.sections);
       setBox('view', prefs.view === 'perek');
-      setBox('stacked', prefs.layout === 'stacked');
+      setBox('stacked', layout === 'stacked');
+      setBox('words', prefs.words);
+      setBox('linear', layout === 'linear');
       setBox('high_contrast', prefs.high_contrast);
       var teamimBox = toolbar.querySelector('[data-pref="teamim"]');
       if (teamimBox) { teamimBox.disabled = !prefs.nikud; }
       var stackedField = toolbar.querySelector('[data-stacked-field]');
-      if (stackedField) { stackedField.hidden = LANGUAGE_OF[prefs.layout] !== 'par'; }
+      if (stackedField) { stackedField.hidden = LANGUAGE_OF[layout] !== 'par'; }
       Array.prototype.forEach.call(toolbar.querySelectorAll('.size-btn'), function (button) {
         button.setAttribute('aria-checked', button.getAttribute('data-size') === prefs.size ? 'true' : 'false');
       });
@@ -156,6 +161,8 @@
       var on = event.target.checked;
       if (name === 'view') {
         prefs.view = on ? 'perek' : 'verse';
+      } else if (name === 'linear') {
+        prefs.layout = on ? 'linear' : 'hebrew';
       } else if (name === 'stacked') {
         prefs.layout = on ? 'stacked' : 'side';
       } else if (name in prefs) {

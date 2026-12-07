@@ -1,6 +1,6 @@
 """The public surface of `tssite.library`: the structure of what is studied, and its text."""
 
-from tssite.library import mam, texts
+from tssite.library import linear, mam, texts
 from tssite.library import topics as topics_file
 from tssite.library.books import BOOKS, BY_KEY, BookInfo
 from tssite.library.gematriya import gematriya
@@ -67,6 +67,7 @@ __all__ = [
     "gematriya",
     "hebrew_book_name",
     "hint_for",
+    "linear",
     "mam",
     "parse_reference",
     "perek_name",

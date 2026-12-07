@@ -5,13 +5,13 @@
 <div class="right-align rtl" id="hebText" data-language-variant="heb">
   {% for verse in text.verses %}
   {% if verse.section_start %}<div class="section-head" data-section-head><span class="section-no">Section {{ verse.section }}</span>{% if verse.title_en %} <span class="section-title">{{ verse.title_en }}</span>{% endif %}{% if verse.title_he %} <span class="section-title" lang="he" dir="rtl">{{ verse.title_he }}</span>{% endif %}</div>{% endif %}
-  <p class="verse"{% if verse.mark != "none" %} data-mark="{{ verse.mark }}"{% endif %}><b>{{ verse.hebrew_number }}. </b><span class="he-text" lang="he">{{ verse.hebrew }}</span>{% if verse.mark_letter %}<span class="pmark" aria-hidden="true" title="{% if verse.mark == 'petucha' %}Petucha (open paragraph){% else %}Setuma (closed paragraph){% endif %}">{{ verse.mark_letter }}</span>{% endif %}</p>
+  <p class="verse" data-verse="{{ verse.number }}"{% if verse.mark != "none" %} data-mark="{{ verse.mark }}"{% endif %}><b>{{ verse.hebrew_number }}. </b><span class="he-text" lang="he">{{ verse.hebrew }}</span>{% if verse.mark_letter %}<span class="pmark" aria-hidden="true" title="{% if verse.mark == 'petucha' %}Petucha (open paragraph){% else %}Setuma (closed paragraph){% endif %}">{{ verse.mark_letter }}</span>{% endif %}</p>
   {% endfor %}
 </div>
 <div id="parText" data-language-variant="par" hidden>
   {% for verse in text.verses %}
   {% if verse.section_start %}<div class="section-head" data-section-head><span class="section-no">Section {{ verse.section }}</span>{% if verse.title_en %} <span class="section-title">{{ verse.title_en }}</span>{% endif %}{% if verse.title_he %} <span class="section-title" lang="he" dir="rtl">{{ verse.title_he }}</span>{% endif %}</div>{% endif %}
-  <div class="verse"{% if verse.mark != "none" %} data-mark="{{ verse.mark }}"{% endif %}>
+  <div class="verse" data-verse="{{ verse.number }}"{% if verse.mark != "none" %} data-mark="{{ verse.mark }}"{% endif %}>
     <div class="row valign-wrapper hide-on-small-only">
       <div class="col l6 m12 s12 left-align valign"><p><b>{{ verse.number }}. </b>{{ verse.english }}</p></div>
       <div class="col l6 m12 s12 rtl right-align valign"><p><b>{{ verse.hebrew_number }}. </b><span class="he-text" lang="he">{{ verse.hebrew }}</span>{% if verse.mark_letter %}<span class="pmark" aria-hidden="true">{{ verse.mark_letter }}</span>{% endif %}</p></div>
@@ -23,6 +23,16 @@
   </div>
   {% endfor %}
 </div>
+{% if text.linear %}
+{# Linear English (spec 39): each Hebrew word with its gloss under it. Words are he-text so the teamim and vowel choices apply to them like to the rest. #}
+<div class="linear-text rtl" id="linearText" data-language-variant="lin" lang="he" dir="rtl" hidden>
+  {% for verse in text.verses %}
+  <p class="verse linear-verse" data-verse="{{ verse.number }}"><b class="linear-num">{{ verse.hebrew_number }}.</b>
+    {% for word, gloss in verse.words %}<span class="lw"><span class="lw-he he-text">{{ word }}</span><span class="lw-en" lang="en" dir="ltr">{{ gloss }}</span></span> {% endfor %}
+  </p>
+  {% endfor %}
+</div>
+{% endif %}
 <div class="left-align" id="engText" data-language-variant="eng" hidden>
   {% for verse in text.verses %}{% if verse.english %}<p><b>{{ verse.number }}. </b>{{ verse.english }}</p>{% endif %}{% endfor %}
 </div>

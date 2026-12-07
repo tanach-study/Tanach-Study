@@ -6,6 +6,8 @@
   <label class="check"><input type="checkbox" data-pref="view"><span>{% translate "Whole perek" %}</span></label>
   <label class="check" data-stacked-field><input type="checkbox" data-pref="stacked"><span>{% translate "Stacked" %}</span></label>
   <label class="check"><input type="checkbox" data-pref="high_contrast"><span>{% translate "High contrast" %}</span></label>
+  {% if text.words_enabled %}<label class="check"><input type="checkbox" data-pref="words"><span>{% translate "Tap a word for its meaning" %}</span></label>{% endif %}
+  {% if text.linear %}<label class="check"><input type="checkbox" data-pref="linear"><span>{% translate "Linear English" %}</span></label>{% endif %}
   <span class="text-sizes" role="radiogroup" aria-label="{% translate 'Text size' %}">
     <button type="button" class="size-btn" role="radio" aria-checked="false" data-size="s" aria-label="{% translate 'Small text' %}">A</button>
     <button type="button" class="size-btn" role="radio" aria-checked="true" data-size="m" aria-label="{% translate 'Medium text' %}">A</button>

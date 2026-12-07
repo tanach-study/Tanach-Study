@@ -178,6 +178,7 @@ class PreferencesEndpointTests(TestCase):
                 "high_contrast": True,
                 "sections": True,
                 "view": "perek",
+                "words": True,
             }
         }
         posted = self.client.post(

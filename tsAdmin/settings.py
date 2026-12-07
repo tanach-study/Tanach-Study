@@ -416,3 +416,13 @@ GO_FURTHER_STEINSALTZ_ENABLED = os.getenv("GO_FURTHER_STEINSALTZ_ENABLED", "") =
 # the text. It loads a script from www.sefaria.org on those pages and tells Sefaria
 # the page address and the citations found, so it is a choice, not a default.
 SEFARIA_LINKER_ENABLED = os.getenv("SEFARIA_LINKER_ENABLED", "") == "1"
+
+
+# Spec 39. Both are off until the decision behind them is made (D-14).
+# Tap a Hebrew word for its meaning: the browser asks www.sefaria.org's lexicon
+# (BDB) for the word and the verse, so it is a choice like the citation linker.
+WORD_MEANINGS_ENABLED = os.getenv("WORD_MEANINGS_ENABLED", "") == "1"
+# Linear English under the Hebrew: needs a licensed or commissioned translation
+# (tssite/library/data/linear/<book>.json); with no file for a book it is not offered.
+LINEAR_ENGLISH_ENABLED = os.getenv("LINEAR_ENGLISH_ENABLED", "") == "1"
+LINEAR_ENGLISH_DIR = os.getenv("LINEAR_ENGLISH_DIR", "")

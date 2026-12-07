@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
@@ -23,7 +24,9 @@ from tssite.library.api import (
     BookText,
     gematriya,
     hebrew_book_name,
+    linear,
     perek_name,
+    sefaria_book,
     sefaria_url,
     texts,
     topics_for,
@@ -167,6 +170,7 @@ def _text_context(book_text: BookText | None, perek: str, sefer: str) -> Context
         hebrew, marks = found
     hebrew_verses, english_verses, parallel_verses = texts.verse_rows(hebrew, english)
     titles = texts.section_titles(sefer, perek)
+    glosses = _linear_glosses(sefer, perek)
     verses: list[dict[str, object]] = []
     section = 0
     for i, line in enumerate(hebrew):
@@ -185,6 +189,8 @@ def _text_context(book_text: BookText | None, perek: str, sefer: str) -> Context
                 "section": section,
                 "title_en": title_en,
                 "title_he": title_he,
+                # Linear English (spec 39): each word with its gloss, if there is any
+                "words": linear.align(line, glosses.get(i + 1, {})) if glosses else [],
             }
         )
     return {
@@ -193,7 +199,25 @@ def _text_context(book_text: BookText | None, perek: str, sefer: str) -> Context
         "parallel": parallel_verses,
         "verses": verses,
         "has_titles": bool(titles),
+        "linear": bool(glosses),
+        "perek": perek,
+        # Tap a word (spec 39): the browser asks Sefaria's lexicon, given this book
+        "words_enabled": settings.WORD_MEANINGS_ENABLED,
+        "lexicon_book": sefaria_book(sefer) or "",
     }
+
+
+def _linear_glosses(sefer: str, perek: str) -> dict[int, dict[int, str]]:
+    """The linear English of a perek (verse -> word index -> gloss), or {} while the
+    feature is off (D-14) or the book has none."""
+    if not settings.LINEAR_ENGLISH_ENABLED:
+        return {}
+    directory = (
+        Path(settings.LINEAR_ENGLISH_DIR)
+        if settings.LINEAR_ENGLISH_DIR
+        else linear.DEFAULT_DIR
+    )
+    return linear.chapter_glosses(sefer, perek, directory)
 
 
 def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
