@@ -852,6 +852,23 @@ through `GET/POST /accounts/preferences/` (private; the saved ones win). Print
 (`/print/…`) and search keep reading `data/tanach`. The torah (parasha) pages are
 not changed yet; spec 37's tikkun view is the Torah reading view.
 
+### Spec 37: the tikkun view
+
+`/parasha-study/perakim/<sefer>/<parasha>/tikkun/` (cached `db_page`; `?part=N`
+for one of the parts) has two columns: the letters as a Torah scroll has them
+(`tssite/library/tikkun.py`: no vowels, no טעמים, the maqaf becomes a space, no
+sof pasuk or paseq; a ketiv is written, not the qere) and the text with ניקוד and
+טעמים. Phase one is verse-aligned rows, not column-by-column scroll layout. A
+petucha is a line end with a gap and a setuma a gap inside the line; marks inside
+a verse (11 verses in the Torah, e.g. Bereshit 35:22; 169 in the Tanach)
+are kept by `import_mam_text` as `inner_marks` (the number of words before the
+mark) and break the line in the plain column. A part runs from its own first
+verse to its own last (unlike the parasha page's text, which starts a part at
+verse 1 of its first chapter). On a phone one column shows at a time with a big
+toggle; on a wide screen both show, the plain one on the right, with a button to
+swap them. The font is the free serif stack of the site (D-15: no licensed סת״ם web
+font yet; the plain column is not a scribal hand).
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

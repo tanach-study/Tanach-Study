@@ -114,6 +114,11 @@ urlpatterns = [
     path("tanach-study/intros/", db_page(intros.intros), name="intros"),
     path("tanach-study/sefarim/<str:sefer>/", db_page(tanach.sefer)),
     path("tanach-study/perakim/<str:sefer>/<str:perek>/", db_page(tanach.perek)),
+    path(
+        "parasha-study/perakim/<str:sefer>/<str:parasha>/tikkun/",
+        db_page(parasha.tikkun),
+        name="tikkun",
+    ),
     path("parasha-study/this-week/", db_page(parasha.this_week)),
     path("parasha-study/sefarim/<str:sefer>/", db_page(parasha.sefer_page)),
     path(

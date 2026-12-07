@@ -32,6 +32,7 @@ from tssite.library.search import (
 )
 from tssite.library.sefaria import sefaria_book, sefaria_url
 from tssite.library.sheimot import print_safe, print_safe_english
+from tssite.library.tikkun import cut_at_marks, scroll_letters, scroll_segments
 from tssite.library.topics import Topic, topics_for
 
 
@@ -62,6 +63,7 @@ __all__ = [
     "VerseHit",
     "books_named",
     "chapter_count",
+    "cut_at_marks",
     "gematriya",
     "hebrew_book_name",
     "hint_for",
@@ -71,6 +73,8 @@ __all__ = [
     "phrase_search",
     "print_safe",
     "print_safe_english",
+    "scroll_letters",
+    "scroll_segments",
     "sefaria_book",
     "sefaria_url",
     "texts",

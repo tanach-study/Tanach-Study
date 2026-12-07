@@ -138,8 +138,56 @@ def parasha_page(request: HttpRequest, sefer: str, parasha: str) -> HttpResponse
             "players": players,
             "watch_cards": videos_for_perek(("torah", "parasha"), sefer, parasha),
             "tabs": tabs,
+            "tikkun_url": torah.tikkun_path(sefer, parasha)
+            if torah.tikkun_parts(parts)
+            else "",
             "chapters": chapters,
             "program_rgb": get_program(PROGRAM)["main_rgb"],
+        },
+        program=PROGRAM,
+    )
+
+
+def tikkun(request: HttpRequest, sefer: str, parasha: str) -> HttpResponse:
+    """GET /parasha-study/perakim/<sefer>/<parasha>/tikkun/[?part=N]: the text with
+    ניקוד and טעמים beside the same text as a Torah scroll has it (spec 37)."""
+    parts = torah.parasha_records(sefer, parasha)
+    if not parts:
+        raise Http404
+    available = torah.tikkun_parts(parts)
+    if not available:
+        raise Http404
+    wanted = request.GET.get("part", "")
+    numbers = [n for n, _p, _r in available]
+    part_number = int(wanted) if wanted.isdigit() and int(wanted) in numbers else None
+    rows = torah.tikkun_rows(sefer, parts, part_number)
+    first = parts[0]
+    return render_page(
+        request,
+        "web/parasha/tikkun.html",
+        {
+            "page_title": f"Tikkun: {first.unit_name or 'Parashat'} {first.unit_title or parasha}",
+            "section_label": f"{first.section_name or 'Sefer'} {first.section_title or sefer}",
+            "unit_label": f"{first.unit_name or 'Parashat'} {first.unit_title or parasha}",
+            "parasha_url": torah.parasha_path(sefer, parasha),
+            "tikkun_url": torah.tikkun_path(sefer, parasha),
+            "part_number": part_number,
+            "parts": [
+                {
+                    "number": n,
+                    "label": torah.part_label(p) or f"Part {n}",
+                    "url": f"{torah.tikkun_path(sefer, parasha)}?part={n}",
+                    "selected": n == part_number,
+                }
+                for n, p, _r in available
+            ],
+            "rows": rows,
+            "range_label": (
+                f"{rows[0]['chapter']}:{rows[0]['number']} – "
+                f"{rows[-1]['chapter']}:{rows[-1]['number']}"
+                if rows
+                else ""
+            ),
         },
         program=PROGRAM,
     )

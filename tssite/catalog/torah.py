@@ -8,7 +8,14 @@ import re
 
 from django.db.models import QuerySet
 
-from tssite.library.api import BookText, gematriya, texts
+from tssite.library.api import (
+    BookText,
+    cut_at_marks,
+    gematriya,
+    scroll_letters,
+    scroll_segments,
+    texts,
+)
 from tssite.media.api import Recording
 
 from .catalog import TrackUnit, lessons, recordings, slugs, where
@@ -23,6 +30,10 @@ def sefer_path(sefer: str) -> str:
 
 def parasha_path(sefer: str, parasha: str) -> str:
     return f"/parasha-study/perakim/{sefer}/{parasha}/"
+
+
+def tikkun_path(sefer: str, parasha: str) -> str:
+    return f"{parasha_path(sefer, parasha)}tikkun/"
 
 
 def torah_classes() -> QuerySet[Recording]:
@@ -211,3 +222,68 @@ def parasha_parts(sefer: str, parasha: str) -> list[TrackUnit]:
         if series_id == series and part not in parts:
             parts[part] = TrackUnit(unit_id=unit_id, recording_ids=(recording_id,))
     return [parts[k] for k in sorted(parts, key=int)]
+
+
+def tikkun_parts(
+    parts: list[Lesson],
+) -> list[tuple[int, Lesson, tuple[int, int, int | None]]]:
+    """The numbered parts of a parasha that have a usable range, once each
+    (a part taught by several teachers is one part), in order."""
+    found: dict[int, tuple[Lesson, tuple[int, int, int | None]]] = {}
+    for part in parts:
+        number = _int(part.part)
+        span = part_range(part)
+        if number is not None and span is not None and span[0] >= 1:
+            found.setdefault(number, (part, span))
+    return [(n, found[n][0], found[n][1]) for n in sorted(found)]
+
+
+def tikkun_rows(
+    sefer: str, parts: list[Lesson], part_number: int | None
+) -> list[dict[str, object]]:
+    """The verses of a part (or of the whole parasha), one row each, for the
+    two columns of the תיקון: the text with טעמים and the letters of a scroll.
+
+    A part starts at its own first verse and ends at its own last (the parasha
+    page's text shows a part from verse 1 of its first chapter; a תיקון must not).
+    """
+    usable = tikkun_parts(parts)
+    if part_number is not None:
+        usable = [u for u in usable if u[0] == part_number]
+    if not usable:
+        return []
+    first_part = usable[0][1]
+    first, last = usable[0][2][0], usable[-1][2][1]
+    first_verse = _int(first_part.start_verse) or 1
+    last_verse = usable[-1][2][2]
+    book = texts.load_teamim_file(TORAH_DIVISION).get(sefer)
+    if book is None:
+        return []
+    rows: list[dict[str, object]] = []
+    for chapter in range(first, min(last, len(book.hebrew)) + 1):
+        verses = book.hebrew[chapter - 1]
+        begin = first_verse if chapter == first else 1
+        end = last_verse if chapter == last and last_verse else len(verses)
+        for number in range(begin, min(end, len(verses)) + 1):
+            full = verses[number - 1]
+            mark = book.marks[chapter - 1][number - 1]
+            pairs = tuple(
+                (k, q) for k, q in book.ketiv_qere.get(f"{chapter}:{number}", [])
+            )
+            inner = tuple(book.inner_marks.get(f"{chapter}:{number}", []))
+            rows.append(
+                {
+                    "chapter": chapter,
+                    "chapter_hebrew": gematriya(chapter),
+                    "chapter_start": number == begin,
+                    "number": number,
+                    "hebrew_number": gematriya(number),
+                    "full": full,
+                    "plain": scroll_letters(full, pairs),
+                    "plain_segments": scroll_segments(full, pairs, inner),
+                    "full_segments": cut_at_marks(full, inner),
+                    "mark": mark,
+                    "mark_letter": {"petucha": "פ", "setuma": "ס"}.get(mark, ""),
+                }
+            )
+    return rows
