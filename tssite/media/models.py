@@ -51,6 +51,18 @@ def teamim_reading_audio_location(instance: "TeamimReading", filename: str) -> s
     return teamim_audio_path(_audio_key(instance.recording), reader.teacher_string)
 
 
+class MediaStatus(models.TextChoices):
+    """What the last link check found for a recording's audio.
+
+    "Nothing recorded" is not a status: it is a recording with no audio address
+    (see `tssite.media.status.audio_state`), so it can never go stale.
+    """
+
+    UNCHECKED = "unchecked", "Not checked yet"
+    OK = "ok", "Loads"
+    BROKEN = "broken", "Missing from the CDN (404)"
+
+
 class Recording(models.Model):
     id = models.BigAutoField(primary_key=True)
     part = models.ForeignKey(Part, related_name="recordings", on_delete=models.PROTECT)
@@ -76,6 +88,18 @@ class Recording(models.Model):
     audio_url = models.CharField(max_length=1024, null=True, blank=True)
     video_url = models.CharField(max_length=1024, null=True, blank=True)
     date = models.DateTimeField(null=True, blank=True)
+    # Written by `manage.py check_media` (and `seed_known_broken`); nothing else
+    # sets them. `db_default` keeps INSERTs from the previous release's code valid.
+    media_status = models.CharField(
+        max_length=16,
+        choices=MediaStatus,
+        default=MediaStatus.UNCHECKED,
+        db_default=MediaStatus.UNCHECKED,
+    )
+    media_checked_at = models.DateTimeField(null=True, blank=True)
+    # The audio file's size in bytes (Content-Length of the last check): the
+    # podcast feeds' <enclosure length>.
+    audio_bytes = models.PositiveBigIntegerField(null=True, blank=True)
 
     class Meta:
         ordering = ["part", "series", "-date", "id"]
@@ -105,6 +129,13 @@ class TeamimReading(models.Model):
         blank=True,
         max_length=500,
     )
+    media_status = models.CharField(
+        max_length=16,
+        choices=MediaStatus,
+        default=MediaStatus.UNCHECKED,
+        db_default=MediaStatus.UNCHECKED,
+    )
+    media_checked_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["id"]

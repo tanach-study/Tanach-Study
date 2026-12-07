@@ -41,6 +41,10 @@ def make_recording(
     teacher: Teacher | None = None,
     date: datetime.datetime | None = None,
     audio: str | None = None,
+    audio_url: str | None = None,
+    video_url: str | None = None,
+    media_status: str = "unchecked",
+    audio_bytes: int | None = None,
 ) -> Recording:
     corpus, _ = Corpus.objects.get_or_create(
         key=division, defaults={"sequence": CORPUS_SEQUENCE.get(division)}
@@ -60,7 +64,15 @@ def make_recording(
     part_row, _ = Part.objects.get_or_create(unit=unit_row, slug=part)
     series_row, _ = Series.objects.get_or_create(corpus=corpus, slug=series)
     return Recording.objects.create(
-        part=part_row, series=series_row, teacher=teacher, date=date, audio=audio
+        part=part_row,
+        series=series_row,
+        teacher=teacher,
+        date=date,
+        audio=audio,
+        audio_url=audio_url,
+        video_url=video_url,
+        media_status=media_status,
+        audio_bytes=audio_bytes,
     )
 
 

@@ -22,3 +22,9 @@ def file_url(field_file: FieldFile | None) -> str:
     if not field_file:
         return ""
     return cdn_url(field_file.url)
+
+
+def playable_url(field_file: FieldFile | None, external_url: str | None = None) -> str:
+    """The address a player should load: the uploaded file's CDN URL, else the
+    recording's own `audio_url`, else "" (nothing was recorded)."""
+    return file_url(field_file) or cdn_url((external_url or "").strip())

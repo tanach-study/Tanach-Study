@@ -1,0 +1,1136 @@
+[
+ {
+  "url": "https://cdn.tanachstudy.com/archives/Ketuvim/Eichah/recordings/mr-max-tawil-eichah-0-teamim.mp3",
+  "program": "Tanach Study",
+  "kind": "teamim",
+  "teacher": "Mr. Max Tawil (reader)",
+  "where": "eichah / unit 0"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/Ketuvim/Kohelet/recordings/mr-max-tawil-kohelet-0-teamim.mp3",
+  "program": "Tanach Study",
+  "kind": "teamim",
+  "teacher": "Mr. Max Tawil (reader)",
+  "where": "kohelet / unit 0"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/mishna/introduction/introduction/introduction-introduction-2-0-rabbi-harold-sutton.mp3",
+  "program": "Mishna Study",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "introduction / perek-helek / unit 10 / part 0"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/mishna/introduction/introduction/introduction-introduction-2-1-rabbi-harold-sutton.mp3",
+  "program": "Mishna Study",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "introduction / perek-helek / unit 10 / part 1"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/mishna/introduction/perek-helek/introduction-perek-helek-10-4-mr-ovadia-sutton.mp3",
+  "program": "Mishna Study",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "introduction / perek-helek / unit 10 / part 4"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/mishna/zeraim/peah/zeraim-peah-3-9-mr-jesse-salem.mp3",
+  "program": "Mishna Study",
+  "kind": "audio",
+  "teacher": "Mr. Jesse Salem",
+  "where": "zeraim / peah / unit 3 / part 9"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/mishna/moed/shekalim/moed-yoma-3-2-mr-raymond-cohen.mp3",
+  "program": "Mishna Study",
+  "kind": "audio_alt",
+  "teacher": "Mr. Raymond Cohen",
+  "where": "moed / yoma / unit 3 / part 2"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/mishna/nezikin/bava-kamma/nezikin-bava-kamma-1-recap-mr-ovadia-sutton.mp3",
+  "program": "Mishna Study",
+  "kind": "audio",
+  "teacher": "Mr. Ovadia Sutton",
+  "where": "nezikin / bava-kamma / unit 1 / part recap"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/archaeology/archaeology-shemot-pekude-mr-nachliel-selavan.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Mr. Nachliel Selavan",
+  "where": "archaeology / shemot / unit pekude"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/archaeology/archaeology-vayikra-metzora-mr-nachliel-selavan.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Mr. Nachliel Selavan",
+  "where": "archaeology / vayikra / unit metzora"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/archaeology/archaeology-vayikra-kedoshim-mr-nachliel-selavan.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Mr. Nachliel Selavan",
+  "where": "archaeology / vayikra / unit kedoshim"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/archaeology/archaeology-vayikra-behukotai-mr-nachliel-selavan.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Mr. Nachliel Selavan",
+  "where": "archaeology / vayikra / unit behukotai"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/archaeology/archaeology-bemidbar-masei-mr-nachliel-selavan.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Mr. Nachliel Selavan",
+  "where": "archaeology / bemidbar / unit masei"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/archaeology/archaeology-devarim-re'e-mr-nachliel-selavan.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio_alt",
+  "teacher": "Mr. Nachliel Selavan",
+  "where": "archaeology / devarim / unit re'e"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/archaeology/archaeology-devarim-nitzavim-mr-nachliel-selavan.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Mr. Nachliel Selavan",
+  "where": "archaeology / devarim / unit nitzavim"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/archaeology/archaeology-devarim-vayelech-mr-nachliel-selavan.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Mr. Nachliel Selavan",
+  "where": "archaeology / devarim / unit vayelech"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/archaeology/archaeology-devarim-tisha-bav-mr-nachliel-selavan.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Mr. Nachliel Selavan",
+  "where": "archaeology / devarim / unit tisha-b'av"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/analysis/analysis-shemot-pekude-rabbi-yoni-grossman.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Yoni Grossman",
+  "where": "analysis / shemot / unit pekude"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/analysis/analysis-vayikra-metzora-rabbi-yoni-grossman.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Yoni Grossman",
+  "where": "analysis / vayikra / unit metzora"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/analysis/analysis-vayikra-kedoshim-rabbi-yoni-grossman.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Yoni Grossman",
+  "where": "analysis / vayikra / unit kedoshim"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/analysis/analysis-vayikra-behukotai-rabbi-yoni-grossman.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Yoni Grossman",
+  "where": "analysis / vayikra / unit behukotai"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/analysis/analysis-bemidbar-balak-rabbi-yoni-grossman.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Yoni Grossman",
+  "where": "analysis / bemidbar / unit balak"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/analysis/analysis-bemidbar-masei-rabbi-yoni-grossman.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Yoni Grossman",
+  "where": "analysis / bemidbar / unit masei"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/analysis/analysis-devarim-re'e-rabbi-yoni-grossman.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio_alt",
+  "teacher": "Rabbi Yoni Grossman",
+  "where": "analysis / devarim / unit re'e"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/analysis/analysis-devarim-vayelech-rabbi-yoni-grossman.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Yoni Grossman",
+  "where": "analysis / devarim / unit vayelech"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/analysis/analysis-devarim-vezot-haberacha-rabbi-yoni-grossman.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Yoni Grossman",
+  "where": "analysis / devarim / unit vezot-haberacha"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-shemot-mishpatim-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / shemot / unit mishpatim"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-shemot-teruma-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / shemot / unit teruma"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-shemot-tetzave-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / shemot / unit tetzave"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-shemot-ki-tisa-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / shemot / unit ki-tisa"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-shemot-vayakhel-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / shemot / unit vayakhel"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-shemot-pekude-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / shemot / unit pekude"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-vayikra-vayikra-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / vayikra / unit vayikra"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-vayikra-tzav-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / vayikra / unit tzav"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-vayikra-shemini-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / vayikra / unit shemini"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-vayikra-tazria-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / vayikra / unit tazria"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-vayikra-metzora-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / vayikra / unit metzora"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-vayikra-aharei-mot-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / vayikra / unit aharei-mot"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-vayikra-kedoshim-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / vayikra / unit kedoshim"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-vayikra-emor-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / vayikra / unit emor"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-vayikra-behar-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / vayikra / unit behar"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-vayikra-behukotai-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / vayikra / unit behukotai"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-bemidbar-bemidbar-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / bemidbar / unit bemidbar"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-bemidbar-naso-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / bemidbar / unit naso"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-bemidbar-behaalotecha-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / bemidbar / unit behaalotecha"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-bemidbar-shelah-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / bemidbar / unit shelah"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-bemidbar-korah-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / bemidbar / unit korah"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-bemidbar-hukat-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / bemidbar / unit hukat"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-bemidbar-balak-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / bemidbar / unit balak"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-bemidbar-pinehas-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / bemidbar / unit pinehas"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-bemidbar-matot-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / bemidbar / unit matot"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-bemidbar-masei-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / bemidbar / unit masei"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-devarim-devarim-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / devarim / unit devarim"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-devarim-vaethanan-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / devarim / unit vaethanan"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-devarim-ekev-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / devarim / unit ekev"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-devarim-re'e-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / devarim / unit re'e"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-devarim-shofetim-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / devarim / unit shofetim"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-devarim-ki-tetze-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / devarim / unit ki-tetze"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-devarim-ki-tavo-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / devarim / unit ki-tavo"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-devarim-nitzavim-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / devarim / unit nitzavim"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-devarim-vayelech-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / devarim / unit vayelech"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-devarim-haazinu-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / devarim / unit haazinu"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/harambam/harambam-devarim-vezot-haberacha-rabbi-harold-sutton.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Harold Sutton",
+  "where": "harambam / devarim / unit vezot-haberacha"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/ramban/ramban-shemot-pekude-rabbi-alex-israel.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Alex Israel",
+  "where": "ramban / shemot / unit pekude"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/ramban/ramban-vayikra-shemini-rabbi-alex-israel.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Alex Israel",
+  "where": "ramban / vayikra / unit shemini"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/ramban/ramban-vayikra-metzora-rabbi-alex-israel.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Alex Israel",
+  "where": "ramban / vayikra / unit metzora"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/ramban/ramban-vayikra-kedoshim-rabbi-alex-israel.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Alex Israel",
+  "where": "ramban / vayikra / unit kedoshim"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/ramban/ramban-vayikra-behar-rabbi-alex-israel.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Alex Israel",
+  "where": "ramban / vayikra / unit behar"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/ramban/ramban-bemidbar-balak-rabbi-alex-israel.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Alex Israel",
+  "where": "ramban / bemidbar / unit balak"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/ramban/ramban-devarim-vaethanan-rabbi-alex-israel.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Alex Israel",
+  "where": "ramban / devarim / unit vaethanan"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/ramban/ramban-devarim-re'e-rabbi-alex-israel.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio_alt",
+  "teacher": "Rabbi Alex Israel",
+  "where": "ramban / devarim / unit re'e"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/ramban/ramban-devarim-vayelech-rabbi-alex-israel.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Alex Israel",
+  "where": "ramban / devarim / unit vayelech"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/ramban/ramban-devarim-vezot-haberacha-rabbi-alex-israel.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Alex Israel",
+  "where": "ramban / devarim / unit vezot-haberacha"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-shemot-beshalah-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / shemot / unit beshalah"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-shemot-yitro-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / shemot / unit yitro"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-shemot-mishpatim-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / shemot / unit mishpatim"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-shemot-pekude-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / shemot / unit pekude"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-vayikra-kedoshim-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / vayikra / unit kedoshim"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-vayikra-emor-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / vayikra / unit emor"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-vayikra-behukotai-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / vayikra / unit behukotai"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-bemidbar-shabuot-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / bemidbar / unit shabuot"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-bemidbar-korah-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / bemidbar / unit korah"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-bemidbar-hukat-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / bemidbar / unit hukat"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-bemidbar-balak-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / bemidbar / unit balak"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-bemidbar-pinehas-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / bemidbar / unit pinehas"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-bemidbar-masei-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / bemidbar / unit masei"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-devarim-vaethanan-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / devarim / unit vaethanan"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-devarim-ekev-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / devarim / unit ekev"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-devarim-re'e-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / devarim / unit re'e"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-devarim-shofetim-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / devarim / unit shofetim"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-devarim-ki-tavo-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / devarim / unit ki-tavo"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-devarim-vayelech-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / devarim / unit vayelech"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-devarim-haazinu-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / devarim / unit haazinu"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/midrash/midrash-devarim-rosh-hashana-rabbi-shabtai-sabato.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Shabtai Sabato",
+  "where": "midrash / devarim / unit rosh-hashana"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/haftara/haftara-bereshit-lech-lecha-mrs-shani-taragin.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Mrs. Shani Taragin",
+  "where": "haftara / bereshit / unit lech-lecha"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/parasha/haftara/haftara-shemot-mishpatim-second-rabbi-yitzchak-etshalom.mp3",
+  "program": "Parasha Plus",
+  "kind": "audio",
+  "teacher": "Rabbi Yitzchak Etshalom",
+  "where": "haftara / shemot / unit mishpatim"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/zeraim/berachot/zeraim-berachot-4-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "zeraim / berachot / unit 4"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/zeraim/berachot/zeraim-berachot-5-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "zeraim / berachot / unit 5"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/zeraim/berachot/zeraim-berachot-6-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "zeraim / berachot / unit 6"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/zeraim/berachot/zeraim-berachot-15-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "zeraim / berachot / unit 15"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/zeraim/berachot/zeraim-berachot-16-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "zeraim / berachot / unit 16"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/zeraim/berachot/zeraim-berachot-22-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "zeraim / berachot / unit 22"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/zeraim/berachot/zeraim-berachot-27-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "zeraim / berachot / unit 27"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/zeraim/berachot/zeraim-berachot-29-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "zeraim / berachot / unit 29"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/zeraim/berachot/zeraim-berachot-36-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "zeraim / berachot / unit 36"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/zeraim/berachot/zeraim-berachot-43-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "zeraim / berachot / unit 43"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/zeraim/berachot/zeraim-berachot-50-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "zeraim / berachot / unit 50"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/zeraim/berachot/zeraim-berachot-57-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "zeraim / berachot / unit 57"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/zeraim/berachot/zeraim-berachot-64-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "zeraim / berachot / unit 64"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-8-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 8"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-22-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 22"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-48-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 48"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-77-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 77"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-92-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 92"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-93-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 93"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-94-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 94"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-95-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 95"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-90-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 90"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-101-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 101"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-104-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 104"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-104-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 104"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-105-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 105"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-105-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 105"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-106-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 106"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-107-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 107"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-108-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 108"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-108-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 108"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-109-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 109"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-109-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 109"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-110-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 110"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-117-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 117"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-118-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 118"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-118-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 118"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-119-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 119"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-120-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 120"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-119-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 119"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-121-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 121"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-122-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 122"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-123-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 123"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-123-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 123"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-124-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 124"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-124-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 124"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-125-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 125"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-125-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 125"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-111-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 111"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-110-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 110"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-111-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 111"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-112-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 112"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-112-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 112"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-126-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 126"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-127-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 127"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-126-mr-joey-soffer.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joey Soffer",
+  "where": "moed / shabbat / unit 126"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-128-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 128"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-129-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 129"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-134-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 134"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-130-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 130"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-131-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 131"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-132-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 132"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-133-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 133"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-135-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 135"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-136-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 136"
+ },
+ {
+  "url": "https://cdn.tanachstudy.com/archives/talmud/moed/shabbat/moed-shabbat-137-mr-joseph-salem.mp3",
+  "program": "Talmud Study",
+  "kind": "audio",
+  "teacher": "Mr. Joseph Salem",
+  "where": "moed / shabbat / unit 137"
+ }
+]
