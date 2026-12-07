@@ -63,37 +63,7 @@ def _old_schedule_address(
 
 # Every public path ends in a trailing slash, like the Gatsby site's. A request
 # without one is redirected by Django's APPEND_SLASH handling.
-urlpatterns = [
-    # The WhatsApp Cloud API's callback (never cached; see web/views/webhooks.py)
-    path("hooks/whatsapp/", webhooks.whatsapp, name="whatsapp_webhook"),
-    # Printable pages: one perek, and the week's packet (404 until D-17)
-    path(
-        "print/perek/<str:sefer>/<str:perek>/",
-        db_page(print_views.perek),
-        name="print_perek",
-    ),
-    path(
-        "print/sefer/<str:sefer>/",
-        db_page(print_views.sefer),
-        name="print_sefer",
-    ),
-    path("print/week/", db_page(print_views.featured_week), name="print_week"),
-    path(
-        "robots.txt",
-        static_page(
-            TemplateView.as_view(
-                template_name="marketing/robots.txt", content_type="text/plain"
-            )
-        ),
-    ),
-    # The Squarespace site's address for the home page, with or without the slash
-    # (without this, "/home" first gets APPEND_SLASH's redirect to "/home/")
-    re_path(r"^home/?$", RedirectView.as_view(url="/", permanent=True)),
-    path("manifest.webmanifest", static_page(pwa.manifest)),
-    # The service worker: from the root so it controls every page, and not
-    # cached long (it sends no-cache itself) so a release reaches everyone
-    path("sw.js", pwa.service_worker),
-    path("offline/", static_page(pwa.offline)),
+localized_patterns = [
     path("mishna-study/parts/", static_page(pages.mishna_parts)),
     path("talmud-study/today/", db_page(talmud.today)),
     path("talmud-study/", static_page(pages.talmud_parts)),
@@ -105,11 +75,6 @@ urlpatterns = [
         "tanach-study/teamim/coverage/",
         db_page(teamim.coverage),
         name="teamim_coverage",
-    ),
-    path(
-        "tanach-study/teamim/text/<str:sefer>/<int:perek>/",
-        db_page(teamim.text),
-        name="teamim_text",
     ),
     path("tanach-study/intros/", db_page(intros.intros), name="intros"),
     path("tanach-study/sefarim/<str:sefer>/", db_page(tanach.sefer)),
@@ -147,10 +112,6 @@ urlpatterns = [
     path("schedules/<slug:slug>/", db_page(schedules.schedule_by_slug)),
     # The old address of a schedule (/schedules without the slash is redirected
     # by APPEND_SLASH)
-    path(
-        "schedule/<uuid:schedule_id>",
-        _old_schedule_address,
-    ),
     path("videos/", db_page(videos.library)),
     path("videos/events/", db_page(videos.events)),
     # The library: every recording, filtered (the query string is part of the cache key)
@@ -158,15 +119,60 @@ urlpatterns = [
     # Search (same results for everyone; never indexed)
     path("search/", db_page(search.results), name="search"),
     path("search/phrase/", db_page(search.phrase), name="search_phrase"),
-    path("search/suggest/", db_page(search.suggest), name="search_suggest"),
     path("teachers/", db_page(teachers.teacher_list)),
     path("teachers/<str:slug>/", db_page(teachers.teacher_page)),
 ]
 
 
+# Not translated: data, the print pages, redirects and the files the browser asks for
+# by name, so one address each whatever the language
+urlpatterns = [
+    # The WhatsApp Cloud API's callback (never cached; see web/views/webhooks.py)
+    path("hooks/whatsapp/", webhooks.whatsapp, name="whatsapp_webhook"),
+    # Printable pages: one perek, and the week's packet (404 until D-17)
+    path(
+        "print/perek/<str:sefer>/<str:perek>/",
+        db_page(print_views.perek),
+        name="print_perek",
+    ),
+    path(
+        "print/sefer/<str:sefer>/",
+        db_page(print_views.sefer),
+        name="print_sefer",
+    ),
+    path("print/week/", db_page(print_views.featured_week), name="print_week"),
+    path(
+        "robots.txt",
+        static_page(
+            TemplateView.as_view(
+                template_name="marketing/robots.txt", content_type="text/plain"
+            )
+        ),
+    ),
+    # The Squarespace site's address for the home page, with or without the slash
+    # (without this, "/home" first gets APPEND_SLASH's redirect to "/home/")
+    re_path(r"^home/?$", RedirectView.as_view(url="/", permanent=True)),
+    path("manifest.webmanifest", static_page(pwa.manifest)),
+    # The service worker: from the root so it controls every page, and not
+    # cached long (it sends no-cache itself) so a release reaches everyone
+    path("sw.js", pwa.service_worker),
+    path("offline/", static_page(pwa.offline)),
+    path("search/suggest/", db_page(search.suggest), name="search_suggest"),
+    path(
+        "tanach-study/teamim/text/<str:sefer>/<int:perek>/",
+        db_page(teamim.text),
+        name="teamim_text",
+    ),
+    path(
+        "schedule/<uuid:schedule_id>",
+        _old_schedule_address,
+    ),
+]
+
+
 # The marketing pages: one route per entry in web/data/marketing/pages.json
 for _key, _page in marketing_pages().items():
-    urlpatterns.append(
+    localized_patterns.append(
         path(
             _page.path.lstrip("/"),
             static_page(marketing.marketing_page),

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
+from django.utils.translation import gettext
 
 from tssite.catalog.api import catalog
 from tssite.content.api import (
@@ -134,13 +135,13 @@ def _tabs(
     and Go deeper by appending here and including their panel in perek.html."""
     tabs: list[Tab] = []
     if has_text:
-        tabs.append(Tab("read", "Read"))
+        tabs.append(Tab("read", gettext("Read")))
     if has_audio:
-        tabs.append(Tab("listen", "Listen"))
+        tabs.append(Tab("listen", gettext("Listen")))
     if videos:
-        tabs.append(Tab("watch", "Watch"))
+        tabs.append(Tab("watch", gettext("Watch")))
     if further:
-        tabs.append(Tab("further", "Go further"))
+        tabs.append(Tab("further", gettext("Go further")))
     return tabs
 
 

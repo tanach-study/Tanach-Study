@@ -1,7 +1,7 @@
-<div class="row">
+{% load i18n %}<div class="row">
   <div class="center">
-    <button class="waves-effect waves-light btn {{ button_class }} col l2 m3 s12 offset-l2" data-action="select-language" data-language="heb">Hebrew</button>
-    <button class="waves-effect waves-light btn {{ button_class }} col l2 {{ parallel_width|default:'m3' }} s12 offset-l1 offset-m1" data-action="select-language" data-language="par">Hebrew/English</button>
-    <button class="waves-effect waves-light btn {{ button_class }} col l2 m3 s12 offset-l1 offset-m1" data-action="select-language" data-language="eng">English</button>
+    <button class="waves-effect waves-light btn {{ button_class }} col l2 m3 s12 offset-l2" data-action="select-language" data-language="heb">{% translate "Hebrew" %}</button>
+    <button class="waves-effect waves-light btn {{ button_class }} col l2 {{ parallel_width|default:'m3' }} s12 offset-l1 offset-m1" data-action="select-language" data-language="par">{% translate "Hebrew/English" %}</button>
+    <button class="waves-effect waves-light btn {{ button_class }} col l2 m3 s12 offset-l1 offset-m1" data-action="select-language" data-language="eng">{% translate "English" %}</button>
   </div>
 </div>

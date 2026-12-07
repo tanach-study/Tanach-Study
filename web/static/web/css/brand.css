@@ -4,6 +4,8 @@
   --ts-teal: #00748d;
   --ts-teal-dark: #005a6e;
   --ts-gold: #b8893b;
+  /* The gold for text: --ts-gold is only 2.8:1 on cream, this is 5.1:1 (WCAG AA needs 4.5:1) */
+  --ts-gold-text: #805f1e;
   --ts-spark: #f4d58a;
   --ts-cream: #f6efe0;
   --ts-ink: #2b2118;

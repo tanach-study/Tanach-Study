@@ -7,16 +7,16 @@ a { color: var(--navy); }
 img { max-width: 100%; height: auto; }
 h1, h2, h3, h4 { font-family: Jost, sans-serif; font-weight: 400; line-height: 1.25; margin: 1.2em 0 0.4em; }
 h1 { font-size: 2.8rem; } h2 { font-size: 2.5rem; } h3 { font-size: 2rem; } h4 { font-size: 1.5rem; }
-.center { text-align: center; } .right { text-align: right; }
+.center { text-align: center; } .right { text-align: end; }
 
 .site-header { display: flex; align-items: center; gap: 1.5rem; padding: 1.8rem 4vw; }
 .site-header a { color: #000; text-decoration: none; }
 .logo { height: 52px; width: auto; display: block; }
-.site-header nav { display: flex; gap: 1.4rem; margin-left: auto; }
+.site-header nav { display: flex; gap: 1.4rem; margin-inline-start: auto; }
 .site-header nav a[aria-current] { text-decoration: underline; text-underline-offset: 4px; }
 .social { display: inline-flex; gap: 1.2rem; font-size: 1.3rem; }
-.menu-button { display: none; position: relative; width: 47px; height: 37px; margin-left: auto; padding: 0; border: 0; background: none; }
-.menu-button i { position: absolute; left: 6px; width: 35px; height: 1px; background: #000; transition: transform 0.2s, top 0.2s, width 0.2s, left 0.2s; }
+.menu-button { display: none; position: relative; width: 47px; height: 37px; margin-inline-start: auto; padding: 0; border: 0; background: none; }
+.menu-button i { position: absolute; inset-inline-start: 6px; width: 35px; height: 1px; background: #000; transition: transform 0.2s, top 0.2s, width 0.2s, left 0.2s; }
 .menu-button i:first-child { top: 12px; }
 .menu-button i:last-child { top: 23px; }
 

@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.http import HttpRequest
+from django.utils import translation
 
+from .i18n import english_path, hebrew_path, is_hebrew_path
 from .views.marketing import chrome
 
 
@@ -16,3 +18,41 @@ def site_chrome(request: HttpRequest) -> dict[str, object]:
 def sefaria_linker(request: HttpRequest) -> dict[str, object]:
     """Whether the pages that have prose load Sefaria's citation linker."""
     return {"sefaria_linker_enabled": settings.SEFARIA_LINKER_ENABLED}
+
+
+def interface_language(request: HttpRequest) -> dict[str, object]:
+    """The language and direction of the page, the switch to the other language
+    and the `hreflang` alternates (spec 38).
+
+    Everything here comes from the address, never from the visitor, so cached
+    pages stay the same for everyone. A page with no Hebrew address (private
+    pages, the print pages, data) gets no switch.
+    """
+    language = translation.get_language() or "en"
+    rtl = language == "he"
+    context: dict[str, object] = {
+        "ui_lang": language,
+        "ui_dir": "rtl" if rtl else "ltr",
+        "hebrew_interface": settings.HEBREW_INTERFACE_ENABLED,
+        "language_switch": None,
+        "alternates": [],
+    }
+    if not settings.HEBREW_INTERFACE_ENABLED:
+        return context
+    path = request.path_info
+    english = english_path(path)
+    hebrew = hebrew_path(english)
+    if hebrew is None:
+        return context
+    other = english if is_hebrew_path(path) else hebrew
+    context["language_switch"] = {
+        "url": other,
+        "label": "English" if rtl else "עברית",
+        "lang": "en" if rtl else "he",
+    }
+    context["alternates"] = [
+        ("en", request.build_absolute_uri(english)),
+        ("he", request.build_absolute_uri(hebrew)),
+        ("x-default", request.build_absolute_uri(english)),
+    ]
+    return context

@@ -166,7 +166,8 @@ class PreferencesEndpointTests(TestCase):
     def test_saved_choices_round_trip_and_are_never_cached(self) -> None:
         self.client.force_login(self.learner)
         self.assertEqual(
-            self.client.get("/accounts/preferences/").json(), {"text": None}
+            self.client.get("/accounts/preferences/").json(),
+            {"text": None, "ui_language": "en"},
         )
         body = {
             "text": {
@@ -187,7 +188,7 @@ class PreferencesEndpointTests(TestCase):
         other.force_login(self.learner)
         response = other.get("/accounts/preferences/")
         self.assertIn("no-store", response["Cache-Control"])
-        self.assertEqual(response.json(), body)
+        self.assertEqual(response.json(), {**body, "ui_language": "en"})
         self.assertEqual(
             LearnerSettings.objects.get(user=self.learner).text_prefs, body["text"]
         )

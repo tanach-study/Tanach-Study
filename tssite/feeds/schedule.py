@@ -35,6 +35,9 @@ def featured_items(schedule: Schedule) -> list[ScheduleItem]:
 
 
 class ScheduleFeed(Feed[ScheduleItem, Schedule]):
+    # not the site language: the feed is the same whatever language is active
+    language = "en-us"
+
     def get_object(
         self,
         request: HttpRequest,

@@ -1,0 +1,3 @@
+{% comment %}The page in each language it has (spec 38). Empty while the Hebrew interface is off.{% endcomment %}
+{% for code, href in alternates %}<link rel="alternate" hreflang="{{ code }}" href="{{ href }}">
+{% endfor %}

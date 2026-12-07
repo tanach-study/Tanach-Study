@@ -1,0 +1,2 @@
+{% comment %}A plain link between /path/ and /he/path/ (spec 38): no cookie, no script. Shown only where the page has both. The label is in the language it switches to.{% endcomment %}
+{% if language_switch %}<a class="language-switch" href="{{ language_switch.url }}" hreflang="{{ language_switch.lang }}" lang="{{ language_switch.lang }}" rel="alternate">{{ language_switch.label }}</a>{% endif %}

@@ -3,6 +3,7 @@ study pages' script (web/static/web/js/progress.js) calls. All under /accounts/,
 so never cached; see web/views/private.py."""
 
 import datetime
+from typing import Literal
 
 from django.contrib.auth.models import User
 from django.http import HttpRequest, HttpResponse, HttpResponseNotAllowed, JsonResponse
@@ -15,9 +16,11 @@ from tssite.progress.api import (
     Learned,
     Position,
     PostedTextPrefs,
+    interface_language,
     learned_for,
     mark_learned,
     positions_for,
+    save_interface_language,
     save_position,
     save_text_prefs,
     saved_text_prefs,
@@ -139,19 +142,32 @@ def learned_undo(request: HttpRequest, user: User) -> HttpResponse:
 class PreferencesBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    text: PostedTextPrefs
+    text: PostedTextPrefs | None = None
+    ui_language: Literal["en", "he"] | None = None
+
+
+def _preferences_json(user: User) -> dict[str, object]:
+    saved = saved_text_prefs(user)
+    return {
+        "text": saved.model_dump() if saved else None,
+        "ui_language": interface_language(user),
+    }
 
 
 @json_login_required
 def preferences(request: HttpRequest, user: User) -> HttpResponse:
-    """GET /accounts/preferences/ -> {"text": {...} or null}; POST {"text": {...}}
-    saves how the learner likes the text of a perek (spec 36)."""
+    """GET /accounts/preferences/ -> {"text": {...} or null, "ui_language": "en"|"he"};
+    POST {"text": {...}} and/or {"ui_language": "he"} saves how the learner likes
+    the text of a perek (spec 36) and the language of their own pages (spec 38)."""
     if request.method == "GET":
-        saved = saved_text_prefs(user)
-        return JsonResponse({"text": saved.model_dump() if saved else None})
+        return JsonResponse(_preferences_json(user))
     if request.method != "POST":
         return HttpResponseNotAllowed(["GET", "POST"])
     body = parse_body(request, PreferencesBody)
-    if body is None:
+    if body is None or (body.text is None and body.ui_language is None):
         return bad_request()
-    return JsonResponse({"text": save_text_prefs(user, body.text).model_dump()})
+    if body.text is not None:
+        save_text_prefs(user, body.text)
+    if body.ui_language is not None:
+        save_interface_language(user, body.ui_language)
+    return JsonResponse(_preferences_json(user))

@@ -869,6 +869,59 @@ toggle; on a wide screen both show, the plain one on the right, with a button to
 swap them. The font is the free serif stack of the site (D-15: no licensed סת״ם web
 font yet; the plain column is not a scribal hand).
 
+### Spec 38: the Hebrew interface and an accessibility pass
+
+**The language is the address.** `/he/<same path>/` is the Hebrew page and the
+unprefixed path is the English one; each is its own cacheable page, and
+`<link rel="alternate" hreflang>` ties them together. Nothing reads a cookie or
+`Accept-Language`, and `LocaleMiddleware` is not used (it adds `Vary`, and CloudFront
+shares each page between visitors): `web.middleware.UrlLanguageMiddleware` activates
+Hebrew only for a `/he/` path. The public routes are `web.urls.localized_patterns`,
+mounted in `tsAdmin/urls.py` with `i18n_patterns(prefix_default_language=False)`;
+`urlpatterns` there holds what has one address whatever the language (WhatsApp
+hook, print pages, robots, manifest, service worker, offline page, JSON for search
+suggestions and the teamim gap text, old redirects). `LANGUAGE_CODE` is now `en`
+(the schedule feed keeps `en-us` on its own).
+
+**Behind a setting (D-32).** `HEBREW_INTERFACE_ENABLED` (env `HEBREW_INTERFACE_ENABLED=1`)
+is off by default: `/he/` is a 404, there is no switch, no `hreflang`, nothing links
+to it. `web/context_processors.interface_language` gives each page `ui_lang`,
+`ui_dir`, the switch (a plain link, shown only where the other language has a
+route) and the alternates, all from the address. Internal links in translated
+templates go through `{{ path|lang_url }}` (`web/i18n.py`), which adds `/he` only when
+that page exists in Hebrew.
+
+**Strings.** `{% translate %}` and `{% blocktranslate %}` in the two layouts
+(`web/base.html`, `marketing/base.html`), nav, footer, the perek page and its
+toolbar, listen rail, player controls, people and places and "Go further";
+`web/locale/he/LC_MESSAGES/django.po`. The image has no GNU gettext, so
+`python manage.py compile_po` writes `django.mo` and both are committed; a test
+fails when a marked string has no Hebrew, a Hebrew string is stale, or the `.mo`
+is not the compiled `.po`. A native reader should review the Hebrew before launch.
+Marketing copy is not translated (C-10): `/he/<page>/` shows the Hebrew chrome, a
+note in Hebrew and the English body in a `lang="en" dir="ltr"` block. The learner's
+own pages (`/accounts/...`) are unprefixed and follow `LearnerSettings.ui_language`
+(`POST /accounts/preferences/ {"ui_language": "he"}`); their chrome is Hebrew, their
+body strings are not translated yet. Strings made by scripts (the "Learned" button
+after a click, the player's status text) are English.
+
+**Right to left.** `<html lang dir>` comes from the page language; `rtl.css` (loaded
+only when `dir=rtl`) flips Materialize's floats and offsets and keeps media controls
+left to right; the site's own CSS is on logical properties where it had `left` or
+`right`. Names of teachers inside Hebrew sentences are wrapped in `<bdi>`.
+
+**Accessibility.** A skip link and `<main id="main" tabindex="-1">` on both layouts,
+a real `<button aria-expanded>` for the mobile menu (it was a `<span>`), visible
+`:focus-visible` everywhere, `prefers-reduced-motion`, `forced-colors`, a named
+link for each Instagram photo on the home page. Gold text failed contrast
+(`--ts-gold` is 2.8:1 on cream), so words use `--ts-gold-text` (5.1:1) and
+`--ts-gold` is for borders and fills. `web/test_hebrew_interface.py` checks `lang`,
+`dir`, one `<main>`, the skip link, alt text, field labels, names on links and
+buttons, unique ids on 13 public pages in both languages, and the contrast of the
+brand colours. It is not a replacement for an axe run with a browser (axe was not
+available offline); the keyboard walk-through (skip link, tab order, Play by
+keyboard, menu) was done by hand in headless Chrome.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

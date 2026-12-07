@@ -1,14 +1,14 @@
-{% comment %}The Listen rail: every recording of the perek, one after the other (Tanach Study's own first, as the catalog orders them), and the teamim readings as their own group. Playing one pauses the others (perek.js). {% endcomment %}
-<aside class="listen-rail" id="listen" aria-label="Listen" data-listen-rail>
-  <h4 class="rail-title">Listen</h4>
+{% load i18n web_tags %}{% comment %}The Listen rail: every recording of the perek, one after the other (Tanach Study's own first, as the catalog orders them), and the teamim readings as their own group. Playing one pauses the others (perek.js). {% endcomment %}
+<aside class="listen-rail" id="listen" aria-label="{% translate 'Listen' %}" data-listen-rail>
+  <h4 class="rail-title">{% translate "Listen" %}</h4>
   <ol class="rail-list">
     {% for part in parts %}
     <li class="rail-item" data-rail-part="{{ part.part }}"{% if part.part %} data-part-name="{{ part.part }}"{% endif %}>
       <div class="rail-head">
         {% if part.image %}<img class="rail-teacher-img" src="{{ part.image }}" alt="" loading="lazy">{% endif %}
         <div>
-          <p class="rail-teacher">{% if part.teacher_url %}<a href="{{ part.teacher_url }}">{{ part.teacher }}</a>{% else %}{{ part.teacher }}{% endif %}</p>
-          <p class="rail-label">{% if part.label %}{{ part.label }}{% else %}Perek {{ part.title|default:"" }}{% endif %}{% if part.video_url %} · <a href="{{ part.video_url }}" target="_blank" rel="noopener">Watch</a>{% endif %}</p>
+          <p class="rail-teacher">{% if part.teacher_url %}<a href="{{ part.teacher_url|lang_url }}"><bdi>{{ part.teacher }}</bdi></a>{% else %}<bdi>{{ part.teacher }}</bdi>{% endif %}</p>
+          <p class="rail-label">{% if part.label %}{{ part.label }}{% else %}{% translate "Perek" %} {{ part.title|default:"" }}{% endif %}{% if part.video_url %} · <a href="{{ part.video_url }}" target="_blank" rel="noopener">{% translate "Watch" %}</a>{% endif %}</p>
         </div>
       </div>
       {% if part.description %}<p class="rail-about" dir="auto">{{ part.description }}</p>{% endif %}
@@ -19,11 +19,11 @@
     {% endfor %}
   </ol>
   {% for part in parts %}{% if part.teamim %}
-  <h5 class="rail-group">With the teamim (cantillation)</h5>
+  <h5 class="rail-group">{% translate "With the teamim (cantillation)" %}</h5>
   <ol class="rail-list">
     {% for item in part.teamim %}
     <li class="rail-item">
-      <p class="rail-teacher">Read by {{ item.name }}</p>
+      <p class="rail-teacher">{% blocktranslate with name=item.name %}Read by {{ name }}{% endblocktranslate %}</p>
       <audio {% if item.src %}src="{{ item.src }}" {% endif %}controls preload="none"></audio>
       {% include "web/partials/player_controls.html" %}
     </li>

@@ -254,3 +254,23 @@ def save_text_prefs(user: User, prefs: TextPrefs) -> TextPrefs:
     row.text_prefs = prefs.model_dump()
     row.save(update_fields=["text_prefs"])
     return prefs
+
+
+INTERFACE_LANGUAGES = ("en", "he")
+
+
+def interface_language(user: User) -> str:
+    """The language the learner chose for their own pages ("en" until they choose)."""
+    row = LearnerSettings.objects.filter(user=user).only("ui_language").first()
+    if row is None or row.ui_language not in INTERFACE_LANGUAGES:
+        return "en"
+    return str(row.ui_language)
+
+
+def save_interface_language(user: User, language: str) -> str:
+    if language not in INTERFACE_LANGUAGES:
+        raise ValueError(f"unknown interface language {language!r}")
+    row, _ = LearnerSettings.objects.get_or_create(user=user)
+    row.ui_language = language
+    row.save(update_fields=["ui_language"])
+    return language
