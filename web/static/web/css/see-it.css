@@ -122,3 +122,13 @@ html.see-it-locked { overflow: hidden; }
 .see-it-elsewhere a { color: var(--ts-teal-dark); text-decoration: underline; }
 .see-it-elsewhere-note { margin: 0.3rem 0; color: var(--ts-muted); }
 .see-it-paid { font-size: 0.8em; color: var(--ts-muted); }
+
+/* 3D models (spec 45): the poster until tapped, then the viewer in its place */
+.see-it-3d-stage { position: relative; aspect-ratio: 16 / 10; background: #1d2a30; border-radius: 8px; overflow: hidden; }
+.see-it-3d-poster { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
+.see-it-3d-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.see-it-3d-label { position: absolute; inset-inline: 0.6rem; bottom: 0.6rem; padding: 0.45rem 0.7rem; background: rgba(0, 0, 0, 0.72); color: #fff; font-weight: 700; border-radius: 6px; text-align: center; }
+.see-it-3d-poster:hover .see-it-3d-label, .see-it-3d-poster:focus-visible .see-it-3d-label { background: var(--ts-teal-dark, #00566a); }
+.see-it-3d-poster:focus-visible { outline: 3px solid var(--ts-gold, #c9972b); outline-offset: -3px; }
+.see-it-3d-frame { width: 100%; height: 100%; border: 0; display: block; }
+.see-it-3d .see-it-credit-full { margin: 0.2rem 0 0; font-size: 0.8rem; }

@@ -12,8 +12,9 @@ from dataclasses import dataclass
 
 from django.db.models import Q, QuerySet
 
-from tssite.images.credit import CreditLine, credit_line
+from tssite.images.credit import CreditLine, credit_line, safe_url
 from tssite.images.models import TANACH_CORPORA, Image, ImageUse
+from tssite.images.sketchfab import embed_url, model_id
 from tssite.images.storage import image_url
 
 
@@ -63,6 +64,11 @@ class PerekImage:
     sensitive: bool
     flag_type: str
     flag_note: str
+    # A 3D model (spec 45): its Sketchfab id and viewer address, "" for a picture. The
+    # poster is `thumb_url`; `url` is the model's page. Nothing loads from Sketchfab
+    # until the visitor taps the poster.
+    model_id: str = ""
+    embed_url: str = ""
 
 
 def _alt(caption: str, title: str, kind_label: str, verses: str) -> str:
@@ -75,7 +81,9 @@ def images_for_perek(
     *,
     corpora: Sequence[str] = TANACH_CORPORA,
     preview: bool = False,
+    three_d: bool = False,
 ) -> list[PerekImage]:
+    """The pictures of a perek. 3D models show only with `three_d` (THREE_D_ENABLED)."""
     uses = ImageUse.objects.filter(
         book__slug=book_slug, book__group__corpus__key__in=corpora, chapter=chapter
     ).select_related("image")
@@ -104,14 +112,17 @@ def images_for_perek(
         group.sort(key=lambda use: (use.sort, use.verse_start, use.id))
         first = group[0]
         image = first.image
+        uid = model_id(image)
+        if image.kind == Image.Kind.STILL_3D.value and not (uid and three_d):
+            continue
         verses = verse_label(chapter, [(u.verse_start, u.verse_end) for u in group])
         kind_label = Image.Kind(image.kind).label
-        thumb_key = image.thumb_cdn_key or image.cdn_key
+        thumb_key = image.thumb_cdn_key or ("" if uid else image.cdn_key)
         has_thumb = bool(image.thumb_cdn_key and image.thumb_width)
         result.append(
             PerekImage(
                 id=image.id,
-                url=image_url(image.cdn_key),
+                url=safe_url(image.source_url) if uid else image_url(image.cdn_key),
                 thumb_url=image_url(thumb_key),
                 width=image.width,
                 height=image.height,
@@ -147,6 +158,8 @@ def images_for_perek(
                 sensitive=image.sensitive if preview else False,
                 flag_type=image.rav_flag_type if preview else "",
                 flag_note=image.rav_flag_note if preview else "",
+                model_id=uid,
+                embed_url=embed_url(uid) if uid else "",
             )
         )
     return result
@@ -171,7 +184,7 @@ class CreditEntry:
     places: tuple[UsePlace, ...]
 
 
-def credit_entries() -> list[CreditEntry]:
+def credit_entries(*, three_d: bool = False) -> list[CreditEntry]:
     """Every public picture that is in use, with its credit and where it appears."""
     uses = (
         ImageUse.objects.filter(
@@ -195,10 +208,16 @@ def credit_entries() -> list[CreditEntry]:
             places.append((use.book.slug, use.chapter))
     entries: list[CreditEntry] = []
     for image_id, image in images.items():
+        if image.kind == Image.Kind.STILL_3D.value and not (
+            model_id(image) and three_d
+        ):
+            continue
         entries.append(
             CreditEntry(
                 id=image_id,
-                thumb_url=image_url(image.thumb_cdn_key or image.cdn_key),
+                thumb_url=image_url(
+                    image.thumb_cdn_key or ("" if model_id(image) else image.cdn_key)
+                ),
                 title=image.title_en or image.title_he,
                 kind_label=Image.Kind(image.kind).label,
                 credit=credit_line(image),

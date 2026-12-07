@@ -130,7 +130,12 @@ class Tab:
 
 
 def _further(sefer: str, perek: str) -> list[FurtherLink]:
-    return for_perek(sefer, perek, steinsaltz=settings.GO_FURTHER_STEINSALTZ_ENABLED)
+    return for_perek(
+        sefer,
+        perek,
+        steinsaltz=settings.GO_FURTHER_STEINSALTZ_ENABLED,
+        three_d=settings.THREE_D_ENABLED,
+    )
 
 
 def _tabs(
@@ -293,7 +298,9 @@ def _see_it_context(
             "see_it_staff": None,
         }
     pictures = (
-        images_for_perek(sefer, int(perek), preview=preview)
+        images_for_perek(
+            sefer, int(perek), preview=preview, three_d=settings.THREE_D_ENABLED
+        )
         if perek.isdecimal() and len(perek) <= 3
         else []
     )
@@ -310,7 +317,9 @@ def _see_it_context(
     return {
         "see_it": pictures,
         # The verses that have a picture: each gets the little eye in the text
-        "see_it_verses": sorted({n for p in pictures for n in p.verse_numbers}),
+        "see_it_verses": sorted(
+            {n for p in pictures if not p.model_id for n in p.verse_numbers}
+        ),
         "see_it_sources": PICTURE_SOURCES if pictures else (),
         "see_it_preview": preview,
         "see_it_staff": staff,

@@ -6,6 +6,25 @@
 (function () {
   var section = document.querySelector("[data-see-it]");
   if (!section) return;
+
+  // A 3D model (spec 45): nothing is requested from Sketchfab until its poster is
+  // tapped; then its viewer takes the poster's place.
+  section.addEventListener("click", function (event) {
+    var button = event.target instanceof Element ? event.target.closest("[data-see-it-3d-load]") : null;
+    if (!button) return;
+    var stage = button.closest("[data-see-it-3d]");
+    var src = stage ? stage.getAttribute("data-see-it-3d") : "";
+    if (!src || src.indexOf("https://sketchfab.com/models/") !== 0) return;
+    var frame = document.createElement("iframe");
+    frame.src = src;
+    frame.title = stage.getAttribute("data-title") || "3D model";
+    frame.setAttribute("allow", "autoplay; fullscreen; xr-spatial-tracking");
+    frame.setAttribute("allowfullscreen", "");
+    frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    frame.className = "see-it-3d-frame";
+    button.replaceWith(frame);
+    frame.focus();
+  });
   var dialog = section.querySelector("[data-see-it-dialog]");
   if (!dialog || typeof dialog.showModal !== "function") return;
 

@@ -25,6 +25,24 @@
   {% if see_it %}
   <ul class="see-it-strip" role="list">
     {% for pic in see_it %}
+    {% if pic.model_id %}
+    <li class="see-it-item see-it-3d">
+      <div class="see-it-3d-stage" data-see-it-3d="{{ pic.embed_url }}" data-title="{{ pic.alt }}">
+        <button type="button" class="see-it-3d-poster" data-see-it-3d-load aria-label="Turn it around in 3D: {{ pic.alt }}">
+          {% if pic.thumb_url %}<img src="{{ pic.thumb_url }}" alt="" width="{{ pic.thumb_width }}" height="{{ pic.thumb_height }}" loading="lazy" decoding="async">{% endif %}
+          <span class="see-it-3d-label">Turn it around &middot; 3D</span>
+        </button>
+        <noscript><a class="see-it-3d-fallback" href="{{ pic.url }}" target="_blank" rel="noopener">Turn it around in 3D on Sketchfab</a></noscript>
+      </div>
+      <p class="see-it-ref">{{ see_it_book }} {{ pic.verses }}</p>
+      <p class="see-it-credit-full">
+        {{ pic.title_en }} &middot; {{ pic.credit.author }} &middot;
+        {% if pic.credit.licence_url %}<a href="{{ pic.credit.licence_url }}" target="_blank" rel="license noopener">{{ pic.credit.licence_name }}</a>{% else %}{{ pic.credit.licence_name }}{% endif %}
+        &middot; <a href="{{ pic.url }}" target="_blank" rel="noopener">on Sketchfab</a>
+      </p>
+      {% if pic.why %}<p class="see-it-why">{{ pic.why }}</p>{% endif %}
+    </li>
+    {% else %}
     <li class="see-it-item{% if pic.review_status and pic.review_status != 'approved' %} is-pending{% endif %}">
       <a class="see-it-thumb" href="{{ pic.url }}" data-see-it-open="{{ forloop.counter0 }}" data-verses="{{ pic.verse_numbers|join:',' }}" aria-haspopup="dialog">
         <img src="{{ pic.thumb_url }}"{% if pic.thumb_url != pic.url %} srcset="{{ pic.thumb_url }} {{ pic.thumb_width }}w, {{ pic.url }} {{ pic.width }}w" sizes="(min-width: 700px) 200px, 150px"{% endif %} alt="{{ pic.alt }}" width="{{ pic.thumb_width }}" height="{{ pic.thumb_height }}" loading="lazy" decoding="async">
@@ -47,6 +65,7 @@
         </p>
       </div>
     </li>
+    {% endif %}
     {% endfor %}
   </ul>
   {% if see_it_sources %}

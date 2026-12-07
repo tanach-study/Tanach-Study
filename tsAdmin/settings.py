@@ -246,7 +246,7 @@ CONTENT_SECURITY_POLICY_REPORT_ONLY = "; ".join(
         # i.ytimg.com: video thumbnails (the player itself loads only on a click)
         "img-src 'self' data: https://cdn.tanachstudy.com https://lh3.googleusercontent.com https://i.ytimg.com",
         f"media-src 'self' {_MEDIA_HOSTS}",
-        "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://donorbox.org https://www.hatanakh.com",
+        "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://donorbox.org https://www.hatanakh.com https://sketchfab.com",
         "connect-src 'self' https://donorbox.org https://www.sefaria.org",
         "object-src 'none'",
         "base-uri 'self'",
@@ -275,6 +275,9 @@ SEE_IT_ENABLED = _env_flag("SEE_IT_ENABLED")
 # `import_openbible_places` to have been run.
 PLACES_MAP_ENABLED = _env_flag("PLACES_MAP_ENABLED")
 FAMILY_CHARTS_ENABLED = _env_flag("FAMILY_CHARTS_ENABLED")
+# 3D (spec 45): the Mishkan/Mikdash links on their perakim and the 3D models in See it
+# (a model loads from sketchfab.com only after a tap). Needs SEE_IT_ENABLED for the models.
+THREE_D_ENABLED = _env_flag("THREE_D_ENABLED")
 # How long a CDN may cache the public pages (s-maxage), in seconds; 0 means do
 # not cache. Pages built only from JSON files get the longer time, pages that
 # read the database the shorter one. Browsers keep a page BROWSER_CACHE_SECONDS.

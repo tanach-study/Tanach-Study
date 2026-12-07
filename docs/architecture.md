@@ -1050,6 +1050,33 @@ people are always in a collapsible list under the picture. Two charts ship: Ruth
 (Peretz to David) and 2 Shemuel 3:2-5 (David's sons born in Hebron). To add one, add a
 file; no code. Hebrew is in Hebrew script.
 
+### Spec 45: 3D (Mishkan, Mikdash, models you can turn around)
+
+Behind `THREE_D_ENABLED` (off). No migration.
+
+**Links.** `seed_external_resources` adds Virtual Mishkan (AlHaTorah, David Rabinowitz),
+bethhamikdach.com and Playtime613 (kids; not about the parasha, some paid) as `tool`
+resources. They are *computed* by place, not curated rows: `three_d_parasha_links`
+(Shemot: Terumah, Tetzaveh, Ki Tisa, Vayakhel, Pekudei; the Torah is shown by parasha,
+so the link is a "Go further" block on the parasha page) and `three_d_links` (Melachim
+Aleph 6-7, Yechezkel 40-48, in each perek's Go further tab). A resource whose
+permission is set to "none" in the admin is never linked. Verified addresses:
+alhatorah.org/Parashat_Terumah/VirtualMishkan (the older /Virtual_Mishkan is a 404),
+bethhamikdach.com.
+
+**Models.** A Sketchfab model is an `Image` of kind `3d-still` with `cdn_key` =
+`sketchfab:<32-hex id>`, `source_url` = the model page, and `thumb_cdn_key` = a poster
+still copied to our CDN at import. `import_3d <address or id> --use "Judges 6:11"`
+reads Sketchfab's public Data API (no key), accepts CC0, CC BY and CC BY-SA only
+(Sketchfab's standard and editorial licences and every NC/ND licence are refused, D-3;
+the IAA's models need permission), and leaves the model pending for review. In See it
+the model is a poster with "Turn it around · 3D", credit and licence; the viewer iframe
+(`https://sketchfab.com/models/<id>/embed?dnt=1`) is created by `see-it.js` only when
+the poster is tapped, so nothing is requested from sketchfab.com and no Sketchfab script
+runs before that (checked in a browser, `screenshots/45-network-*`). A 3D picture with
+a bad key is never shown. The report-only CSP lists `https://sketchfab.com` under
+`frame-src`; the enforced policy does not change.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

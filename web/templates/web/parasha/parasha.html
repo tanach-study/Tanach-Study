@@ -1,4 +1,6 @@
 {% extends "web/base.html" %}
+{% load static %}
+{% block head %}{% if three_d_links %}<link rel="stylesheet" href="{% static 'web/css/further.css' %}">{% endif %}{% endblock %}
 {% block content %}
 <div class="container">
   <div class="section">
@@ -25,6 +27,7 @@
     {% endfor %}
   </div>
   {% if watch_cards %}<section class="video-group" id="watch"><h4>Watch</h4>{% include "web/partials/watch_tab.html" with cards=watch_cards %}</section>{% endif %}
+  {% if three_d_links %}{% include "web/partials/go_further.html" with links=three_d_links what="parasha" %}{% endif %}
   {% if tikkun_url %}<p class="tikkun-link"><a class="btn" href="{{ tikkun_url }}">Practise reading: the tikkun view <bdi lang="he">תיקון</bdi></a></p>{% endif %}
   <div class="divider hide-on-med-and-down"></div>
   <br class="hide-on-med-and-down">

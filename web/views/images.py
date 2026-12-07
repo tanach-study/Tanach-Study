@@ -19,7 +19,7 @@ from .marketing import base_context
 def credits(request: HttpRequest) -> HttpResponse:
     if not settings.SEE_IT_ENABLED:
         raise Http404
-    entries = credit_entries()
+    entries = credit_entries(three_d=settings.THREE_D_ENABLED)
     context = base_context(request, "Image credits", "/credits/images/")
     context["entries"] = [
         {

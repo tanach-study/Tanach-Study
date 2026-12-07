@@ -22,6 +22,9 @@ RESOURCES: tuple[tuple[str, str, str, str, str], ...] = (
     ("birkat-moshe", "Yeshivat Birkat Moshe", "https://www.birkatmoshe.org.il", Kind.AUDIO, "Yeshivat Birkat Moshe"),
     ("sabato", "R. David Sabato", "https://www.birkatmoshe.org.il", Kind.AUDIO, "Rabbi David Sabato"),
     ("ou-nach-yomi", "OU Nach Yomi", "https://www.ou.org", Kind.AUDIO, "Orthodox Union"),
+    ("virtual-mishkan", "Virtual Mishkan (AlHaTorah)", "https://alhatorah.org/Parashat_Terumah/VirtualMishkan", Kind.TOOL, "David Rabinowitz, on AlHaTorah"),
+    ("bethhamikdach", "Beit HaMikdach (bethhamikdach.com)", "https://bethhamikdach.com/", Kind.TOOL, "bethhamikdach.com"),
+    ("playtime613", "Playtime613 (games for kids)", "https://www.playtime613.com/", Kind.TOOL, "Playtime613"),
     ("archive-shelf", "Archive shelf", "", Kind.TEXT, "The archive"),
 )  # fmt: skip
 

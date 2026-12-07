@@ -49,6 +49,14 @@ from tssite.images.review import (
     reject,
     reset_to_pending,
 )
+from tssite.images.sketchfab import (
+    SketchfabModel,
+    embed_url,
+    import_model,
+    model_id,
+    parse_model,
+    parse_model_ref,
+)
 from tssite.images.starter import StarterWord, WordCoverage, coverage, starter_words
 from tssite.images.storage import (
     ImageStore,
@@ -82,6 +90,7 @@ __all__ = [
     "Place",
     "PlaceMention",
     "PlaceReport",
+    "SketchfabModel",
     "SourcePicture",
     "StarterWord",
     "UrlFetcher",
@@ -93,15 +102,20 @@ __all__ = [
     "credit_entries",
     "credit_line",
     "default_store",
+    "embed_url",
     "ensure_reviewers_group",
     "fetch_picture",
     "image_url",
     "images_for_perek",
     "import_from_url",
+    "import_model",
     "import_pilot",
     "import_places",
     "is_reviewer",
     "licence_from_name",
+    "model_id",
+    "parse_model",
+    "parse_model_ref",
     "parse_passage",
     "places_for_perek",
     "public_images",
