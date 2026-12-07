@@ -140,6 +140,21 @@ class LearnerSettings(models.Model):
         db_default=Calendar.DIASPORA,
     )
 
+    # Release 3: a daily WhatsApp message and a weekly email. Off until the
+    # learner turns them on; the number is E.164 ("+14155550123").
+    whatsapp_number = models.CharField(
+        max_length=20, blank=True, default="", db_default=""
+    )
+    whatsapp_opt_in_at = models.DateTimeField(null=True, blank=True)
+    whatsapp_enabled = models.BooleanField(default=False, db_default=False)
+    # Local time of day in `timezone`
+    whatsapp_time = models.TimeField(
+        default=datetime.time(7, 30), db_default=datetime.time(7, 30)
+    )
+    last_whatsapp_on = models.DateField(null=True, blank=True)
+    weekly_email_enabled = models.BooleanField(default=False, db_default=False)
+    last_weekly_email_on = models.DateField(null=True, blank=True)
+
     class Meta:
         verbose_name_plural = "learner settings"
 

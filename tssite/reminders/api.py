@@ -12,11 +12,15 @@ from tssite.reminders.daily import (
     send_due_reminders,
     send_time,
 )
+from tssite.reminders.models import Channel, InboundMessage, OutboundMessage
 from tssite.reminders.senders import DjangoSender, EmailSender, SesSender
 
 __all__ = [
+    "Channel",
     "DjangoSender",
     "EmailSender",
+    "InboundMessage",
+    "OutboundMessage",
     "RunReport",
     "SesSender",
     "can_email",

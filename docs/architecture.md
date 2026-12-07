@@ -630,6 +630,16 @@ is identical for everyone and sets no cookie. Not done: one `<audio>` reused for
 every recording with a docked player (it needs `progress.js`' per-recording
 position tracking reworked) and recording lengths (not stored).
 
+### Release 3 tables (week 3, spec 19)
+
+One migration for the whole week, `0041_release_3_video_messaging`; specs 20 to 25 add none. Every new column has a `db_default` (or is nullable) so the previous container can keep inserting rows while a deploy migrates; `web/test_release3.py` does exactly that with raw SQL.
+
+- `tssite.media`: `Video` (a YouTube video: id, title as given, description, duration, playlist ids, `embeddable`) and `VideoLink` (a video tied to a perek, part or teacher; `status` suggested, confirmed or rejected, and only **confirmed** links are shown on the site).
+- `tssite.schedules`: `Schedule.media_pref` (listen or watch) and `Schedule.feed_token` (the secret in a private calendar or podcast feed; null until the owner turns it on).
+- `tssite.progress`: `LearnerSettings` gets `whatsapp_number` (E.164), `whatsapp_opt_in_at`, `whatsapp_enabled`, `whatsapp_time` (local time in `timezone`), `last_whatsapp_on` (a local date like `last_reminder_on`), `weekly_email_enabled`, `last_weekly_email_on`.
+- `tssite.reminders` now has models: `OutboundMessage` (one message on one channel: email, WhatsApp, Telegram or SMS) and `InboundMessage` (a reply). Deleting an account deletes the learner's outbound rows (CASCADE) and, in a `pre_delete` handler, empties the body of their inbound rows; those rows stay with `user` set to null (SET_NULL). Replies from unknown numbers keep only a salted hash of the number; bodies are kept 90 days (the cleanup command comes with spec 22).
+- Admin: Videos, Video links (a "Confirm" action and a status filter), Outbound and Inbound messages (read-only).
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

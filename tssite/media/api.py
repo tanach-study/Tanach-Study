@@ -16,7 +16,7 @@ from tssite.media.links import (
     summarize,
     summary_line,
 )
-from tssite.media.models import Recording, TeamimReading
+from tssite.media.models import Recording, TeamimReading, Video, VideoLink
 from tssite.media.transcoder import create_transcoder_job
 
 __all__ = [
@@ -27,6 +27,8 @@ __all__ = [
     "Summary",
     "Target",
     "TeamimReading",
+    "Video",
+    "VideoLink",
     "as_csv",
     "as_table",
     "check_link",
