@@ -1,9 +1,10 @@
 """Slice 04: the Today page."""
 
 import datetime
+from pathlib import Path
 from unittest import mock
 
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils.html import escape
 
 from tssite.progress.api import mark_learned, save_position
@@ -164,3 +165,17 @@ class TodayTests(TestCase):
         )
         response = self.client.get("/accounts/today/")
         self.assertContains(response, "Choose a schedule")
+
+
+class TodayTabsStyleTests(SimpleTestCase):
+    def test_the_tab_labels_wrap_instead_of_clipping(self) -> None:
+        """On a phone the four tabs used to sit in one scrolling row and
+        'Account' was cut off with no hint. They wrap, and a label never shrinks.
+        """
+        css = (Path(__file__).parent / "static/web/css/learner.css").read_text()
+        block = css[
+            css.index(".learner-tabs {") : css.index(".learner-tabs a[aria-current]")
+        ]
+        self.assertIn("flex-wrap: wrap", block)
+        self.assertIn("min-width: max-content", block)
+        self.assertNotIn("overflow-x: auto", block)

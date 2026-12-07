@@ -146,7 +146,14 @@
       if (detail) { line.appendChild(el('span', 'word-popup-detail', ' ' + detail)); }
       section.appendChild(line);
       var list = el('ul', 'word-popup-meanings');
-      entry.meanings.forEach(function (meaning) { list.appendChild(el('li', '', meaning)); });
+      list.lang = 'en';
+      list.dir = 'ltr';
+      entry.meanings.forEach(function (meaning) {
+        var item = el('li', '', meaning);
+        item.lang = 'en';
+        item.dir = 'ltr';
+        list.appendChild(item);
+      });
       section.appendChild(list);
       body.appendChild(section);
     });

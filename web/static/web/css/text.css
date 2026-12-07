@@ -87,3 +87,4 @@
 .lw { display: inline-flex; flex-direction: column; align-items: center; margin: 0 .3rem .7rem; vertical-align: top; text-align: center; }
 .lw-he { font-size: 1.4em; }
 .lw-en { margin-top: .15rem; font-size: .78rem; color: var(--ts-muted, #6b6257); max-width: 8.5em; overflow-wrap: anywhere; }
+.word-popup-meanings { direction: ltr; text-align: start; }

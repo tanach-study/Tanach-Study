@@ -12,7 +12,7 @@
         <div class="col l4 m6 s12">
           <a class="right-align" href="{{ teacher.url }}">
             <div class="card medium hoverable full-width black-text">
-              <div class="card-image"><img {% if teacher.image is not None %}src="{{ teacher.image }}" {% endif %}alt=""></div>
+              <div class="card-image">{% include "web/partials/teacher_avatar.html" with image=teacher.image name=teacher.name photo_class="" avatar_class="teacher-avatar-card" %}</div>
               <div class="card-content">
                 <div class="card-title left-align">{{ teacher.name }}</div>
                 {# (the short bio is not shown: the Gatsby page looked it up under the wrong name) #}

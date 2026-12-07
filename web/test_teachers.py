@@ -127,7 +127,9 @@ class TeacherPageTests(TestCase):
         self.assertNotIn("teacher-links", html)
         self.assertNotIn("Lorem", html)
         self.assertIn("What Rabbi Ikey Tawil teaches here", html)
-        self.assertIn('alt="Rabbi Ikey Tawil"', html)
+        self.assertIn("teacher-avatar-page", html)
+        self.assertIn(">IT<", html)
+        self.assertNotIn('alt="Rabbi Ikey Tawil"', html)
 
     def test_a_teacher_with_no_classes_has_no_teaches_section(self) -> None:
         # a teacher page needs a class to exist at all, so check the helper
@@ -220,3 +222,30 @@ class TeachersOnAPerekTests(TestCase):
         self.assertNotContains(
             self.client.get("/tanach-study/perakim/yehoshua/1/"), "outside-teachers"
         )
+
+
+class TeacherAvatarTests(TestCase):
+    def test_a_teacher_with_no_photo_gets_initials_not_alt_text(self) -> None:
+        host = teacher("Abie", "Shomer")  # no image_url
+        make_recording(section="ruth", division="ketuvim", unit="1", teacher=host)
+        listed = self.client.get("/teachers/").content.decode()
+        self.assertIn('class="teacher-avatar', listed)
+        self.assertIn(">AS<", listed)
+        card = listed.split("card-image")[1].split("</div>")[0]
+        self.assertNotIn("<img", card)
+        self.assertNotIn("Profile of", listed)
+        page = self.client.get("/teachers/rabbi-abie-shomer/").content.decode()
+        self.assertIn("teacher-avatar-page", page)
+        self.assertIn(">AS<", page)
+        self.assertNotIn('alt="Rabbi Abie Shomer"', page)
+
+    def test_a_teacher_with_a_photo_is_still_shown_as_an_image(self) -> None:
+        host = teacher(
+            "Alex",
+            "Israel",
+            image_url="https://cdn.example.com/teachers/alex.jpg",
+        )
+        make_recording(section="ruth", division="ketuvim", unit="1", teacher=host)
+        listed = self.client.get("/teachers/").content.decode()
+        self.assertIn('src="https://cdn.example.com/teachers/alex.jpg"', listed)
+        self.assertNotIn("teacher-avatar", listed)

@@ -10,6 +10,7 @@
 .perek-hub .rail-item.is-picked { background: #fff6dc; border-radius: 8px; padding-inline: .5rem; }
 .perek-hub .rail-head { display: flex; gap: .6rem; align-items: center; }
 .perek-hub .rail-teacher-img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.perek-hub span.rail-teacher-img { font-size: 0.85rem; flex-shrink: 0; }
 .perek-hub .rail-teacher { margin: 0; font-weight: 600; }
 .perek-hub .rail-label { margin: 0; font-size: .85rem; color: #6b6257; }
 .perek-hub audio { width: 100%; margin-top: .4rem; }

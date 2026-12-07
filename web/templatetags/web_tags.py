@@ -6,6 +6,7 @@ from django.utils.safestring import SafeString, mark_safe
 
 from tssite.core import files
 from tssite.library.api import gematriya as to_gematriya
+from tssite.people.api import initials as teacher_initials_of
 from web.i18n import localized
 
 register = template.Library()
@@ -45,3 +46,9 @@ def bidi(value: str) -> SafeString:
     return mark_safe(
         _HEBREW_RUN.sub(lambda m: f'<bdi lang="he">{m.group(0)}</bdi>', text)
     )
+
+
+@register.filter
+def teacher_initials(name: str) -> str:
+    """Initials for a teacher-with-no-photo avatar."""
+    return teacher_initials_of(name)
