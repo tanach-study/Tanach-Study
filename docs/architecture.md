@@ -803,6 +803,29 @@ and the verse-by-verse text: the two editions differ in spelling or reading in
 about 5% of verses (1,136 of 23,206 after the ketiv/qere are lined up), which the
 import prints.
 
+### Spec 35: the continuous טעמים reading
+
+`/tanach-study/teamim/` (cached `db_page`) plays Tanach with טעמים in order, each
+perek after the last. `tssite/catalog/teamim.py` builds the sequence from the
+database: Nach is one stop per perek (from the library's chapter counts, so a
+perek with no recording is a visible gap); the Torah's classes are by parasha
+and part, so the Torah is one stop per part that has a reading, plus a gap for
+each chapter that no reading covers verse by verse. When a perek has several
+readings the Sephardic reader is first. `?scope=` is `all`, `torah`, `neviim`,
+`ketuvim` or `sefer:<slug>`; `?start=<key>` begins there.
+
+`web/static/web/js/continuous.js` advances on `ended`, shows a gap card with
+"Skip ahead" (automatic after 5 seconds) or "Read the text" (the perek from the
+`tanach_teamim` data, `/tanach-study/teamim/text/<sefer>/<perek>/`), preloads the
+next perek at 30 seconds, sets Media Session next/previous, and offers "Stop at
+the end of this sefer". It keeps the place every 15 seconds and on pause or close:
+signed in, in `ContinuousPlayback` through `GET/POST /accounts/teamim/state/`
+(private, never cached); signed out, in `localStorage` (`ts.teamim`). The
+signed-in place wins when both exist. `player.js` sets `data-slept-at-end` on
+the audio when the sleep timer's "end of recording" fires, so the next perek does
+not start. `/tanach-study/teamim/coverage/` is the map of what is recorded,
+counted from the database.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

@@ -13,6 +13,7 @@
   <div class="section row">
     <a class="left" href="{{ sefer_url }}"><i>Back to {{ section_label }}</i></a>
   </div>
+  {% if continuous_url %}<p class="continuous-link"><a href="{{ continuous_url }}">Keep listening with <bdi lang="he">טעמים</bdi> from here, perek after perek</a></p>{% endif %}
   <div class="row">
     <div class="col l6 m6 s6 left-align">{% if previous_url %}<a href="{{ previous_url }}">Previous Perek</a>{% endif %}</div>
     <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Perek</a>{% endif %}</div>

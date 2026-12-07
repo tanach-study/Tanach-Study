@@ -17,6 +17,7 @@ from .views import (
     progress,
     reminders,
     schedule_tools,
+    teamim,
     today,
     whatsapp,
 )
@@ -32,6 +33,8 @@ urlpatterns = [
     path("progress/position/", progress.position, name="progress_position"),
     path("progress/learned/", progress.learned, name="progress_learned"),
     path("progress/learned/undo/", progress.learned_undo, name="progress_undo"),
+    # Where the learner stopped in the continuous טעמים reading (spec 35)
+    path("teamim/state/", teamim.state, name="teamim_state"),
     # Where a learner lands after signing in
     path("today/", today.today, name="today"),
     # Streak, totals and the map of what they have learned

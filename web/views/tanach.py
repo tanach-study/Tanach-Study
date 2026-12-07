@@ -293,6 +293,12 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
             "outside_teachers": _outside_teachers(sefer, perek),
             "sefaria_url": sefaria_url(sefer, perek),
             "print_url": _print_url(sefer, perek),
+            # Keep listening with טעמים from here (spec 35)
+            "continuous_url": (
+                f"/tanach-study/teamim/?scope=all&start={sefer}/{perek}"
+                if any(p["teamim"] for p in parts)
+                else ""
+            ),
         },
         program=DEFAULT_PROGRAM,
     )

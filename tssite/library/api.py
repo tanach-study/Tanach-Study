@@ -14,7 +14,13 @@ from tssite.library.models import (
     Sponsor,
     Unit,
 )
-from tssite.library.refs import Reference, books_named, chapter_count, parse_reference
+from tssite.library.refs import (
+    Reference,
+    books_named,
+    chapter_count,
+    parse_reference,
+    verse_count,
+)
 from tssite.library.schemas import DATA_DIR, BookText, TeamimBook
 from tssite.library.search import (
     MAX_HITS,
@@ -70,5 +76,6 @@ __all__ = [
     "texts",
     "topics_file",
     "topics_for",
+    "verse_count",
     "words_of",
 ]

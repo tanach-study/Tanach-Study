@@ -17,6 +17,7 @@ from tssite.catalog import (
     search,
     talmud,
     teachers,
+    teamim,
     torah,
 )
 from tssite.catalog.catalog import (
@@ -63,6 +64,7 @@ __all__ = [
     "talmud_lessons",
     "talmud_recordings",
     "teachers",
+    "teamim",
     "torah",
     "track_units",
     "with_nodes",

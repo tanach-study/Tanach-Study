@@ -1,0 +1,31 @@
+/* The continuous טעמים reading and the map of what is recorded (spec 35). */
+.continuous-lede { max-width: 42rem; }
+.continuous-scope { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin: 1rem 0; }
+.continuous-scope select { display: block; width: auto; min-width: 12rem; }
+.continuous-player .card-content > * + * { margin-top: .75rem; }
+.continuous-now { display: flex; flex-direction: column; gap: .15rem; margin: 0; }
+.continuous-hebrew { font-size: 1.75rem; font-family: "Frank Ruhl Libre", "SBL Hebrew", "Times New Roman", serif; }
+.continuous-english { font-size: 1.1rem; font-weight: 700; }
+.continuous-reader { margin: 0; color: #4a4a4a; }
+.continuous-player audio { width: 100%; }
+.continuous-step, .continuous-options { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+.continuous-resume { background: #e7f4f7; padding: .6rem .8rem; border-radius: 4px; display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+.continuous-gap { border: 2px dashed #b26a00; background: #fff6e5; padding: .8rem 1rem; border-radius: 4px; }
+.continuous-gap-title { font-weight: 700; margin: 0 0 .25rem; }
+.continuous-gap-text { margin-top: .75rem; font-size: 1.4rem; line-height: 2; font-family: "Frank Ruhl Libre", "SBL Hebrew", serif; }
+.continuous-gap-text .verse-number { font-size: .8rem; color: #555; margin-inline-start: .35rem; }
+.continuous-list ol { max-height: 22rem; overflow: auto; margin: .5rem 0 0; padding-inline-start: 1.5rem; }
+.continuous-list li button { background: none; border: 0; padding: .15rem 0; color: #00748d; cursor: pointer; font: inherit; text-align: start; }
+.continuous-list li.is-current button { font-weight: 700; color: #111; }
+.continuous-list li.is-gap button { color: #8a5200; }
+.coverage-sefer h4 small { font-size: .85rem; font-weight: 400; margin-inline-start: .5rem; color: #4a4a4a; }
+.coverage-grid { list-style: none; margin: 0 0 1.25rem; padding: 0; display: flex; flex-wrap: wrap; gap: 3px; }
+.coverage-grid li a { display: block; min-width: 2rem; padding: .3rem .25rem; text-align: center; font-size: .8rem; border-radius: 3px; text-decoration: none; }
+.coverage-grid li.is-recorded a { background: #0b7a53; color: #fff; }
+.coverage-grid li.is-missing a { background: #fff; color: #7a3b00; border: 1px solid #c58a45; }
+.swatch { display: inline-block; width: .9rem; height: .9rem; border: 1px solid #c58a45; vertical-align: middle; background: #fff; }
+.swatch-on { background: #0b7a53; border-color: #0b7a53; }
+@media (max-width: 600px) {
+  .continuous-hebrew { font-size: 1.45rem; }
+  .continuous-step .btn { flex: 1 1 100%; }
+}

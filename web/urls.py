@@ -24,6 +24,7 @@ from .views import (
     talmud,
     tanach,
     teachers,
+    teamim,
     videos,
     webhooks,
 )
@@ -98,6 +99,18 @@ urlpatterns = [
     path("talmud-study/", static_page(pages.talmud_parts)),
     path("talmud-study/parts/", static_page(pages.talmud_parts)),
     path("yerushalmi/", static_page(pages.yerushalmi)),
+    # The continuous טעמים reading, what is recorded, and the text for a gap (spec 35)
+    path("tanach-study/teamim/", db_page(teamim.continuous), name="teamim"),
+    path(
+        "tanach-study/teamim/coverage/",
+        db_page(teamim.coverage),
+        name="teamim_coverage",
+    ),
+    path(
+        "tanach-study/teamim/text/<str:sefer>/<int:perek>/",
+        db_page(teamim.text),
+        name="teamim_text",
+    ),
     path("tanach-study/intros/", db_page(intros.intros), name="intros"),
     path("tanach-study/sefarim/<str:sefer>/", db_page(tanach.sefer)),
     path("tanach-study/perakim/<str:sefer>/<str:perek>/", db_page(tanach.perek)),

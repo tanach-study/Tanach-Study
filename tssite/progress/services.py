@@ -12,8 +12,13 @@ from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.models import Count, F, Max
 
-from tssite.media.api import Recording
-from tssite.progress.models import LearningDay, RecordingPosition, UnitCompletion
+from tssite.media.api import Recording, TeamimReading
+from tssite.progress.models import (
+    ContinuousPlayback,
+    LearningDay,
+    RecordingPosition,
+    UnitCompletion,
+)
 
 # A save may add at most this much listening (the page saves every 15 seconds,
 # so more than this is a stale tab or a bad client, not listening).
@@ -195,3 +200,40 @@ def learned_unit_ids(user: User, unit_ids: list[int]) -> set[int]:
             "unit", flat=True
         )
     )
+
+
+@dataclass(frozen=True)
+class ContinuousState:
+    """Where a learner stopped in the continuous טעמים reading."""
+
+    reading_id: int | None
+    position: float
+    scope: str
+
+
+def continuous_state(user: User) -> ContinuousState | None:
+    """The learner's place in the continuous reading, or None if they have none."""
+    row = ContinuousPlayback.objects.filter(user=user).first()
+    if row is None:
+        return None
+    return ContinuousState(row.reading_id, row.position_seconds, row.scope)
+
+
+def save_continuous(
+    user: User, reading_id: int | None, position: float, scope: str
+) -> ContinuousState | None:
+    """Remember the place; None if the reading does not exist."""
+    if (
+        reading_id is not None
+        and not TeamimReading.objects.filter(pk=reading_id).exists()
+    ):
+        return None
+    ContinuousPlayback.objects.update_or_create(
+        user=user,
+        defaults={
+            "reading_id": reading_id,
+            "position_seconds": position,
+            "scope": scope,
+        },
+    )
+    return ContinuousState(reading_id, position, scope)

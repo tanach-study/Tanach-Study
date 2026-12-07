@@ -301,6 +301,8 @@
     if (event.target && event.target.tagName === 'AUDIO') {
       setPlayLabel(event.target);
       if (sleep && sleep.end) {
+        // Tells the continuous reading (continuous.js) not to start the next perek
+        event.target.setAttribute('data-slept-at-end', '1');
         cancelSleep();
         each(allAudio(), function (other) {
           other.pause();
