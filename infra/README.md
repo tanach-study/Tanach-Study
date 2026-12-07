@@ -13,13 +13,13 @@ needs a terminal or an AWS login on their own machine.
 | `github_plan.tf` | `github-actions-terraform-plan` role: the plan on pull requests, read-only (no secrets, no writes) |
 | `github_deploy.tf` | `github-actions-deploy` role: the Deploy workflow may run `tanach-deploy` on the server over SSM |
 | `github_terraform.tf` | The `github-actions-terraform` role (AdministratorAccess) the Terraform workflow assumes, imported. It trusts the OIDC provider only for the `production` environment from `main`, and has `prevent_destroy` |
-| `ec2.tf`, `iam_app.tf` | The app server `tanach-study-app` (t3.small, Ubuntu 24.04, 10 GB), its security group, its instance role, and the rule letting it reach RDS |
+| `ec2.tf`, `iam_app.tf` | The app server `tanach-study-app` (t3.small, Ubuntu 24.04, 10 GB), its security group, its instance role, and the rule letting it reach RDS (plus, temporarily, `rds:ModifyDBInstance` on the database instances for the migration) |
 | `rds.tf` | The production database `studydata` (Postgres 16, db.t3.micro, unencrypted, gp2) and its security group `TS-Data`, both imported, and `studydata-new`, its encrypted gp3 20 GB replacement (Postgres 18, db.t4g.micro) that the data is being moved into. All have `prevent_destroy`, and no password is in Terraform: `studydata`'s lives in Parameter Store, `studydata-new`'s first one is an ephemeral write-only throwaway (see the comments in the file) |
 | `edge.tf` | Elastic IP, the origin port (8080, open to CloudFront only), and the wildcard certificate `*.tanachstudy.com` |
 | `cloudfront.tf` | The CloudFront distribution (Terraform name `staging`) serving `www.tanachstudy.com` |
 | `cdn.tf` | `cdn.tanachstudy.com`, imported: the S3 bucket (public read, no origin access control), the CloudFront distribution `ELTAW1I0NAYKJ` in front of it, and the `cdn.tanachstudy.com` certificate. All three have `prevent_destroy` |
 | `datadog.tf` | CloudFront access logs to Datadog: standard logging (v2), a Firehose stream, its role, and a bucket for failed deliveries |
-| `files/` | The boot script and `tanach-deploy`, the script that deploys on the server |
+| `files/` | The boot script, `tanach-deploy` (deploys on the server) and `tanach-db-migrate` (the temporary database move, below) |
 
 Not managed by Terraform: the other S3 buckets (only `cdn.tanachstudy.com` and the
 Firehose backup bucket are), DNS records, the Datadog account, and the hand-made pieces below.
@@ -71,6 +71,18 @@ Never use the root user's keys for any of this.
   empty tag deploys `latest`; a 12-character commit tag deploys that one (a
   rollback). It copies the current `tanach-deploy.sh` to the server and runs it
   over SSM. It only trusts a successful push build of this repository's `main`.
+- **Database migration** (`db-migrate.yml`, temporary): by hand on `main`, with the
+  `github-actions-deploy` role, it ships `tanach-db-migrate.sh` to the server over
+  SSM and runs it. `check` is read only; `copy` rehearses the move to
+  `studydata-new` (repeatable, the app keeps serving from the old database);
+  `cutover` (needs "cutover" typed in the confirmation) stops the app, copies
+  once more, renames `studydata` to `studydata-old` and `studydata-new` to
+  `studydata` (so `DB_HOST` does not change), restarts the app and checks it, and
+  puts the names back if anything fails. Afterwards Terraform's state no longer
+  matches the instances until the follow-up change repoints it: don't run a
+  Terraform apply in between. The server role has `rds:ModifyDBInstance` on the
+  three instances only for this; remove it with the workflow when the old
+  database is deleted.
 
 ## The server
 

@@ -50,6 +50,15 @@ data "aws_iam_policy_document" "app" {
     ]
   }
 
+  # TEMPORARY: lets tanach-db-migrate (run by the Database migration workflow)
+  # set the new database's master password and swap the instances' names. Remove
+  # it, with that workflow and script, once the old database is gone.
+  statement {
+    actions = ["rds:DescribeDBInstances", "rds:ModifyDBInstance"]
+    resources = [for id in ["studydata", "studydata-new", "studydata-old"] :
+    "arn:aws:rds:${var.region}:${data.aws_caller_identity.current.account_id}:db:${id}"]
+  }
+
   statement {
     actions   = ["kms:Decrypt"]
     resources = ["*"]
