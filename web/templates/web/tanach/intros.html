@@ -1,5 +1,5 @@
 {% extends "web/base.html" %}
-{% load static %}
+{% load static web_tags %}
 {% block head %}<link rel="stylesheet" href="{% static 'web/css/sefer.css' %}"><title>Introductions to the books of Nach · Tanach Study</title>{% endblock %}
 {% block content %}
 <div class="container intros-page">
@@ -13,8 +13,8 @@
       <h3>{% if book.url %}<a href="{{ book.url }}">{{ book.title }}</a>{% else %}{{ book.title }}{% endif %} <span lang="he" dir="rtl">{{ book.hebrew }}</span></h3>
       {% if book.intro %}
       <div class="intro-body" dir="{{ book.intro.direction }}">
-        {% if book.intro.summary %}<p class="intro-summary">{{ book.intro.summary }}</p>{% endif %}
-        {% for paragraph in book.intro.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+        {% if book.intro.summary %}<p class="intro-summary">{{ book.intro.summary|bidi }}</p>{% endif %}
+        {% for paragraph in book.intro.paragraphs %}<p>{{ paragraph|bidi }}</p>{% endfor %}
       </div>
       {% else %}
       <p class="intro-soon">Introduction coming soon.</p>

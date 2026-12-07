@@ -13,6 +13,7 @@ from tssite.content.api import (
 )
 from tssite.library.api import Book, Unit
 from tssite.testing import CDN_STORAGE, make_recording
+from web.templatetags.web_tags import bidi
 
 ON = override_settings(PRINT_CENTER_ENABLED=True, **CDN_STORAGE)
 
@@ -245,3 +246,41 @@ class SeferPacketTests(TestCase):
     @ON
     def test_an_unknown_sefer_is_a_404(self) -> None:
         self.assertEqual(self.client.get("/print/sefer/nope/").status_code, 404)
+
+
+class MixedLanguageTextTests(TestCase):
+    """An English paragraph with Hebrew words in it: each Hebrew run is isolated,
+    or the numbers and punctuation beside it come out in the wrong order."""
+
+    def test_each_hebrew_run_in_english_text_is_isolated(self) -> None:
+        self.assertEqual(
+            bidi("The book of פרקים 3–16 and בבא בתרא י״ד ב–ט״ו א, שמואל."),
+            'The book of <bdi lang="he">פרקים</bdi> 3–16 and '
+            '<bdi lang="he">בבא בתרא י״ד ב–ט״ו א</bdi>, <bdi lang="he">שמואל</bdi>.',
+        )
+
+    def test_text_in_one_language_is_only_escaped(self) -> None:
+        self.assertEqual(bidi("פרקים 3–16"), "פרקים 3–16")
+        self.assertEqual(bidi("A <b>& B"), "A &lt;b&gt;&amp; B")
+        self.assertEqual(
+            bidi("<script> שופטים"), '&lt;script&gt; <bdi lang="he">שופטים</bdi>'
+        )
+
+    def test_the_sefer_page_isolates_the_hebrew_in_its_intro(self) -> None:
+        make_recording(
+            division="ketuvim", section="ruth", section_title="Ruth", unit="1"
+        )
+        BookIntro.objects.create(
+            book=Book.objects.get(slug="ruth"),
+            language=Language.ENGLISH,
+            summary="Sefer רות in the days of the שופטים.",
+            body="The sefer has four פרקים 1–4.",
+            timeline="After שופטים | Ruth's story",
+            key_people="נעמי | Ruth's mother-in-law",
+            status=Status.PUBLISHED,
+        )
+        html = self.client.get("/tanach-study/sefarim/ruth/").content.decode()
+        self.assertIn('Sefer <bdi lang="he">רות</bdi> in the days', html)
+        self.assertIn('four <bdi lang="he">פרקים</bdi> 1–4', html)
+        self.assertIn('After <bdi lang="he">שופטים</bdi>', html)
+        self.assertIn("<td>Ruth&#x27;s mother-in-law</td>", html)
