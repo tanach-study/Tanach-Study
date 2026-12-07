@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from urllib.parse import urlencode
 
 from django.http import HttpRequest, HttpResponse
+from django.utils.translation import gettext
 
 from tssite.catalog.api import library, programs
 from tssite.schedules.api import PROGRAMS
@@ -51,7 +52,7 @@ def index(request: HttpRequest) -> HttpResponse:
     known = {option.value for option in page.programs}
     chips: list[Context] = [
         {
-            "name": "Everything",
+            "name": gettext("Everything"),
             "hebrew": "",
             "colour": "#444444",
             "url": _address(filters, program="", teacher="", sefer=""),

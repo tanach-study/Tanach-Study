@@ -2,6 +2,7 @@
 # Hebrew words stay in Hebrew script; names of people and places are not translated.
 # Edit this file, then run `python manage.py compile_po` (the image has no gettext) and commit both.
 # A native reader should review these before the interface goes live (D-32).
+# Additions of Dec 7 2026 (See it, library, Today, map, family, 3D, perek titles) are DRAFT.
 msgid ""
 msgstr ""
 "Project-Id-Version: tanach-study\n"
@@ -244,6 +245,402 @@ msgstr "מילון: BDB, דרך ספריא"
 msgid "More on Sefaria"
 msgstr "עוד בספריא"
 
-
 msgid "Image credits"
 msgstr "קרדיט התמונות"
+
+msgid "%(count)s pictures."
+msgstr "%(count)s תמונות."
+
+msgid "{current} of {total}"
+msgstr "{current} מתוך {total}"
+
+msgid "%(done)s of %(total)s %(unit)s · %(percent)s%"
+msgstr "%(done)s מתוך %(total)s %(unit)s · %(percent)s%"
+
+msgid "%(first)s–%(last)s of %(total)s recordings"
+msgstr "%(first)s–%(last)s מתוך %(total)s הקלטות"
+
+msgid "%(n)s places named here, location uncertain"
+msgstr "%(n)s מקומות שנזכרים כאן, והמיקום אינו ודאי"
+
+msgid "%(n)s-day streak"
+msgstr "רצף של %(n)s ימים"
+
+msgid "1 place named here, location uncertain"
+msgstr "מקום אחד שנזכר כאן, והמיקום אינו ודאי"
+
+msgid "3D model"
+msgstr "דגם תלת־ממד"
+
+msgid "Account"
+msgstr "חשבון"
+
+msgid "All image credits"
+msgstr "כל קרדיטי התמונות"
+
+msgid "Any"
+msgstr "הכול"
+
+msgid "Anyone"
+msgstr "הכול"
+
+msgid "Catch up"
+msgstr "להשלים"
+
+msgid "Catch up at your pace"
+msgstr "להשלים בקצב שלכם"
+
+msgid "Choose a schedule"
+msgstr "בחירת לוח לימוד"
+
+msgid "Choose what to learn and when to start. Each day this page has your perek, ready to play, and it skips Shabbat and yom tov for you."
+msgstr "בחרו מה ללמוד ומתי להתחיל. בכל יום יופיע כאן הפרק שלכם, מוכן להאזנה, והאתר מדלג עבורכם על שבת ויום טוב."
+
+msgid "Choose what's next"
+msgstr "בחירת ההמשך"
+
+msgid "Clear filters"
+msgstr "ביטול הסינון"
+
+msgid "Close picture"
+msgstr "סגירת התמונה"
+
+msgid "Continue"
+msgstr "המשך"
+
+msgid "Every recording, every track, every teacher."
+msgstr "כל הקלטה, כל מסלול, כל מורה."
+
+msgid "Everything"
+msgstr "הכול"
+
+msgid "Family chart"
+msgstr "אילן יוחסין"
+
+msgid "Family chart, scrolls sideways on a narrow screen"
+msgstr "אילן יוחסין, גלילה לצדדים במסך צר"
+
+msgid "Filters"
+msgstr "סינון"
+
+msgid "Filters (on)"
+msgstr "סינון (פעיל)"
+
+msgid "Follow a shared schedule"
+msgstr "מעקב אחרי לוח לימוד משותף"
+
+msgid "Get started"
+msgstr "התחלה"
+
+msgid "Get today's perek by email"
+msgstr "קבלת הפרק היומי באימייל"
+
+msgid "Has a teamim reading"
+msgstr "עם קריאה בטעמים"
+
+msgid "Has a video"
+msgstr "עם סרטון"
+
+msgid "Illustration made with AI"
+msgstr "איור שנוצר בבינה מלאכותית"
+
+msgid "Illustration made with AI."
+msgstr "איור שנוצר בבינה מלאכותית."
+
+msgid "Install"
+msgstr "התקנה"
+
+msgid "Join the WhatsApp group"
+msgstr "הצטרפות לקבוצת הוואטסאפ"
+
+msgid "Learn Nach, a perek a day"
+msgstr "למדו נ״ך, פרק ביום"
+
+msgid "Learn with others on WhatsApp"
+msgstr "ללמוד יחד בוואטסאפ"
+
+msgid "Learned %(n)s×"
+msgstr "נלמד %(n)s×"
+
+msgid "Learned again"
+msgstr "נלמד שוב"
+
+msgid "Made to help picture the scene; it is not a photograph of a real object."
+msgstr "נועד לעזור לדמיין את הסצנה, ואינו תצלום של חפץ אמיתי."
+
+msgid "Map"
+msgstr "מפה"
+
+msgid "Map of the %(n)s places named in this perek; they are listed below."
+msgstr "מפה של %(n)s המקומות שנזכרים בפרק; הם רשומים למטה."
+
+msgid "More pictures elsewhere"
+msgstr "עוד תמונות במקומות אחרים"
+
+msgid "My learning"
+msgstr "הלמידה שלי"
+
+msgid "Newest first"
+msgstr "מהחדש לישן"
+
+msgid "Next"
+msgstr "הבא"
+
+msgid "Next page"
+msgstr "העמוד הבא"
+
+msgid "Next picture"
+msgstr "התמונה הבאה"
+
+msgid "No pictures are attached to this perek yet."
+msgstr "עדיין אין תמונות לפרק הזה."
+
+msgid "No pictures are on the site yet."
+msgstr "עדיין אין תמונות באתר."
+
+msgid "No recordings match these filters."
+msgstr "אין הקלטות שמתאימות לסינון הזה."
+
+msgid "Not now"
+msgstr "לא עכשיו"
+
+msgid "One short email each learning day, at a time you pick."
+msgstr "אימייל קצר אחד בכל יום לימוד, בשעה שתבחרו."
+
+msgid "Order"
+msgstr "סדר"
+
+msgid "Outline is schematic."
+msgstr "המתאר סכמטי."
+
+msgid "Page %(number)s of %(pages)s"
+msgstr "עמוד %(number)s מתוך %(pages)s"
+
+msgid "Pages"
+msgstr "עמודים"
+
+msgid "Part %(part)s"
+msgstr "חלק %(part)s"
+
+msgid "Picture"
+msgstr "תמונה"
+
+msgid "Pictures to help you picture this perek."
+msgstr "תמונות שיעזרו לכם לדמיין את הפרק."
+
+msgid "Prefer to listen? Press play on the audio below or"
+msgstr "מעדיפים להאזין? לחצו על ניגון בהקלטה למטה או"
+
+msgid "Previous page"
+msgstr "העמוד הקודם"
+
+msgid "Previous picture"
+msgstr "התמונה הקודמת"
+
+msgid "Program"
+msgstr "תוכנית"
+
+msgid "Public page"
+msgstr "העמוד הציבורי"
+
+msgid "Rav flag"
+msgstr "סימון לרב"
+
+msgid "Review queue"
+msgstr "תור הבדיקה"
+
+msgid "Schedule"
+msgstr "לוח הלימוד"
+
+msgid "See it"
+msgstr "ראו זאת"
+
+msgid "See pictures for verse %(n)s"
+msgstr "ראו תמונות לפסוק %(n)s"
+
+msgid "Sefer"
+msgstr "ספר"
+
+msgid "Sefer %(sefer)s"
+msgstr "ספר %(sefer)s"
+
+msgid "Sefer %(sefer)s Perek %(perek)s"
+msgstr "ספר %(sefer)s פרק %(perek)s"
+
+msgid "Set it up"
+msgstr "הגדרה"
+
+msgid "Show"
+msgstr "הצגה"
+
+msgid "Show everything"
+msgstr "הצגת הכול"
+
+msgid "Show everything in this program"
+msgstr "הצגת הכול בתוכנית הזאת"
+
+msgid "Show the public view"
+msgstr "הצגת התצוגה הציבורית"
+
+msgid "Show the staff preview"
+msgstr "הצגת תצוגת הצוות"
+
+msgid "Showing every picture attached to this perek, including %(pending)s not yet approved. Visitors do not see those."
+msgstr "מוצגות כל התמונות המשויכות לפרק, כולל %(pending)s שעדיין לא אושרו. המבקרים אינם רואים אותן."
+
+msgid "Shown on:"
+msgstr "מוצג ב:"
+
+msgid "Site order"
+msgstr "סדר האתר"
+
+msgid "Staff preview."
+msgstr "תצוגת צוות."
+
+msgid "Start your own schedule"
+msgstr "פתיחת לוח לימוד משלכם"
+
+msgid "Tanach Study on your home screen"
+msgstr "Tanach Study במסך הבית"
+
+msgid "Teacher"
+msgstr "מורה"
+
+msgid "Text and all classes"
+msgstr "הטקסט וכל השיעורים"
+
+msgid "The family, as a list"
+msgstr "המשפחה, כרשימה"
+
+msgid "The pictures in <b>See it</b> come from museums, libraries and photographers who share their work for anyone to use. Each is credited here with its licence. Pictures marked <i>CC BY-SA</i> or <i>CC BY</i> are shown with the author's name, a link to the licence, and a note where we changed them (for example, cropped)."
+msgstr "התמונות ב־<b>ראו זאת</b> מגיעות ממוזיאונים, מספריות ומצלמים שמשתפים את יצירתם לשימוש חופשי. לכל תמונה ניתן כאן קרדיט עם הרישיון שלה. בתמונות מסוג <i>CC BY-SA</i> או <i>CC BY</i> מופיעים שם היוצר, קישור לרישיון, והערה במקום שבו שינינו אותן (למשל חיתוך)."
+
+msgid "The places this perek names, where we can say where they were."
+msgstr "המקומות שנזכרים בפרק, במקרים שאפשר לציין את מיקומם."
+
+msgid "The same chart, as a list"
+msgstr "אותו תרשים, כרשימה"
+
+msgid "The same people are listed below."
+msgstr "אותם אנשים רשומים למטה."
+
+msgid "This is what visitors see: approved pictures only."
+msgstr "כך רואים המבקרים: רק תמונות שאושרו."
+
+msgid "Today"
+msgstr "היום"
+
+msgid "Today's perek, posted once a day in our group."
+msgstr "הפרק היומי, מתפרסם פעם ביום בקבוצה שלנו."
+
+msgid "Turn it around in 3D on Sketchfab"
+msgstr "סובבו בתלת־ממד ב־Sketchfab"
+
+msgid "Turn it around in 3D: %(alt)s"
+msgstr "סובבו בתלת־ממד: %(alt)s"
+
+msgid "Turn it around · 3D"
+msgstr "סובבו · תלת־ממד"
+
+msgid "Want to learn ahead? The perek is ready whenever you are."
+msgstr "רוצים ללמוד מראש? הפרק מוכן כשתרצו."
+
+msgid "Want your own pace as well?"
+msgstr "רוצים גם קצב משלכם?"
+
+msgid "We cannot copy these, so we link to them. Each opens on its own site."
+msgstr "אין לנו רשות להעתיק את התמונות האלה, ולכן אנחנו מקשרים אליהן. כל קישור נפתח באתר המקור."
+
+msgid "Your learning"
+msgstr "הלמידה שלכם"
+
+msgid "at %(at)s · %(left)s left"
+msgstr "ב־%(at)s · נותרו %(left)s"
+
+msgid "following"
+msgstr "במעקב"
+
+msgid "learn today to keep it going"
+msgstr "למדו היום כדי לשמור על הרצף"
+
+msgid "licence"
+msgstr "רישיון"
+
+msgid "on Sketchfab"
+msgstr "ב־Sketchfab"
+
+msgid "open the perek"
+msgstr "פתחו את הפרק"
+
+msgid "paid"
+msgstr "בתשלום"
+
+msgid "rav"
+msgstr "רב"
+
+msgid "sensitive"
+msgstr "רגיש"
+
+msgid "wife"
+msgstr "אישה"
+
+msgid "1 picture."
+msgstr "תמונה אחת."
+
+
+msgid "Resume at {time}"
+msgstr "המשך מ־{time}"
+
+msgid "Start over"
+msgstr "התחילו מחדש"
+
+msgid "Learned {n}×"
+msgstr "נלמד {n}×"
+
+msgid "Learned {n}× · last {date}"
+msgstr "נלמד {n}× · לאחרונה {date}"
+
+msgid "Marked learned."
+msgstr "סומן כנלמד."
+
+msgid "Undo"
+msgstr "בטל"
+
+msgid "Sleep at the end of this recording"
+msgstr "שינה בסוף ההקלטה הזאת"
+
+msgid "Sleep in {time}"
+msgstr "שינה בעוד {time}"
+
+msgid "15 min"
+msgstr "15 דק׳"
+
+msgid "30 min"
+msgstr "30 דק׳"
+
+msgid "45 min"
+msgstr "45 דק׳"
+
+msgid "60 min"
+msgstr "60 דק׳"
+
+msgid "Find in Tanach"
+msgstr "חיפוש בתנ״ך"
+
+msgid "Follow"
+msgstr "עקבו"
+
+msgid "Unfollow"
+msgstr "הפסיקו לעקוב"
+
+msgid "Follow this schedule"
+msgstr "עקבו אחר לוח הלימוד הזה"
+
+msgid "Following ✓ on your Today page"
+msgstr "במעקב ✓ בעמוד «היום» שלכם"
+
+msgid "Following ✓ It is on your"
+msgstr "במעקב ✓ מופיע בעמוד"
+
+msgid "page."
+msgstr "שלכם."

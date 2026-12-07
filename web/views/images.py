@@ -12,6 +12,7 @@ from django.shortcuts import render
 
 from tssite.core.paths import perek_path
 from tssite.images.api import credit_entries
+from web.i18n import book_name_in_language
 
 from .marketing import base_context
 
@@ -26,7 +27,7 @@ def credits(request: HttpRequest) -> HttpResponse:
             "entry": entry,
             "places": [
                 {
-                    "label": f"{place.book_title} {place.verses}",
+                    "label": f"{book_name_in_language(place.book_slug, place.book_title)} {place.verses}",
                     "url": perek_path(place.book_slug, str(place.chapter)),
                 }
                 for place in entry.places

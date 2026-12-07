@@ -1,12 +1,13 @@
+{% load i18n %}
 {% comment %}The places named in this perek, on a small schematic map (spec 44). Server-drawn SVG: no script, no tile server, no outside host. `perek_places` is a tssite.images.places.PerekPlaces. The same for every visitor.{% endcomment %}
 <section class="perek-map" id="map" aria-labelledby="map-title">
-  <h5 id="map-title">Map</h5>
-  <p class="map-sub">The places this perek names, where we can say where they were.</p>
+  <h5 id="map-title">{% translate "Map" %}</h5>
+  <p class="map-sub">{% translate "The places this perek names, where we can say where they were." %}</p>
   {% with geo=perek_places.geometry %}
   {% if geo.dots %}
   <div class="map-frame">
     <svg class="map-svg" viewBox="{{ geo.view_box }}" role="img" aria-labelledby="map-svg-title" focusable="false" preserveAspectRatio="xMidYMid meet" width="{{ geo.width }}" height="{{ geo.height }}">
-      <title id="map-svg-title">Map of the {{ geo.dots|length }} place{{ geo.dots|length|pluralize }} named in this perek; they are listed below.</title>
+      <title id="map-svg-title">{% blocktranslate with n=geo.dots|length %}Map of the {{ n }} places named in this perek; they are listed below.{% endblocktranslate %}</title>
       {% for shape in geo.shapes %}<path class="map-{{ shape.kind }}" d="{{ shape.d }}"/>{% endfor %}
       {% for dot in geo.dots %}<g class="map-dot" aria-hidden="true"><circle cx="{{ dot.x }}" cy="{{ dot.y }}" r="{{ geo.dot_r }}"/><text x="{{ dot.x }}" y="{{ dot.y }}" font-size="{{ geo.dot_r }}" text-anchor="middle" dominant-baseline="central">{{ dot.number }}</text></g>{% endfor %}
     </svg>
@@ -18,9 +19,9 @@
   {% endwith %}
   {% if perek_places.uncertain %}
   <details class="map-uncertain">
-    <summary>{{ perek_places.uncertain|length }} place{{ perek_places.uncertain|length|pluralize }} named here, location uncertain</summary>
+    <summary>{% if perek_places.uncertain|length == 1 %}{% translate "1 place named here, location uncertain" %}{% else %}{% blocktranslate with n=perek_places.uncertain|length %}{{ n }} places named here, location uncertain{% endblocktranslate %}{% endif %}</summary>
     <ul>{% for item in perek_places.uncertain %}<li><span class="map-name">{{ item.name }}</span> <span class="map-verses">{{ item.verses }}</span></li>{% endfor %}</ul>
   </details>
   {% endif %}
-  <p class="map-credit"><a href="{{ perek_places.credit_url }}" target="_blank" rel="noopener">{{ perek_places.credit }}</a> (<a href="{{ perek_places.licence_url }}" target="_blank" rel="noopener license">licence</a>). Outline is schematic.</p>
+  <p class="map-credit"><a href="{{ perek_places.credit_url }}" target="_blank" rel="noopener">{{ perek_places.credit }}</a> (<a href="{{ perek_places.licence_url }}" target="_blank" rel="noopener license">{% translate "licence" %}</a>). {% translate "Outline is schematic." %}</p>
 </section>

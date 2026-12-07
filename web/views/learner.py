@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from django.contrib.auth.models import User
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
+from django.utils.translation import gettext, gettext_noop
 
 from tssite.catalog.api import (
     Lesson,
@@ -32,10 +33,10 @@ OTHER_CORPORA = frozenset({"torah", "parasha", "mishna", "talmud"})
 
 # (key, label, path) of the learner's tabs, in order
 TABS: tuple[tuple[str, str, str], ...] = (
-    ("today", "Today", "/accounts/today/"),
-    ("schedule", "Schedule", "/accounts/schedule/"),
-    ("me", "My learning", "/accounts/me/"),
-    ("account", "Account", "/accounts/profile/"),
+    ("today", gettext_noop("Today"), "/accounts/today/"),
+    ("schedule", gettext_noop("Schedule"), "/accounts/schedule/"),
+    ("me", gettext_noop("My learning"), "/accounts/me/"),
+    ("account", gettext_noop("Account"), "/accounts/profile/"),
 )
 
 
@@ -135,7 +136,11 @@ def render_learner(
 ) -> HttpResponse:
     page: Context = {
         "tabs": [
-            {"label": label, "url": url, "current": key == tab}
+            {
+                "label": gettext(label),
+                "url": url,
+                "current": key == tab,
+            }
             for key, label, url in TABS
         ],
     }

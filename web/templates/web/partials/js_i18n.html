@@ -1,0 +1,16 @@
+{% load i18n web_tags %}{# Strings JavaScript writes. A hidden element, not an inline script, so the CDN-cached perek page stays script-src clean. #}
+<div id="ts-i18n" hidden
+     data-resume-at="{% translate "Resume at {time}" %}"
+     data-start-over="{% translate "Start over" %}"
+     data-count-n="{% translate "Learned {n}×" %}"
+     data-count-n-last="{% translate "Learned {n}× · last {date}" %}"
+     data-again="{% translate "Learned again" %}"
+     data-mark="{% translate "Mark learned" %}"
+     data-marked="{% translate "Marked learned." %}"
+     data-undo="{% translate "Undo" %}"
+     data-sleep-end="{% translate "Sleep at the end of this recording" %}"
+     data-sleep-in="{% translate "Sleep in {time}" %}"
+     data-find-in-tanach="{% translate "Find in Tanach" %}"
+     data-follow="{% translate "Follow" %}"
+     data-unfollow="{% translate "Unfollow" %}"
+     data-phrase-search-url="{{ "/search/phrase/"|lang_url }}"></div>

@@ -1,10 +1,10 @@
 {% extends "marketing/base.html" %}
-{% load static %}
+{% load static i18n web_tags %}
 {% block content %}
-<h1>Image credits</h1>
+<h1>{% translate "Image credits" %}</h1>
 <div class="text">
-  <p>The pictures in <b>See it</b> come from museums, libraries and photographers who share their work for anyone to use. Each is credited here with its licence. Pictures marked <i>CC BY-SA</i> or <i>CC BY</i> are shown with the author's name, a link to the licence, and a note where we changed them (for example, cropped).</p>
-  {% if not entries %}<p>No pictures are on the site yet.</p>{% else %}<p>{{ count }} picture{{ count|pluralize }}.</p>{% endif %}
+  <p>{% blocktranslate %}The pictures in <b>See it</b> come from museums, libraries and photographers who share their work for anyone to use. Each is credited here with its licence. Pictures marked <i>CC BY-SA</i> or <i>CC BY</i> are shown with the author's name, a link to the licence, and a note where we changed them (for example, cropped).{% endblocktranslate %}</p>
+  {% if not entries %}<p>{% translate "No pictures are on the site yet." %}</p>{% else %}<p dir="ltr">{% if count == 1 %}{% translate "1 picture." %}{% else %}{% blocktranslate with count=count %}{{ count }} pictures.{% endblocktranslate %}{% endif %}</p>{% endif %}
 </div>
 <ul class="image-credits">
   {% for row in entries %}{% with entry=row.entry %}
@@ -19,8 +19,8 @@
         {% if entry.credit.adaptation %}<span class="image-credit-adapted">({{ entry.credit.adaptation }})</span>{% endif %}
       </p>
       {% if entry.attribution %}<p class="image-credit-attribution">{{ entry.attribution|urlize }}</p>{% endif %}
-      <p class="image-credit-places">Shown on:
-        {% for place in row.places %}<a href="{{ place.url }}#see-it">{{ place.label }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+      <p class="image-credit-places">{% translate "Shown on:" %}
+        {% for place in row.places %}<a href="{{ place.url|lang_url }}#see-it">{{ place.label }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
       </p>
     </div>
   </li>

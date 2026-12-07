@@ -179,7 +179,7 @@ class ModelTests(TestCase):
 
     def test_the_model_shows_as_a_poster_with_a_button_and_its_credit(self) -> None:
         html = self.page()
-        self.assertIn("Turn it around &middot; 3D", html)
+        self.assertIn("Turn it around · 3D", html)
         self.assertIn("data-see-it-3d-load", html)
         self.assertIn(
             f'data-see-it-3d="https://sketchfab.com/models/{UID}/embed?dnt=1"', html

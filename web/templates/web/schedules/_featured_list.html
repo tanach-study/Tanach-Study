@@ -1,3 +1,4 @@
+{% load i18n %}
 <section class="featured" aria-labelledby="featured-title">
   <h2 id="featured-title">Learn together</h2>
   <p class="muted">One shared schedule, many ways to get it: follow one and your Today page has the same perakim as everyone else.</p>
@@ -9,8 +10,8 @@
       <p class="small muted">Today</p>
       <p class="next"><b>{{ f.next_up }}</b></p>
       <div class="follow" data-follow="{{ f.id }}">
-        <button type="button" class="btn" data-follow-button>Follow</button>
-        <span class="small muted" data-follow-state hidden>Following ✓ on your Today page</span>
+        <button type="button" class="btn" data-follow-button>{% translate "Follow" %}</button>
+        <span class="small muted" data-follow-state hidden>{% translate "Following ✓ on your Today page" %}</span>
       </div>
     </article>
     {% endfor %}

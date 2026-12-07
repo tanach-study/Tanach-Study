@@ -1,5 +1,5 @@
 {% extends "marketing/base.html" %}
-{% load static %}
+{% load static i18n %}
 {% block head_extra %}<link rel="stylesheet" href="{% static 'web/css/schedules.css' %}">{% endblock %}
 {% block content %}
 <div class="sched">
@@ -25,4 +25,5 @@
 {% endblock %}
 {% block scripts %}<script src="{% static 'web/js/schedules.js' %}" defer></script>{% if featured %}
 <script src="{% static 'web/js/private.js' %}" defer></script>
+{% if ui_lang == "he" %}{% include "web/partials/js_i18n.html" %}<script src="{% static 'web/js/i18n.js' %}" defer></script>{% endif %}
 <script src="{% static 'web/js/follow.js' %}" defer></script>{% endif %}{% endblock %}

@@ -103,11 +103,11 @@
     var resume = document.createElement('button');
     resume.type = 'button';
     resume.className = 'resume-button';
-    resume.textContent = 'Resume at ' + clock(saved.position);
+    resume.textContent = (window.tsT && tsT('resume_at', {time: clock(saved.position)})) || ('Resume at ' + clock(saved.position));
     var over = document.createElement('button');
     over.type = 'button';
     over.className = 'resume-over';
-    over.textContent = 'Start over';
+    over.textContent = (window.tsT && tsT('start_over')) || 'Start over';
     banner.appendChild(resume);
     banner.appendChild(document.createTextNode(' · '));
     banner.appendChild(over);
@@ -137,13 +137,16 @@
     var count = pill.querySelector('[data-learned-count]');
     var button = pill.querySelector('[data-learned-button]');
     if (learned && learned.times > 0) {
-      count.textContent = 'Learned ' + learned.times + '×' +
-        (learned.last ? ' · last ' + shortDate(learned.last) : '');
-      button.textContent = 'Learned again';
+      count.textContent = learned.last
+        ? ((window.tsT && tsT('count_n_last', {n: learned.times, date: shortDate(learned.last)})) ||
+           ('Learned ' + learned.times + '× · last ' + shortDate(learned.last)))
+        : ((window.tsT && tsT('count_n', {n: learned.times})) ||
+           ('Learned ' + learned.times + '×'));
+      button.textContent = (window.tsT && tsT('again')) || 'Learned again';
       pill.classList.add('is-learned');
     } else {
       count.textContent = '';
-      button.textContent = 'Mark learned';
+      button.textContent = (window.tsT && tsT('mark')) || 'Mark learned';
       pill.classList.remove('is-learned');
     }
     pill.hidden = false;
@@ -157,10 +160,10 @@
     var box = document.createElement('div');
     box.className = 'learned-toast';
     box.setAttribute('role', 'status');
-    box.textContent = 'Marked learned. ';
+    box.textContent = ((window.tsT && tsT('marked')) || 'Marked learned.') + ' ';
     var undo = document.createElement('button');
     undo.type = 'button';
-    undo.textContent = 'Undo';
+    undo.textContent = (window.tsT && tsT('undo')) || 'Undo';
     undo.addEventListener('click', function () {
       box.remove();
       onUndo();

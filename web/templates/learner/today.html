@@ -1,46 +1,46 @@
 {% extends "learner/base.html" %}
-{% load static %}
+{% load static i18n %}
 {% block learner %}
 <header class="learner-head today-head">
   <p class="eyebrow">{{ date }} · <span class="he" lang="he" dir="rtl">{{ hebrew_date }}</span></p>
   <h1>{{ greeting }}</h1>
-  {% if streak %}<a class="streak-chip{% if not streak.today %} waiting{% endif %}" href="{% url 'my_learning' %}"><span class="spark" aria-hidden="true">✦</span> {{ streak.count }}-day streak{% if not streak.today %} · learn today to keep it going{% endif %}</a>{% endif %}
+  {% if streak %}<a class="streak-chip{% if not streak.today %} waiting{% endif %}" href="{% url 'my_learning' %}"><span class="spark" aria-hidden="true">✦</span> {% blocktranslate with n=streak.count %}{{ n }}-day streak{% endblocktranslate %}{% if not streak.today %} · {% translate "learn today to keep it going" %}{% endif %}</a>{% endif %}
 </header>
 
 {% if continue %}
 <a class="panel continue" href="{{ continue.url }}">
   <span class="continue-play" aria-hidden="true">▶</span>
   <span>
-    <span class="continue-label">Continue {{ continue.label }}{% if continue.hebrew %} <span class="he" lang="he" dir="rtl">{{ continue.hebrew }}</span>{% endif %}</span>
-    <span class="muted small">at {{ continue.at }} · {{ continue.left }} left</span>
+    <span class="continue-label">{% translate "Continue" %} {{ continue.label }}{% if continue.hebrew %} <span class="he" lang="he" dir="rtl">{{ continue.hebrew }}</span>{% endif %}</span>
+    <span class="muted small">{% blocktranslate with at=continue.at left=continue.left %}at {{ at }} · {{ left }} left{% endblocktranslate %}</span>
   </span>
 </a>
 {% endif %}
 
 {% if not has_schedules %}
 <section class="panel hero">
-  <p class="eyebrow light">Get started</p>
-  <h2>Learn Nach, a perek a day</h2>
-  <p>Choose what to learn and when to start. Each day this page has your perek, ready to play, and it skips Shabbat and yom tov for you.</p>
-  <p class="actions"><a class="button light" href="{% url 'my_schedule_new' %}">Choose a schedule</a> <a class="button light ghost" href="/schedules/">Follow a shared schedule</a></p>
+  <p class="eyebrow light">{% translate "Get started" %}</p>
+  <h2>{% translate "Learn Nach, a perek a day" %}</h2>
+  <p>{% translate "Choose what to learn and when to start. Each day this page has your perek, ready to play, and it skips Shabbat and yom tov for you." %}</p>
+  <p class="actions"><a class="button light" href="{% url 'my_schedule_new' %}">{% translate "Choose a schedule" %}</a> <a class="button light ghost" href="/schedules/">{% translate "Follow a shared schedule" %}</a></p>
 </section>
 {% else %}
 {% for block in blocks %}{% include "learner/_today_block.html" %}{% endfor %}
 
 {% if not reminder_on and not all_finished %}
 <section class="panel quiet email-card">
-  <span><strong>Get today's perek by email</strong><br><span class="muted small">One short email each learning day, at a time you pick.</span></span>
-  <a class="button secondary" href="{% url 'reminders' %}">Set it up</a>
+  <span><strong>{% translate "Get today's perek by email" %}</strong><br><span class="muted small">{% translate "One short email each learning day, at a time you pick." %}</span></span>
+  <a class="button secondary" href="{% url 'reminders' %}">{% translate "Set it up" %}</a>
 </section>
 {% endif %}
 {% if not schedule %}
-<p class="muted small">Want your own pace as well? <a href="{% url 'my_schedule_new' %}">Start your own schedule</a>.</p>
+<p class="muted small">{% translate "Want your own pace as well?" %} <a href="{% url 'my_schedule_new' %}">{% translate "Start your own schedule" %}</a>.</p>
 {% endif %}
 {% endif %}
 {% if whatsapp_group_url %}
 <section class="panel quiet email-card">
-  <span><strong>Learn with others on WhatsApp</strong><br><span class="muted small">Today's perek, posted once a day in our group.</span></span>
-  <a class="button secondary" href="{{ whatsapp_group_url }}" rel="noopener">Join the WhatsApp group</a>
+  <span><strong>{% translate "Learn with others on WhatsApp" %}</strong><br><span class="muted small">{% translate "Today's perek, posted once a day in our group." %}</span></span>
+  <a class="button secondary" href="{{ whatsapp_group_url }}" rel="noopener">{% translate "Join the WhatsApp group" %}</a>
 </section>
 {% endif %}
 {% endblock %}

@@ -37,6 +37,7 @@ from tssite.library.api import (
 )
 from tssite.media.api import topic_hebrew, videos_for_perek, youtube_id_of
 from tssite.people.api import Teacher, player_name, reader_name, teacher_slug
+from web.i18n import book_name_in_language, perek_heading, sefer_heading
 from web.programs import DEFAULT_PROGRAM
 
 from .common import Context, render_page
@@ -250,9 +251,9 @@ def _text_only_perek(
         request,
         "web/tanach/perek.html",
         {
-            "page_title": f"Sefer {title} Perek {number}",
+            "page_title": perek_heading(sefer, title, number),
             "hebrew_title": perek_name(sefer, str(number)),
-            "section_label": f"Sefer {title}",
+            "section_label": sefer_heading(sefer, title),
             "sefer_url": catalog.sefer_path(sefer),
             "previous_url": perek_path(sefer, str(number - 1)) if number > 1 else None,
             "next_url": perek_path(sefer, str(number + 1)) if number < count else None,
@@ -322,7 +323,9 @@ def _see_it_context(
         "see_it_sources": PICTURE_SOURCES if pictures else (),
         "see_it_preview": preview,
         "see_it_staff": staff,
-        "see_it_book": catalog.sefer_title(sefer) or sefer.replace("-", " ").title(),
+        "see_it_book": book_name_in_language(
+            sefer, catalog.sefer_title(sefer) or sefer.replace("-", " ").title()
+        ),
     }
 
 
@@ -365,10 +368,12 @@ def _perek_page(
         return _text_only_perek(request, sefer, perek, see_it)
     selected = records[0]
 
-    section_label = (
-        f"{selected.section_name or 'Sefer'} {selected.section_title or sefer}"
+    title = (
+        selected.section_title
+        or catalog.sefer_title(sefer)
+        or sefer.replace("-", " ").title()
     )
-    unit_label = f"{selected.unit_name or 'Perek'} {perek}"
+    section_label = sefer_heading(sefer, title)
 
     many = len(records) > 1
     parts = []
@@ -391,7 +396,11 @@ def _perek_page(
         parts.append(
             {
                 "index": i,
-                "label": f"Part {(record.part or '').upper()}" if many else "",
+                "label": (
+                    gettext("Part %(part)s") % {"part": (record.part or "").upper()}
+                    if many
+                    else ""
+                ),
                 # ?part=b on the page's address picks this part (perek.js)
                 "part": record.part or "",
                 "title": record.unit_title,
@@ -425,7 +434,7 @@ def _perek_page(
         request,
         "web/tanach/perek.html",
         {
-            "page_title": f"{section_label} {unit_label}",
+            "page_title": perek_heading(sefer, title, perek),
             "hebrew_title": perek_name(sefer, perek),
             "section_label": section_label,
             "sefer_url": catalog.sefer_path(sefer),

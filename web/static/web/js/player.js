@@ -126,8 +126,9 @@
       var text = status.querySelector('[data-sleep-text]');
       if (sleep && text) {
         text.textContent = sleep.end
-          ? 'Sleep at the end of this recording'
-          : 'Sleep in ' + format(sleep.remaining);
+          ? ((window.tsT && tsT('sleep_end')) || 'Sleep at the end of this recording')
+          : ((window.tsT && tsT('sleep_in', {time: format(sleep.remaining)})) ||
+             ('Sleep in ' + format(sleep.remaining)));
       }
     });
     if (!sleep) {

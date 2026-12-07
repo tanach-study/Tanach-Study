@@ -4,7 +4,8 @@
 {% block content %}
 <div class="container perek-hub">
   <h3>{{ page_title }}</h3>
-  {% if hebrew_title %}<h4 class="perek-hebrew rtl" lang="he" dir="rtl">{{ hebrew_title }}</h4>{% endif %}
+  {% get_current_language as LANGUAGE_CODE %}
+  {% if hebrew_title and LANGUAGE_CODE != "he" %}<h4 class="perek-hebrew rtl" lang="he" dir="rtl">{{ hebrew_title }}</h4>{% endif %}
   {# Filled in by progress.js for a signed-in learner; the same (hidden) for everyone else #}
   {% if parts %}<div class="learned" data-learned data-recording-id="{{ parts.0.recording_id }}" hidden>
     <button type="button" class="learned-button" data-learned-button>{% translate "Mark learned" %}</button>

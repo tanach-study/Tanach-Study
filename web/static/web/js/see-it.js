@@ -7,6 +7,16 @@
   var section = document.querySelector("[data-see-it]");
   if (!section) return;
 
+  function t(key, vars) {
+    var template = section.getAttribute("data-t-" + key) || "";
+    Object.keys(vars || {}).forEach(function (name) {
+      var value = String(vars[name]);
+      template = template.replace("%(" + name + ")s", value);
+      template = template.replace("{" + name + "}", value);
+    });
+    return template;
+  }
+
   // A 3D model (spec 45): nothing is requested from Sketchfab until its poster is
   // tapped; then its viewer takes the poster's place.
   section.addEventListener("click", function (event) {
@@ -17,7 +27,7 @@
     if (!src || src.indexOf("https://sketchfab.com/models/") !== 0) return;
     var frame = document.createElement("iframe");
     frame.src = src;
-    frame.title = stage.getAttribute("data-title") || "3D model";
+    frame.title = stage.getAttribute("data-title") || t("3d") || "3D model";
     frame.setAttribute("allow", "autoplay; fullscreen; xr-spatial-tracking");
     frame.setAttribute("allowfullscreen", "");
     frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
@@ -50,10 +60,10 @@
         return node.cloneNode(true);
       })
     );
-    count.textContent = index + 1 + " of " + links.length;
+    count.textContent = t("of", { current: index + 1, total: links.length }) || (index + 1 + " of " + links.length);
     prev.disabled = index === 0;
     next.disabled = index === links.length - 1;
-    dialog.setAttribute("aria-label", img.alt || "Picture");
+    dialog.setAttribute("aria-label", img.alt || t("picture") || "Picture");
     // Warm the neighbours so Next feels instant
     [index - 1, index + 1].forEach(function (i) {
       if (links[i]) new Image().src = links[i].href;

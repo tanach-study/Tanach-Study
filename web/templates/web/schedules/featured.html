@@ -1,5 +1,5 @@
 {% extends "marketing/base.html" %}
-{% load static %}
+{% load static i18n %}
 {% block head_extra %}<link rel="stylesheet" href="{% static 'web/css/schedules.css' %}">{% endblock %}
 {% block content %}
 <div class="sched" style="--program: {{ program.colour }}">
@@ -21,8 +21,8 @@
         {% endif %}
       </div>
       <div class="follow" data-follow="{{ schedule.id }}">
-        <button type="button" class="btn block" data-follow-button>Follow this schedule</button>
-        <p class="small muted" data-follow-state hidden>Following ✓ It is on your <a href="/accounts/today/">Today</a> page.</p>
+        <button type="button" class="btn block" data-follow-button>{% translate "Follow this schedule" %}</button>
+        <p class="small muted" data-follow-state hidden>{% translate "Following ✓ It is on your" %} <a href="/accounts/today/">{% translate "Today" %}</a> {% translate "page." %}</p>
         <p class="small muted" data-follow-signin>Sign in to follow it: each day your Today page has the same {% if track.unit_kind == "daf" %}daf{% else %}perakim{% endif %} as everyone else.</p>
       </div>
       {% if print_url %}<p class="small"><a href="{{ print_url }}">Print this week (before Shabbat)</a></p>{% endif %}
@@ -49,5 +49,6 @@
 {% endblock %}
 {% block scripts %}
 <script src="{% static 'web/js/private.js' %}" defer></script>
+{% if ui_lang == "he" %}{% include "web/partials/js_i18n.html" %}<script src="{% static 'web/js/i18n.js' %}" defer></script>{% endif %}
 <script src="{% static 'web/js/follow.js' %}" defer></script>
 {% endblock %}
