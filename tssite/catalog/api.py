@@ -7,6 +7,7 @@ they return `Lesson` and `TalmudLesson` objects, never ORM rows.
 
 from tssite.catalog import (
     catalog,
+    library,
     mishna,
     parasha_plus,
     podcast_import,
@@ -45,6 +46,7 @@ __all__ = [
     "lesson_path",
     "lessons",
     "lessons_by_id",
+    "library",
     "mishna",
     "nach_units_by_sefer",
     "parasha_plus",

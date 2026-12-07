@@ -1,0 +1,63 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'web/css/library.css' %}">
+<title>Library · Tanach Study</title>
+{% endblock %}
+{% block content %}
+<div class="container library-page">
+  <h1 class="library-title">Library</h1>
+  <p class="library-lede">Every recording, every track, every teacher.</p>
+
+  <nav class="program-chips" aria-label="Program">
+    {% for chip in chips %}<a class="chip{% if chip.active %} is-on{% endif %}" style="--chip: {{ chip.colour }}" href="{{ chip.url }}"{% if chip.active %} aria-current="page"{% endif %}>{{ chip.name }}{% if chip.hebrew %} <span lang="he" dir="rtl">{{ chip.hebrew }}</span>{% endif %}</a>{% endfor %}
+  </nav>
+
+  <details class="library-filters"{% if narrowed %} open{% endif %}>
+    <summary>Filters{% if narrowed %} (on){% endif %}</summary>
+    <form action="/library/" method="get">
+      {% if filters.program %}<input type="hidden" name="program" value="{{ filters.program }}">{% endif %}
+      <label>Teacher
+        <select name="teacher">
+          <option value="">Anyone</option>
+          {% for option in page.teachers %}<option value="{{ option.value }}"{% if option.value == filters.teacher %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Sefer
+        <select name="sefer">
+          <option value="">Any</option>
+          {% for option in page.sefarim %}<option value="{{ option.value }}"{% if option.value == filters.sefer %} selected{% endif %}>{{ option.label }}{% if option.hebrew %} · {{ option.hebrew }}{% endif %}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" name="video" value="1"{% if filters.video %} checked{% endif %}> Has a video</label>
+      <label class="check"><input type="checkbox" name="teamim" value="1"{% if filters.teamim %} checked{% endif %}> Has a teamim reading</label>
+      <label>Order
+        <select name="sort">
+          <option value="site"{% if filters.sort == "site" %} selected{% endif %}>Site order</option>
+          <option value="newest"{% if filters.sort == "newest" %} selected{% endif %}>Newest first</option>
+        </select>
+      </label>
+      <button type="submit" class="btn">Show</button>
+      {% if narrowed %}<a class="library-reset" href="{{ reset_url }}">Clear filters</a>{% endif %}
+    </form>
+  </details>
+
+  {% if page.rows %}
+  <p class="library-count">{{ first }}–{{ last }} of {{ page.total }} recording{{ page.total|pluralize }}</p>
+  <ol class="lesson-list" data-library>
+    {% for row in page.rows %}{% include "web/partials/lesson_row.html" %}{% endfor %}
+  </ol>
+  <nav class="library-pages" aria-label="Pages">
+    {% if previous_url %}<a href="{{ previous_url }}" rel="prev">← Previous</a>{% else %}<span></span>{% endif %}
+    <span>Page {{ page.number }} of {{ page.pages }}</span>
+    {% if next_url %}<a href="{{ next_url }}" rel="next">Next →</a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% else %}
+  <div class="library-empty">
+    <p>No recordings match these filters.</p>
+    <p><a class="btn" href="{{ reset_url }}">Show everything{% if filters.program %} in this program{% endif %}</a></p>
+  </div>
+  {% endif %}
+</div>
+<script src="{% static 'web/js/library.js' %}" defer></script>
+{% endblock %}

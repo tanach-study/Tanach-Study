@@ -1,7 +1,7 @@
 """The public surface of `tssite.library`: the structure of what is studied, and its text."""
 
 from tssite.library import texts
-from tssite.library.books import BOOKS, BookInfo
+from tssite.library.books import BOOKS, BY_KEY, BookInfo
 from tssite.library.gematriya import gematriya
 from tssite.library.hebrew import SEFER_NAMES, perek_name
 from tssite.library.models import (
@@ -26,6 +26,13 @@ from tssite.library.search import (
 from tssite.library.sefaria import sefaria_url
 from tssite.library.sheimot import print_safe, print_safe_english
 
+
+def hebrew_book_name(slug: str) -> str:
+    """A book of Tanach's name in Hebrew (Torah and Nach), or "" for any other."""
+    book = BY_KEY.get(slug)
+    return book.hebrew if book else ""
+
+
 __all__ = [
     "BOOKS",
     "MAX_HITS",
@@ -45,6 +52,7 @@ __all__ = [
     "books_named",
     "chapter_count",
     "gematriya",
+    "hebrew_book_name",
     "hint_for",
     "parse_reference",
     "perek_name",

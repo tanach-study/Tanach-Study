@@ -717,6 +717,24 @@ One box (in the top bar and on `/search/`) that understands, in this order:
 
 **Roots and similar phrases (J19e)** are links to Sefaria's lemmatized search and to Dicta for the same phrase. The Sefaria link's parameters and the Dicta link (`?q=`) are not verified against the live sites. An in-house root search waits for Dicta access (D-24).
 
+## The library (week 4, spec 28)
+
+`/library/` lists every recording of every program in one place, instead of a page per program. It is server-rendered and the filters are a plain `GET` form (they work without JavaScript; the filter panel is a `<details>` that is closed on a phone until a filter is on). The query string is part of the address, so every filtered page caches like any other `db_page`: **confirm with Joey (D-13) that CloudFront forwards the query string in the cache key**, or two filters will share a page.
+
+| Query | What |
+|---|---|
+| `program` | `tanach`, `tehillim`, `parasha`, `parasha-plus`, `mishna`, `talmud` (the track programs' keys; Tanach leaves Tehillim out because it is its own program). A program with no recording gets no chip. |
+| `teacher` | the teacher's page slug (`/teachers/<slug>/`); a person with two rows is one choice |
+| `sefer` | the book's slug within the program (Hebrew and English names are shown) |
+| `video=1` | the perek has a confirmed, embeddable video (spec 20/21), or the recording has its own `video_url` |
+| `teamim=1` | the recording has a teamim reading |
+| `sort` | `site` (default) or `newest` |
+| `page` | 50 to a page; a page past the end is the last page |
+
+`tssite/catalog/library.py` does the work in five queries however many rows there are (count, the page with the teacher, nodes, video and teamim flags, and the lists for the filters), and `assertNumQueries` pins that. In the default order a Sephardic teacher's class comes before another teacher's class on the same perek (`Teacher.tradition`), and the teacher filter lists Sephardic teachers first. Test classes, introductions (`unit 0`) and "Testing" teachers are left out. Each row has an inline `<audio>` (`preload="none"`, `data-recording-id` so progress.js saves the position); playing one pauses the others (`library.js`).
+
+The teacher filter uses the same name-derived slug as the Teachers page, not the new `Teacher.slug` column (spec 29 moves the pages to that column).
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

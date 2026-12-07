@@ -11,6 +11,7 @@ from django.views.generic import RedirectView, TemplateView
 from web.schemas import marketing_pages
 
 from .views import (
+    library,
     marketing,
     mishna,
     pages,
@@ -127,6 +128,8 @@ urlpatterns = [
     ),
     path("videos/", db_page(videos.library)),
     path("videos/events/", db_page(videos.events)),
+    # The library: every recording, filtered (the query string is part of the cache key)
+    path("library/", db_page(library.index), name="library"),
     # Search (same results for everyone; never indexed)
     path("search/", db_page(search.results), name="search"),
     path("search/phrase/", db_page(search.phrase), name="search_phrase"),
