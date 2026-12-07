@@ -18,6 +18,7 @@ from tssite.media.links import (
 )
 from tssite.media.models import Recording, TeamimReading, Video, VideoLink
 from tssite.media.playlists import PLAYLISTS, Playlist
+from tssite.media.topics import TOPIC_HEBREW, normalize_topics, topic_hebrew
 from tssite.media.transcoder import create_transcoder_job
 from tssite.media.video_mapping import (
     MapReport,
@@ -51,6 +52,7 @@ from tssite.media.youtube import (
 
 __all__ = [
     "PLAYLISTS",
+    "TOPIC_HEBREW",
     "ApiSource",
     "ExportSource",
     "Fetcher",
@@ -84,6 +86,7 @@ __all__ = [
     "library_groups",
     "link_known_recordings",
     "map_videos",
+    "normalize_topics",
     "parse_title",
     "parts_json_targets",
     "recording_targets",
@@ -91,6 +94,7 @@ __all__ = [
     "summarize",
     "summary_line",
     "sync_videos",
+    "topic_hebrew",
     "videos_for_perek",
     "videos_for_unit",
     "videos_for_units",

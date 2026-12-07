@@ -15,7 +15,7 @@ from tssite.content.api import (
 from tssite.core.files import file_url
 from tssite.core.paths import perek_path
 from tssite.library.api import BookText, perek_name, sefaria_url, texts
-from tssite.media.api import videos_for_perek, youtube_id_of
+from tssite.media.api import topic_hebrew, videos_for_perek, youtube_id_of
 from tssite.people.api import Teacher, player_name, reader_name, teacher_slug
 from web.programs import DEFAULT_PROGRAM
 
@@ -200,6 +200,8 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
                 "image": image,
                 "teacher": teacher,
                 "teacher_url": _teacher_url(record.teacher),
+                "description": record.description,
+                "topics": [(tag, topic_hebrew(tag)) for tag in record.topics],
                 "bio": bio,
                 "audio": file_url(record.audio),
                 "recording_id": record.id,

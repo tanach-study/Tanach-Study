@@ -27,7 +27,7 @@ from tssite.catalog.catalog import RECORD_ORDERING, with_nodes
 from tssite.catalog.programs import PROGRAM_CORPORA, TALMUD, program_of, tradition_rank
 from tssite.core.files import cdn_url, file_url
 from tssite.library.api import hebrew_book_name, perek_name
-from tssite.media.api import Recording, TeamimReading, VideoLink
+from tssite.media.api import Recording, TeamimReading, VideoLink, topic_hebrew
 from tssite.people.api import Teacher
 
 PAGE_SIZE = 50
@@ -64,6 +64,7 @@ class Row:
     watch: bool
     teamim: bool
     snippet: str
+    topics: list[tuple[str, str]]
     program: str
 
 
@@ -200,6 +201,7 @@ def _row(recording: Recording) -> Row:
         watch=bool(getattr(recording, "has_video", False) or recording.video_url),
         teamim=bool(getattr(recording, "has_teamim", False)),
         snippet=" ".join(recording.description.split())[:160],
+        topics=[(str(tag), topic_hebrew(str(tag))) for tag in recording.topics],
         program=program,
     )
 

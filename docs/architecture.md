@@ -743,6 +743,16 @@ The teacher filter uses the same name-derived slug as the Teachers page, not the
 - **Other good teachers on the perek (J1e)** are outside teachers: an `ExternalResource` of kind `teacher` and its published `ExternalLink`s (with a synopsis; a resource with permission `none` is never shown). The block ("Other teachers on this perek") is behind `OUTSIDE_TEACHERS_ENABLED` (**off**) until Jesse names the teachers (D-25); with it off the perek page is unchanged. Spec 32's "Go further" block must leave kind `teacher` resources out, this block lists them.
 - The teacher page still finds the teacher by the name-derived slug; the `Teacher.slug` column is filled by `backfill_teacher_slugs` and not read yet.
 
+## What each class is about (week 4, spec 30)
+
+Every recording can carry a short `description` and `topics` (spec 26's columns). People write them (or review a draft later, spec 49); this spec stores and shows them.
+
+- **Admin:** the Recording page has a description box (`dir="auto"`) and **Topics typed as tags** ("courage, the fleece test"; stored as a clean list: lower-case, no repeats, at most 12 of 40 characters). The list has a "Described" column, a "Needs a description" filter and searches the description.
+- **Where it shows:** under the teacher's name in the perek page's Listen rail (with the tags, and a Hebrew name beside a tag that has one in `tssite/media/topics.py`'s `TOPIC_HEBREW`, a starter table to extend), in the library rows, in search (spec 27), and in the feeds.
+- **Feeds** (`tssite/feeds/about.py`): the description is added to each item of the Tanach and All feeds (above the audio player), the Mishna, Parasha and Parasha Plus podcast feeds (after the title line) and the Talmud feeds (after the title). It is escaped (a `<script>` in a description is text), line breaks become `<br />`, and **an item with no description is byte for byte what it was**, which the tests check by clearing the descriptions and comparing the feeds. Not done: `xml:lang` on an item whose description is only Hebrew (the RSS item has no place for it; Atom could carry it on `<summary>`; ask Joey if it matters to a podcast app).
+- **Import:** `manage.py import_descriptions file.csv [--dry-run]`. The class is named by `recording_id`, or by `program` (`tanach`, `tehillim`, `parasha`, `parasha-plus`, `mishna`, `talmud`), `sefer`, `perek` and, when a perek has several classes, `part` and `teacher` (page slug or last name). `description` and `topics` (`;`, `,` or `|` between tags) fill the class; **a blank cell changes nothing**, so importing the same file again changes nothing; rows that match no class, or several (it lists the ids), are reported and skipped. `Lesson` (and `TalmudLesson`) now carry `description`, `topics` and `duration_seconds`.
+- Not done: the one-line description on the sefer page's perek list (needs the first class per perek there; the library and the Listen rail carry it).
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

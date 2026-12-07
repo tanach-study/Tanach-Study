@@ -11,6 +11,8 @@
           <p class="rail-label">{% if part.label %}{{ part.label }}{% else %}Perek {{ part.title|default:"" }}{% endif %}{% if part.video_url %} · <a href="{{ part.video_url }}" target="_blank" rel="noopener">Watch</a>{% endif %}</p>
         </div>
       </div>
+      {% if part.description %}<p class="rail-about" dir="auto">{{ part.description }}</p>{% endif %}
+      {% if part.topics %}<ul class="topic-tags">{% for tag, hebrew in part.topics %}<li>{{ tag }}{% if hebrew %} <span lang="he" dir="rtl">{{ hebrew }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
       <audio src="{{ part.audio }}"{% if part.recording_id %} data-recording-id="{{ part.recording_id }}"{% endif %} controls preload="none"></audio>
       {% include "web/partials/player_controls.html" %}
     </li>

@@ -8,7 +8,8 @@
       {% if row.watch %}<span class="lesson-badge" title="There is a video of this class">Watch</span>{% endif %}
       {% if row.teamim %}<span class="lesson-badge">Teamim</span>{% endif %}
     </p>
-    {% if row.snippet %}<p class="lesson-snippet">{{ row.snippet }}</p>{% endif %}
+    {% if row.snippet %}<p class="lesson-snippet" dir="auto">{{ row.snippet }}</p>{% endif %}
+    {% if row.topics %}<ul class="topic-tags">{% for tag, hebrew in row.topics %}<li>{{ tag }}{% if hebrew %} <span lang="he" dir="rtl">{{ hebrew }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
   </div>
   {% if row.audio %}<audio class="lesson-audio" src="{{ row.audio }}" data-recording-id="{{ row.id }}" controls preload="none"></audio>{% else %}<span class="lesson-noaudio">Not yet recorded</span>{% endif %}
 </li>

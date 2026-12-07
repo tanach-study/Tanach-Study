@@ -14,6 +14,7 @@ from django.db.models import QuerySet
 
 from tssite.catalog.api import Lesson, catalog, lessons
 from tssite.core.files import cdn_url
+from tssite.feeds.about import about_html
 from tssite.feeds.itunes import iTunesFeed
 from tssite.media.api import Recording
 
@@ -79,6 +80,9 @@ class PodcastFeed(Feed[Lesson, None]):
 
     def item_description(self, item: Lesson) -> str:
         lines = [str(item)]
+        about = about_html(item.description)
+        if about:
+            lines.append(about)
         if item.teacher:
             lines.append(f"Taught by {item.teacher}")
         for sponsor in (

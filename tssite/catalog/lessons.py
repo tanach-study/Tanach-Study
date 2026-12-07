@@ -71,6 +71,10 @@ class Lesson:
     date: datetime.datetime | None
     teacher: Teacher | None
     teamim: tuple[TeamimItem, ...] = ()
+    # What the class is about (spec 30): a sentence or two, and short tags
+    description: str = ""
+    topics: tuple[str, ...] = ()
+    duration_seconds: int | None = None
 
     def get_location(self) -> str:
         toreturn = ""
@@ -145,6 +149,7 @@ class TalmudLesson:
     # An imported recording (R. Joseph Salem's archive) plays from audio_url
     audio_url: str | None = None
     series: str = ""
+    description: str = ""
 
     def __str__(self) -> str:
         return f"Masechet {self.masechet.title()} Daf {self.daf} with {self.teacher}"
@@ -218,6 +223,9 @@ def lesson_of(recording: Recording, teamim: bool = False) -> Lesson:
         date=recording.date,
         teacher=recording.teacher,
         teamim=teamim_items(recording) if teamim else (),
+        description=recording.description,
+        topics=tuple(str(topic) for topic in recording.topics),
+        duration_seconds=recording.duration_seconds,
     )
 
 
@@ -242,4 +250,5 @@ def talmud_lesson_of(recording: Recording) -> TalmudLesson:
         date=recording.date,
         audio_url=recording.audio_url,
         series=recording.series.slug,
+        description=recording.description,
     )

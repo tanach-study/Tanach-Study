@@ -12,6 +12,7 @@ from tssite.catalog.api import (
     talmud_recordings,
     with_nodes,
 )
+from tssite.feeds.about import about_html
 from tssite.media.api import Recording
 
 AllItem = tuple[str, Lesson | TalmudLesson]
@@ -147,9 +148,11 @@ class RSSAllFeed(Feed[AllItem, None]):
         else:
             raise Exception(f"unsupported division {tup[0]}")
 
+        about = about_html(item.description)
+        about = f"{about}<br />" if about else ""
         if class_title != "":
-            return f'<b>{class_title}</b><br />{description}<br /><audio controls=""><source src="https://cdn.tanachstudy.com/{item.audio}"></audio>'
-        return f'{description}<br /><audio controls=""><source src="https://cdn.tanachstudy.com/{item.audio}"></audio>'
+            return f'<b>{class_title}</b><br />{description}<br />{about}<audio controls=""><source src="https://cdn.tanachstudy.com/{item.audio}"></audio>'
+        return f'{description}<br />{about}<audio controls=""><source src="https://cdn.tanachstudy.com/{item.audio}"></audio>'
 
     def item_link(self, tup: AllItem) -> str:
         host = "https://tanachstudy.com"

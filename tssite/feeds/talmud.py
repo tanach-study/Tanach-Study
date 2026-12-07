@@ -2,6 +2,7 @@ from django.contrib.syndication.views import Feed
 from django.utils.feedgenerator import Atom1Feed
 
 from tssite.catalog.api import TalmudLesson, talmud_lessons, talmud_recordings
+from tssite.feeds.about import about_html
 
 
 class RSSTalmudFeed(Feed[TalmudLesson, None]):
@@ -31,7 +32,11 @@ class RSSTalmudFeed(Feed[TalmudLesson, None]):
         masechet_sponsor = "" if not item.masechet_sponsor else item.masechet_sponsor
         daf_sponsor = "" if not item.daf_sponsor else item.daf_sponsor
 
-        description = f"{title}<br /><br />This daf in {seder} is taught by {teacher}."
+        about = about_html(item.description)
+        about = f"<br /><br />{about}" if about else ""
+        description = (
+            f"{title}{about}<br /><br />This daf in {seder} is taught by {teacher}."
+        )
         if seder_sponsor:
             description = f"{description}<br /><br />Seder {seder}<br />{seder_sponsor}"
         else:

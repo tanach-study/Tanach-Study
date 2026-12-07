@@ -7,7 +7,7 @@ from django.contrib import admin
 from django.core.exceptions import PermissionDenied
 from django.db import models
 from django.db.models import QuerySet
-from django.forms import BaseModelFormSet, ModelForm, Textarea
+from django.forms import BaseModelFormSet, CharField, ModelForm, Textarea, TextInput
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.urls import URLPattern, path, reverse
@@ -16,7 +16,7 @@ from django.utils.html import format_html
 
 from tssite.catalog.api import lesson_label, lesson_path, lessons_by_id
 from tssite.content.api import Language, Status, whatsapp_text
-from tssite.media.api import create_transcoder_job
+from tssite.media.api import create_transcoder_job, normalize_topics
 from tssite.models import (
     Book,
     BookGroup,
@@ -108,9 +108,53 @@ class TeamimReadingInline(admin.TabularInline[TeamimReading, Recording]):
     raw_id_fields = ["reader"]
 
 
+class RecordingForm(ModelForm[Recording]):
+    """The topics are typed as tags separated by commas, not as JSON."""
+
+    topics_text = CharField(
+        required=False,
+        label="Topics",
+        help_text="Short tags separated by commas, lower-case English "
+        "(courage, leadership, the fleece test).",
+        widget=TextInput(attrs={"size": 80, "dir": "auto"}),
+    )
+
+    class Meta:
+        model = Recording
+        exclude = ["topics"]
+        widgets = {
+            "description": Textarea(attrs={"rows": 3, "cols": 80, "dir": "auto"})
+        }
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        super().__init__(*args, **kwargs)  # type: ignore[arg-type]
+        if self.instance.pk:
+            self.fields["topics_text"].initial = ", ".join(self.instance.topics)
+
+
+class HasDescriptionFilter(admin.SimpleListFilter):
+    title = "description"
+    parameter_name = "described"
+
+    def lookups(
+        self, request: HttpRequest, model_admin: admin.ModelAdmin[Recording]
+    ) -> list[tuple[str, str]]:
+        return [("yes", "Has a description"), ("no", "Needs a description")]
+
+    def queryset(
+        self, request: HttpRequest, queryset: QuerySet[Recording]
+    ) -> QuerySet[Recording]:
+        if self.value() == "yes":
+            return queryset.exclude(description="")
+        if self.value() == "no":
+            return queryset.filter(description="")
+        return queryset
+
+
 @admin.register(Recording)
 class RecordingAdmin(admin.ModelAdmin[Recording]):
-    list_display = ["__str__", "series", "teacher", "date"]
+    form = RecordingForm
+    list_display = ["__str__", "series", "teacher", "date", "has_description"]
     list_select_related = [
         "part",
         "part__unit",
@@ -118,8 +162,9 @@ class RecordingAdmin(admin.ModelAdmin[Recording]):
         "series",
         "teacher",
     ]
-    list_filter = ["part__unit__book__group__corpus"]
+    list_filter = ["part__unit__book__group__corpus", HasDescriptionFilter]
     search_fields = [
+        "description",
         "part__unit__book__slug",
         "part__unit__slug",
         "part__slug",
@@ -128,6 +173,10 @@ class RecordingAdmin(admin.ModelAdmin[Recording]):
     raw_id_fields = ["part", "teacher"]
     inlines = [TeamimReadingInline]
 
+    @admin.display(boolean=True, description="Described")
+    def has_description(self, obj: Recording) -> bool:
+        return bool(obj.description)
+
     def save_model(
         self,
         request: HttpRequest,
@@ -135,6 +184,8 @@ class RecordingAdmin(admin.ModelAdmin[Recording]):
         form: ModelForm[Recording],
         change: bool,
     ) -> None:
+        if "topics_text" in form.changed_data:
+            obj.topics = normalize_topics(form.cleaned_data["topics_text"])
         super().save_model(request, obj, form, change)
         if "audio" in form.changed_data and obj.audio:
             print("creating encoder job for", str(obj))
