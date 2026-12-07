@@ -1,7 +1,28 @@
 """The public surface of `tssite.reminders`: the daily email reminder.
 
-Filled in by the reminder slice; it sits above `tssite.progress` so it can read
-a learner's settings and schedule.
+It sits above `tssite.progress` so it can read a learner's settings, schedule
+and streak.
 """
 
-__all__: list[str] = []
+from tssite.reminders.compose import reminder_email, unsubscribe_url
+from tssite.reminders.daily import (
+    RunReport,
+    can_email,
+    has_verified_email,
+    send_due_reminders,
+    send_time,
+)
+from tssite.reminders.senders import DjangoSender, EmailSender, SesSender
+
+__all__ = [
+    "DjangoSender",
+    "EmailSender",
+    "RunReport",
+    "SesSender",
+    "can_email",
+    "has_verified_email",
+    "reminder_email",
+    "send_due_reminders",
+    "send_time",
+    "unsubscribe_url",
+]

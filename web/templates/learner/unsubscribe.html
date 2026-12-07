@@ -1,0 +1,26 @@
+{% extends "marketing/base.html" %}
+{% block title %}Daily email — Tanach Study{% endblock %}
+{% block canonical %}{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="account">
+  {% if unknown %}
+  <h1>Link not found</h1>
+  <p>This unsubscribe link doesn't match an account. If you still get the daily email, use the newest one's link, or sign in and turn it off on the Daily email page.</p>
+  {% elif done %}
+  <h1>You're unsubscribed</h1>
+  <p>No more daily emails. You can turn them back on any time from the Daily email page after signing in.</p>
+  <p><a class="button" href="/">Back to Tanach Study</a></p>
+  {% else %}
+  <h1>Stop the daily email?</h1>
+  {% if enabled %}
+  <p>{{ email }} will stop getting the daily Tanach Study email.</p>
+  <form method="post">
+    <button class="button" type="submit">Unsubscribe</button>
+  </form>
+  {% else %}
+  <p>The daily email is already off for {{ email }}.</p>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

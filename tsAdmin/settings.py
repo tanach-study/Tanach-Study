@@ -290,3 +290,35 @@ SOCIALACCOUNT_PROVIDERS = {
         "SCOPE": ["openid", "profile", "email"],
     }
 }
+
+# Daily email reminders (tssite.reminders; `manage.py send_daily_reminders`,
+# run every 15 minutes by a scheduler). Nothing is sent until
+# REMINDERS_ENABLED is set, and a learner gets one only after turning it on at
+# /accounts/reminders/. See docs/architecture.md, "Daily email reminders".
+REMINDERS_ENABLED = os.getenv("REMINDERS_ENABLED", "").lower() in ("1", "true", "yes")
+# "django": send through EMAIL_BACKEND; "ses": Amazon SES (v2 API) in
+# REMINDER_SES_REGION, with the instance role's credentials.
+REMINDER_SENDER = os.getenv("REMINDER_SENDER", "django")
+REMINDER_SES_REGION = os.getenv("REMINDER_SES_REGION", "us-east-1")
+REMINDER_SES_CONFIGURATION_SET = os.getenv("REMINDER_SES_CONFIGURATION_SET", "")
+REMINDER_FROM_EMAIL = os.getenv(
+    "REMINDER_FROM_EMAIL", "Tanach Study <reminders@tanachstudy.com>"
+)
+# Links in the email point here (the host that serves /accounts/)
+REMINDER_SITE_URL = os.getenv(
+    "REMINDER_SITE_URL", "https://www.tanachstudy.com"
+).rstrip("/")
+# Only email an address Google says is verified (see ACCOUNT_UNIQUE_EMAIL above)
+REMINDERS_REQUIRE_VERIFIED_EMAIL = os.getenv(
+    "REMINDERS_REQUIRE_VERIFIED_EMAIL", "true"
+).lower() not in ("0", "false", "no")
+# A reminder goes out from the learner's chosen time until this many hours after
+# it (so a scheduler that was down does not send one late at night)
+REMINDER_WINDOW_HOURS = int(os.getenv("REMINDER_WINDOW_HOURS") or 3)
+# On the day before Shabbat or yom tov a reminder set later than this goes out
+# at this hour instead (local time), well before the day begins
+REMINDER_EREV_LATEST_HOUR = int(os.getenv("REMINDER_EREV_LATEST_HOUR") or 12)
+# Development and tests print mail instead of sending it
+EMAIL_BACKEND = os.getenv(
+    "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
+)

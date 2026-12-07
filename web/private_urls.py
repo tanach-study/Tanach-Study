@@ -8,7 +8,7 @@ no-store). Each feature adds its routes here.
 
 from django.urls import path
 
-from .views import accounts, me, my_schedule, private, progress, today
+from .views import accounts, me, my_schedule, private, progress, reminders, today
 
 urlpatterns = [
     path("whoami/", private.whoami, name="whoami"),
@@ -22,6 +22,13 @@ urlpatterns = [
     path("today/", today.today, name="today"),
     # Streak, totals and the map of what they have learned
     path("me/", me.me, name="my_learning"),
+    # The daily email
+    path("reminders/", reminders.reminder_settings, name="reminders"),
+    path(
+        "reminders/unsubscribe/<uuid:token>/",
+        reminders.unsubscribe,
+        name="reminders_unsubscribe",
+    ),
     # The learner's own schedule
     path("schedule/", my_schedule.schedule_home, name="my_schedule"),
     path("schedule/new/", my_schedule.schedule_new, name="my_schedule_new"),

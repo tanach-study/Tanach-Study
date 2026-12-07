@@ -12,6 +12,7 @@
       {% if email %}<dt>Email</dt><dd>{{ email }}</dd>{% endif %}
     </dl>
   </div>
+  <p><a href="{% url 'today' %}">Today</a> · <a href="{% url 'my_learning' %}">My learning</a> · <a href="{% url 'reminders' %}">Daily email</a></p>
   <form method="post" action="{% url 'account_logout' %}">
     {% csrf_token %}
     <button class="button" type="submit">Sign out</button>

@@ -69,6 +69,13 @@
   {% endif %}
 </section>
 
+{% if not reminder_on and kind != "finished" %}
+<section class="panel quiet email-card">
+  <span><strong>Get today's perek by email</strong><br><span class="muted small">One short email each learning day, at a time you pick.</span></span>
+  <a class="button secondary" href="{% url 'reminders' %}">Set it up</a>
+</section>
+{% endif %}
+
 {% if catch_up %}
 <section>
   <h2 class="section-title">Catch up</h2>

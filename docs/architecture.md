@@ -310,6 +310,40 @@ registers the worker; the learner's pages also offer "Add to home screen"
   it stores, so changing either installs a new worker and drops the old caches.
   Add a file to `PRECACHE_STATIC` to have it stored.
 
+### Daily email reminders
+
+A learner turns the email on and picks a time at `/accounts/reminders/` (linked
+from Today and the account page). `manage.py send_daily_reminders` sends the
+ones due; it is meant to run every 15 minutes (`--dry-run` lists who would get
+one). The logic is `tssite.reminders.daily.send_due_reminders`:
+
+- Due: reminders on, active account with an email Google verified
+  (`REMINDERS_REQUIRE_VERIFIED_EMAIL`, on by default), at or up to
+  `REMINDER_WINDOW_HOURS` (3) after their time in their time zone, not sent
+  today (`LearnerSettings.last_reminder_on`), and their active schedule has a
+  perek today. No email on Shabbat, yom tov, a pause, before the start or after
+  the end. On the day before Shabbat or yom tov a later time is moved to
+  `REMINDER_EREV_LATEST_HOUR` (12:00).
+- Once a day: the day is claimed with a conditional update before sending, so
+  overlapping runs cannot both send; a failed send releases the claim and the
+  next run retries.
+- The message (`compose.py`, templates in `tssite/templates/reminders/`) has a
+  text and an HTML part, a "Listen now" link to Today, and `List-Unsubscribe` +
+  `List-Unsubscribe-Post` (RFC 8058 one-click, which Gmail and Yahoo require).
+  `/accounts/reminders/unsubscribe/<token>/` asks on GET (mail scanners open
+  links) and turns the email off on POST without a CSRF token (the one-click
+  POST comes from the mail provider).
+- Sending: `REMINDER_SENDER=django` uses `EMAIL_BACKEND` (console by default;
+  tests use locmem); `REMINDER_SENDER=ses` uses Amazon SES v2 with the
+  instance role (a raw MIME message, so the headers survive).
+
+Nothing is sent until `REMINDERS_ENABLED=true`. Before turning it on: verify
+the sending domain in SES with DKIM, publish SPF and DMARC, leave the SES
+sandbox, give the app role `ses:SendRawEmail`, and add the 15-minute
+scheduler (`docker exec tanach-study python manage.py send_daily_reminders`).
+None of that is applied by this change; the proposed Terraform is described in
+the launch notes.
+
 ### Setting up Google sign-in
 
 1. In Google Cloud, create an OAuth consent screen (External) with the app name,

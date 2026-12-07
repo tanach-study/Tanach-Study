@@ -1,0 +1,30 @@
+{% extends "learner/base.html" %}
+{% block learner %}
+<header class="learner-head">
+  <p class="eyebrow">Daily email</p>
+  <h1>Today's perek in your inbox</h1>
+  <p class="muted">One short email on each learning day, with a button straight to Today. None on Shabbat or yom tov.</p>
+</header>
+
+{% if saved %}<p class="panel quiet" role="status">Saved.{% if enabled %} Your first email comes at your chosen time on your next learning day.{% endif %}</p>{% endif %}
+{% if not has_schedule %}<p class="panel quiet">The email follows your schedule. <a href="{% url 'my_schedule_new' %}">Choose a schedule</a> first.</p>{% endif %}
+{% if not can_email %}<p class="panel quiet">We can only email an address Google has verified, and {{ email|default:"your account" }} isn't one yet.</p>{% endif %}
+
+<form method="post" class="schedule-form" data-reminder-form>
+  {% csrf_token %}
+  {% if form.errors %}<div class="form-error">Please choose a time from the list.</div>{% endif %}
+  <fieldset>
+    <label class="switch"><input type="checkbox" name="enabled"{% if enabled %} checked{% endif %}> Send me the daily email{% if email %} at <strong>{{ email }}</strong>{% endif %}</label>
+  </fieldset>
+  <fieldset>
+    <legend><label for="id_time">Time</label></legend>
+    <select name="time" id="id_time" class="time-select">
+      {% for value, label in times %}<option value="{{ value }}"{% if value == selected_time %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <p class="muted small">In your time zone ({{ learner.timezone }}). On Fridays and before yom tov it comes by noon.</p>
+    <input type="hidden" name="timezone" value="" data-timezone>
+  </fieldset>
+  <p class="actions"><button class="button" type="submit">Save</button></p>
+</form>
+{% endblock %}
+{% block learner_scripts %}{% load static %}<script src="{% static 'web/js/my_schedule.js' %}" defer></script>{% endblock %}

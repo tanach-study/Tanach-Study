@@ -1,26 +1,28 @@
 /*
- * The "Start a schedule" form (/accounts/schedule/new/): fills in the
- * learner's time zone, makes the "One sefer" card follow its dropdown, and
+ * The "Start a schedule" form (/accounts/schedule/new/) and the daily email
+ * form: fills in the learner's time zone, makes the "One sefer" card follow its dropdown, and
  * previews the first days and the finish date as the choices change.
  */
 (function () {
   'use strict';
 
+  // Every form that saves a time zone (schedule, daily email) gets the browser's
+  Array.prototype.forEach.call(document.querySelectorAll('[data-timezone]'), function (input) {
+    if (window.tsPrivate) {
+      input.value = window.tsPrivate.timeZone();
+    }
+  });
+
   var form = document.querySelector('[data-schedule-form]');
   if (!form) {
     return;
   }
-  var zone = form.querySelector('[data-timezone]');
   var seferRadio = form.querySelector('[data-sefer-radio]');
   var seferSelect = form.querySelector('[data-sefer-select]');
   var preview = form.querySelector('[data-preview]');
   var finish = form.querySelector('[data-preview-finish]');
   var days = form.querySelector('[data-preview-days]');
   var pending = 0;
-
-  if (zone && window.tsPrivate) {
-    zone.value = window.tsPrivate.timeZone();
-  }
 
   function syncSefer() {
     if (seferRadio && seferSelect) {

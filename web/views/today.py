@@ -195,6 +195,7 @@ def today(request: HttpRequest) -> HttpResponse:
             "catch_up": catch_up,
             "behind": behind,
             "more_behind": max(0, behind - len(catch_up)),
+            "reminder_on": learner_settings(user).reminder_enabled,
         }
     )
     return render_learner(request, "learner/today.html", context, "today")
