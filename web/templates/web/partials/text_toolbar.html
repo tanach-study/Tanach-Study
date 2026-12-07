@@ -1,0 +1,17 @@
+{% load i18n %}{# How the text is shown (spec 36). Remembered in this browser and, signed in, on the account (web/static/web/js/text-prefs.js). #}
+<div class="text-toolbar" role="group" aria-label="{% translate 'How to show the text' %}" data-text-toolbar>
+  <label class="check"><input type="checkbox" data-pref="teamim"><span><bdi lang="he">טעמים</bdi></span></label>
+  <label class="check"><input type="checkbox" data-pref="nikud" checked><span>{% translate "Vowels" %} <bdi lang="he">נִקּוּד</bdi></span></label>
+  <label class="check"><input type="checkbox" data-pref="sections"><span>{% translate "Sections" %}</span></label>
+  <label class="check"><input type="checkbox" data-pref="view"><span>{% translate "Whole perek" %}</span></label>
+  <label class="check" data-stacked-field><input type="checkbox" data-pref="stacked"><span>{% translate "Stacked" %}</span></label>
+  <label class="check"><input type="checkbox" data-pref="high_contrast"><span>{% translate "High contrast" %}</span></label>
+  {% if text.words_enabled %}<label class="check"><input type="checkbox" data-pref="words"><span>{% translate "Tap a word for its meaning" %}</span></label>{% endif %}
+  {% if text.linear %}<label class="check"><input type="checkbox" data-pref="linear"><span>{% translate "Linear English" %}</span></label>{% endif %}
+  <span class="text-sizes" role="radiogroup" aria-label="{% translate 'Text size' %}">
+    <button type="button" class="size-btn" role="radio" aria-checked="false" data-size="s" aria-label="{% translate 'Small text' %}">A</button>
+    <button type="button" class="size-btn" role="radio" aria-checked="true" data-size="m" aria-label="{% translate 'Medium text' %}">A</button>
+    <button type="button" class="size-btn" role="radio" aria-checked="false" data-size="l" aria-label="{% translate 'Large text' %}">A</button>
+    <button type="button" class="size-btn" role="radio" aria-checked="false" data-size="xl" aria-label="{% translate 'Extra large text' %}">A</button>
+  </span>
+</div>

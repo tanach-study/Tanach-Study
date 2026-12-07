@@ -1,0 +1,42 @@
+/* The תיקון: the plain letters of a Torah scroll beside the text with vowels and טעמים (spec 37). */
+.tikkun { --he-font: "Frank Ruhl Libre", "Taamey Frank CLM", "SBL Hebrew", "Ezra SIL", "Times New Roman", serif; }
+.tikkun-lede { max-width: 44rem; }
+.tikkun-parts { display: flex; flex-wrap: wrap; gap: .25rem .5rem; margin: 1rem 0; }
+.tikkun-parts a { padding: .35rem .8rem; border: 1px solid #c9bfa9; border-radius: 16px; text-decoration: none; color: #2b2118; }
+.tikkun-parts a.is-on { background: #00748d; border-color: #00748d; color: #fff; }
+.tikkun-range { margin: 0 0 .75rem; color: #6b6257; }
+.tikkun-controls { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: 1rem 0; }
+.tikkun-columns { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; direction: rtl; }
+.tikkun-head, .tikkun-chapter { grid-column: 1 / -1; }
+.tikkun-head { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: #6b6257; border-bottom: 1px solid #d8cfbd; padding-bottom: .3rem; direction: rtl; }
+.tikkun-head span { direction: ltr; text-align: right; }
+.tikkun-head span + span { text-align: left; }
+.tikkun-chapter { margin: 1.5rem 0 .25rem; font-family: var(--he-font); }
+.tikkun-row { display: contents; }
+.tikkun-row p { margin: 0 0 .5rem; font-family: var(--he-font); line-height: 2; }
+.tikkun-plain { font-size: 2rem; letter-spacing: .06em; }
+.tikkun-marks { font-size: 1.6rem; }
+.tikkun-row[data-mark="petucha"] p { margin-bottom: 2rem; }
+.tikkun-row[data-mark="setuma"] .tikkun-plain, .tikkun-row[data-mark="setuma"] .tikkun-marks { margin-bottom: .5rem; }
+.setuma-gap { display: inline-block; width: 4.5rem; }
+.vnum { font-size: .55em; font-weight: 700; color: #6b6257; letter-spacing: 0; margin-inline-end: .2rem; }
+.pmark { display: inline-block; margin-inline-start: .5em; padding: 0 .3em; font-size: .5em; color: #6b6257; border: 1px solid #d8cfbd; border-radius: 3px; vertical-align: middle; }
+.tikkun-key { font-size: .85rem; color: #4a4a4a; margin-top: 1.25rem; }
+.tikkun-flip[aria-pressed="true"] { font-weight: 700; }
+/* Swapped: the marked column goes to the right */
+.tikkun-columns[data-flipped] { direction: ltr; }
+.tikkun-columns[data-flipped] .tikkun-row p { direction: rtl; }
+.tikkun-columns[data-flipped] .tikkun-head { direction: ltr; }
+/* The toggle is for the phone (one column at a time); on a wide screen both show */
+.tikkun-toggle { display: none; }
+@media (max-width: 800px) {
+  .tikkun-toggle { display: inline-block; min-height: 3rem; font-size: 1.05rem; flex: 1 1 100%; }
+  .tikkun-flip { display: none; }
+  .tikkun-columns, .tikkun-head { grid-template-columns: 1fr; }
+  .tikkun-head { display: none; }
+  .tikkun-columns[data-show="plain"] [data-col="marks"] { display: none; }
+  .tikkun-columns[data-show="marks"] [data-col="plain"] { display: none; }
+  .tikkun-plain { font-size: 1.7rem; }
+  .tikkun-marks { font-size: 1.45rem; }
+}
+@media (min-width: 801px) { .tikkun-columns[data-show] [data-col] { display: block; } }

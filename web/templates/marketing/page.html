@@ -1,6 +1,7 @@
 {% extends "marketing/base.html" %}
-{% load static %}
+{% load static i18n %}
 {% block content %}
+{% if ui_lang == "he" %}<p class="lang-note">{% translate "This page is not translated into Hebrew yet. Here it is in English." %}</p><div lang="en" dir="ltr">{% endif %}
 {% if page.collection %}<h1>{{ page.title }}</h1>{% endif %}
 {% if whatsapp_group_url %}<p class="center"><a class="button" href="{{ whatsapp_group_url }}" rel="noopener">Join the WhatsApp group</a></p>{% endif %}
 {% for b in page.blocks %}
@@ -35,7 +36,7 @@
     <div class="text"><h3>{{ c.title }}</h3><p>{{ c.summary }}</p></div>
   </a>{% endfor %}
 </div>
-{% elif b.type == "gallery" %}<div class="gallery">{% for src in b.images %}<a href="https://instagram.com/tanachstudy"><img src="{{ cdn_base_url }}/{{ src }}" alt=""></a>{% endfor %}</div>
+{% elif b.type == "gallery" %}<div class="gallery">{% for src in b.images %}{% blocktranslate asvar photo_label with n=forloop.counter %}Tanach Study on Instagram, photo {{ n }}{% endblocktranslate %}<a href="https://instagram.com/tanachstudy" aria-label="{{ photo_label }}"><img src="{{ cdn_base_url }}/{{ src }}" alt=""></a>{% endfor %}</div>
 {% elif b.type == "form" %}
 <form class="form{% if b.center %} centered{% endif %}" {% if b.mailto %}data-mailto="{{ b.mailto }}"{% endif %}>
   {% for f in b.fields %}
@@ -62,4 +63,5 @@
   {% if next %}<a href="{{ next.path }}">{{ next.title }} &rarr;</a>{% endif %}
 </nav>
 {% endif %}
+{% if ui_lang == "he" %}</div>{% endif %}
 {% endblock %}

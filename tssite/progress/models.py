@@ -12,7 +12,7 @@ from django.conf import settings
 from django.db import models
 
 from tssite.library.api import Unit
-from tssite.media.api import Recording
+from tssite.media.api import Recording, TeamimReading
 from tssite.schedules.api import Calendar
 
 
@@ -155,8 +155,47 @@ class LearnerSettings(models.Model):
     weekly_email_enabled = models.BooleanField(default=False, db_default=False)
     last_weekly_email_on = models.DateField(null=True, blank=True)
 
+    # Release 5: the language of the interface (the page's own /he/ address wins
+    # for public pages; this is for the learner's own pages) and how they like
+    # the text of a perek (validated on read by `tssite.progress.prefs.TextPrefs`)
+    ui_language = models.CharField(
+        max_length=2,
+        choices=[("en", "English"), ("he", "עברית")],
+        default="en",
+        db_default="en",
+    )
+    text_prefs = models.JSONField(default=dict, blank=True, db_default={})
+
     class Meta:
         verbose_name_plural = "learner settings"
 
     def __str__(self) -> str:
         return f"Settings of {self.user_id}"
+
+
+class ContinuousPlayback(models.Model):
+    """Where a learner stopped in the continuous טעמים reading (all of Tanach
+    in order): one row per learner, so the phone and the computer agree."""
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        related_name="continuous_playback",
+        on_delete=models.CASCADE,
+    )
+    reading = models.ForeignKey(
+        TeamimReading,
+        related_name="+",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    position_seconds = models.FloatField(default=0, db_default=0)
+    # all | sefer:<slug> | torah | neviim | ketuvim
+    scope = models.CharField(max_length=64, default="all", db_default="all")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return (
+            f"{self.user_id} at {self.position_seconds}s of reading {self.reading_id}"
+        )

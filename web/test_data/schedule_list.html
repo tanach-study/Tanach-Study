@@ -19,9 +19,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&family=Jost:wght@400..700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
   <link href="https://cdn.tanachstudy.com/assets/fonts/fontawesome/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/static/web/css/marketing.css">
+  <link rel="stylesheet" href="/static/web/css/a11y.css">
+  
+  
+
+
   <link rel="stylesheet" href="/static/web/css/schedules.css">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to the content</a>
 <header class="site-header">
   <a href="/"><img class="logo" src="/static/web/brand/logo-horizontal.svg" alt="Tanach Study תנ״ך" width="234" height="52"></a>
   <nav id="site-nav">
@@ -32,6 +38,9 @@
     <a href="/donate/">Donate</a>
     <a href="/contact/">Contact</a>
     
+    
+
+
     <span class="social">
   <a href="https://facebook.com/tanach-study" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
   <a href="https://instagram.com/tanachstudy" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
@@ -41,7 +50,7 @@
   </nav>
   <button class="menu-button" type="button" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i></i><i></i></button>
 </header>
-<main>
+<main id="main" tabindex="-1">
 <div class="sched">
   <h1>Your schedules</h1>
   <div class="stack">

@@ -35,7 +35,7 @@ class PlayerTemplateTests(SimpleTestCase):
         self.assertNotIn("onclick", source)
         self.assertEqual(source.count('<button type="button"'), 4)
         for label in ["Back 15 seconds", "Forward 15 seconds", "Playback speed"]:
-            self.assertIn(f'aria-label="{label}"', source)
+            self.assertIn(f"aria-label=\"{{% translate '{label}' %}}\"", source)
 
     def test_the_script_keeps_everything_in_the_browser(self) -> None:
         script = (STATIC / "js/player.js").read_text()

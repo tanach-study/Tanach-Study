@@ -10,19 +10,25 @@ Class-based views
     1. Add an import:  from other_app.views import Home
     2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
 Including another URLconf
-    1. Import the include() function: from django.urls import include, path
+    1. Import the include() function: from django.conf.urls.i18n import i18n_patterns
+from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+from django.conf.urls.i18n import i18n_patterns
 from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import RedirectView
 
+from web import urls as web_urls
 from web.views import accounts
 
 urlpatterns = [
     path("", include("tssite.urls")),
     path("", include("web.urls")),
+    # The public pages, in English at their own address and in Hebrew under /he/
+    # (spec 38). The language is the address, never a cookie or a header.
+    *i18n_patterns(*web_urls.localized_patterns, prefix_default_language=False),
     # Sign in with Google. Not wrapped in static_page/db_page, so never cached;
     # web.middleware.AccountsMiddleware also sends no-store and gates the lot.
     path("accounts/", RedirectView.as_view(url="/accounts/today/")),

@@ -3,8 +3,11 @@ from collections.abc import Callable
 from django.conf import settings
 from django.core.exceptions import DisallowedHost
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect
+from django.utils import translation
 from django.utils.cache import add_never_cache_headers
 from django.views.defaults import page_not_found
+
+from tssite.progress.api import interface_language
 
 
 class ContentSecurityPolicyMiddleware:
@@ -112,3 +115,57 @@ class AccountsMiddleware:
             )
         elif not signed_in and name in request.COOKIES:
             response.delete_cookie(name, samesite="Lax")
+
+
+HEBREW_PREFIX = "/he/"
+
+
+class UrlLanguageMiddleware:
+    """The interface language of a public page comes from the URL and nothing else.
+
+    /he/... is the Hebrew interface and every other path is English. It is not
+    read from a cookie or Accept-Language (Django's LocaleMiddleware does both,
+    and adds `Vary`), because CloudFront keeps one copy of each page for every
+    visitor. With settings.HEBREW_INTERFACE_ENABLED off (D-32) nothing is ever
+    activated in Hebrew, so /he/ does not match a route and is a 404.
+    """
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        hebrew = settings.HEBREW_INTERFACE_ENABLED and (
+            request.path_info.startswith(HEBREW_PREFIX)
+            or request.path_info == HEBREW_PREFIX.rstrip("/")
+        )
+        language = "he" if hebrew else "en"
+        translation.activate(language)
+        try:
+            response = self.get_response(request)
+            response.headers.setdefault(
+                "Content-Language", translation.get_language() or language
+            )
+        finally:
+            translation.deactivate()
+        return response
+
+
+class AccountLanguageMiddleware:
+    """A learner's own pages (/accounts/) use the language they chose in their
+    settings (LearnerSettings.ui_language), not a prefix: they are never cached,
+    so reading who is signed in is fine here."""
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        user = getattr(request, "user", None)
+        if (
+            settings.HEBREW_INTERFACE_ENABLED
+            and request.path_info.startswith(AccountsMiddleware.PREFIX)
+            and user is not None
+            and user.is_authenticated
+        ):
+            language = interface_language(user)
+            translation.activate(language)
+        return self.get_response(request)

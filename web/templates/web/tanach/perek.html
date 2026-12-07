@@ -1,21 +1,22 @@
 {% extends "web/base.html" %}
-{% load static %}
-{% block head %}<link rel="stylesheet" href="{% static 'web/css/summary.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek.css' %}"><link rel="stylesheet" href="{% static 'web/css/further.css' %}">{% endblock %}
+{% load static i18n web_tags %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/summary.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek.css' %}"><link rel="stylesheet" href="{% static 'web/css/further.css' %}"><link rel="stylesheet" href="{% static 'web/css/text.css' %}">{% endblock %}
 {% block content %}
 <div class="container perek-hub">
   <h3>{{ page_title }}</h3>
   {% if hebrew_title %}<h4 class="perek-hebrew rtl" lang="he" dir="rtl">{{ hebrew_title }}</h4>{% endif %}
   {# Filled in by progress.js for a signed-in learner; the same (hidden) for everyone else #}
   {% if parts %}<div class="learned" data-learned data-recording-id="{{ parts.0.recording_id }}" hidden>
-    <button type="button" class="learned-button" data-learned-button>Mark learned</button>
+    <button type="button" class="learned-button" data-learned-button>{% translate "Mark learned" %}</button>
     <span class="learned-count" data-learned-count></span>
   </div>{% endif %}
   <div class="section row">
-    <a class="left" href="{{ sefer_url }}"><i>Back to {{ section_label }}</i></a>
+    <a class="left" href="{{ sefer_url|lang_url }}"><i>{% blocktranslate %}Back to {{ section_label }}{% endblocktranslate %}</i></a>
   </div>
+  {% if continuous_url %}<p class="continuous-link"><a href="{{ continuous_url|lang_url }}">{% blocktranslate %}Keep listening with <bdi lang="he">טעמים</bdi> from here, perek after perek{% endblocktranslate %}</a></p>{% endif %}
   <div class="row">
-    <div class="col l6 m6 s6 left-align">{% if previous_url %}<a href="{{ previous_url }}">Previous Perek</a>{% endif %}</div>
-    <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Perek</a>{% endif %}</div>
+    <div class="col l6 m6 s6 left-align">{% if previous_url %}<a href="{{ previous_url|lang_url }}">{% translate "Previous Perek" %}</a>{% endif %}</div>
+    <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url|lang_url }}">{% translate "Next Perek" %}</a>{% endif %}</div>
   </div>
 
   {% block summary %}{% include "web/partials/summary_card.html" with summaries=summaries %}{% endblock %}
@@ -24,8 +25,8 @@
   {% if text_only %}
   <div class="card text-only-note">
     <div class="card-content">
-      <span class="card-title">The class on this perek is coming soon</span>
-      <p>Here is the text of the perek in the meantime.{% if sefaria_url %} You can also read it with commentaries <a href="{{ sefaria_url }}" target="_blank" rel="noopener">on Sefaria</a>.{% endif %}</p>
+      <span class="card-title">{% translate "The class on this perek is coming soon" %}</span>
+      <p>{% translate "Here is the text of the perek in the meantime." %}{% if sefaria_url %} <a href="{{ sefaria_url }}" target="_blank" rel="noopener">{% translate "Read it with commentaries on Sefaria" %}</a>.{% endif %}</p>
     </div>
   </div>
   {% endif %}
@@ -33,23 +34,24 @@
   <div class="hub">
     <div class="hub-main">
       {% block text %}
-      <section id="read" class="hub-panel" data-hub-panel data-text-viewer>
+      <section id="read" class="hub-panel text-viewer" data-hub-panel data-text-viewer data-text-prefs data-view="verse" data-size="m" data-layout="hebrew"{% if text.words_enabled %} data-words-enabled data-lexicon-book="{{ text.lexicon_book }}" data-perek="{{ text.perek }}" data-t-root="{% translate "Dictionary form" %}" data-t-meaning="{% translate "Meaning" %}" data-t-loading="{% translate "Looking it up…" %}" data-t-error="{% translate "Couldn't reach the dictionary. Try again in a moment." %}" data-t-none="{% translate "No meaning found for this word." %}" data-t-close="{% translate "Close" %}" data-t-source="{% translate "Dictionary: BDB, via Sefaria" %}" data-t-more="{% translate "More on Sefaria" %}"{% endif %}{% if text.linear %} data-linear{% endif %}>
         {% include "web/partials/language_selector.html" with button_class=program.background_class %}
+        {% if text.hebrew %}{% include "web/partials/text_toolbar.html" %}{% endif %}
         <div class="row">
           <div class="card">
             <div class="card-content">
-              {% if text.hebrew %}{% include "web/partials/verse_text.html" %}{% else %}<p>The text of this perek isn't on the site yet.{% if sefaria_url %} <a href="{{ sefaria_url }}" target="_blank" rel="noopener">Read it on Sefaria</a>.{% endif %}</p>{% endif %}
+              {% if text.hebrew %}{% include "web/partials/verse_text.html" %}{% else %}<p>{% translate "The text of this perek isn't on the site yet." %}{% if sefaria_url %} <a href="{{ sefaria_url }}" target="_blank" rel="noopener">{% translate "Read it on Sefaria" %}</a>.{% endif %}</p>{% endif %}
             </div>
-            {% if sefaria_url and text.hebrew %}<div class="card-action sefaria-link"><a href="{{ sefaria_url }}" target="_blank" rel="noopener">Read with commentaries on Sefaria</a>{% if print_url %} · <a href="{{ print_url }}">Print this perek</a>{% endif %}</div>{% endif %}
+            {% if sefaria_url and text.hebrew %}<div class="card-action sefaria-link"><a href="{{ sefaria_url }}" target="_blank" rel="noopener">{% translate "Read with commentaries on Sefaria" %}</a>{% if print_url %} · <a href="{{ print_url }}">{% translate "Print this perek" %}</a>{% endif %}</div>{% endif %}
           </div>
         </div>
       </section>
       {% endblock %}
       {% if watch_cards or videos %}
       <section id="watch" class="hub-panel" data-hub-panel>
-        <h4>Watch</h4>
+        <h4>{% translate "Watch" %}</h4>
         {% include "web/partials/watch_tab.html" with cards=watch_cards %}
-        <ul>{% for video in videos %}<li><a href="{{ video.video_url }}" target="_blank" rel="noopener">{{ video.teacher }}{% if video.label %}, {{ video.label }}{% endif %} on YouTube</a></li>{% endfor %}</ul>
+        <ul>{% for video in videos %}<li><a href="{{ video.video_url }}" target="_blank" rel="noopener">{{ video.teacher }}{% if video.label %}, {{ video.label }}{% endif %} {% translate "on YouTube" %}</a></li>{% endfor %}</ul>
       </section>
       {% endif %}
       {% if further %}{% include "web/partials/go_further.html" with links=further tab=True %}{% endif %}
@@ -59,7 +61,7 @@
   {% include "web/tanach/_people_places.html" with topics=people_places %}
   {% if outside_teachers %}
   <section class="outside-teachers" aria-labelledby="outside-teachers-title">
-    <h4 id="outside-teachers-title">Other teachers on this perek</h4>
+    <h4 id="outside-teachers-title">{% translate "Other teachers on this perek" %}</h4>
     <ul>
       {% for link in outside_teachers %}
       <li><a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.title }}</a>{% if link.credit %} <span class="outside-credit">{{ link.credit }}</span>{% endif %}<p dir="auto">{{ link.synopsis }}</p></li>
@@ -70,5 +72,8 @@
 </div>
 {% include "web/partials/sefaria_linker.html" %}
 <script src="{% static 'web/js/perek.js' %}" defer></script>
+<script src="{% static 'web/js/text-prefs.js' %}" defer></script>
+{% if text.words_enabled %}<script src="{% static 'web/js/lexicon.js' %}" defer></script>
+<script src="{% static 'web/js/word-popup.js' %}" defer></script>{% endif %}
 <script src="{% static 'web/js/phrase-select.js' %}" defer></script>
 {% endblock %}

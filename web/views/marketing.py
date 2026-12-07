@@ -12,38 +12,49 @@ from functools import cache
 from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
+from django.utils.translation import gettext, gettext_noop
 
+from web.i18n import english_path, localized
 from web.schemas import CollectionBlock, MarketingPage, marketing_pages
 
 from .common import Context
 
+# Marked for translation here, translated when a page is built (the language is
+# the one the page's address asks for: web.middleware.UrlLanguageMiddleware)
 NAV = (
-    ("Home", "/"),
-    ("About", "/about/"),
-    ("Sign Up", "/signup/"),
-    ("Events", "/events/"),
-    ("Donate", "/donate/"),
-    ("Contact", "/contact/"),
+    (gettext_noop("Home"), "/"),
+    (gettext_noop("About"), "/about/"),
+    (gettext_noop("Sign Up"), "/signup/"),
+    (gettext_noop("Events"), "/events/"),
+    (gettext_noop("Donate"), "/donate/"),
+    (gettext_noop("Contact"), "/contact/"),
 )
 
 
+def _translated(
+    items: tuple[tuple[str, str], ...],
+) -> tuple[tuple[str, str], ...]:
+    return tuple((gettext(label), url) for label, url in items)
+
+
 def nav() -> tuple[tuple[str, str], ...]:
-    """The menu. "Sign In" appears once Google sign-in is configured.
+    """The menu, in the language of the page. "Sign In" appears once Google
+    sign-in is configured.
 
     It is the same link for everyone: the pages are cached and shared, so they
     cannot say who is signed in. /accounts/login/ sends a signed-in visitor on to
     their account page.
     """
     if settings.GOOGLE_LOGIN_ENABLED:
-        return (*NAV, ("Sign In", settings.LOGIN_URL))
-    return NAV
+        return _translated((*NAV, (gettext_noop("Sign In"), settings.LOGIN_URL)))
+    return _translated(NAV)
 
 
 def chrome(request: HttpRequest) -> Context:
     """What marketing/base.html needs around any page's content."""
     return {
         "nav": nav(),
-        "nav_current": request.path,
+        "nav_current": english_path(request.path),
         "cdn_base_url": settings.CDN_BASE_URL,
     }
 
@@ -64,9 +75,9 @@ def base_context(
     return {
         "page": {"wide": wide},
         "page_title": f"{title} — Tanach Study",
-        "canonical_url": f"{request.scheme}://{request.get_host()}{path}",
+        "canonical_url": f"{request.scheme}://{request.get_host()}{localized(path)}",
         "cdn_base_url": settings.CDN_BASE_URL,
-        "nav": NAV,
+        "nav": _translated(NAV),
         "nav_current": path,
     }
 
@@ -86,7 +97,7 @@ def marketing_page(request: HttpRequest, key: str) -> HttpResponse:
             "page_title": "Tanach Study"
             if page.path == "/"
             else f"{page.title} — Tanach Study",
-            "canonical_url": f"{request.scheme}://{request.get_host()}{page.path}",
+            "canonical_url": f"{request.scheme}://{request.get_host()}{localized(page.path)}",
             "cdn_base_url": settings.CDN_BASE_URL,
             # Layer 1 of WhatsApp: the button, on the sign-up page only
             "whatsapp_group_url": settings.WHATSAPP_GROUP_URL

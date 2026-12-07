@@ -1,5 +1,5 @@
-{% load static %}<!DOCTYPE html>
-<html lang="en">
+{% load static i18n web_tags %}<!DOCTYPE html>
+<html lang="{{ ui_lang }}"{% if ui_dir == "rtl" %} dir="rtl"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,27 +19,32 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&family=Jost:wght@400..700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
   <link href="{{ cdn_base_url }}/assets/fonts/fontawesome/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'web/css/marketing.css' %}">
+  <link rel="stylesheet" href="{% static 'web/css/a11y.css' %}">
+  {% if ui_dir == "rtl" %}<link rel="stylesheet" href="{% static 'web/css/rtl.css' %}">{% endif %}
+  {% include "web/partials/alternates.html" %}
   {% block head_extra %}{% endblock %}
 </head>
 <body>
+<a class="skip-link" href="#main">{% translate "Skip to the content" %}</a>
 <header class="site-header">
-  <a href="/"><img class="logo" src="{% static 'web/brand/logo-horizontal.svg' %}" alt="Tanach Study תנ״ך" width="234" height="52"></a>
+  <a href="{{ "/"|lang_url }}"><img class="logo" src="{% static 'web/brand/logo-horizontal.svg' %}" alt="Tanach Study תנ״ך" width="234" height="52"></a>
   <nav id="site-nav">
-    {% for label, url in nav %}<a href="{{ url }}"{% if url == nav_current %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% for label, url in nav %}<a href="{{ url|lang_url }}"{% if url == nav_current %} aria-current="page"{% endif %}>{{ label }}</a>
     {% endfor %}
+    {% include "web/partials/language_switch.html" %}
     {% include "marketing/social.html" %}
   </nav>
-  <button class="menu-button" type="button" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i></i><i></i></button>
+  <button class="menu-button" type="button" aria-label="{% translate "Menu" %}" aria-controls="site-nav" aria-expanded="false"><i></i><i></i></button>
 </header>
-<main{% if page.wide %} class="wide"{% endif %}>{% block content %}{% endblock %}</main>
+<main id="main" tabindex="-1"{% if page.wide %} class="wide"{% endif %}>{% block content %}{% endblock %}</main>
 <footer class="site-footer">
   <div>
-    <h2>Tanach Study</h2>
-    <p>Our mission is to create a platform for all to easily study the entire canon of the foundational texts of Judaism in a comprehensible manner.</p>
+    <h2>{% translate "Tanach Study" %}</h2>
+    <p>{% translate "Our mission is to create a platform for all to easily study the entire canon of the foundational texts of Judaism in a comprehensible manner." %}</p>
   </div>
   <div>
     {% include "marketing/social.html" %}
-    <ul>{% for label, url in nav %}{% if url != "/" %}<li><a href="{{ url }}">{{ label }}</a></li>{% endif %}{% endfor %}</ul>
+    <ul>{% for label, url in nav %}{% if url != "/" %}<li><a href="{{ url|lang_url }}">{{ label }}</a></li>{% endif %}{% endfor %}</ul>
   </div>
 </footer>
 <script src="{% static 'web/js/marketing.js' %}" defer></script>
