@@ -54,6 +54,7 @@ from .learner import (
     step_views,
 )
 from .private import bad_request, json_login_required, signed_in_user
+from .schedule_tools import tools_context
 
 PREVIEW_DAYS = 7
 UNIT_WORDS = {"mishna": "mishnayot", "daf": "dapim", "parasha-part": "parts"}
@@ -165,6 +166,7 @@ def schedule_home(request: HttpRequest) -> HttpResponse:
         ],
     }
     context["print_enabled"] = django_settings.PRINT_CENTER_ENABLED
+    context.update(tools_context(request, schedule))
     return render_learner(request, "learner/schedule.html", context, "schedule")
 
 

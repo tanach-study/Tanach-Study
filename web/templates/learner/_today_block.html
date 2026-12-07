@@ -58,13 +58,14 @@
 </section>
 
 {% if block.catch_up %}
-<section>
+<section class="catch-up">
   <h2 class="section-title">Catch up</h2>
-  <p class="muted small">From earlier in your schedule, not marked learned yet{% if block.more_behind %} ({{ block.behind }} in the last two weeks){% endif %}.</p>
+  <p class="muted small">You have {{ block.behind }} {% if block.unit_word == "dapim" %}{% if block.behind == 1 %}daf{% else %}dapim{% endif %}{% elif block.behind == 1 %}perek{% else %}perakim{% endif %} waiting. They're yours whenever you're ready{% if block.more_behind %}; here are the first {{ block.catch_up|length }}{% endif %}.</p>
   <ol class="day-list">
     {% for step in block.catch_up %}
     <li><span class="day-steps"><a href="{{ step.url }}">{{ step.label }}</a>{% if step.hebrew %} <span class="he" lang="he" dir="rtl">{{ step.hebrew }}</span>{% endif %}</span></li>
     {% endfor %}
   </ol>
+  <p class="actions"><a class="button secondary" href="{% url 'my_schedule' %}#catch-up">Catch up at your pace</a></p>
 </section>
 {% endif %}

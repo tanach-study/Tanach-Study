@@ -19,15 +19,15 @@ from django.http import HttpRequest, HttpResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 
-from tssite.catalog.api import TrackUnit, lessons_by_id
+from tssite.catalog.api import lessons_by_id
 from tssite.content.api import post_for, summaries_for_units
 from tssite.core.paths import perek_path
 from tssite.library.api import perek_name
 from tssite.media.api import videos_for_units
 from tssite.progress.api import (
+    catch_up_queue,
     latest_unfinished,
     learned_for,
-    learned_unit_ids,
     streak_for,
 )
 from tssite.schedules.api import (
@@ -57,8 +57,7 @@ from .learner import (
 from .me import streak_chip
 from .private import signed_in_user
 
-# How far back "catch up" looks, and how many it lists
-CATCH_UP_WINDOW = 14
+# How many waiting perakim Today lists (the rest are on the Schedule page)
 CATCH_UP_SHOWN = 3
 
 
@@ -100,14 +99,13 @@ def _continue_card(user: User, today_ids: set[int]) -> Context | None:
 
 
 def _catch_up(
-    user: User, units: list[TrackUnit], plan: DayPlan
+    user: User, schedule: Schedule, day: datetime.date
 ) -> tuple[list[StepView], int]:
-    """Perakim from the last two weeks of the schedule not marked learned yet:
-    the first few, and how many in all."""
-    earlier = units[max(0, plan.done_before - CATCH_UP_WINDOW) : plan.done_before]
-    learned = learned_unit_ids(user, [unit.unit_id for unit in earlier])
-    missing = [unit for unit in earlier if unit.unit_id not in learned]
-    return step_views(missing[:CATCH_UP_SHOWN]), len(missing)
+    """The perakim due before today and not marked learned since the schedule
+    began (spec 24): the first few, oldest first, and how many in all."""
+    waiting = catch_up_queue(user, schedule, day)
+    shown = step_views([item.unit for item in waiting[:CATCH_UP_SHOWN]])
+    return shown, len(waiting)
 
 
 def _step_cards(
@@ -210,7 +208,7 @@ def _block(
         "unit_word": "dapim" if track.unit_kind == "daf" else "perakim",
     }
     if units is not None and not followed:
-        catch_up, behind = _catch_up(user, units, plan)
+        catch_up, behind = _catch_up(user, schedule, day)
         block.update(
             {
                 "catch_up": catch_up,

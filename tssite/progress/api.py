@@ -1,5 +1,6 @@
 """The public surface of `tssite.progress`: what each learner has done."""
 
+from tssite.progress.catchup import Waiting, catch_up_queue, shift_schedule
 from tssite.progress.models import (
     LearnerSettings,
     LearningDay,
@@ -39,6 +40,8 @@ __all__ = [
     "Streak",
     "Summary",
     "UnitCompletion",
+    "Waiting",
+    "catch_up_queue",
     "compute_streak",
     "is_rest_day",
     "latest_unfinished",
@@ -49,6 +52,7 @@ __all__ = [
     "mark_learned",
     "positions_for",
     "save_position",
+    "shift_schedule",
     "streak_for",
     "undo_learned",
     "week_of",

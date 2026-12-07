@@ -16,6 +16,7 @@ from .views import (
     private,
     progress,
     reminders,
+    schedule_tools,
     today,
     whatsapp,
 )
@@ -55,6 +56,27 @@ urlpatterns = [
         "schedule/<uuid:schedule_id>/media/",
         my_schedule.schedule_media,
         name="my_schedule_media",
+    ),
+    # Pause it, add it to a calendar, catch up (spec 24)
+    path(
+        "schedule/<uuid:schedule_id>/pauses/",
+        schedule_tools.pause_add,
+        name="schedule_pause_add",
+    ),
+    path(
+        "schedule/<uuid:schedule_id>/pauses/<uuid:pause_id>/delete/",
+        schedule_tools.pause_delete,
+        name="schedule_pause_delete",
+    ),
+    path(
+        "schedule/<uuid:schedule_id>/calendar/",
+        schedule_tools.calendar_feed,
+        name="schedule_calendar",
+    ),
+    path(
+        "schedule/<uuid:schedule_id>/catch-up/shift/",
+        schedule_tools.catch_up_shift,
+        name="schedule_catch_up_shift",
     ),
     path("schedule/preview/", my_schedule.schedule_preview, name="my_schedule_preview"),
     # Following a featured schedule (web/static/web/js/follow.js)

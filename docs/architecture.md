@@ -679,6 +679,13 @@ Template text for Meta to approve (utility category):
 
 **Fitting a page.** `fit_size` picks the largest Hebrew size (11 to 7.5 pt) at which the perek fits one sheet, from the characters per line and the lines per page, fitted to Chrome's PDF output over 20 perakim (9 of the 408 size and page-count pairs were off by a page, 4 of them too optimistic; the browser has the last word). Hebrew beside English fits one page only for short perakim (Shofetim 6, 40 verses, needs two); `?text=he` (Hebrew only, two flowing columns) fits Shofetim 6 at 11 pt, Tehillim 119 takes two pages that way. A longer perek prints with a note saying so.
 
+## Pauses, calendar feed and catching up (Spec 24)
+
+- **Pause.** `schedules.add_pause(schedule, first, last)` stores `end_date = last + 1`, the day the class resumes, so it skips `end - start` days (at least one). A pause is at most 60 days, may not start before the schedule, and may not overlap another (`PauseError` with a sentence the page shows). `pause_through` is the catch-up shift: it merges the pauses it touches and has no cap. Lessons after a pause move by the learning days inside it (Shabbat and yom tov days are not learning days).
+- **Catch up without guilt.** `progress.catch_up_queue(user, schedule, today)` lists the perakim due before today that are not learned, oldest first (completions before the schedule began do not count). `shift_schedule` pauses from the schedule start through today, so Today shows the first unlearned perek. It lives in `progress` because it reads completions and `progress` may import `schedules`, not the reverse. Today shows a count and one button, with no red and no "behind". The window is "since the schedule began" (it was two weeks).
+- **Calendar feed.** `/feeds/ics/schedule/<token>.ics` is private (`Cache-Control: private, no-store`, 404 for an unknown or rotated token or an archived schedule); `/feeds/ics/featured/<slug>.ics` is public and cached. 60 days of all-day events with the Hebrew name first, no Shabbat and no paused days. The token is `Schedule.feed_token` (spec 19): on, new link (the old one stops), off. CloudFront needs a behaviour for `/feeds/ics/*` (decision D-13).
+- **Tests.** `web/test_schedule_tools.py`, `tssite/test_ics.py`. The calendar tests use a structural RFC 5545 checker, not a real Google or Apple Calendar import.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic
