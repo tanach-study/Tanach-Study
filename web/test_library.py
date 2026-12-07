@@ -95,6 +95,12 @@ class LibraryTests(TestCase):
         self.assertEqual(response.status_code, 200)
         return [row.id for row in response.context["page"].rows]
 
+    def test_english_counts_keep_their_order_inside_a_right_to_left_page(self) -> None:
+        # the Hebrew page showed "of 760 recordings 50-1" before this
+        response = self.client.get("/library/")
+        self.assertContains(response, '<p class="library-count" dir="ltr">')
+        self.assertContains(response, '<p class="library-lede" dir="auto">')
+
     def test_everything_is_listed_without_a_filter(self) -> None:
         self.assertEqual(len(self.ids()), 7)
 

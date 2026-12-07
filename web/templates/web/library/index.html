@@ -7,7 +7,7 @@
 {% block content %}
 <div class="container library-page">
   <h1 class="library-title">Library</h1>
-  <p class="library-lede">Every recording, every track, every teacher.</p>
+  <p class="library-lede" dir="auto">Every recording, every track, every teacher.</p>
 
   <nav class="program-chips" aria-label="Program">
     {% for chip in chips %}<a class="chip{% if chip.active %} is-on{% endif %}" style="--chip: {{ chip.colour }}" href="{{ chip.url }}"{% if chip.active %} aria-current="page"{% endif %}>{{ chip.name }}{% if chip.hebrew %} <span lang="he" dir="rtl">{{ chip.hebrew }}</span>{% endif %}</a>{% endfor %}
@@ -43,13 +43,13 @@
   </details>
 
   {% if page.rows %}
-  <p class="library-count">{{ first }}–{{ last }} of {{ page.total }} recording{{ page.total|pluralize }}</p>
+  <p class="library-count" dir="ltr">{{ first }}–{{ last }} of {{ page.total }} recording{{ page.total|pluralize }}</p>
   <ol class="lesson-list" data-library>
     {% for row in page.rows %}{% include "web/partials/lesson_row.html" %}{% endfor %}
   </ol>
   <nav class="library-pages" aria-label="Pages">
     {% if previous_url %}<a href="{{ previous_url }}" rel="prev">← Previous</a>{% else %}<span></span>{% endif %}
-    <span>Page {{ page.number }} of {{ page.pages }}</span>
+    <span dir="ltr">Page {{ page.number }} of {{ page.pages }}</span>
     {% if next_url %}<a href="{{ next_url }}" rel="next">Next →</a>{% else %}<span></span>{% endif %}
   </nav>
   {% else %}
