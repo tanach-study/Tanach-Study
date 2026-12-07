@@ -26,9 +26,10 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from tssite.catalog.api import catalog, lessons_by_id
-from tssite.content.api import summaries_for_perek
+from tssite.content.api import intro_for, summaries_for_perek
 from tssite.library.api import (
     gematriya,
+    hebrew_book_name,
     perek_name,
     print_safe,
     print_safe_english,
@@ -222,6 +223,74 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
         }
     )
     return render(request, "web/print/perek.html", context)
+
+
+@dataclass(frozen=True)
+class SeferPage:
+    """One perek's page in the sefer packet: its summaries, and where to hear it."""
+
+    perek: int
+    hebrew: str
+    address: str
+    summaries: list[Context]
+
+
+def sefer(request: HttpRequest, sefer: str) -> HttpResponse:
+    """A whole sefer's summaries as one packet: a cover, the introduction, then a
+    page for each perek (its summaries, and its address, since the QR codes wait
+    on a library decision). Browser Print makes the PDF."""
+    _enabled()
+    book_text = nach_book_text(sefer)
+    if book_text is None or not book_text.hebrew:
+        raise Http404
+    title = catalog.sefer_title(sefer) or sefer.replace("-", " ").title()
+    intro = intro_for(sefer)
+    clean = (
+        print_safe_english if intro is None or intro.direction == "ltr" else print_safe
+    )
+    intro_context: Context | None = None
+    if intro is not None:
+        intro_context = {
+            "direction": intro.direction,
+            "summary": clean(intro.summary) if intro.summary else "",
+            "paragraphs": [clean(p) for p in intro.paragraphs],
+            "timeline": [(clean(a), clean(b)) for a, b in intro.timeline],
+            "people": [(clean(a), clean(b)) for a, b in intro.people],
+        }
+    host = request.build_absolute_uri("/").rstrip("/")
+    pages = []
+    for number in range(1, len(book_text.hebrew) + 1):
+        summaries: list[Context] = []
+        for summary in summaries_for_perek(sefer, str(number)):
+            clean_one = print_safe if summary.direction == "rtl" else print_safe_english
+            summaries.append(
+                {
+                    "paragraphs": [clean_one(p) for p in summary.paragraphs],
+                    "direction": summary.direction,
+                    "credit_line": summary.credit_line,
+                }
+            )
+        pages.append(
+            SeferPage(
+                perek=number,
+                hebrew=perek_name(sefer, str(number)),
+                address=f"{host}/tanach-study/perakim/{sefer}/{number}/",
+                summaries=summaries,
+            )
+        )
+    context: Context = {
+        "page_title": f"Print {title}: summaries",
+        "title": title,
+        "hebrew_title": hebrew_book_name(sefer),
+        "intro": intro_context,
+        "pages": pages,
+        "with_summaries": sum(1 for page in pages if page.summaries),
+        "footer_en": FOOTER_EN,
+        "footer_he": FOOTER_HE,
+        "back_url": catalog.sefer_path(sefer),
+        "modes": [],
+    }
+    return render(request, "web/print/sefer.html", context)
 
 
 def _modes(path: str, mode: str, query: str) -> list[Context]:

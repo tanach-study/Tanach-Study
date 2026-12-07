@@ -1,0 +1,39 @@
+{% extends "web/print/base.html" %}
+{% block body %}
+<section class="sheet cover-sheet">
+  <header class="sheet-head cover">
+    <p class="cover-kicker">Tanach Study</p>
+    <h1>Sefer {{ title }}</h1>
+    {% if hebrew_title %}<p class="he cover-he" lang="he" dir="rtl">{{ hebrew_title }}</p>{% endif %}
+    <p class="cover-sub">The summaries of every perek</p>
+  </header>
+  {% if intro and intro.summary %}<p class="cover-summary" dir="{{ intro.direction }}">{{ intro.summary }}</p>{% endif %}
+  <footer class="sheet-foot"><span>{{ footer_en }}</span><span lang="he" dir="rtl">{{ footer_he }}</span></footer>
+</section>
+{% if intro and intro.paragraphs or intro and intro.timeline or intro and intro.people %}
+<section class="sheet summary-sheet">
+  <header class="sheet-head"><h1>About {{ title }}</h1></header>
+  <div class="summary" dir="{{ intro.direction }}">
+    {% for paragraph in intro.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+    {% if intro.timeline %}<h2>Timeline</h2><table class="sefer-table">{% for when, what in intro.timeline %}<tr><th scope="row">{{ when }}</th><td>{{ what }}</td></tr>{% endfor %}</table>{% endif %}
+    {% if intro.people %}<h2>Key people</h2><table class="sefer-table">{% for who, what in intro.people %}<tr><th scope="row">{{ who }}</th><td>{{ what }}</td></tr>{% endfor %}</table>{% endif %}
+  </div>
+  <footer class="sheet-foot"><span>{{ footer_en }}</span><span lang="he" dir="rtl">{{ footer_he }}</span></footer>
+</section>
+{% endif %}
+{% for page in pages %}
+<section class="sheet summary-sheet perek-page" data-perek="{{ page.perek }}">
+  <header class="sheet-head"><h1>{{ title }} {{ page.perek }}</h1><p class="he" lang="he" dir="rtl">{{ page.hebrew }}</p></header>
+  {% for summary in page.summaries %}
+  <div class="summary" dir="{{ summary.direction }}">
+    {% for paragraph in summary.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+    <p class="credit">{{ summary.credit_line }}</p>
+  </div>
+  {% empty %}
+  <p class="no-summary">No summary of this perek yet.</p>
+  {% endfor %}
+  <p class="perek-address">Listen: {{ page.address }}</p>
+  <footer class="sheet-foot"><span>{{ footer_en }}</span><span lang="he" dir="rtl">{{ footer_he }}</span></footer>
+</section>
+{% endfor %}
+{% endblock %}

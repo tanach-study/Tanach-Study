@@ -9,12 +9,20 @@ from django.http import Http404, HttpRequest, HttpResponse
 from tssite.catalog.api import catalog
 from tssite.content.api import (
     OutsideLink,
+    book_links,
+    intro_for,
     outside_teachers_for_perek,
     summaries_for_perek,
 )
 from tssite.core.files import file_url
 from tssite.core.paths import perek_path
-from tssite.library.api import BookText, perek_name, sefaria_url, texts
+from tssite.library.api import (
+    BookText,
+    hebrew_book_name,
+    perek_name,
+    sefaria_url,
+    texts,
+)
 from tssite.media.api import topic_hebrew, videos_for_perek, youtube_id_of
 from tssite.people.api import Teacher, player_name, reader_name, teacher_slug
 from web.programs import DEFAULT_PROGRAM
@@ -28,7 +36,10 @@ def sefer(request: HttpRequest, sefer: str) -> HttpResponse:
         raise Http404
     base = records[0]
     previous, following = catalog.neighbors(catalog.nach_sefer_order(), sefer)
-    units = list(dict.fromkeys(record.unit for record in records))
+    first_class: dict[str, int] = {}
+    for record in records:
+        first_class.setdefault(record.unit, record.id)
+    intro = intro_for(sefer)
     return render_page(
         request,
         "web/tanach/sefer.html",
@@ -39,9 +50,19 @@ def sefer(request: HttpRequest, sefer: str) -> HttpResponse:
             "units": [
                 # Gatsby compared the unit string to the number 0, so the
                 # introduction (unit "0") is labeled "Perek 0"
-                {"label": f"Perek {unit}", "url": perek_path(sefer, unit)}
-                for unit in units
+                {
+                    "label": f"Perek {unit}",
+                    "url": perek_path(sefer, unit),
+                    # progress.js-style: the signed-in learner's marks are filled in
+                    # by sefer.js after the page loads, never by the server
+                    "recording": recording,
+                }
+                for unit, recording in first_class.items()
             ],
+            "intro": intro,
+            "intro_links": book_links(sefer) if intro else [],
+            "hebrew_title": hebrew_book_name(sefer),
+            "intros_url": "/tanach-study/intros/",
             "previous_url": catalog.sefer_path(previous) if previous else None,
             "next_url": catalog.sefer_path(following) if following else None,
         },

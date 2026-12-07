@@ -57,3 +57,16 @@ body.print-page { margin: 0; background: #e9ecee; color: #111; font: 11pt/1.3 "J
   .verse { column-gap: 8pt; }
   .cover .days li { grid-template-columns: 1fr; gap: 0; }
 }
+
+/* The sefer packet (spec 31): a cover, the introduction, a page for each perek */
+.cover-sheet { display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.cover-sheet .sheet-head.cover { display: block; border: 0; margin-bottom: 18pt; }
+.cover-sheet .cover-kicker { font-size: 11pt; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 10pt; }
+.cover-sheet h1 { font-size: 30pt; }
+.cover-sheet .cover-he { font-size: 34pt; margin: 6pt 0; }
+.cover-sheet .cover-sub { font-size: 13pt; margin: 8pt 0 0; }
+.cover-sheet .cover-summary { font-size: 12pt; max-width: 5in; margin: 20pt auto 0; line-height: 1.5; }
+.sefer-table { border-collapse: collapse; margin: 3pt 0 8pt; font-size: 10.5pt; }
+.sefer-table th { text-align: start; padding: 1pt 10pt 1pt 0; white-space: nowrap; vertical-align: top; }
+.perek-address { margin: 14pt 0 0; font-size: 9.5pt; word-break: break-all; }
+.no-summary { font-style: italic; margin: 12pt 0; }

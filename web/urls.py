@@ -11,6 +11,7 @@ from django.views.generic import RedirectView, TemplateView
 from web.schemas import marketing_pages
 
 from .views import (
+    intros,
     library,
     marketing,
     mishna,
@@ -70,6 +71,11 @@ urlpatterns = [
         db_page(print_views.perek),
         name="print_perek",
     ),
+    path(
+        "print/sefer/<str:sefer>/",
+        db_page(print_views.sefer),
+        name="print_sefer",
+    ),
     path("print/week/", db_page(print_views.featured_week), name="print_week"),
     path(
         "robots.txt",
@@ -92,6 +98,7 @@ urlpatterns = [
     path("talmud-study/", static_page(pages.talmud_parts)),
     path("talmud-study/parts/", static_page(pages.talmud_parts)),
     path("yerushalmi/", static_page(pages.yerushalmi)),
+    path("tanach-study/intros/", db_page(intros.intros), name="intros"),
     path("tanach-study/sefarim/<str:sefer>/", db_page(tanach.sefer)),
     path("tanach-study/perakim/<str:sefer>/<str:perek>/", db_page(tanach.perek)),
     path("parasha-study/this-week/", db_page(parasha.this_week)),

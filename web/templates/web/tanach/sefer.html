@@ -1,14 +1,55 @@
 {% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/sefer.css' %}">{% endblock %}
 {% block content %}
 <div class="container">
-  <h3>Sefer {{ sefer_title }}</h3>
+  <h3>Sefer {{ sefer_title }}{% if hebrew_title %} <span lang="he" dir="rtl" class="sefer-he">{{ hebrew_title }}</span>{% endif %}</h3>
   {% if sponsor %}<h4>{{ sponsor }}</h4>{% endif %}
+
+  {% if intro %}
+  <section class="sefer-intro" aria-labelledby="intro-title">
+    <h2 id="intro-title">About this sefer</h2>
+    <div class="intro-body" dir="{{ intro.direction }}">
+      {% if intro.summary %}<p class="intro-summary">{{ intro.summary }}</p>{% endif %}
+      {% for paragraph in intro.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+    </div>
+    {% if intro.timeline %}
+    <div class="intro-table">
+      <h3>Timeline</h3>
+      <table dir="{{ intro.direction }}"><tbody>
+        {% for when, what in intro.timeline %}<tr><th scope="row">{{ when }}</th><td>{{ what }}</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+    {% endif %}
+    {% if intro.people %}
+    <div class="intro-table">
+      <h3>Key people</h3>
+      <table dir="{{ intro.direction }}"><tbody>
+        {% for who, what in intro.people %}<tr><th scope="row">{{ who }}</th><td>{{ what }}</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+    {% endif %}
+    {% if intro.map_url %}<p class="intro-map"><a href="{{ intro.map_url }}" target="_blank" rel="noopener">See the map</a></p>{% endif %}
+    {% if intro_links %}
+    <div class="intro-links">
+      <h3>Introductions elsewhere</h3>
+      <ul>
+        {% for link in intro_links %}
+        <li><a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.title }}</a>{% if link.credit %} <span class="outside-credit">{{ link.credit }}</span>{% endif %}<p dir="auto">{{ link.synopsis }}</p></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    <p class="intros-all"><a href="{{ intros_url }}#{{ intro.sefer }}">All the introductions</a></p>
+  </section>
+  {% endif %}
+
   {% include "web/partials/teacher_chooser.html" %}
-  <div class="row">
+  <div class="row" data-sefer-perakim>
     {% for unit in units %}
     <div class="col l4 m6 s12">
-      <a class="perek-link" href="{{ unit.url }}">
-        <div class="card hoverable full-width"><div class="card-content"><p>{{ unit.label }}</p></div></div>
+      <a class="perek-link" href="{{ unit.url }}" data-recording-id="{{ unit.recording }}">
+        <div class="card hoverable full-width"><div class="card-content"><p>{{ unit.label }} <span class="perek-mark" aria-hidden="true"></span></p></div></div>
       </a>
     </div>
     {% endfor %}
@@ -18,4 +59,5 @@
     <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Sefer</a>{% endif %}</div>
   </div>
 </div>
+<script src="{% static 'web/js/sefer.js' %}" defer></script>
 {% endblock %}
