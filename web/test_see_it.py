@@ -1,9 +1,10 @@
 """The See it panel, the staff preview and the image credits page."""
 
 import re
+from pathlib import Path
 
 from django.contrib.auth.models import User
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 
 from tssite.images.api import Image, ImageUse, ensure_reviewers_group
@@ -74,6 +75,9 @@ class SeeItTests(TestCase):
         self.assertContains(
             response, '<bdi lang="he" dir="rtl" class="see-it-caption-he">יֶקֶב</bdi>'
         )
+        # In the Hebrew interface the caption's direction follows its own text
+        self.assertContains(response, '<p class="see-it-caption" dir="auto">')
+        self.assertContains(response, '<p class="see-it-pasuk" dir="auto">')
         self.assertContains(response, "see-it.js")
         self.assertContains(response, "see-it.css")
         self.assertContains(response, "<dialog")
@@ -249,3 +253,12 @@ class SeeItTests(TestCase):
         see_it = html[html.index('id="see-it"') :]
         self.assertIsNone(re.search(r"<script(?![^>]*\ssrc=)", see_it))
         self.assertNotIn("onclick=", see_it)
+
+
+class SeeItStylesheetTests(SimpleTestCase):
+    def test_the_lightbox_buttons_stay_left_to_right_in_hebrew(self) -> None:
+        # found in the visual QA pass of the integration build: in /he/ "Next →" sat on
+        # the left and "1 of 4" read "of 4 1"; ArrowLeft goes to the previous picture
+        css = (Path(__file__).parent / "static/web/css/see-it.css").read_text()
+        nav = css[css.index(".see-it-nav {") :].split("}")[0]
+        self.assertIn("direction: ltr", nav)

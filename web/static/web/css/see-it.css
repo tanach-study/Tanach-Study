@@ -70,6 +70,7 @@ html.see-it-locked { overflow: hidden; }
 .see-it-credit-full { font-size: 0.8rem; color: var(--ts-muted); overflow-wrap: anywhere; }
 .see-it-credit-full a { color: var(--ts-teal-dark); text-decoration: underline; }
 .see-it-nav {
+  direction: ltr; /* like the player controls: "← Previous" stays on the left, and "1 of 4" reads in order */
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 0.4rem 1.1rem 1rem; font-size: 0.85rem; color: var(--ts-muted);
 }

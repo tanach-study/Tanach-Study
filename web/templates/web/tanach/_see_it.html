@@ -52,11 +52,11 @@
       <p class="see-it-ref">{{ see_it_book }} {{ pic.verses }}</p>
       <p class="see-it-credit">{{ pic.credit.author }} &middot; {{ pic.credit.licence_name }}{% if pic.credit.adaptation %} ({{ pic.credit.adaptation|lower }}){% endif %}</p>
       <div class="see-it-detail" hidden>
-        <p class="see-it-caption">{% if pic.caption_en %}{{ pic.caption_en }}{% endif %}{% if pic.caption_he %} <bdi lang="he" dir="rtl" class="see-it-caption-he">{{ pic.caption_he }}</bdi>{% endif %}</p>
-        <p class="see-it-pasuk"><b>{{ see_it_book }} {{ pic.verses }}</b>{% if pic.word %} &middot; <bdi lang="he" dir="rtl">{{ pic.word }}</bdi>{% endif %}</p>
-        {% if pic.why %}<p class="see-it-why">{{ pic.why }}</p>{% endif %}
-        {% if pic.kind == "ai" %}<p class="see-it-why"><b>Illustration made with AI.</b> Made to help picture the scene; it is not a photograph of a real object.</p>{% endif %}
-        {% if pic.flag_type or pic.flag_note %}<p class="see-it-flag"><b>Rav flag{% if pic.flag_type %}: {{ pic.flag_type }}{% endif %}.</b> {{ pic.flag_note }}</p>{% endif %}
+        <p class="see-it-caption" dir="auto">{% if pic.caption_en %}{{ pic.caption_en }}{% endif %}{% if pic.caption_he %} <bdi lang="he" dir="rtl" class="see-it-caption-he">{{ pic.caption_he }}</bdi>{% endif %}</p>
+        <p class="see-it-pasuk" dir="auto"><b>{{ see_it_book }} {{ pic.verses }}</b>{% if pic.word %} &middot; <bdi lang="he" dir="rtl">{{ pic.word }}</bdi>{% endif %}</p>
+        {% if pic.why %}<p class="see-it-why" dir="auto">{{ pic.why }}</p>{% endif %}
+        {% if pic.kind == "ai" %}<p class="see-it-why" dir="auto"><b>Illustration made with AI.</b> Made to help picture the scene; it is not a photograph of a real object.</p>{% endif %}
+        {% if pic.flag_type or pic.flag_note %}<p class="see-it-flag" dir="auto"><b>Rav flag{% if pic.flag_type %}: {{ pic.flag_type }}{% endif %}.</b> {{ pic.flag_note }}</p>{% endif %}
         <p class="see-it-credit-full">
           {{ pic.credit.author }} &middot;
           {% if pic.credit.licence_url %}<a href="{{ pic.credit.licence_url }}" target="_blank" rel="license noopener">{{ pic.credit.licence_name }}</a>{% else %}{{ pic.credit.licence_name }}{% endif %}
