@@ -23,9 +23,10 @@ from tssite.content.api import (
 )
 from tssite.core.files import file_url
 from tssite.core.paths import perek_path
-from tssite.images.api import PICTURE_SOURCES, images_for_perek
+from tssite.images.api import PICTURE_SOURCES, images_for_perek, places_for_perek
 from tssite.library.api import (
     BookText,
+    family_chart,
     gematriya,
     hebrew_book_name,
     linear,
@@ -266,6 +267,7 @@ def _text_only_perek(
             "print_url": _print_url(sefer, str(number)),
             "text": _text_context(book_text, str(number), sefer),
             **see_it,
+            **_maps_context(sefer, perek),
         },
         program=DEFAULT_PROGRAM,
     )
@@ -314,6 +316,17 @@ def _see_it_context(
         "see_it_staff": staff,
         "see_it_book": catalog.sefer_title(sefer) or sefer.replace("-", " ").title(),
     }
+
+
+def _maps_context(sefer: str, perek: str) -> Context:
+    """The map of the places in the perek and its family chart (spec 44), each off
+    until its setting is on. Both come from files and the places tables, never from
+    who is asking, so the page stays the same for everyone."""
+    places = None
+    if settings.PLACES_MAP_ENABLED and perek.isdecimal() and len(perek) <= 3:
+        places = places_for_perek(sefer, int(perek))
+    chart = family_chart(sefer, perek) if settings.FAMILY_CHARTS_ENABLED else None
+    return {"perek_places": places, "family_chart": chart}
 
 
 def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
@@ -435,6 +448,7 @@ def _perek_page(
                 else ""
             ),
             **see_it,
+            **_maps_context(sefer, perek),
         },
         program=DEFAULT_PROGRAM,
     )

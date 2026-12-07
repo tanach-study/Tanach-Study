@@ -152,7 +152,7 @@ Set in Parameter Store under `/tanach-study/prod/` (one SecureString each):
 | `ACCOUNTS_HOST` | The one hostname that serves `/accounts/`, e.g. `www.tanachstudy.com` |
 | `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_CUSTOM_DOMAIN`, `AWS_REGION` | Where the admin stores uploads |
 
-Optional: `SEE_IT_ENABLED` (the public See it panel and the credits page; off until decision D-2), `LOCAL_CDN_ROOT` (development only: a folder that stands in for the CDN bucket for pictures), `DB_CONN_MAX_AGE` (default 60 seconds), `CDN_BASE_URL`,
+Optional: `PLACES_MAP_ENABLED` and `FAMILY_CHARTS_ENABLED` (the perek map and the family charts, spec 44), `SEE_IT_ENABLED` (the public See it panel and the credits page; off until decision D-2), `LOCAL_CDN_ROOT` (development only: a folder that stands in for the CDN bucket for pictures), `DB_CONN_MAX_AGE` (default 60 seconds), `CDN_BASE_URL`,
 `PAGE_CACHE_SECONDS`, `STATIC_PAGE_CACHE_SECONDS`,
 `BROWSER_CACHE_SECONDS`, `DEBUG`. The server has no AWS access keys; it uses its
 instance role.
@@ -1010,6 +1010,45 @@ checkbox and the layout (each Hebrew word with its gloss under it; the Hebrew fl
 right to left, the gloss stays left to right, blocks wrap at 390 px, words are
 `he-text` so טעמים/vowel choices apply). A bad file, an unknown book or a missing
 file means no linear English and no error. `LINEAR_ENGLISH_DIR` points elsewhere.
+
+## Release 6: See it (week 6)
+
+Specs 40-42 (the picture tables, importers and the See it panel) are described under
+"See it" above (`tssite/images`, `web/views/images.py`). The rest of the week:
+
+### Spec 44: a map of the places, and family charts
+
+Both are off until their settings are on (`PLACES_MAP_ENABLED`,
+`FAMILY_CHARTS_ENABLED`), and neither adds a script, a tile server or an outside host.
+
+**Map.** `import_openbible_places <ancient.jsonl>` (`--dry-run` first) reads
+OpenBible.info's Bible-Geocoding-Data (<https://github.com/openbibleinfo/Bible-Geocoding-Data>,
+`data/ancient.jsonl`; **CC BY 4.0**, so the credit "Place data: OpenBible.info, CC BY 4.0"
+with links to the source and the licence is on every map and is part of
+`places_for_perek`'s result). It keeps the best identification of each place that has a
+position and its verses in the Nevi'im and Ketuvim; the Torah and the New Testament are
+skipped. OpenBible numbers verses as the English Bible does, so `to_hebrew` moves the
+verses of Joel, Malachi, Jonah, Hosea, Shemuel, Melachim, Yeshayahu, Yirmeyahu,
+Yechezkel, Daniel, Micha, Nachum, Iyov, Nechemya and Divrei HaYamim A to the Hebrew
+numbers (Tehillim is left alone: a titled psalm can be off by a verse, the perek is
+right). Running it again changes nothing.
+`places_for_perek(sefer, perek)` returns the places OpenBible is at least 50% sure of
+(score 500, `LIKELY`) as numbered dots on a server-drawn SVG with a hand-placed,
+schematic outline of the coast, Kinneret, the Dead Sea and the Jordan (approximate:
+it is a picture to orient by, not a survey), and lists the rest as "location
+uncertain" in text. Every place is also in a numbered list, so the picture is never the
+only way to read it. The class `tssite.images.landmap` does the drawing; the
+data are `Place`/`PlaceMention` from spec 40.
+
+**Family charts.** `tssite/library/data/families/<sefer>-<perek>.json` (a title and
+`people`, each with `id`, `en`, `he`, `parents` and an optional `kind` of `wife` and
+a `note`). `family_chart(sefer, perek)` checks the file (duplicate ids, unknown or
+circular parents are refused), lays the tree out generation by generation
+(parents centred over their children) and gives an SVG; a tree of more than
+`MAX_SVG_LEAVES` (12) leaves comes back as an indented list instead, and the same
+people are always in a collapsible list under the picture. Two charts ship: Ruth 4:18-22
+(Peretz to David) and 2 Shemuel 3:2-5 (David's sons born in Hebron). To add one, add a
+file; no code. Hebrew is in Hebrew script.
 
 ## Known limitations
 

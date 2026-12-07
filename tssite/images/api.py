@@ -24,6 +24,14 @@ from tssite.images.models import (
     Place,
     PlaceMention,
 )
+from tssite.images.places import (
+    LIKELY,
+    PerekPlaces,
+    PlaceReport,
+    import_places,
+    places_for_perek,
+    to_hebrew,
+)
 from tssite.images.queries import (
     CreditEntry,
     PerekImage,
@@ -51,6 +59,7 @@ from tssite.images.storage import (
 
 __all__ = [
     "LICENCE_NAMES",
+    "LIKELY",
     "PICTURE_SOURCES",
     "REVIEWERS_GROUP",
     "TANACH_CORPORA",
@@ -68,9 +77,11 @@ __all__ = [
     "NotAReviewer",
     "NotFree",
     "PerekImage",
+    "PerekPlaces",
     "PictureSource",
     "Place",
     "PlaceMention",
+    "PlaceReport",
     "SourcePicture",
     "StarterWord",
     "UrlFetcher",
@@ -88,12 +99,15 @@ __all__ = [
     "images_for_perek",
     "import_from_url",
     "import_pilot",
+    "import_places",
     "is_reviewer",
     "licence_from_name",
     "parse_passage",
+    "places_for_perek",
     "public_images",
     "reject",
     "reset_to_pending",
     "safe_url",
     "starter_words",
+    "to_hebrew",
 ]

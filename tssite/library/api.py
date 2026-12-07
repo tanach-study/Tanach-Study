@@ -3,6 +3,7 @@
 from tssite.library import linear, mam, texts
 from tssite.library import topics as topics_file
 from tssite.library.books import BOOKS, BY_KEY, BookInfo
+from tssite.library.family import FamilyChart, family_chart, validate_chart
 from tssite.library.gematriya import gematriya
 from tssite.library.hebrew import SEFER_NAMES, perek_name
 from tssite.library.models import (
@@ -53,6 +54,7 @@ __all__ = [
     "BookInfo",
     "BookText",
     "Corpus",
+    "FamilyChart",
     "Part",
     "PhraseResult",
     "Reference",
@@ -65,6 +67,7 @@ __all__ = [
     "books_named",
     "chapter_count",
     "cut_at_marks",
+    "family_chart",
     "gematriya",
     "hebrew_book_name",
     "hint_for",
@@ -82,6 +85,7 @@ __all__ = [
     "texts",
     "topics_file",
     "topics_for",
+    "validate_chart",
     "verse_count",
     "words_of",
 ]

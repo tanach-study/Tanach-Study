@@ -270,6 +270,11 @@ LOCAL_CDN_URL = "/local-cdn"
 # The "See it" picture panel and the credits page link. Off until decision D-2
 # (who reviews sensitive pictures) is made; the staff preview works either way.
 SEE_IT_ENABLED = _env_flag("SEE_IT_ENABLED")
+# The map of the places in a perek (OpenBible.info data, CC BY 4.0) and the family
+# charts (spec 44). Off until Jesse has looked at them; the map needs
+# `import_openbible_places` to have been run.
+PLACES_MAP_ENABLED = _env_flag("PLACES_MAP_ENABLED")
+FAMILY_CHARTS_ENABLED = _env_flag("FAMILY_CHARTS_ENABLED")
 # How long a CDN may cache the public pages (s-maxage), in seconds; 0 means do
 # not cache. Pages built only from JSON files get the longer time, pages that
 # read the database the shorter one. Browsers keep a page BROWSER_CACHE_SECONDS.
