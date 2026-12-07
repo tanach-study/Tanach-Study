@@ -239,7 +239,9 @@ class VideoPagesTests(TestCase):
 @override_settings(**GOOGLE_ON, **CDN_STORAGE)
 class WatchPreferenceTests(TestCase):
     def setUp(self) -> None:
-        self.recordings = [make_recording(unit=str(n)) for n in range(1, 11)]
+        self.recordings = [
+            make_recording(unit=str(n), audio=f"y/{n}.mp3") for n in range(1, 11)
+        ]
         self.learner = make_learner()
         self.client.force_login(self.learner)
         self.schedule = Schedule.objects.create(

@@ -16,7 +16,13 @@ from tssite.library.models import (
     Sponsor,
     Unit,
 )
-from tssite.media.models import Recording, TeamimReading, Video, VideoLink
+from tssite.media.models import (
+    MediaStatus,
+    Recording,
+    TeamimReading,
+    Video,
+    VideoLink,
+)
 from tssite.people.models import Teacher
 from tssite.progress.models import (
     LearnerSettings,
@@ -40,6 +46,7 @@ __all__ = [
     "InboundMessage",
     "LearnerSettings",
     "LearningDay",
+    "MediaStatus",
     "OutboundMessage",
     "Part",
     "PerekSummary",

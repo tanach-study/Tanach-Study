@@ -6,8 +6,12 @@
       <div{% if not forloop.first %} hidden{% endif %} data-reader="{{ forloop.counter0 }}">
         <span class="card-title grey-text text-darken-4">Perek read by {{ item.name }}</span>
         <br>
+        {% if item.state == "missing" or item.state == "restoring" %}
+        {% include "web/partials/media_notice.html" with state=item.state %}
+        {% else %}
         <audio {% if item.src %}src="{{ item.src }}" {% endif %}controls></audio>
         {% include "web/partials/player_controls.html" %}
+        {% endif %}
       </div>
       {% endfor %}
     </div>

@@ -13,9 +13,13 @@
         </div>
       </div>
       <div class="row">
+        {% if player.audio_state == "missing" or player.audio_state == "restoring" %}
+        {% include "web/partials/media_notice.html" with state=player.audio_state %}
+        {% else %}
         <audio src="{{ player.audio }}"{% if player.recording_id %} data-recording-id="{{ player.recording_id }}"{% endif %} controls class="col l12 m12 s12"></audio>
+        {% endif %}
       </div>
-      {% include "web/partials/player_controls.html" %}
+      {% if player.audio_state != "missing" and player.audio_state != "restoring" %}{% include "web/partials/player_controls.html" %}{% endif %}
     </div>
     {% if player.tabs %}
     <div class="card-tabs">

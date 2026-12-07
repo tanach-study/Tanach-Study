@@ -46,8 +46,12 @@
       {% for item in d.items %}
       <div class="tw-player">
         <p>{{ item.label }}</p>
+        {% if item.audio_state == "missing" or item.audio_state == "restoring" %}
+        {% include "web/partials/media_notice.html" with state=item.audio_state %}
+        {% else %}
         <audio controls preload="none" src="{{ item.audio }}" data-recording-id="{{ item.recording_id }}"></audio>
         {% include "web/partials/player_controls.html" %}
+        {% endif %}
       </div>
       {% endfor %}
     </div>

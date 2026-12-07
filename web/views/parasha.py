@@ -5,7 +5,6 @@ import datetime
 from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import catalog, lessons_by_id, parasha_plus, torah
-from tssite.core.files import file_url
 from tssite.media.api import videos_for_perek
 from tssite.people.api import player_name
 from tssite.schedules.api import (
@@ -95,7 +94,8 @@ def parasha_page(request: HttpRequest, sefer: str, parasha: str) -> HttpResponse
                 "image": teacher.image_url if teacher else None,
                 "teacher": player_name(*names),
                 "bio": teacher.short_bio if teacher else "",
-                "audio": file_url(part.audio),
+                "audio": part.audio_src,
+                "audio_state": part.audio_state,
                 "recording_id": part.id,
                 "tabs": None,
             }
@@ -176,7 +176,8 @@ def _parts_by_day(week: Week) -> list[Context]:
                 {
                     "label": f"{lesson.unit_title or torah.to_title_case(slug)}, part {lesson.part}",
                     "url": f"{torah.parasha_path(sefer, slug)}?part={k}",
-                    "audio": file_url(lesson.audio),
+                    "audio": lesson.audio_src,
+                    "audio_state": lesson.audio_state,
                     "recording_id": lesson.id,
                 }
             )

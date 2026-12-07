@@ -8,6 +8,7 @@
 {% elif b.type == "button" %}<p class="center"><a class="button" href="{{ b.href }}">{{ b.label }}</a></p>
 {% elif b.type == "rule" %}<hr>
 {% elif b.type == "image" %}<figure class="image"><img src="{{ cdn_base_url }}/{{ b.src }}" alt="{{ b.alt }}">{% if b.caption %}<figcaption>{{ b.caption|safe }}</figcaption>{% endif %}</figure>
+{% elif b.type == "video" and b.unavailable %}<p class="video-unavailable" role="status"><strong>This video is being restored.</strong> Please check back soon.</p>
 {% elif b.type == "video" %}<div class="video"><iframe src="https://www.youtube.com/embed/{{ b.id }}{% if b.start %}?start={{ b.start }}{% endif %}" title="Video" loading="lazy" allowfullscreen></iframe></div>
 {% elif b.type == "program" %}
 <div class="program{% if b.button %} row{% endif %}">

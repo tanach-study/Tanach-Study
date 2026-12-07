@@ -28,6 +28,7 @@ from tssite.catalog.catalog import (
     talmud_recordings,
     track_units,
     with_nodes,
+    without_placeholders,
 )
 from tssite.catalog.lessons import Lesson, TalmudLesson, TeamimItem
 from tssite.catalog.steps import lesson_label, lesson_path
@@ -58,4 +59,5 @@ __all__ = [
     "torah",
     "track_units",
     "with_nodes",
+    "without_placeholders",
 ]

@@ -1,5 +1,6 @@
-"""The public surface of `tssite.media`: recordings, the transcoder and the
-media link check."""
+"""The public surface of `tssite.media`: recordings, the transcoder, the media link
+check report (`links`, read-only) and the media status (what a player shows, and
+the `check_media` crawl that keeps it honest)."""
 
 from tssite.media.links import (
     Fetcher,
@@ -16,8 +17,30 @@ from tssite.media.links import (
     summarize,
     summary_line,
 )
-from tssite.media.models import Recording, TeamimReading, Video, VideoLink
+from tssite.media.models import (
+    MediaStatus,
+    Recording,
+    TeamimReading,
+    Video,
+    VideoLink,
+)
 from tssite.media.playlists import PLAYLISTS, Playlist
+from tssite.media.schemas import KnownBroken, known_broken
+from tssite.media.status import (
+    AudioState,
+    MediaCheck,
+    MediaTarget,
+    Probe,
+    Prober,
+    RateLimiter,
+    Tally,
+    apply_checks,
+    audio_state,
+    check_media_targets,
+    collect_targets,
+    mark_known_broken,
+    tally,
+)
 from tssite.media.transcoder import create_transcoder_job
 from tssite.media.video_mapping import (
     MapReport,
@@ -52,11 +75,19 @@ from tssite.media.youtube import (
 __all__ = [
     "PLAYLISTS",
     "ApiSource",
+    "AudioState",
     "ExportSource",
     "Fetcher",
+    "KnownBroken",
     "LinkCheck",
     "MapReport",
+    "MediaCheck",
+    "MediaStatus",
+    "MediaTarget",
     "Playlist",
+    "Probe",
+    "Prober",
+    "RateLimiter",
     "Recording",
     "RemoteVideo",
     "Response",
@@ -64,7 +95,10 @@ __all__ = [
     "Suggestion",
     "Summary",
     "SyncReport",
+    "Tally",
     "Target",
+    "Target",
+    "TeamimReading",
     "TeamimReading",
     "TitleSuggester",
     "Video",
@@ -72,18 +106,25 @@ __all__ = [
     "VideoGroup",
     "VideoLink",
     "VideoSource",
+    "apply_checks",
     "as_csv",
     "as_table",
+    "audio_state",
     "check_link",
+    "check_media_targets",
     "check_targets",
+    "collect_targets",
     "confirmed_videos",
+    "create_transcoder_job",
     "create_transcoder_job",
     "estimate_quota",
     "event_groups",
     "http_fetch",
+    "known_broken",
     "library_groups",
     "link_known_recordings",
     "map_videos",
+    "mark_known_broken",
     "parse_title",
     "parts_json_targets",
     "recording_targets",
@@ -91,6 +132,7 @@ __all__ = [
     "summarize",
     "summary_line",
     "sync_videos",
+    "tally",
     "videos_for_perek",
     "videos_for_unit",
     "videos_for_units",

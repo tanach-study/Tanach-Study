@@ -79,8 +79,48 @@ Public page URLs end in a slash; a request without one is redirected
 The last three (`tssite/feeds/podcast.py`) list every dated recording that has audio,
 newest first, with no item limit. Each item's GUID is `urn:tanachstudy:<program>:<recording id>`
 (not a permalink), so it never changes for a recording. The audio is the CDN file and the
-enclosure length is 0 (the database does not store sizes). The `itunes:owner` email is
+enclosure length is the file's size in bytes (`Recording.audio_bytes`, stored by
+`manage.py check_media`; 0 for a recording not checked yet). A recording whose file
+the check found gone is left out of the three feeds. The `itunes:owner` email is
 `info@tanachstudy.com` for all three (Apple Podcasts Connect uses it to verify the owner). Like all feeds they are not cached by CloudFront.
+
+### Media status: players that cannot play
+
+Every audio player asks `Lesson.audio_state` (`tssite/media/status.py: audio_state`):
+
+| State | When | The page shows |
+|---|---|---|
+| `ready` | an audio address exists and the last check did not find it gone | the player |
+| `missing` | no uploaded file and no `audio_url` (a series that was never recorded) | "Not yet recorded" |
+| `restoring` | `media_status = "broken"` | "This recording is being restored" |
+
+"Not yet recorded" is derived from the address, so it can never go stale.
+`Recording.media_status` (`unchecked`, `ok`, `broken`), `media_checked_at` and
+`audio_bytes` (and `TeamimReading.media_status`) are written only by
+`manage.py check_media` and the admin; the migration (0041) adds them with
+`db_default`, so the previous release's code can still insert rows.
+
+`manage.py check_media` sends a `HEAD` for every recording's audio and every teamim
+reading (a one-byte ranged `GET` if the server refuses `HEAD`), at most `--rate`
+requests a second (default 5) across `--workers` threads (default 4). A 404, a 410
+or an empty file marks the recording broken; a file that loads is marked ok again
+(so a re-upload heals the page at the next run) and its `Content-Length` is stored
+for the podcast feeds. A timeout, a 5xx or a 403 changes nothing. `--dry-run`
+writes nothing, `--recheck-broken` looks only at the broken ones, `--corpus` and
+`--limit` narrow it, `--format csv` prints the problems as CSV, and the exit code is
+1 when anything is broken. It does not check videos. It is the writing counterpart of the read-only `check_media_links` report (see [Checking media links](#checking-media-links-week-2-spec-12), which also checks videos and the parts pages): use that to list problems, this to hide the dead players. Run it from a shell on the
+server (a cron or a scheduled task later); it never writes to the CDN.
+
+`manage.py seed_known_broken` marks the 162 addresses the December 2026 audit found
+returning 404 (`tssite/media/data/known_broken.json`) so the pages are right before
+the first crawl; it touches only recordings never checked, so a crawl always wins.
+In the admin, Recordings can be filtered by status and bulk-marked ok or broken, and
+uploading a new file resets the status to `unchecked`.
+
+Listings that were not already skipping test classes (`/all`, `/feeds/rss/all`) leave out
+the empty placeholder rows (`catalog.without_placeholders`: teacher "Testing" and no
+audio, audio address or video). The pages always did. A marketing video that is gone
+from YouTube is marked `"unavailable": true` in `pages.json` and shows a notice.
 
 ## Schedules and holidays
 
@@ -733,7 +773,7 @@ tssite.reminders                           the daily email reminder
 tssite.progress                            each learner's positions, perakim learned, learning days, settings
 tssite.schedules                           Schedule, SchedulePause, ScheduleFollow, tracks, holiday skip days
 tssite.catalog | tssite.content            what the pages ask (Lesson objects) | perek summaries and daily posts
-tssite.media                               Recording, TeamimReading, the transcoder
+tssite.media                               Recording, TeamimReading, the transcoder, media status and the link checks
 tssite.library                             the structure: Corpus, BookGroup, Book, Unit, Part, Series, Sponsor; texts
 tssite.people                              Teacher and how names are written
 tssite.core | tssite.validators            shared helpers: CDN urls, page paths, upload paths

@@ -50,6 +50,8 @@ class VideoBlock(_Model):
     type: Literal["video"]
     id: str
     start: int | None = None
+    # The video is gone from YouTube: show a notice instead of a dead player.
+    unavailable: bool = False
 
 
 class ProgramButton(_Model):

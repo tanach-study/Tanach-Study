@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.core.exceptions import PermissionDenied
 from django.db import models
+from django.db.models import QuerySet
 from django.forms import BaseModelFormSet, ModelForm, Textarea
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404
@@ -24,6 +25,7 @@ from tssite.models import (
     InboundMessage,
     LearnerSettings,
     LearningDay,
+    MediaStatus,
     OutboundMessage,
     Part,
     PerekSummary,
@@ -106,7 +108,7 @@ class TeamimReadingInline(admin.TabularInline[TeamimReading, Recording]):
 
 @admin.register(Recording)
 class RecordingAdmin(admin.ModelAdmin[Recording]):
-    list_display = ["__str__", "series", "teacher", "date"]
+    list_display = ["__str__", "series", "teacher", "date", "media_status"]
     list_select_related = [
         "part",
         "part__unit",
@@ -114,7 +116,9 @@ class RecordingAdmin(admin.ModelAdmin[Recording]):
         "series",
         "teacher",
     ]
-    list_filter = ["part__unit__book__group__corpus"]
+    list_filter = ["media_status", "part__unit__book__group__corpus"]
+    readonly_fields = ["media_checked_at", "audio_bytes"]
+    actions = ["mark_media_ok", "mark_media_broken"]
     search_fields = [
         "part__unit__book__slug",
         "part__unit__slug",
@@ -131,10 +135,29 @@ class RecordingAdmin(admin.ModelAdmin[Recording]):
         form: ModelForm[Recording],
         change: bool,
     ) -> None:
+        if "audio" in form.changed_data:
+            # a new upload is not the file the last check looked at
+            obj.media_status = MediaStatus.UNCHECKED
+            obj.media_checked_at = None
+            obj.audio_bytes = None
         super().save_model(request, obj, form, change)
         if "audio" in form.changed_data and obj.audio:
             print("creating encoder job for", str(obj))
             create_transcoder_job(obj.audio)
+
+    @admin.action(description="Mark the selected recordings' audio as loading (ok)")
+    def mark_media_ok(
+        self, request: HttpRequest, queryset: QuerySet[Recording]
+    ) -> None:
+        queryset.update(media_status=MediaStatus.OK)
+
+    @admin.action(
+        description="Hide the selected recordings' players ('being restored')"
+    )
+    def mark_media_broken(
+        self, request: HttpRequest, queryset: QuerySet[Recording]
+    ) -> None:
+        queryset.update(media_status=MediaStatus.BROKEN)
 
     def save_formset(
         self,
@@ -143,6 +166,10 @@ class RecordingAdmin(admin.ModelAdmin[Recording]):
         formset: BaseModelFormSet[TeamimReading, ModelForm[TeamimReading]],
         change: bool,
     ) -> None:
+        for reading_form in formset.forms:
+            if "audio" in reading_form.changed_data:
+                reading_form.instance.media_status = MediaStatus.UNCHECKED
+                reading_form.instance.media_checked_at = None
         super().save_formset(request, form, formset, change)
         for reading_form in formset.forms:
             if "audio" in reading_form.changed_data and reading_form.instance.audio:

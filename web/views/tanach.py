@@ -8,7 +8,6 @@ from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import catalog
 from tssite.content.api import summaries_for_perek
-from tssite.core.files import file_url
 from tssite.core.paths import perek_path
 from tssite.library.api import BookText, perek_name, sefaria_url, texts
 from tssite.media.api import videos_for_perek, youtube_id_of
@@ -164,7 +163,8 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
                     item.reader.mname,
                     item.reader.lname,
                 ),
-                "src": file_url(item.audio),
+                "src": item.audio_src,
+                "state": item.audio_state,
             }
             for item in record.teamim
             if item.reader is not None
@@ -179,7 +179,8 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
                 "image": image,
                 "teacher": teacher,
                 "bio": bio,
-                "audio": file_url(record.audio),
+                "audio": record.audio_src,
+                "audio_state": record.audio_state,
                 "recording_id": record.id,
                 "video_url": record.video_url or "",
                 "teamim": teamim,

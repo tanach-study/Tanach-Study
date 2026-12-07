@@ -5,7 +5,6 @@ import datetime
 from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import TalmudLesson, catalog, talmud
-from tssite.core.files import cdn_url, file_url
 from tssite.media.api import videos_for_perek
 from tssite.people.api import player_name
 from tssite.schedules.api import local_today
@@ -40,7 +39,8 @@ def _players(records: list[TalmudLesson]) -> list[Context]:
                 "bio": teacher.short_bio if teacher else "",
                 # an imported recording (R. Joseph Salem's archive) plays from
                 # its own address
-                "audio": file_url(record.audio) or cdn_url(record.audio_url),
+                "audio": record.audio_src,
+                "audio_state": record.audio_state,
                 "recording_id": record.id,
                 "tabs": None,
             }

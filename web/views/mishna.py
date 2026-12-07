@@ -7,7 +7,6 @@ from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import catalog, mishna
-from tssite.core.files import file_url
 from tssite.library.api import gematriya
 from tssite.media.api import videos_for_perek
 from tssite.people.api import player_name
@@ -108,7 +107,8 @@ def perek(request: HttpRequest, seder: str, masechet: str, perek: str) -> HttpRe
                 "image": teacher.image_url if teacher else None,
                 "teacher": player_name(*names),
                 "bio": teacher.short_bio if teacher else "",
-                "audio": file_url(record.audio),
+                "audio": record.audio_src,
+                "audio_state": record.audio_state,
                 "recording_id": record.id,
                 "video": record.video_url,
             }

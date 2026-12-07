@@ -111,3 +111,4 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 .account-delete { margin-top: 2.5rem; font-size: 13px; }
 .account-delete a { color: #666; }
 .offline { max-width: 560px; margin: 3rem auto; text-align: center; }
+.video-unavailable { margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: 10px; background: #f6f3ec; border-left: 4px solid #c8902e; }
