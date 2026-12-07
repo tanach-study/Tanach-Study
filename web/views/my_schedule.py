@@ -183,7 +183,7 @@ def schedule_new(request: HttpRequest) -> HttpResponse:
 
 
 def _after_create() -> str:
-    return "/accounts/schedule/"
+    return "/accounts/today/"
 
 
 def _create(user: User, form: ScheduleForm) -> Schedule:

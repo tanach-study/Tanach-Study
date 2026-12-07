@@ -259,6 +259,23 @@ perek page, hidden in the HTML and shown by the script.
   schedule and on `LearnerSettings` when the schedule is made, and
   `plan.local_today(zone, now)` gives the date there (UTC for an unknown zone).
 
+#### Today
+
+`/accounts/today/` is where a learner lands after signing in
+(`LOGIN_REDIRECT_URL`, and `/accounts/` redirects there). It reads the active
+schedule's `schedule_day` for the learner's own date and shows:
+
+- today's perek (or two), each with its recordings' players right on the page
+  (`progress.js` offers to resume and saves the place) and a "Mark learned" pill;
+- on Shabbat, yom tov or a pause, a rest-day card with the next perek and its
+  day; before the start, when it begins; after the end, "Mazal tov";
+- "Continue …": the recording the learner most recently stopped partway through
+  (`progress.latest_unfinished`), unless it is one of today's;
+- "Catch up": perakim from the last two weeks of the schedule not marked learned.
+
+The Hebrew date comes from `hdate` (`schedules.hebrew_date`). Tests set the
+page's clock with `mock.patch("web.views.today._now")`.
+
 ### Setting up Google sign-in
 
 1. In Google Cloud, create an OAuth consent screen (External) with the app name,

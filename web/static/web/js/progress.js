@@ -7,7 +7,8 @@
  *   - offers "Resume at 14:32 · Start over" above a player they left partway,
  *   - saves their place every 15 seconds while playing, on pause, and when the
  *     page is closed, with the seconds actually listened (for the day's count),
- *   - shows the "Mark learned" pill ([data-learned]) with how many times.
+ *   - shows each "Mark learned" pill ([data-learned data-recording-id]) with
+ *     how many times (the perek page has one; Today has one per perek).
  * Nobody signed in: nothing happens and nothing is requested (see private.js).
  */
 (function () {
@@ -125,7 +126,8 @@
   };
 
   Tracker.prototype.ended = function () {
-    var pill = document.querySelector('[data-learned]');
+    var scope = this.audio.closest('.step') || document;
+    var pill = scope.querySelector('[data-learned]');
     if (pill && !pill.hidden) {
       pill.classList.add('learned-nudge');
     }
@@ -200,11 +202,10 @@
     }
     var audios = Array.prototype.slice.call(
       document.querySelectorAll('audio[data-recording-id]'));
-    var pill = document.querySelector('[data-learned][data-recording-id]');
-    var ids = audios.map(function (a) { return a.getAttribute('data-recording-id'); });
-    if (pill) {
-      ids.push(pill.getAttribute('data-recording-id'));
-    }
+    var pills = Array.prototype.slice.call(
+      document.querySelectorAll('[data-learned][data-recording-id]'));
+    var ids = audios.map(function (a) { return a.getAttribute('data-recording-id'); })
+      .concat(pills.map(function (p) { return p.getAttribute('data-recording-id'); }));
     ids = ids.filter(function (id, i) { return id && ids.indexOf(id) === i; });
     if (!ids.length) {
       return;
@@ -227,9 +228,9 @@
           }
         });
       });
-      if (pill) {
+      pills.forEach(function (pill) {
         setUpLearned(pill, data.learned[pill.getAttribute('data-recording-id')]);
-      }
+      });
     });
   }
 

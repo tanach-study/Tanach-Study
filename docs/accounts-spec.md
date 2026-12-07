@@ -19,7 +19,7 @@ features (own schedules, notification settings), which come later.
 | Identity | One account per Google user, matched on Google's `sub`, never on email |
 | Email conflicts | Emails need not be unique; accounts are never merged by email |
 | Stored | Name, email, picture URL. No Google tokens |
-| Pages | `/accounts/login/`, `/accounts/profile/` (name, email, picture, sign out), `/privacy/`, `/terms/` |
+| Pages | `/accounts/login/`, `/accounts/today/` (where sign-in lands; see architecture.md), `/accounts/profile/` (name, email, picture, sign out), `/privacy/`, `/terms/` |
 | Menu | One "Sign In" link, the same for every visitor |
 | Host | Served only on `ACCOUNTS_HOST` (`www.tanachstudy.com`); other hosts redirect there |
 | Off switch | No `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`: every `/accounts/` URL is a 404 and there is no menu link |

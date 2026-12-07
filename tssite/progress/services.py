@@ -171,3 +171,12 @@ def latest_unfinished(user: User) -> RecordingPosition | None:
         if _position(row).resumable:
             return row
     return None
+
+
+def learned_unit_ids(user: User, unit_ids: list[int]) -> set[int]:
+    """Which of these units (perakim) the learner has ever marked learned."""
+    return set(
+        UnitCompletion.objects.filter(user=user, unit__in=unit_ids).values_list(
+            "unit", flat=True
+        )
+    )

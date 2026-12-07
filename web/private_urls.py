@@ -8,7 +8,7 @@ no-store). Each feature adds its routes here.
 
 from django.urls import path
 
-from .views import accounts, my_schedule, private, progress
+from .views import accounts, my_schedule, private, progress, today
 
 urlpatterns = [
     path("whoami/", private.whoami, name="whoami"),
@@ -18,6 +18,8 @@ urlpatterns = [
     path("progress/position/", progress.position, name="progress_position"),
     path("progress/learned/", progress.learned, name="progress_learned"),
     path("progress/learned/undo/", progress.learned_undo, name="progress_undo"),
+    # Where a learner lands after signing in
+    path("today/", today.today, name="today"),
     # The learner's own schedule
     path("schedule/", my_schedule.schedule_home, name="my_schedule"),
     path("schedule/new/", my_schedule.schedule_new, name="my_schedule_new"),

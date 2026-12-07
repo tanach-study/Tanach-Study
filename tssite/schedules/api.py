@@ -3,6 +3,7 @@ the tracks a learner's own schedule walks through."""
 
 from tssite.schedules.holidays import (
     compute_skip_days,
+    hebrew_date,
     holiday_name,
     is_holiday_skip,
 )
@@ -31,6 +32,7 @@ __all__ = [
     "compute_skip_days",
     "finish_date",
     "get_track",
+    "hebrew_date",
     "holiday_name",
     "is_holiday_skip",
     "learning_dates",

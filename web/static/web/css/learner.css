@@ -74,3 +74,95 @@
   .panel { padding: 1rem; }
 }
 .learner [hidden] { display: none !important; }
+
+/* Resume and mark learned (progress.js), as on the study pages (site.css) */
+.resume-banner {
+  margin: 0 0.75rem 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: #e8f3f6;
+  color: #253551;
+}
+.resume-banner button,
+.learned-toast button {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: #00748d;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.learned {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  position: relative;
+}
+.learned[hidden] {
+  display: none;
+}
+.learned-button {
+  border: 2px solid #00748d;
+  border-radius: 999px;
+  background: #fff;
+  color: #00748d;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.35rem 1rem;
+  cursor: pointer;
+}
+.learned.is-learned .learned-button {
+  background: #00748d;
+  color: #fff;
+}
+.learned.learned-nudge .learned-button {
+  box-shadow: 0 0 0 4px rgba(184, 137, 59, 0.45);
+}
+.learned-count {
+  color: #555;
+}
+.learned-toast {
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  background: #253551;
+  color: #fff;
+}
+.learned-toast button {
+  color: #f4d58a;
+}
+
+/* Today */
+.eyebrow.light { color: var(--ts-spark); }
+.panel.hero h2 { color: #fff; margin: 0.2em 0 0.4em; font-size: 1.8rem; }
+.panel.hero p { margin: 0.4rem 0; }
+.learner a.button.light { background: #fff; color: var(--ts-teal); border-color: #fff; }
+.learner a.button.light:hover { background: transparent; color: #fff; }
+.continue { display: flex; align-items: center; gap: 0.9rem; text-decoration: none; color: var(--ts-ink) !important; }
+.continue:hover { border-color: var(--ts-teal); }
+.continue > span:last-child { display: flex; flex-direction: column; }
+.continue-play { display: grid; place-items: center; flex: 0 0 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--ts-gold); color: #fff; font-size: 0.95rem; }
+.continue-label { font-weight: 500; }
+.step { margin: 1rem 0 0.5rem; padding: 1rem; border-radius: 12px; background: rgba(255, 255, 255, 0.12); }
+.step + .step { margin-top: 0.75rem; }
+.step-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem; font-size: 1.25rem; }
+.step-title a { text-decoration: none; }
+.listen { margin: 0.6rem 0; }
+.listen-by { margin: 0 0 0.3rem !important; opacity: 0.9; }
+.listen audio { width: 100%; }
+.step-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 0.5rem; }
+.panel.hero .learned { margin: 0; }
+.panel.hero .learned-button { border-color: #fff; background: #fff; color: var(--ts-teal); }
+.panel.hero .learned.is-learned .learned-button { background: var(--ts-gold); border-color: var(--ts-gold); color: #fff; }
+.panel.hero .learned-count { color: #fff; }
+.panel.hero .resume-banner { margin: 0 0 0.4rem; }
+.text-link { font-size: 14px; }
+.next-up { font-size: 1.15rem; }
+.hero-progress { margin-top: 1rem; }
+.bar.light { background: rgba(255, 255, 255, 0.25); }
+.bar.light span { background: var(--ts-spark); }
+.today-rest { background: linear-gradient(160deg, #7a5a24 0%, var(--ts-gold) 100%); }
+.today-finished { background: linear-gradient(160deg, var(--ts-gold) 0%, var(--ts-teal) 100%); }

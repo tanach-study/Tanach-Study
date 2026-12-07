@@ -138,6 +138,13 @@ def holiday_name(day: datetime.date) -> tuple[str, str] | None:
     return (key.replace("_", " ").title(), "")
 
 
+def hebrew_date(day: datetime.date) -> str:
+    """The Hebrew date in Hebrew letters, e.g. "כ"ז כסלו תשפ"ז"."""
+    text = str(HDate(day, hebrew=True).hebrew_date)
+    # hdate writes the year with its thousands ("ה' תשפ"ז"); calendars drop it
+    return " ".join(word for word in text.split(" ") if word != "ה'")
+
+
 def is_holiday_skip(day: datetime.date) -> bool:
     """Whether no class is held on this date for a holiday."""
     first, last, days = skip_table()

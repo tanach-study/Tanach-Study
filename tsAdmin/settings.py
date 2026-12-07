@@ -270,7 +270,7 @@ LOGIN_URL = "/accounts/login/"
 # web.middleware.AccountsMiddleware on /accounts/ responses only), so the public
 # pages ask /accounts/ for personal data only when there may be some.
 SIGNED_IN_HINT_COOKIE = "ts_signed_in"
-LOGIN_REDIRECT_URL = "/accounts/profile/"
+LOGIN_REDIRECT_URL = "/accounts/today/"
 ACCOUNT_LOGOUT_REDIRECT_URL = "/"
 # No local sign-up or passwords: Google is the only way in. One account per
 # Google identity (allauth matches on Google's own user id, never on the email).

@@ -289,7 +289,9 @@ class MySchedulePageTests(TestCase):
 
     def test_making_a_schedule(self) -> None:
         response = self.create()
-        self.assertRedirects(response, "/accounts/schedule/")
+        self.assertRedirects(
+            response, "/accounts/today/", fetch_redirect_response=False
+        )
         schedule = Schedule.objects.get(owner=self.learner)
         self.assertEqual(
             (schedule.track, schedule.per_day, schedule.timezone, schedule.active),

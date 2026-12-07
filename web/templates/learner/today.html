@@ -1,0 +1,85 @@
+{% extends "learner/base.html" %}
+{% load static %}
+{% block learner %}
+<header class="learner-head today-head">
+  <p class="eyebrow">{{ date }} · <span class="he" lang="he" dir="rtl">{{ hebrew_date }}</span></p>
+  <h1>{{ greeting }}</h1>
+  <div data-streak-slot></div>
+</header>
+
+{% if continue %}
+<a class="panel continue" href="{{ continue.url }}">
+  <span class="continue-play" aria-hidden="true">▶</span>
+  <span>
+    <span class="continue-label">Continue {{ continue.label }}{% if continue.hebrew %} <span class="he" lang="he" dir="rtl">{{ continue.hebrew }}</span>{% endif %}</span>
+    <span class="muted small">at {{ continue.at }} · {{ continue.left }} left</span>
+  </span>
+</a>
+{% endif %}
+
+{% if not schedule %}
+<section class="panel hero">
+  <p class="eyebrow light">Get started</p>
+  <h2>Learn Nach, a perek a day</h2>
+  <p>Choose what to learn and when to start. Each day this page has your perek, ready to play, and it skips Shabbat and yom tov for you.</p>
+  <p class="actions"><a class="button light" href="{% url 'my_schedule_new' %}">Choose a schedule</a></p>
+</section>
+{% else %}
+<section class="panel hero today-{{ kind }}">
+  <p class="eyebrow light">{{ track.name }}{% if track.hebrew %} · <span class="he" lang="he" dir="rtl">{{ track.hebrew }}</span>{% endif %}</p>
+  <h2>{{ headline.title }}{% if headline.hebrew %} <span class="he" lang="he" dir="rtl">{{ headline.hebrew }}</span>{% endif %}</h2>
+  {% if headline.note %}<p>{{ headline.note }}</p>{% endif %}
+
+  {% if kind == "learn" %}
+    {% for card in cards %}
+    <article class="step">
+      <div class="step-title">
+        <a href="{{ card.step.url }}"><strong>{{ card.step.label }}</strong></a>
+        {% if card.step.hebrew %}<span class="he" lang="he" dir="rtl">{{ card.step.hebrew }}</span>{% endif %}
+      </div>
+      {% for listen in card.step.listens %}
+      <div class="listen">
+        <p class="small listen-by">{% if listen.part %}Part {{ listen.part }} · {% endif %}{{ listen.teacher }}</p>
+        <audio controls preload="none" src="{{ listen.audio }}" data-recording-id="{{ listen.recording_id }}"></audio>
+      </div>
+      {% endfor %}
+      <div class="step-actions">
+        <div class="learned{% if card.times %} is-learned{% endif %}" data-learned data-recording-id="{{ card.step.first_recording_id }}">
+          <button type="button" class="learned-button" data-learned-button>{% if card.times %}Learned again{% else %}Mark learned{% endif %}</button>
+          <span class="learned-count" data-learned-count>{% if card.times %}Learned {{ card.times }}×{% endif %}</span>
+        </div>
+        <a class="text-link" href="{{ card.step.url }}">Text and all classes →</a>
+      </div>
+    </article>
+    {% endfor %}
+  {% elif kind == "rest" or kind == "not_started" %}
+    {% for card in cards %}
+    <p class="next-up">Next{% if next_day %}, {{ next_day }}{% endif %}: <a href="{{ card.step.url }}">{{ card.step.label }}</a>{% if card.step.hebrew %} <span class="he" lang="he" dir="rtl">{{ card.step.hebrew }}</span>{% endif %}</p>
+    {% endfor %}
+    {% if cards and kind == "rest" %}<p class="small">Want to learn ahead? The perek is ready whenever you are.</p>{% endif %}
+  {% elif kind == "finished" %}
+    <p class="actions"><a class="button light" href="{% url 'my_schedule_new' %}">Choose what's next</a></p>
+  {% endif %}
+
+  {% if kind != "not_started" %}
+  <div class="hero-progress">
+    <div class="bar light" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ plan.percent }}"><span style="width: {{ plan.percent }}%"></span></div>
+    <span class="small">{{ plan.done_before }} of {{ plan.total }} perakim · {{ plan.percent }}%</span>
+  </div>
+  {% endif %}
+</section>
+
+{% if catch_up %}
+<section>
+  <h2 class="section-title">Catch up</h2>
+  <p class="muted small">From earlier in your schedule, not marked learned yet{% if more_behind %} ({{ behind }} in the last two weeks){% endif %}.</p>
+  <ol class="day-list">
+    {% for step in catch_up %}
+    <li><span class="day-steps"><a href="{{ step.url }}">{{ step.label }}</a>{% if step.hebrew %} <span class="he" lang="he" dir="rtl">{{ step.hebrew }}</span>{% endif %}</span></li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}
+{% block learner_scripts %}<script src="{% static 'web/js/progress.js' %}" defer></script>{% endblock %}

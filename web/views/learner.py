@@ -25,6 +25,7 @@ from .common import Context
 
 # (key, label, path) of the learner's tabs, in order
 TABS: tuple[tuple[str, str, str], ...] = (
+    ("today", "Today", "/accounts/today/"),
     ("schedule", "Schedule", "/accounts/schedule/"),
     ("account", "Account", "/accounts/profile/"),
 )
