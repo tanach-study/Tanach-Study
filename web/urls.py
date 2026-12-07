@@ -21,6 +21,7 @@ from .views import (
     talmud,
     tanach,
     teachers,
+    videos,
 )
 
 
@@ -110,6 +111,8 @@ urlpatterns = [
         "schedule/<uuid:schedule_id>",
         _old_schedule_address,
     ),
+    path("videos/", db_page(videos.library)),
+    path("videos/events/", db_page(videos.events)),
     path("teachers/", db_page(teachers.teacher_list)),
     path("teachers/<str:slug>/", db_page(teachers.teacher_page)),
 ]

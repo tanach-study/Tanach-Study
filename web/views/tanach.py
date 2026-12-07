@@ -1,5 +1,6 @@
 """Tanach Study: the sefarim of Neviim and Ketuvim and their perakim."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from django.http import Http404, HttpRequest, HttpResponse
@@ -9,6 +10,7 @@ from tssite.content.api import summaries_for_perek
 from tssite.core.files import file_url
 from tssite.core.paths import perek_path
 from tssite.library.api import BookText, perek_name, sefaria_url, texts
+from tssite.media.api import videos_for_perek, youtube_id_of
 from tssite.people.api import Teacher, player_name, reader_name
 from web.programs import DEFAULT_PROGRAM
 
@@ -62,13 +64,16 @@ def _book_text(sefer: str, division: str | None = None) -> BookText | None:
     return None
 
 
+NACH_CORPORA = ("neviim_rishonim", "neviim_aharonim", "tere_assar", "ketuvim")
+
+
 @dataclass(frozen=True)
 class Tab:
     key: str
     label: str
 
 
-def _tabs(*, has_text: bool, has_audio: bool, videos: list[Context]) -> list[Tab]:
+def _tabs(*, has_text: bool, has_audio: bool, videos: Sequence[object]) -> list[Tab]:
     """The hub's tabs, only those with something in them. Later specs add See it
     and Go deeper by appending here and including their panel in perek.html."""
     tabs: list[Tab] = []
@@ -104,6 +109,7 @@ def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpRespon
         raise Http404
     title = catalog.sefer_title(sefer) or sefer.replace("-", " ").title()
     count = len(book_text.hebrew)
+    watch_cards = videos_for_perek(NACH_CORPORA, sefer, str(index + 1))
     number = index + 1
     return render_page(
         request,
@@ -117,7 +123,9 @@ def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpRespon
             "next_url": perek_path(sefer, str(number + 1)) if number < count else None,
             "parts": [],
             "text_only": True,
-            "tabs": _tabs(has_text=True, has_audio=False, videos=[]),
+            "tabs": _tabs(has_text=True, has_audio=False, videos=watch_cards),
+            "watch_cards": watch_cards,
+            "videos": [],
             "summaries": summaries_for_perek(sefer, str(number)),
             "sefaria_url": sefaria_url(sefer, str(number)),
             "text": _text_context(book_text, str(number)),
@@ -171,6 +179,14 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
             }
         )
 
+    watch_cards = videos_for_perek((selected.division,), sefer, perek)
+    shown = {card.youtube_id for card in watch_cards}
+    links = [
+        p
+        for p in parts
+        if p["video_url"] and youtube_id_of(str(p["video_url"])) not in shown
+    ]
+
     text = _text_context(_book_text(sefer, selected.division), perek)
 
     previous_url, next_url = catalog.perek_links(sefer, perek)
@@ -188,9 +204,12 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
             "tabs": _tabs(
                 has_text=bool(text["hebrew"]),
                 has_audio=bool(parts),
-                videos=[p for p in parts if p["video_url"]],
+                videos=[*watch_cards, *links],
             ),
-            "videos": [p for p in parts if p["video_url"]],
+            # Confirmed videos play in the page (a lite embed); a recording's own
+            # YouTube link that is not among them stays a plain link
+            "watch_cards": watch_cards,
+            "videos": links,
             "text": text,
             # Published summaries only, the same for everyone (this page is cached
             # for PAGE_CACHE_SECONDS, so a new one shows up within that time)

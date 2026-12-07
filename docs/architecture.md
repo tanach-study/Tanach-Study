@@ -648,6 +648,14 @@ One migration for the whole week, `0041_release_3_video_messaging`; specs 20 to 
 
 Only `confirmed` links are ever shown: pages read `media.api.confirmed_videos(unit_id)`, which puts Tanach Study's own channel first and skips videos that are not embeddable. A `rejected` link stays in the table so the same guess is not made again. Names are compared without spelling noise (`normalize`: Sukkah is sukka, Bikkurim is bikurim, final letters and geresh ignored; a small alias table maps Shoftim to shofetim, Kilayin to kilayim). Setting `VIDEOS_PAUSE_ON_SHABBAT=1` (decision D-31, OFF by default) makes rule links suggestions on Shabbat and yom tov. On the planning export of 2,120 videos the rules read a reference from 1,458 Mishna Study titles with a known masechet (plus 4 spelled "Kilayin", handled by the alias); the library units they point at exist only in production data.
 
+### Watch tab, today's video and the video pages (week 3, spec 21)
+
+Wherever a **confirmed** `VideoLink` exists the page shows it: the Tanach perek hub gets a Watch tab (the `watch_cards` context key, built by `media.api.videos_for_perek`), and the Mishna perek, Daf, Daf Yomi today and parasha pages get a Watch section under the players. A recording's own `video_url` is kept as a plain link when no confirmed video has the same YouTube id. `partials/watch_tab.html` renders a thumbnail from `i.ytimg.com` that links to YouTube (so it works without script); `lite-youtube.js` (first-party, no third-party script) swaps in the privacy-enhanced `youtube-nocookie.com` player when it is pressed, so nothing but the thumbnail is requested before a click. The report-only CSP gained `i.ytimg.com` (img-src) and `www.youtube-nocookie.com` (frame-src). Only confirmed, embeddable videos render; a video the sync marked not embeddable is hidden (it is the same flag as "gone from the channel", so no link out to a dead video). Order: Tanach Study's own channel first, then newest.
+
+`/videos/` (the library by what each video teaches) and `/videos/events/` (event playlists newest first, from the playlist table) are public `db_page`s.
+
+Listen or watch: `Schedule.media_pref`, set by the owner with `POST /accounts/schedule/<uuid>/media/` (`media=listen|watch`; a plain form post from the schedule page, or JSON with `Accept: application/json`; 404 for anyone else's or a featured schedule). With Watch, Today shows the first confirmed video of each perek in place of the audio (the audio still plays when a perek has no confirmed video, and the audio players stay below it), and the daily reminder email gets a `youtu.be` link per perek with a video ("Listen instead" replaces "Listen now"). A follower of a featured schedule stays on Listen: the preference lives on the schedule row, which is shared.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

@@ -205,3 +205,7 @@
 .panel.hero.followed { background: linear-gradient(160deg, var(--program, var(--ts-teal)) 0%, color-mix(in srgb, var(--program, var(--ts-teal)) 70%, #000) 100%); }
 .panel.hero + .panel.hero { margin-top: 1rem; }
 .button.light.ghost { background: transparent; border: 2px solid #fff; }
+
+.media-pref form { display: flex; gap: .6rem; }
+.media-pref .button { background: #fff; color: #00748d; border: 2px solid #00748d; }
+.media-pref .button.is-on { background: #00748d; color: #fff; }

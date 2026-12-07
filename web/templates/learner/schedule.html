@@ -31,6 +31,16 @@
   </ol>
 </section>
 
+<section class="panel media-pref">
+  <h2 class="section-title">Listen or watch</h2>
+  <p class="muted small">Today and your daily message can lead with the audio or with the video of each perek (where Tanach Study has one).</p>
+  <form method="post" action="{% url 'my_schedule_media' schedule.id %}">
+    {% csrf_token %}
+    <button class="button{% if schedule.media_pref == "listen" %} is-on{% endif %}" name="media" value="listen" type="submit"{% if schedule.media_pref == "listen" %} aria-pressed="true"{% endif %}>Listen</button>
+    <button class="button{% if schedule.media_pref == "watch" %} is-on{% endif %}" name="media" value="watch" type="submit"{% if schedule.media_pref == "watch" %} aria-pressed="true"{% endif %}>Watch</button>
+  </form>
+</section>
+
 <p class="actions"><a class="button" href="{% url 'my_schedule_new' %}">Start a new schedule</a></p>
 <p class="muted small">Starting a new schedule keeps everything you have learned; only the plan changes.</p>
 {% endblock %}

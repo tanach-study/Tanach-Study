@@ -36,6 +36,7 @@ from tssite.schedules.mishna_plan import (
 )
 from tssite.schedules.models import (
     Calendar,
+    MediaPref,
     Schedule,
     ScheduleFollow,
     SchedulePause,
@@ -90,6 +91,7 @@ __all__ = [
     "DayKind",
     "DayPlan",
     "KeptSchedule",
+    "MediaPref",
     "Program",
     "Schedule",
     "ScheduleFollow",

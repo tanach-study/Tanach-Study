@@ -22,6 +22,7 @@ from tssite.catalog.api import TrackUnit, lessons_by_id
 from tssite.content.api import post_for, summaries_for_units
 from tssite.core.paths import perek_path
 from tssite.library.api import perek_name
+from tssite.media.api import videos_for_units
 from tssite.progress.api import (
     latest_unfinished,
     learned_for,
@@ -31,6 +32,7 @@ from tssite.progress.api import (
 from tssite.schedules.api import (
     DayKind,
     DayPlan,
+    MediaPref,
     Schedule,
     active_schedules_for,
     hebrew_date,
@@ -107,10 +109,15 @@ def _catch_up(
     return step_views(missing[:CATCH_UP_SHOWN]), len(missing)
 
 
-def _step_cards(user: User, steps: list[StepView]) -> list[Context]:
+def _step_cards(
+    user: User, steps: list[StepView], *, watch: bool = False
+) -> list[Context]:
     first_ids = [s.first_recording_id for s in steps if s.first_recording_id]
     counts = learned_for(user, first_ids)
     summaries = summaries_for_units(s.unit_id for s in steps)
+    # A learner who chose Watch gets the confirmed video of each perek instead of
+    # the audio; a perek with no confirmed video still plays its audio
+    videos = videos_for_units(s.unit_id for s in steps) if watch else {}
     cards: list[Context] = []
     for step in steps:
         learned = counts.get(step.first_recording_id or 0)
@@ -119,6 +126,7 @@ def _step_cards(user: User, steps: list[StepView]) -> list[Context]:
                 "step": step,
                 "times": learned.times if learned else 0,
                 "summaries": summaries.get(step.unit_id, []),
+                "videos": videos.get(step.unit_id, [])[:1],
             }
         )
     return cards
@@ -190,7 +198,9 @@ def _block(
             plan, schedule, schedule.name if followed else track.name
         ),
         "post": post_for(schedule.id, day),
-        "cards": _step_cards(user, steps),
+        "cards": _step_cards(
+            user, steps, watch=schedule.media_pref == MediaPref.WATCH and not followed
+        ),
         "next_day": short_day(plan.next_day) if plan.next_day else None,
         "catch_up": [],
         "behind": 0,

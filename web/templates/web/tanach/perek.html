@@ -45,9 +45,10 @@
         </div>
       </section>
       {% endblock %}
-      {% if videos %}
+      {% if watch_cards or videos %}
       <section id="watch" class="hub-panel" data-hub-panel>
         <h4>Watch</h4>
+        {% include "web/partials/watch_tab.html" with cards=watch_cards %}
         <ul>{% for video in videos %}<li><a href="{{ video.video_url }}" target="_blank" rel="noopener">{{ video.teacher }}{% if video.label %}, {{ video.label }}{% endif %} on YouTube</a></li>{% endfor %}</ul>
       </section>
       {% endif %}

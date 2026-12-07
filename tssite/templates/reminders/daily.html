@@ -19,6 +19,7 @@
         {% for perek in perakim %}
         <div style="margin:10px 0 2px;font-size:22px;font-weight:bold;">{{ perek.label }}{% if perek.hebrew %} <span dir="rtl" lang="he" style="color:#b8893b;">{{ perek.hebrew }}</span>{% endif %}</div>
         {% if perek.teacher %}<div style="font-size:14px;color:#6b6257;">with {{ perek.teacher }}</div>{% endif %}
+        {% if perek.watch_url %}<div style="margin:4px 0;"><a href="{{ perek.watch_url }}" style="color:#00748d;font-weight:bold;">&#9654; Watch the video</a></div>{% endif %}
         {% endfor %}
         <div style="margin:22px 0 8px;">
           <a href="{{ today_url }}" style="display:inline-block;background:#00748d;color:#ffffff;text-decoration:none;padding:12px 26px;border-radius:999px;font-weight:bold;">&#9654; Listen now</a>

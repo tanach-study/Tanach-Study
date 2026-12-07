@@ -10,6 +10,7 @@ from django.template.loader import render_to_string
 from tssite.catalog.api import TrackUnit, lessons_by_id
 from tssite.content.api import PostView
 from tssite.library.api import perek_name
+from tssite.media.api import videos_for_units
 from tssite.progress.api import LearnerSettings, Streak
 from tssite.schedules.api import DayPlan, Track
 
@@ -19,9 +20,12 @@ class Perek:
     label: str
     hebrew: str
     teacher: str
+    # youtu.be link of the perek's confirmed video, when the learner chose Watch
+    watch_url: str = ""
 
 
-def perakim(steps: tuple[TrackUnit, ...]) -> list[Perek]:
+def perakim(steps: tuple[TrackUnit, ...], watch: bool = False) -> list[Perek]:
+    videos = videos_for_units(step.unit_id for step in steps) if watch else {}
     by_id = lessons_by_id(step.recording_ids[0] for step in steps if step.recording_ids)
     found: list[Perek] = []
     for step in steps:
@@ -39,6 +43,9 @@ def perakim(steps: tuple[TrackUnit, ...]) -> list[Perek]:
                     if part
                 )
                 if teacher
+                else "",
+                watch_url=videos[step.unit_id][0].short_url
+                if videos.get(step.unit_id)
                 else "",
             )
         )
@@ -59,9 +66,10 @@ def reminder_email(
     streak: Streak,
     day: datetime.date,
     post: PostView | None = None,
+    media_pref: str = "listen",
 ) -> EmailMultiAlternatives | None:
     """The day's reminder for a learner, or None if there is nothing to send."""
-    found = perakim(plan.steps)
+    found = perakim(plan.steps, watch=media_pref == "watch")
     if not found:
         return None
     site = settings.REMINDER_SITE_URL
@@ -83,6 +91,8 @@ def reminder_email(
         "day": f"{day:%A, %B} {day.day}",
         # staff's published post for the day (None: nothing is added)
         "post": post,
+        # Watch: a video link for each perek that has a confirmed video
+        "watching": any(p.watch_url for p in found),
     }
     message = EmailMultiAlternatives(
         subject=subject,

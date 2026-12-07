@@ -18,6 +18,12 @@
         <a href="{{ card.step.url }}"><strong>{{ card.step.label }}</strong></a>
         {% if card.step.hebrew %}<span class="he" lang="he" dir="rtl">{{ card.step.hebrew }}</span>{% endif %}
       </div>
+      {% if card.videos %}
+      <div class="today-watch">
+        {% include "web/partials/watch_tab.html" with cards=card.videos %}
+        <p class="small">Prefer to listen? Press play on the audio below or <a href="{{ card.step.url }}">open the perek</a>.</p>
+      </div>
+      {% endif %}
       {% for listen in card.step.listens %}
       <div class="listen">
         <p class="small listen-by">{% if listen.part %}Part {{ listen.part }} · {% endif %}{{ listen.teacher }}</p>

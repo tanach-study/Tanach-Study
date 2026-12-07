@@ -1,0 +1,13 @@
+.watch-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin: 1rem 0; }
+.yt-lite { margin: 0; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
+.yt-lite-play { position: relative; display: block; aspect-ratio: 16 / 9; background: #1b1b1b; }
+.yt-lite-play img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.yt-lite-button { position: absolute; inset: 0; margin: auto; width: 3.4rem; height: 3.4rem; border-radius: 50%; background: rgba(0, 116, 141, .92); color: #fff; font-size: 1.4rem; display: flex; align-items: center; justify-content: center; padding-inline-start: .2rem; }
+.yt-lite-time { position: absolute; right: .5rem; bottom: .5rem; background: rgba(0, 0, 0, .75); color: #fff; font-size: .75rem; padding: .05rem .4rem; border-radius: 4px; }
+.yt-lite iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
+.yt-lite figcaption { padding: .6rem .8rem .8rem; font-size: .95rem; line-height: 1.35; color: #2b2118; }
+.yt-lite-by { display: block; font-size: .8rem; color: #6b6257; margin-top: .2rem; }
+.video-group h2 { font-size: 1.4rem; margin: 2rem 0 .25rem; }
+.video-group .video-group-count { color: #6b6257; font-size: .85rem; }
+.video-more { margin-top: 1rem; font-size: .9rem; }
+.today-watch .watch-cards { grid-template-columns: 1fr; }

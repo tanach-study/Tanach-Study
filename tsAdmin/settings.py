@@ -228,10 +228,11 @@ CONTENT_SECURITY_POLICY_REPORT_ONLY = "; ".join(
         "script-src 'self' https://donorbox.org",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tanachstudy.com",
         "font-src 'self' https://fonts.gstatic.com https://cdn.tanachstudy.com",
-        # lh3.googleusercontent.com: Google profile pictures on the account page
-        "img-src 'self' data: https://cdn.tanachstudy.com https://lh3.googleusercontent.com",
+        # lh3.googleusercontent.com: Google profile pictures on the account page;
+        # i.ytimg.com: video thumbnails (the player itself loads only on a click)
+        "img-src 'self' data: https://cdn.tanachstudy.com https://lh3.googleusercontent.com https://i.ytimg.com",
         f"media-src 'self' {_MEDIA_HOSTS}",
-        "frame-src https://www.youtube.com https://donorbox.org https://www.hatanakh.com",
+        "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://donorbox.org https://www.hatanakh.com",
         "connect-src 'self' https://donorbox.org",
         "object-src 'none'",
         "base-uri 'self'",

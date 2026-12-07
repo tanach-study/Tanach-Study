@@ -1,0 +1,18 @@
+{% comment %}Confirmed videos. `cards` is a list of VideoCard. A thumbnail links to YouTube (so it works without script); lite-youtube.js swaps the privacy-enhanced player in when it is pressed, and nothing else loads from YouTube until then.{% endcomment %}
+{% load static %}
+{% if cards %}
+<link rel="stylesheet" href="{% static 'web/css/watch.css' %}">
+<div class="watch-cards" data-watch-cards>
+  {% for card in cards %}
+  <figure class="yt-lite" data-youtube-id="{{ card.youtube_id }}">
+    <a class="yt-lite-play" href="{{ card.watch_url }}" target="_blank" rel="noopener" aria-label="Play: {{ card.title }}">
+      <img src="{{ card.thumbnail }}" alt="" loading="lazy" width="480" height="360">
+      <span class="yt-lite-button" aria-hidden="true">&#9654;</span>
+      {% if card.duration %}<span class="yt-lite-time">{{ card.duration }}</span>{% endif %}
+    </a>
+    <figcaption dir="auto">{{ card.title|default:"Video" }}<span class="yt-lite-by">{% if card.own %}Tanach Study{% elif card.channel %}{{ card.channel }} on YouTube{% else %}YouTube{% endif %}</span></figcaption>
+  </figure>
+  {% endfor %}
+</div>
+<script src="{% static 'web/js/lite-youtube.js' %}" defer></script>
+{% endif %}

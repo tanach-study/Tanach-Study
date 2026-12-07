@@ -160,7 +160,13 @@ def send_due_reminders(
             continue
         streak = streak_for(learner.user, day, paused_days(pauses))
         message = reminder_email(
-            learner, track, plan, streak, day, post_for(schedule.id, day)
+            learner,
+            track,
+            plan,
+            streak,
+            day,
+            post_for(schedule.id, day),
+            media_pref=schedule.media_pref,
         )
         if message is None:
             report.skip("nothing to send")

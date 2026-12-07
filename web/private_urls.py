@@ -41,6 +41,11 @@ urlpatterns = [
     # The learner's own schedule
     path("schedule/", my_schedule.schedule_home, name="my_schedule"),
     path("schedule/new/", my_schedule.schedule_new, name="my_schedule_new"),
+    path(
+        "schedule/<uuid:schedule_id>/media/",
+        my_schedule.schedule_media,
+        name="my_schedule_media",
+    ),
     path("schedule/preview/", my_schedule.schedule_preview, name="my_schedule_preview"),
     # Following a featured schedule (web/static/web/js/follow.js)
     path("schedules/following/", follows.following, name="schedules_following"),

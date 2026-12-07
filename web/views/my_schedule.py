@@ -11,18 +11,24 @@ Shabbat or yom tov (as kept in the diaspora), Purim or Tisha B'Av.
 """
 
 import datetime
+import uuid
 
 from django import forms
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import (
+    require_GET,
+    require_http_methods,
+    require_POST,
+)
 
 from tssite.schedules.api import (
+    MediaPref,
     Schedule,
     Track,
     all_tracks,
@@ -268,3 +274,26 @@ def schedule_preview(request: HttpRequest, user: User) -> HttpResponse:
             ],
         }
     )
+
+
+@login_required
+@require_POST
+def schedule_media(request: HttpRequest, schedule_id: uuid.UUID) -> HttpResponse:
+    """POST /accounts/schedule/<id>/media/ with `media=listen|watch`: whether Today
+    and the daily message lead with the audio or the video. Only the owner of a
+    schedule can change it (anyone else gets a 404). Works as a plain form post,
+    and answers JSON when asked for it."""
+    user = _user(request)
+    choice = request.POST.get("media", "")
+    if choice not in MediaPref.values:
+        return bad_request("media must be listen or watch")
+    changed = (
+        Schedule.objects.personal()
+        .filter(pk=schedule_id, owner=user)
+        .update(media_pref=choice)
+    )
+    if not changed:
+        raise Http404
+    if "application/json" in request.headers.get("Accept", ""):
+        return JsonResponse({"media": choice})
+    return redirect("my_schedule")

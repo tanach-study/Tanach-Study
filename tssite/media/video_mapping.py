@@ -17,6 +17,7 @@ Nothing `suggested` is shown on the site: the pages read `confirmed_videos`.
 A `rejected` link stays in the table, so the same guess is never made twice.
 """
 
+import datetime
 import re
 import unicodedata
 from collections.abc import Iterable, Sequence
@@ -27,7 +28,7 @@ from django.db.models import Q
 
 from tssite.library.api import SEFER_NAMES, Book, Part, Unit, gematriya
 from tssite.media.models import Recording, Video, VideoLink
-from tssite.media.playlists import playlist_kind
+from tssite.media.playlists import PLAYLISTS, playlist_kind
 from tssite.media.youtube import youtube_id_of
 
 Kind = VideoLink.Kind
@@ -487,3 +488,156 @@ def confirmed_videos(unit_id: int, part_id: int | None = None) -> list[Video]:
             v.pk,
         ),
     )
+
+
+@dataclass(frozen=True)
+class VideoCard:
+    """A confirmed video as the pages show it. The page loads nothing from
+    YouTube until the learner presses play (`thumbnail` is the only request)."""
+
+    youtube_id: str
+    title: str
+    channel: str
+    own: bool
+    duration_seconds: int | None
+    published_at: datetime.datetime | None
+
+    @property
+    def watch_url(self) -> str:
+        return f"https://www.youtube.com/watch?v={self.youtube_id}"
+
+    @property
+    def short_url(self) -> str:
+        return f"https://youtu.be/{self.youtube_id}"
+
+    @property
+    def thumbnail(self) -> str:
+        return f"https://i.ytimg.com/vi/{self.youtube_id}/hqdefault.jpg"
+
+    @property
+    def duration(self) -> str:
+        if not self.duration_seconds:
+            return ""
+        minutes, seconds = divmod(self.duration_seconds, 60)
+        hours, minutes = divmod(minutes, 60)
+        return (
+            f"{hours}:{minutes:02}:{seconds:02}" if hours else f"{minutes}:{seconds:02}"
+        )
+
+
+def _card(video: Video) -> VideoCard:
+    return VideoCard(
+        youtube_id=video.youtube_id,
+        title=video.title,
+        channel=video.channel,
+        own=video.channel == OWN_CHANNEL,
+        duration_seconds=video.duration_seconds,
+        published_at=video.published_at,
+    )
+
+
+def _ordered(videos: Iterable[Video]) -> list[VideoCard]:
+    """Tanach Study's own channel first (Sephardic teachers are on it), then the
+    newest."""
+    return [
+        _card(v)
+        for v in sorted(
+            videos,
+            key=lambda v: (
+                v.channel != OWN_CHANNEL,
+                -(v.published_at.timestamp() if v.published_at else 0),
+                v.pk,
+            ),
+        )
+    ]
+
+
+def videos_for_unit(unit_id: int, part_id: int | None = None) -> list[VideoCard]:
+    return [_card(v) for v in confirmed_videos(unit_id, part_id)]
+
+
+def videos_for_perek(
+    corpora: Sequence[str], book_slug: str, unit_slug: str, part_slug: str | None = None
+) -> list[VideoCard]:
+    """The confirmed videos of the perek at (book, unit) in the given corpora."""
+    unit = Unit.objects.filter(
+        book__group__corpus_id__in=corpora, book__slug=book_slug, slug=unit_slug
+    ).first()
+    if unit is None:
+        return []
+    part_id = None
+    if part_slug:
+        part = unit.parts.filter(slug=part_slug).first()
+        part_id = part.pk if part else None
+    return videos_for_unit(unit.pk, part_id)
+
+
+def videos_for_units(unit_ids: Iterable[int]) -> dict[int, list[VideoCard]]:
+    """Confirmed videos for several perakim at once (Today, messages)."""
+    wanted = list(unit_ids)
+    found: dict[int, list[Video]] = {}
+    links = VideoLink.objects.filter(
+        unit_id__in=wanted, status=Status.CONFIRMED, video__embeddable=True
+    ).select_related("video")
+    for link in links:
+        if link.unit_id is not None:
+            found.setdefault(link.unit_id, []).append(link.video)
+    return {
+        unit: _ordered({v.pk: v for v in videos}.values())
+        for unit, videos in found.items()
+    }
+
+
+@dataclass(frozen=True)
+class VideoGroup:
+    title: str
+    kind: str
+    videos: list[VideoCard]
+
+
+def event_groups() -> list[VideoGroup]:
+    """Confirmed event videos grouped by the playlist they sit in, newest
+    playlist first (events, siyumim, 17 Tamuz learning days, guest speakers)."""
+    videos = list(
+        Video.objects.filter(
+            links__kind=Kind.EVENT, links__status=Status.CONFIRMED, embeddable=True
+        ).distinct()
+    )
+    groups: list[VideoGroup] = []
+    for playlist in PLAYLISTS:
+        if playlist.kind != Kind.EVENT:
+            continue
+        members = [v for v in videos if playlist.playlist_id in v.playlist_ids]
+        if members:
+            cards = sorted(
+                _ordered(members),
+                key=lambda c: -(c.published_at.timestamp() if c.published_at else 0),
+            )
+            groups.append(VideoGroup(playlist.title, Kind.EVENT, cards))
+    groups.sort(
+        key=lambda g: -max(
+            (c.published_at.timestamp() for c in g.videos if c.published_at), default=0
+        )
+    )
+    return groups
+
+
+def library_groups() -> list[VideoGroup]:
+    """Every confirmed video, by what it teaches (Nach, Mishna, Parasha, Daf,
+    events)."""
+    labels = {
+        Kind.PEREK: "Nach",
+        Kind.MISHNA: "Mishna",
+        Kind.PARASHA: "Parasha",
+        Kind.DAF: "Daf Yomi",
+        Kind.EVENT: "Events and siyumim",
+    }
+    groups: list[VideoGroup] = []
+    for kind, label in labels.items():
+        videos = Video.objects.filter(
+            links__kind=kind, links__status=Status.CONFIRMED, embeddable=True
+        ).distinct()
+        cards = _ordered(videos)
+        if cards:
+            groups.append(VideoGroup(label, kind, cards))
+    return groups

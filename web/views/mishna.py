@@ -9,6 +9,7 @@ from django.http import Http404, HttpRequest, HttpResponse
 from tssite.catalog.api import catalog, mishna
 from tssite.core.files import file_url
 from tssite.library.api import gematriya
+from tssite.media.api import videos_for_perek
 from tssite.people.api import player_name
 from tssite.schedules.api import (
     hebrew_year,
@@ -133,6 +134,7 @@ def perek(request: HttpRequest, seder: str, masechet: str, perek: str) -> HttpRe
             if following is not None
             else None,
             "mishnayot": items,
+            "watch_cards": videos_for_perek((mishna.MISHNA_DIVISION,), masechet, perek),
             "text": {
                 "chapter": chapter,
                 "chapter_hebrew": gematriya(chapter) if chapter is not None else "",
