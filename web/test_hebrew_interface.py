@@ -432,6 +432,12 @@ class AccessibilityTests(TestCase):
         marketing = (Path(__file__).parent / "static/web/css/marketing.css").read_text()
         self.assertIn(".site-header nav a { white-space: nowrap; }", marketing)
 
+    def test_the_language_buttons_take_the_width_of_their_labels(self) -> None:
+        # found in the visual QA pass: "Hebrew/English" was cut off in the Read column
+        perek = (Path(__file__).parent / "static/web/css/perek.css").read_text()
+        self.assertIn('button.col[data-action="select-language"]', perek)
+        self.assertIn("white-space: nowrap", perek)
+
     def test_the_stylesheet_has_the_basics(self) -> None:
         css = (Path(__file__).parent / "static/web/css/a11y.css").read_text()
         for needle in (":focus-visible", ".skip-link", "prefers-reduced-motion"):
