@@ -734,12 +734,97 @@ Template text for Meta to approve (utility category):
 - **Settings.** A checkbox on `/accounts/reminders/`. The weekly email's unsubscribe link carries `?list=weekly` and stops only the weekly email (the daily link only the daily one).
 - **Not done.** No Motzaei Shabbat timing (the spec leaves it out). The scheduler entry for `send_weekly_email` is an infra step for Joey.
 
+### Release 4 tables (week 4, spec 26)
+
+One migration for the whole week, `0044_release_4_library_and_links`; every new column has a `db_default` (or is null), so the previous container keeps inserting while Deploy migrates. Specs 27 to 33 add none.
+
+- **`Teacher`**: `slug` (unique once set; empty rows do not collide), `tradition` (`sephardic`, `ashkenazic` or empty: every teacher list sorts Sephardic first), `website_url`, `podcast_url`, `youtube_url`, `articles_url`, `is_active`. The slug is filled by `manage.py backfill_teacher_slugs` (not by the migration) from `people.teacher_slug`, the same function `/teachers/<slug>/` uses today. It is idempotent, keeps a slug a person chose, and reports and skips a teacher whose name makes a slug that is already taken (the page treats two rows with one name as one person; the first row wins). Run it once after deploy; `--dry-run` shows what it would do.
+- **`Recording`**: `description`, `topics` (a JSON list of strings), `duration_seconds`.
+- **`content.BookIntro`** (book, language) unique: `summary`, `body`, `timeline` and `key_people` (one entry per line, "year or name | what"), `map_url`, `status`, `published_at`.
+- **`content.ExternalResource`** (a site we link to, with the `permission` we have: `none`, `link-only` (the default), `excerpt`, `embed`, `full`) and **`content.ExternalLink`** (a page of it about a sefer, perek, mishna or daf, with a one or two line `synopsis`; draft until published; a link with no synopsis cannot be published from the admin). Index on (unit, status).
+- **Admin:** Teacher gets tradition, the four links and the slug; BookIntro textareas are `dir="auto"`; ExternalLink has a "Needs a synopsis" filter and publish actions.
+- **Tests:** `web/test_release4.py` (old-code inserts, constraints, the back-fill on 54 teachers against `catalog.teachers.slug_of` and the real `/teachers/<slug>/` pages, admin pages and actions).
+
+## Search (week 4, spec 27)
+
+One box (in the top bar and on `/search/`) that understands, in this order:
+
+1. **A reference** (`tssite/library/refs.py`): "Ruth 2", "רות ב", "rut 2", "Shmuel Bet 3", "I Samuel 3:4", "שמואל א׳ ג׳", "תהלים קיט". English and Hebrew names, the usual spellings and short forms, chapters as numbers or Hebrew letters. A perek of Nach redirects (302) to its page. "Samuel 3" with no number offers both books. A book alone, or any Torah reference, is shown as a card (Torah goes to Sefaria: the site has no perek pages for it). A chapter or verse the book does not have is not a reference.
+2. **An exact Hebrew phrase** (`tssite/library/search.py`): the 23,206 pesukim of the text files are reduced to consonants once per process (about 0.5 s on first use), and a query is a whole-word substring test (3 to 15 ms). Pointing, trope, ketiv/qere brackets, paseq and sof pasuk are ignored; maqaf is a word break; final letters stay as written. The hits come back in Tanach order with the matched words in `<mark>` in the pointed text; each Nach hit shows the perek's first class, Sephardic teachers first. One word of fewer than four letters is refused with a hint. "Yehoshua חזק ואמץ" searches only Joshua. `/search/phrase/?q=&scope=tanach|torah|neviim|ketuvim` is the page the "Find in Tanach" button opens. `חזק ואמץ` finds 9 places (the mockup's fixtures); the user story's "20" would need roots.
+3. **Classes and teachers** (`tssite/catalog/search.py`): every word must be in the sefer or perek title, the teacher's name, the description or the topics (so spec 26's fields are what make this useful). Sephardic teachers first, then teachers with no tradition set, then the rest. Talmud classes are not searched yet.
+
+`/search/suggest/?q=` returns `{"items": [{kind, label, url}]}` for the box; the box does not call it yet. `web/static/web/js/phrase-select.js` shows "Find in Tanach" over a selection of Hebrew text on a perek page (no request until the button is pressed). Search pages are the same for everyone, cached like other database pages, and carry `X-Robots-Tag: noindex`.
+
+**Roots and similar phrases (J19e)** are links to Sefaria's lemmatized search and to Dicta for the same phrase. The Sefaria link's parameters and the Dicta link (`?q=`) are not verified against the live sites. An in-house root search waits for Dicta access (D-24).
+
+## The library (week 4, spec 28)
+
+`/library/` lists every recording of every program in one place, instead of a page per program. It is server-rendered and the filters are a plain `GET` form (they work without JavaScript; the filter panel is a `<details>` that is closed on a phone until a filter is on). The query string is part of the address, so every filtered page caches like any other `db_page`: **confirm with Joey (D-13) that CloudFront forwards the query string in the cache key**, or two filters will share a page.
+
+| Query | What |
+|---|---|
+| `program` | `tanach`, `tehillim`, `parasha`, `parasha-plus`, `mishna`, `talmud` (the track programs' keys; Tanach leaves Tehillim out because it is its own program). A program with no recording gets no chip. |
+| `teacher` | the teacher's page slug (`/teachers/<slug>/`); a person with two rows is one choice |
+| `sefer` | the book's slug within the program (Hebrew and English names are shown) |
+| `video=1` | the perek has a confirmed, embeddable video (spec 20/21), or the recording has its own `video_url` |
+| `teamim=1` | the recording has a teamim reading |
+| `sort` | `site` (default) or `newest` |
+| `page` | 50 to a page; a page past the end is the last page |
+
+`tssite/catalog/library.py` does the work in five queries however many rows there are (count, the page with the teacher, nodes, video and teamim flags, and the lists for the filters), and `assertNumQueries` pins that. In the default order a Sephardic teacher's class comes before another teacher's class on the same perek (`Teacher.tradition`), and the teacher filter lists Sephardic teachers first. Test classes, introductions (`unit 0`) and "Testing" teachers are left out. Each row has an inline `<audio>` (`preload="none"`, `data-recording-id` so progress.js saves the position); playing one pauses the others (`library.js`).
+
+The teacher filter uses the same name-derived slug as the Teachers page, not the new `Teacher.slug` column (spec 29 moves the pages to that column).
+
+## Teacher pages and the teachers on a perek (week 4, spec 29)
+
+- **A teacher's page** (`/teachers/<slug>/`) shows the bio only if there is one (`dir="auto"`, so a Hebrew bio reads right to left), a row of their own public output (Podcast, YouTube, Articles, Website: only the ones filled in on the Teacher row, each `rel="noopener"`), and **what they teach here**: the programs in the site's order, each with its sefarim (Hebrew and English names) and how many classes, computed from the recordings (`catalog.teachers.sefarim_taught`; introductions and Testing classes are not counted; a person written as two rows counts once). Every sefer links to the library filtered to that teacher and sefer. A teacher with nothing filled in shows no empty heading.
+- **The Teachers list** is ordered Sephardic first, then the rest, each group alphabetical as before (`ordered_for_list`; the stable sort changes nothing until a tradition is set in the admin).
+- **On a perek** the classes are ordered Sephardic teachers first (`nach_perek_records`), so the first player and the Listen rail follow the rule; the teacher's name in the rail now links to their page.
+- **Other good teachers on the perek (J1e)** are outside teachers: an `ExternalResource` of kind `teacher` and its published `ExternalLink`s (with a synopsis; a resource with permission `none` is never shown). The block ("Other teachers on this perek") is behind `OUTSIDE_TEACHERS_ENABLED` (**off**) until Jesse names the teachers (D-25); with it off the perek page is unchanged. Spec 32's "Go further" block must leave kind `teacher` resources out, this block lists them.
+- The teacher page still finds the teacher by the name-derived slug; the `Teacher.slug` column is filled by `backfill_teacher_slugs` and not read yet.
+
+## What each class is about (week 4, spec 30)
+
+Every recording can carry a short `description` and `topics` (spec 26's columns). People write them (or review a draft later, spec 49); this spec stores and shows them.
+
+- **Admin:** the Recording page has a description box (`dir="auto"`) and **Topics typed as tags** ("courage, the fleece test"; stored as a clean list: lower-case, no repeats, at most 12 of 40 characters). The list has a "Described" column, a "Needs a description" filter and searches the description.
+- **Where it shows:** under the teacher's name in the perek page's Listen rail (with the tags, and a Hebrew name beside a tag that has one in `tssite/media/topics.py`'s `TOPIC_HEBREW`, a starter table to extend), in the library rows, in search (spec 27), and in the feeds.
+- **Feeds** (`tssite/feeds/about.py`): the description is added to each item of the Tanach and All feeds (above the audio player), the Mishna, Parasha and Parasha Plus podcast feeds (after the title line) and the Talmud feeds (after the title). It is escaped (a `<script>` in a description is text), line breaks become `<br />`, and **an item with no description is byte for byte what it was**, which the tests check by clearing the descriptions and comparing the feeds. Not done: `xml:lang` on an item whose description is only Hebrew (the RSS item has no place for it; Atom could carry it on `<summary>`; ask Joey if it matters to a podcast app).
+- **Import:** `manage.py import_descriptions file.csv [--dry-run]`. The class is named by `recording_id`, or by `program` (`tanach`, `tehillim`, `parasha`, `parasha-plus`, `mishna`, `talmud`), `sefer`, `perek` and, when a perek has several classes, `part` and `teacher` (page slug or last name). `description` and `topics` (`;`, `,` or `|` between tags) fill the class; **a blank cell changes nothing**, so importing the same file again changes nothing; rows that match no class, or several (it lists the ids), are reported and skipped. `Lesson` (and `TalmudLesson`) now carry `description`, `topics` and `duration_seconds`.
+- Not done: the one-line description on the sefer page's perek list (needs the first class per perek there; the library and the Listen rail carry it).
+
+## Sefer pages, the intros page and the sefer packet (week 4, spec 31)
+
+- **The sefer page** (`/tanach-study/sefarim/<sefer>/`) opens with "About this sefer" when the book has a **published** `BookIntro`: the summary, the intro paragraphs (a blank line between paragraphs), a timeline and key people (one `year or name | what` per line; a line with no `|` is all "what"), a map link, and "Introductions elsewhere": the published `ExternalLink`s on the book that have a synopsis (a resource with permission `none` is never shown; the staff's `sort` sets the order, so put Sephardic teachers' shiurim first). No intro, no block. English is used if there is one, else Hebrew (shown right to left). The Hebrew name sits beside the title.
+- **Progress** on the sefer page is not in the page (it is cached and the same for everyone): each perek link carries a `data-recording-id` and `sefer.js` asks `/accounts/progress/` only when someone is signed in, then ticks the perakim learned.
+- **The page of intros** (`/tanach-study/intros/`): every sefer of Nach in the site's order, in four groups (Neviim Rishonim, Aharonim, Trei Asar, Ketuvim), with the introduction or "Introduction coming soon". That is 34 books (the twelve prophets of Trei Asar are listed one by one, as the library names them). Only a sefer with classes links to its page. The Torah is not on this page (it has parashot, not these pages).
+- **The sefer packet** (`/print/sefer/<sefer>/`, browser Print or Save as PDF): a cover, the introduction (if any), and a page for each perek of the text with its published summaries (or "No summary of this perek yet.") and its address. It goes through `print_safe` / `print_safe_english` like the other print pages and is **behind `PRINT_CENTER_ENABLED` (off, D-17)**: 404 until then, and no page links to it. **No QR codes**: they need a new library (`segno` is the one the spec suggests; **ask Joey**), so each page prints the perek's address instead.
+- Not done: the Intro tab on the perek page (p.8), the maps and family charts (J1h, J26c: only a map link per book).
+
+## Go further (week 4, spec 32)
+
+Every perek of Nach (with or without a class), every perek of Mishna and every daf has a **Go further** block of good places outside Tanach Study, each with its credit and a line on what it is. On a perek it is the last tab (Read and Listen come first, so it is closed by default); on a Mishna perek and a daf it is a collapsed block under the text. **Links only**: nothing is embedded or copied, so there is no new frame host (`frame-src` is unchanged) and every link opens in a new tab with `rel="noopener"`.
+
+- **Computed links** (`tssite/content/further.py`) need no rows: Sefaria, AlHaTorah (`mg.alhatorah.org/Tanakh/<Name>/<n>`), hatanakh.com (Herzog's zero-based `{book}.{perek-1}.0`: Joshua 1 is `5.0.0`; plus their map), 929 (page = the chapter's number from Genesis 1 = 1 to II Chronicles 36 = 929; Hebrew, so marked "עברית"), the Koren Jerusalem Bible on Sefaria. Mishna: the text, Bartenura and Mishnah Yomit on Sefaria. Daf: Kollel Iyun Hadaf (the masechet's page where we found it, else the front page).
+- **Curated links** are `ExternalLink` rows (admin, or `import_external_links FILE.csv [--dry-run]`). They show when `status` is published; with no synopsis they show the title only; a draft never shows. Where they show: a link on a perek (`unit`), on a whole sefer (`book`: it shows on each of its perakim), a mishna (`mishna_ref` = `berachot.1` or `berachot.1.2`, by the site's mishna slugs) or a daf (`daf_ref` = `berachot.2`, by the site's talmud slugs). Resources of kind `teacher` are left to the "Other teachers" block (spec 29).
+- **CSV columns:** `resource` (key), `url` (https), one of `sefer`(+`perek`) / `mishna_ref` / `daf_ref`, and optionally `title`, `synopsis`, `language` (en or he), `status` (draft unless it says published), `sort`. A link is found by resource and url; running it again changes nothing; a published link is never changed by an import. Bad rows are listed, not guessed.
+- **`seed_external_resources`** creates the resources (all link-only) and never resets a permission a person has recorded. A resource whose permission is "none" is never linked, computed or curated.
+- **Order:** Tanach Study's own, then Sephardic teachers and institutions (`birkat-moshe`, `sabato`), then the other curated links in the staff's `sort` order, then the computed tools.
+- **Setting `GO_FURTHER_STEINSALTZ_ENABLED`** (off): Steinsaltz on Sefaria, until D-9 is answered and the address is checked.
+- **Not verified from here:** Sefaria blocked the box's checks and hatanakh.com answers bots with a 247 page, so the Sefaria `with=`, Koren `ven=` and Steinsaltz addresses, and the hatanakh numbers after II Kings (10), are untested against the live sites. Only Joshua is checked for AlHaTorah's names. 929's numbers were checked at 16 pages. **Not done:** one Kollel Iyun Hadaf page per daf (the site's per-daf addresses are not uniform), per-verse Steinsaltz and Koren links, and a hatanakh map filtered to the perek (the map has no address for that that we know).
+
+## Citation linker and people and places (week 4, spec 33)
+
+- **Sefaria's Linker v3** turns a citation in a summary, a sefer intro, a teacher's bio or a class description ("Genesis 22:2", "בראשית כב") into a link that opens the text in a pop-up (`mode: popup-click`). It loads on the perek page, the sefer page and the teacher page only (never on the admin, `/accounts/` or the print pages) through `web/partials/sefaria_linker.html`: Sefaria's script, then our `sefaria-linker-init.js` (options in a file, no inline script). The perek's text (`[data-text-viewer]`), the menu and the players are excluded, so the Hebrew text is never altered. Pages that load it say "Citations linked by Sefaria".
+- **It is OFF** (`SEFARIA_LINKER_ENABLED=1` turns it on). It loads a script from sefaria.org and tells Sefaria each page address and the citations found, and nobody has tried it in a browser yet (the box cannot reach it), so try it on a staging page first. The enforced Content-Security-Policy has no `script-src` and is unchanged; the report-only one now lists `https://www.sefaria.org` in `script-src` and `connect-src`, so its violation reports show what a strict policy would need.
+- **People and places** (`tssite/library/topics.py`, `_people_places.html`): a perek page lists up to eight people (first) and places, each linked to `sefaria.org/topics/<slug>`, from `tssite/library/data/topics.json`. Nothing is requested from Sefaria when a page is shown. The file in the repo is a **starter** of three perakim whose topic pages were checked by hand (Judges 6: Gideon; Joshua 2 and 6: Jericho). **To fill it in**, run `python manage.py generate_topics [--sefer yehoshua] [--places places.txt] [--out FILE]` on a machine that can reach Sefaria's API: it reads `ref-topic-links` for every perek of Nach, keeps the topics Sefaria marks as people, and keeps as places only the slugs listed in `places.txt` (Sefaria's topic data does not say which topics are places), then rewrites the file. The command's fetch was tested only against a stand-in, not against Sefaria, whose `ref-topic-links` endpoint answered with an error from the box.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic
   Transcoder) does not work.
 - Parasha Plus and Talmud masechet pages have no previous/next links.
-- Teacher cards and pages show empty short-bio and "Sefarim taught" sections.
+- The Teachers list cards still show no short bio (the Gatsby page looked it up under the wrong name; a teacher's own page shows bio, links and what they teach, and shows nothing for what is empty).
 - On Parasha Study, the "Entire Parasha" text tab is empty, and a part that
   starts mid-chapter is shown from verse 1 of that chapter.
 - `?part=` is ignored on Tanach pages.

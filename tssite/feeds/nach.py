@@ -4,6 +4,7 @@ from django.contrib.syndication.views import Feed
 from django.utils.feedgenerator import Atom1Feed, SyndicationFeed
 
 from tssite.catalog.api import Lesson, lessons, with_nodes
+from tssite.feeds.about import about_html
 from tssite.feeds.itunes import iTunesFeed
 from tssite.media.api import Recording
 
@@ -50,9 +51,11 @@ class RSSNachFeed(Feed[Lesson, None]):
         else:
             raise Exception(f"unsupported division {item.division}")
 
+        about = about_html(item.description)
+        about = f"{about}<br />" if about else ""
         if class_title != "":
-            return f'<b>{class_title}</b><br />{description}<br /><audio controls=""><source src="https://cdn.tanachstudy.com/{item.audio}"></audio>'
-        return f'{description}<br /><audio controls=""><source src="https://cdn.tanachstudy.com/{item.audio}"></audio>'
+            return f'<b>{class_title}</b><br />{description}<br />{about}<audio controls=""><source src="https://cdn.tanachstudy.com/{item.audio}"></audio>'
+        return f'{description}<br />{about}<audio controls=""><source src="https://cdn.tanachstudy.com/{item.audio}"></audio>'
 
     def item_link(self, item: Lesson) -> str:
         host = "https://tanachstudy.com"

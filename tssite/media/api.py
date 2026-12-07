@@ -41,6 +41,7 @@ from tssite.media.status import (
     mark_known_broken,
     tally,
 )
+from tssite.media.topics import TOPIC_HEBREW, normalize_topics, topic_hebrew
 from tssite.media.transcoder import create_transcoder_job
 from tssite.media.video_mapping import (
     MapReport,
@@ -74,6 +75,7 @@ from tssite.media.youtube import (
 
 __all__ = [
     "PLAYLISTS",
+    "TOPIC_HEBREW",
     "ApiSource",
     "AudioState",
     "ExportSource",
@@ -125,6 +127,7 @@ __all__ = [
     "link_known_recordings",
     "map_videos",
     "mark_known_broken",
+    "normalize_topics",
     "parse_title",
     "parts_json_targets",
     "recording_targets",
@@ -133,6 +136,7 @@ __all__ = [
     "summary_line",
     "sync_videos",
     "tally",
+    "topic_hebrew",
     "videos_for_perek",
     "videos_for_unit",
     "videos_for_units",

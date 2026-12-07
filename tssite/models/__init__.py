@@ -6,7 +6,13 @@ Django registers them, and so the old paths the migrations name (`tssite.models.
 working. Application code does not import from here: use the packages' `api`.
 """
 
-from tssite.content.models import DailyPost, PerekSummary
+from tssite.content.models import (
+    BookIntro,
+    DailyPost,
+    ExternalLink,
+    ExternalResource,
+    PerekSummary,
+)
 from tssite.library.models import (
     Book,
     BookGroup,
@@ -41,8 +47,11 @@ from tssite.schedules.models import Schedule, ScheduleFollow, SchedulePause
 __all__ = [
     "Book",
     "BookGroup",
+    "BookIntro",
     "Corpus",
     "DailyPost",
+    "ExternalLink",
+    "ExternalResource",
     "InboundMessage",
     "LearnerSettings",
     "LearningDay",

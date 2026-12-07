@@ -1,0 +1,15 @@
+{# One recording in a list: where it is, who teaches it, and a play button. #}
+<li class="lesson-row">
+  <div class="lesson-main">
+    <p class="lesson-title"><a href="{{ row.url }}">{{ row.title }}</a>{% if row.hebrew %} <span class="lesson-he" lang="he" dir="rtl">{{ row.hebrew }}</span>{% endif %}</p>
+    <p class="lesson-meta">
+      {% if row.teacher %}<a href="{{ row.teacher_url }}">{{ row.teacher }}</a>{% endif %}
+      {% if row.duration %}<span class="lesson-duration">{{ row.duration }}</span>{% endif %}
+      {% if row.watch %}<span class="lesson-badge" title="There is a video of this class">Watch</span>{% endif %}
+      {% if row.teamim %}<span class="lesson-badge">Teamim</span>{% endif %}
+    </p>
+    {% if row.snippet %}<p class="lesson-snippet" dir="auto">{{ row.snippet }}</p>{% endif %}
+    {% if row.topics %}<ul class="topic-tags">{% for tag, hebrew in row.topics %}<li>{{ tag }}{% if hebrew %} <span lang="he" dir="rtl">{{ hebrew }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+  </div>
+  {% if row.audio %}<audio class="lesson-audio" src="{{ row.audio }}" data-recording-id="{{ row.id }}" controls preload="none"></audio>{% else %}<span class="lesson-noaudio">Not yet recorded</span>{% endif %}
+</li>

@@ -7,11 +7,26 @@ from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import catalog
-from tssite.content.api import summaries_for_perek
+from tssite.content.api import (
+    FurtherLink,
+    OutsideLink,
+    book_links,
+    for_perek,
+    intro_for,
+    outside_teachers_for_perek,
+    summaries_for_perek,
+)
 from tssite.core.paths import perek_path
-from tssite.library.api import BookText, perek_name, sefaria_url, texts
-from tssite.media.api import videos_for_perek, youtube_id_of
-from tssite.people.api import Teacher, player_name, reader_name
+from tssite.library.api import (
+    BookText,
+    hebrew_book_name,
+    perek_name,
+    sefaria_url,
+    texts,
+    topics_for,
+)
+from tssite.media.api import topic_hebrew, videos_for_perek, youtube_id_of
+from tssite.people.api import Teacher, player_name, reader_name, teacher_slug
 from web.programs import DEFAULT_PROGRAM
 
 from .common import Context, render_page
@@ -23,7 +38,10 @@ def sefer(request: HttpRequest, sefer: str) -> HttpResponse:
         raise Http404
     base = records[0]
     previous, following = catalog.neighbors(catalog.nach_sefer_order(), sefer)
-    units = list(dict.fromkeys(record.unit for record in records))
+    first_class: dict[str, int] = {}
+    for record in records:
+        first_class.setdefault(record.unit, record.id)
+    intro = intro_for(sefer)
     return render_page(
         request,
         "web/tanach/sefer.html",
@@ -34,9 +52,19 @@ def sefer(request: HttpRequest, sefer: str) -> HttpResponse:
             "units": [
                 # Gatsby compared the unit string to the number 0, so the
                 # introduction (unit "0") is labeled "Perek 0"
-                {"label": f"Perek {unit}", "url": perek_path(sefer, unit)}
-                for unit in units
+                {
+                    "label": f"Perek {unit}",
+                    "url": perek_path(sefer, unit),
+                    # progress.js-style: the signed-in learner's marks are filled in
+                    # by sefer.js after the page loads, never by the server
+                    "recording": recording,
+                }
+                for unit, recording in first_class.items()
             ],
+            "intro": intro,
+            "intro_links": book_links(sefer) if intro else [],
+            "hebrew_title": hebrew_book_name(sefer),
+            "intros_url": "/tanach-study/intros/",
             "previous_url": catalog.sefer_path(previous) if previous else None,
             "next_url": catalog.sefer_path(following) if following else None,
         },
@@ -49,6 +77,22 @@ def _teacher_fields(teacher: Teacher | None) -> tuple[str | None, str, str]:
         return None, "", ""
     names = (teacher.title, teacher.fname, teacher.mname, teacher.lname)
     return teacher.image_url, player_name(*names), teacher.short_bio
+
+
+def _teacher_url(teacher: Teacher | None) -> str:
+    """The teacher's page, where the class names them."""
+    if teacher is None:
+        return ""
+    return f"/teachers/{teacher_slug(teacher.title, teacher.fname, teacher.mname, teacher.lname)}/"
+
+
+def _outside_teachers(sefer: str, perek: str) -> list[OutsideLink]:
+    """Other teachers on the perek who are not ours (off until D-25)."""
+    return (
+        outside_teachers_for_perek(sefer, perek)
+        if settings.OUTSIDE_TEACHERS_ENABLED
+        else []
+    )
 
 
 NACH_TEXT_FILES = ("neviim_rishonim", "neviim_aharonim", "tere_assar", "ketuvim")
@@ -73,7 +117,17 @@ class Tab:
     label: str
 
 
-def _tabs(*, has_text: bool, has_audio: bool, videos: Sequence[object]) -> list[Tab]:
+def _further(sefer: str, perek: str) -> list[FurtherLink]:
+    return for_perek(sefer, perek, steinsaltz=settings.GO_FURTHER_STEINSALTZ_ENABLED)
+
+
+def _tabs(
+    *,
+    has_text: bool,
+    has_audio: bool,
+    videos: Sequence[object],
+    further: Sequence[object] = (),
+) -> list[Tab]:
     """The hub's tabs, only those with something in them. Later specs add See it
     and Go deeper by appending here and including their panel in perek.html."""
     tabs: list[Tab] = []
@@ -83,6 +137,8 @@ def _tabs(*, has_text: bool, has_audio: bool, videos: Sequence[object]) -> list[
         tabs.append(Tab("listen", "Listen"))
     if videos:
         tabs.append(Tab("watch", "Watch"))
+    if further:
+        tabs.append(Tab("further", "Go further"))
     return tabs
 
 
@@ -116,6 +172,7 @@ def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpRespon
     count = len(book_text.hebrew)
     watch_cards = videos_for_perek(NACH_CORPORA, sefer, str(index + 1))
     number = index + 1
+    further = _further(sefer, str(number))
     return render_page(
         request,
         "web/tanach/perek.html",
@@ -128,10 +185,15 @@ def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpRespon
             "next_url": perek_path(sefer, str(number + 1)) if number < count else None,
             "parts": [],
             "text_only": True,
-            "tabs": _tabs(has_text=True, has_audio=False, videos=watch_cards),
+            "tabs": _tabs(
+                has_text=True, has_audio=False, videos=watch_cards, further=further
+            ),
+            "further": further,
+            "people_places": topics_for(sefer, str(number)),
             "watch_cards": watch_cards,
             "videos": [],
             "summaries": summaries_for_perek(sefer, str(number)),
+            "outside_teachers": _outside_teachers(sefer, str(number)),
             "sefaria_url": sefaria_url(sefer, str(number)),
             "print_url": _print_url(sefer, str(number)),
             "text": _text_context(book_text, str(number)),
@@ -178,6 +240,9 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
                 "title": record.unit_title,
                 "image": image,
                 "teacher": teacher,
+                "teacher_url": _teacher_url(record.teacher),
+                "description": record.description,
+                "topics": [(tag, topic_hebrew(tag)) for tag in record.topics],
                 "bio": bio,
                 "audio": record.audio_src,
                 "audio_state": record.audio_state,
@@ -198,6 +263,7 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
     text = _text_context(nach_book_text(sefer, selected.division), perek)
 
     previous_url, next_url = catalog.perek_links(sefer, perek)
+    further = _further(sefer, perek)
     return render_page(
         request,
         "web/tanach/perek.html",
@@ -213,7 +279,10 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
                 has_text=bool(text["hebrew"]),
                 has_audio=bool(parts),
                 videos=[*watch_cards, *links],
+                further=further,
             ),
+            "further": further,
+            "people_places": topics_for(sefer, perek),
             # Confirmed videos play in the page (a lite embed); a recording's own
             # YouTube link that is not among them stays a plain link
             "watch_cards": watch_cards,
@@ -222,6 +291,7 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
             # Published summaries only, the same for everyone (this page is cached
             # for PAGE_CACHE_SECONDS, so a new one shows up within that time)
             "summaries": summaries_for_perek(sefer, perek),
+            "outside_teachers": _outside_teachers(sefer, perek),
             "sefaria_url": sefaria_url(sefer, perek),
             "print_url": _print_url(sefer, perek),
         },

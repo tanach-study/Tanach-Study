@@ -1,0 +1,14 @@
+{
+  "note": "STARTER ENTRIES, written by hand from three topic pages that were checked on sefaria.org (gideon is a person; jericho exists). The full file is made by `python manage.py generate_topics` on a machine that can reach Sefaria's API, which replaces this one.",
+  "perakim": {
+    "shofetim/6": [
+      {"slug": "gideon", "en": "Gideon", "he": "גדעון", "kind": "person"}
+    ],
+    "yehoshua/2": [
+      {"slug": "jericho", "en": "Jericho", "he": "יריחו", "kind": "place"}
+    ],
+    "yehoshua/6": [
+      {"slug": "jericho", "en": "Jericho", "he": "יריחו", "kind": "place"}
+    ]
+  }
+}

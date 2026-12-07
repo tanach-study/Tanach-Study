@@ -11,6 +11,8 @@ from django.views.generic import RedirectView, TemplateView
 from web.schemas import marketing_pages
 
 from .views import (
+    intros,
+    library,
     marketing,
     mishna,
     pages,
@@ -18,6 +20,7 @@ from .views import (
     parasha_plus,
     pwa,
     schedules,
+    search,
     talmud,
     tanach,
     teachers,
@@ -68,6 +71,11 @@ urlpatterns = [
         db_page(print_views.perek),
         name="print_perek",
     ),
+    path(
+        "print/sefer/<str:sefer>/",
+        db_page(print_views.sefer),
+        name="print_sefer",
+    ),
     path("print/week/", db_page(print_views.featured_week), name="print_week"),
     path(
         "robots.txt",
@@ -90,6 +98,7 @@ urlpatterns = [
     path("talmud-study/", static_page(pages.talmud_parts)),
     path("talmud-study/parts/", static_page(pages.talmud_parts)),
     path("yerushalmi/", static_page(pages.yerushalmi)),
+    path("tanach-study/intros/", db_page(intros.intros), name="intros"),
     path("tanach-study/sefarim/<str:sefer>/", db_page(tanach.sefer)),
     path("tanach-study/perakim/<str:sefer>/<str:perek>/", db_page(tanach.perek)),
     path("parasha-study/this-week/", db_page(parasha.this_week)),
@@ -126,6 +135,12 @@ urlpatterns = [
     ),
     path("videos/", db_page(videos.library)),
     path("videos/events/", db_page(videos.events)),
+    # The library: every recording, filtered (the query string is part of the cache key)
+    path("library/", db_page(library.index), name="library"),
+    # Search (same results for everyone; never indexed)
+    path("search/", db_page(search.results), name="search"),
+    path("search/phrase/", db_page(search.phrase), name="search_phrase"),
+    path("search/suggest/", db_page(search.suggest), name="search_suggest"),
     path("teachers/", db_page(teachers.teacher_list)),
     path("teachers/<str:slug>/", db_page(teachers.teacher_page)),
 ]

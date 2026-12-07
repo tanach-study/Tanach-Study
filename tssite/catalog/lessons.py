@@ -83,6 +83,10 @@ class Lesson:
     teamim: tuple[TeamimItem, ...] = ()
     media_status: str = "unchecked"
     audio_bytes: int | None = None
+    # What the class is about (spec 30): a sentence or two, and short tags
+    description: str = ""
+    topics: tuple[str, ...] = ()
+    duration_seconds: int | None = None
 
     @property
     def audio_src(self) -> str:
@@ -169,6 +173,7 @@ class TalmudLesson:
     series: str = ""
     media_status: str = "unchecked"
     audio_bytes: int | None = None
+    description: str = ""
 
     @property
     def audio_src(self) -> str:
@@ -257,6 +262,9 @@ def lesson_of(recording: Recording, teamim: bool = False) -> Lesson:
         teamim=teamim_items(recording) if teamim else (),
         media_status=recording.media_status,
         audio_bytes=recording.audio_bytes,
+        description=recording.description,
+        topics=tuple(str(topic) for topic in recording.topics),
+        duration_seconds=recording.duration_seconds,
     )
 
 
@@ -283,4 +291,5 @@ def talmud_lesson_of(recording: Recording) -> TalmudLesson:
         series=recording.series.slug,
         media_status=recording.media_status,
         audio_bytes=recording.audio_bytes,
+        description=recording.description,
     )
