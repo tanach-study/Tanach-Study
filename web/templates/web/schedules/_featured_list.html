@@ -1,0 +1,19 @@
+<section class="featured" aria-labelledby="featured-title">
+  <h2 id="featured-title">Learn together</h2>
+  <p class="muted">One shared schedule, many ways to get it: follow one and your Today page has the same perakim as everyone else.</p>
+  <div class="featured-grid">
+    {% for f in featured %}
+    <article class="featured-card" style="--program: {{ f.program.colour }}">
+      <p class="program-tag"><span class="he" lang="he" dir="rtl">{{ f.program.hebrew }}</span> · <span class="small">{{ endorsement }}</span></p>
+      <h3><a href="{{ f.url }}">{{ f.name }}</a></h3>
+      <p class="small muted">Today</p>
+      <p class="next"><b>{{ f.next_up }}</b></p>
+      <div class="follow" data-follow="{{ f.id }}">
+        <button type="button" class="btn" data-follow-button>Follow</button>
+        <span class="small muted" data-follow-state hidden>Following ✓ on your Today page</span>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <h2 class="other-title">Other schedules</h2>
+</section>

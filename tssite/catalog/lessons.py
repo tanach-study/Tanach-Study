@@ -142,6 +142,9 @@ class TalmudLesson:
     audio: FieldFile
     teacher: Teacher | None
     date: datetime.datetime | None
+    # An imported recording (R. Joseph Salem's archive) plays from audio_url
+    audio_url: str | None = None
+    series: str = ""
 
     def __str__(self) -> str:
         return f"Masechet {self.masechet.title()} Daf {self.daf} with {self.teacher}"
@@ -237,4 +240,6 @@ def talmud_lesson_of(recording: Recording) -> TalmudLesson:
         audio=recording.audio,
         teacher=recording.teacher,
         date=recording.date,
+        audio_url=recording.audio_url,
+        series=recording.series.slug,
     )

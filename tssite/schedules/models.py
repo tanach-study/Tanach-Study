@@ -20,6 +20,14 @@ class ScheduleQuerySet(models.QuerySet["Schedule"]):
         return self.filter(owner__isnull=False)
 
 
+class Calendar(models.TextChoices):
+    """Which holiday calendar a schedule (or a learner) keeps: outside Israel
+    the second day of yom tov is a holiday too."""
+
+    DIASPORA = "diaspora", "Outside Israel"
+    ISRAEL = "israel", "Israel"
+
+
 class Schedule(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     name = models.CharField(max_length=256)
@@ -43,11 +51,30 @@ class Schedule(models.Model):
     # A learner has one active schedule; starting another archives the last
     active = models.BooleanField(default=True, db_default=True)
     created_at = models.DateTimeField(default=now, null=True, blank=True)
+    # Release 2. Public schedules keep the diaspora calendar (what they always did)
+    calendar = models.CharField(
+        max_length=16,
+        choices=Calendar.choices,
+        default=Calendar.DIASPORA,
+        db_default=Calendar.DIASPORA,
+    )
+    # An official schedule anyone can follow (the WhatsApp group's שניים ליום,
+    # the daily parasha, Mishna in a year, Daf Yomi)
+    is_featured = models.BooleanField(default=False, db_default=False)
+    # A readable address (/schedules/<slug>/); unique when not empty
+    slug = models.SlugField(max_length=64, blank=True, default="", db_default="")
 
     objects = ScheduleQuerySet.as_manager()
 
     class Meta:
         ordering = ["start_date", "name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["slug"],
+                condition=~models.Q(slug=""),
+                name="unique_schedule_slug",
+            )
+        ]
 
     def __str__(self) -> str:
         return f"{self.name} ({self.id})"
@@ -82,3 +109,29 @@ class SchedulePause(models.Model):
 
     def __str__(self) -> str:
         return f"{self.schedule.name}: {self.start_date} to {self.end_date}"
+
+
+class ScheduleFollow(models.Model):
+    """A learner following a featured (shared) schedule."""
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="schedule_follows",
+        on_delete=models.CASCADE,
+    )
+    schedule = models.ForeignKey(
+        Schedule, related_name="follows", on_delete=models.CASCADE
+    )
+    created_at = models.DateTimeField(default=now)
+    active = models.BooleanField(default=True, db_default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "schedule"], name="one_follow_per_user_schedule"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} follows {self.schedule_id}"

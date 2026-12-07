@@ -135,12 +135,21 @@ def lessons(queryset: QuerySet[Recording], teamim: bool = False) -> list[Lesson]
     return [lesson_of(recording, teamim) for recording in queryset]
 
 
-def talmud_recordings(include_tests: bool = False) -> QuerySet[Recording]:
+# Recordings imported from a teacher's own archive or feed: on the pages, never
+# in the site's own Talmud feeds (they have no file on the CDN)
+IMPORTED_TALMUD_SERIES = ("salem-archive", "soffer")
+
+
+def talmud_recordings(
+    include_tests: bool = False, include_imported: bool = False
+) -> QuerySet[Recording]:
     """Recordings of the Talmud in the order they were made (the pages leave out
     test classes; the feeds never did)."""
     queryset = with_nodes(Recording.objects.all()).filter(**{f"{_CORPUS}__key": TALMUD})
     if not include_tests:
         queryset = queryset.exclude(teacher__lname="Testing")
+    if not include_imported:
+        queryset = queryset.exclude(series__slug__in=IMPORTED_TALMUD_SERIES)
     return queryset.order_by("id")
 
 
@@ -195,7 +204,9 @@ _TRACK_ORDERING = (
 )
 
 
-def track_units(divisions: Sequence[str], book: str | None = None) -> list[TrackUnit]:
+def track_units(
+    divisions: Sequence[str], book: str | None = None, group: str | None = None
+) -> list[TrackUnit]:
     """The perakim of these corpora (or one sefer of them) in order, one step
     each, for a learner's personal schedule.
 
@@ -207,6 +218,8 @@ def track_units(divisions: Sequence[str], book: str | None = None) -> list[Track
     queryset = Recording.objects.filter(**{f"{_CORPUS}__key__in": divisions})
     if book is not None:
         queryset = queryset.filter(**{f"{_BOOK}__slug": book})
+    if group is not None:
+        queryset = queryset.filter(**{f"{_GROUP}__slug": group})
     rows = (
         queryset.exclude(**{f"{_UNIT}__slug": "0"})
         .exclude(teacher__lname="Testing")
@@ -322,6 +335,22 @@ def nach_sefer_titles() -> list[tuple[str, str | None]]:
         .values_list(f"{_BOOK}__slug", f"{_BOOK}__title")
     )
     return list(dict.fromkeys(rows))
+
+
+def group_titles(division: str) -> list[tuple[str, str]]:
+    """(slug, title) of every group of a corpus with a class (the Parasha Plus
+    tracks: Rashi, Ramban...), in order."""
+    rows = (
+        where(Recording.objects.all(), division=division)
+        .exclude(teacher__lname="Testing")
+        .exclude(**{f"{_GROUP}__slug": ""})
+        .order_by(f"{_GROUP}__sequence", f"{_GROUP}__slug")
+        .values_list(f"{_GROUP}__slug", f"{_GROUP}__title")
+    )
+    return [
+        (slug, title or slug.replace("_", " ").title())
+        for slug, title in dict.fromkeys(rows)
+    ]
 
 
 def sefer_title(sefer: str) -> str | None:

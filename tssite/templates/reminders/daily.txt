@@ -1,7 +1,12 @@
 {% autoescape off %}{{ day }}
 
 Good morning, {{ name }}.
-
+{% if post %}{% if post.title %}
+{{ post.title }}{% endif %}{% for paragraph in post.body_en %}
+{{ paragraph }}
+{% endfor %}{% for paragraph in post.body_he %}
+{{ paragraph }}
+{% endfor %}{% endif %}
 Today's {% if perakim|length == 1 %}perek{% else %}perakim{% endif %} in {{ track.name }}:
 {% for perek in perakim %}  {{ perek.label }}{% if perek.hebrew %} ({{ perek.hebrew }}){% endif %}{% if perek.teacher %} with {{ perek.teacher }}{% endif %}
 {% endfor %}

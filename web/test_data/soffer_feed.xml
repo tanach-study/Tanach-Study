@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Joey Soffer</title>
+    <item><title>Arachin daf 2</title><description></description>
+      <enclosure url="https://feeds.soundcloud.com/stream/1-arachin-2.mp3" type="audio/mpeg" length="1"/></item>
+    <item><title>Arachin Daf 3</title><description></description>
+      <enclosure url="https://feeds.soundcloud.com/stream/1-arachin-3.mp3" type="audio/mpeg" length="1"/></item>
+    <item><title>Rashi on Arachin daf 3</title><description></description>
+      <enclosure url="https://feeds.soundcloud.com/stream/1-rashi.mp3" type="audio/mpeg" length="1"/></item>
+    <item><title>Shemirat Halashon day 12</title><description></description>
+      <enclosure url="https://feeds.soundcloud.com/stream/1-sh.mp3" type="audio/mpeg" length="1"/></item>
+  </channel>
+</rss>

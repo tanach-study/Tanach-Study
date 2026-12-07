@@ -1,13 +1,28 @@
 """Parasha Study: the Torah's sefarim and the parashot in them."""
 
+import datetime
+
 from django.http import Http404, HttpRequest, HttpResponse
 
-from tssite.catalog.api import catalog, torah
+from tssite.catalog.api import catalog, lessons_by_id, parasha_plus, torah
 from tssite.core.files import file_url
 from tssite.people.api import player_name
+from tssite.schedules.api import (
+    Week,
+    hebrew_date,
+    local_today,
+    shabbat_of,
+    weeks_file,
+)
+from tssite.schedules.api import (
+    day_number as day_of_week,
+)
+from tssite.schedules.api import (
+    week_for as parasha_week,
+)
 from web.programs import get_program
 
-from .common import render_page
+from .common import Context, render_page
 
 PROGRAM = "parashastudy"
 
@@ -123,6 +138,99 @@ def parasha_page(request: HttpRequest, sefer: str, parasha: str) -> HttpResponse
             "tabs": tabs,
             "chapters": chapters,
             "program_rgb": get_program(PROGRAM)["main_rgb"],
+        },
+        program=PROGRAM,
+    )
+
+
+DAY_NAMES = ("Sun", "Mon", "Tue", "Wed", "Thu", "Fri")
+# "Today" on this cached page is the day in New York, like the other public pages
+PAGE_TIMEZONE = "America/New_York"
+
+
+def _now() -> datetime.datetime:
+    return datetime.datetime.now(datetime.UTC)
+
+
+def _parts_by_day(week: Week) -> list[Context]:
+    """The six days, each with Part k of every parasha of the week."""
+    by_parasha = [
+        (sefer, slug, torah.parasha_parts(sefer, slug)) for sefer, slug in week.parashot
+    ]
+    ids = [
+        i for _s, _p, parts in by_parasha for part in parts for i in part.recording_ids
+    ]
+    lessons = lessons_by_id(ids)
+    days: list[Context] = []
+    for k in range(1, 7):
+        items: list[Context] = []
+        for sefer, slug, parts in by_parasha:
+            if k > len(parts):
+                continue
+            lesson = lessons.get(parts[k - 1].recording_ids[0])
+            if lesson is None:
+                continue
+            items.append(
+                {
+                    "label": f"{lesson.unit_title or torah.to_title_case(slug)}, part {lesson.part}",
+                    "url": f"{torah.parasha_path(sefer, slug)}?part={k}",
+                    "audio": file_url(lesson.audio),
+                    "recording_id": lesson.id,
+                }
+            )
+        days.append(
+            {
+                "number": k,
+                "name": DAY_NAMES[k - 1],
+                "items": items,
+                "aliyot": "" if items else week.aliyot_for(k),
+            }
+        )
+    return days
+
+
+def this_week(request: HttpRequest) -> HttpResponse:
+    """/parasha-study/this-week/: the week's parasha, haftara (Sephardim first)
+    and Parasha Plus classes, and the six daily parts (?calendar=israel for the
+    reading in Israel)."""
+    calendar = "israel" if request.GET.get("calendar") == "israel" else "diaspora"
+    today = local_today(PAGE_TIMEZONE, _now())
+    week = parasha_week(today, calendar)
+    if week is None:
+        raise Http404
+    shabbat = shabbat_of(today)
+    plus: list[Context] = []
+    for sefer, slug in week.parashot:
+        for lesson in parasha_plus.plus_for_parasha(sefer, slug):
+            plus.append(
+                {
+                    "track": lesson.segment_title
+                    or torah.to_title_case(lesson.segment or ""),
+                    "label": lesson.unit_title or torah.to_title_case(slug),
+                    "url": parasha_plus.sefer_path(lesson.segment or "", sefer),
+                }
+            )
+    number = day_of_week(today)
+    return render_page(
+        request,
+        "web/parasha/this_week.html",
+        {
+            "week": week,
+            "calendar": calendar,
+            "shabbat": f"{shabbat:%A, %B} {shabbat.day}",
+            "hebrew_shabbat": hebrew_date(shabbat),
+            "days": _parts_by_day(week) if not week.is_holiday else [],
+            "today_number": number,
+            "is_shabbat": number == 7,
+            "plus": plus,
+            "credit": weeks_file().source,
+            "parasha_urls": [
+                {
+                    "label": torah.to_title_case(slug),
+                    "url": torah.parasha_path(sefer, slug),
+                }
+                for sefer, slug in week.parashot
+            ],
         },
         program=PROGRAM,
     )

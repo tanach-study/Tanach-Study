@@ -1,0 +1,52 @@
+{% extends "marketing/base.html" %}
+{% load static %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'web/css/schedules.css' %}">{% endblock %}
+{% block content %}
+<div class="sched" style="--program: {{ program.colour }}">
+  <p class="crumbs"><a href="/schedules/">‹ Schedules</a></p>
+  <p class="program-tag"><span class="he" lang="he" dir="rtl">{{ program.hebrew }}</span> · <span class="small">{{ endorsement }}</span></p>
+  <h1>{{ schedule.name }}</h1>
+  <p class="muted">{{ track.description }}</p>
+  <div class="app">
+    <div class="rail">
+      <div class="card2 featured-today">
+        <span class="small muted">TODAY · {{ today|upper }}</span>
+        <div class="tp">{{ headline }}</div>
+        {% for step in steps %}
+        <p><a href="{{ step.url }}">{{ step.label }}</a>{% if step.hebrew %} <span class="he" lang="he" dir="rtl">{{ step.hebrew }}</span>{% endif %}</p>
+        {% endfor %}
+        {% if kind != "not_started" and not calendar_driven %}
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ plan.percent }}"><span style="width: {{ plan.percent }}%"></span></div>
+        <p class="small muted">{{ plan.done_before }} of {{ plan.total }} · {{ plan.percent }}%</p>
+        {% endif %}
+      </div>
+      <div class="follow" data-follow="{{ schedule.id }}">
+        <button type="button" class="btn block" data-follow-button>Follow this schedule</button>
+        <p class="small muted" data-follow-state hidden>Following ✓ It is on your <a href="/accounts/today/">Today</a> page.</p>
+        <p class="small muted" data-follow-signin>Sign in to follow it: each day your Today page has the same {% if track.unit_kind == "daf" %}daf{% else %}perakim{% endif %} as everyone else.</p>
+      </div>
+      <div class="notes small muted">
+        {% if skips_shabbat %}
+        <p>No class on Shabbat or yom tov.</p>
+        {% else %}
+        <p>Daf Yomi continues on <span class="he" lang="he" dir="rtl">שבת</span> and yom tov: the daf cycle runs every day.</p>
+        {% endif %}
+        <p>Following from Israel? Your Today page keeps one day of yom tov, so in some weeks you are a day ahead of the group outside Israel.</p>
+      </div>
+    </div>
+    <div>
+      <h2>The next two weeks</h2>
+      <table class="list">
+        {% for d in days %}
+        <tr class="{{ d.kind }}"><td>{{ d.date }}</td><td>{% if d.steps %}{% for step in d.steps %}<a href="{{ step.url }}">{{ step.label }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}{% else %}{{ d.text }}{% endif %}</td></tr>
+        {% endfor %}
+      </table>
+      <p class="small muted"><a href="/feeds/rss/schedule/{{ schedule.id }}">RSS feed</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'web/js/private.js' %}" defer></script>
+<script src="{% static 'web/js/follow.js' %}" defer></script>
+{% endblock %}

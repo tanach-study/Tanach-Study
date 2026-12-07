@@ -8,6 +8,7 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 
 from tssite.catalog.api import TrackUnit, lessons_by_id
+from tssite.content.api import PostView
 from tssite.library.api import perek_name
 from tssite.progress.api import LearnerSettings, Streak
 from tssite.schedules.api import DayPlan, Track
@@ -57,6 +58,7 @@ def reminder_email(
     plan: DayPlan,
     streak: Streak,
     day: datetime.date,
+    post: PostView | None = None,
 ) -> EmailMultiAlternatives | None:
     """The day's reminder for a learner, or None if there is nothing to send."""
     found = perakim(plan.steps)
@@ -79,6 +81,8 @@ def reminder_email(
         "settings_url": f"{site}/accounts/reminders/",
         "unsubscribe_url": unsubscribe,
         "day": f"{day:%A, %B} {day.day}",
+        # staff's published post for the day (None: nothing is added)
+        "post": post,
     }
     message = EmailMultiAlternatives(
         subject=subject,

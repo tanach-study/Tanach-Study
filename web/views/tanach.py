@@ -1,8 +1,11 @@
 """Tanach Study: the sefarim of Neviim and Ketuvim and their perakim."""
 
+from dataclasses import dataclass
+
 from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import catalog
+from tssite.content.api import summaries_for_perek
 from tssite.core.files import file_url
 from tssite.core.paths import perek_path
 from tssite.library.api import BookText, perek_name, sefaria_url, texts
@@ -59,6 +62,25 @@ def _book_text(sefer: str, division: str | None = None) -> BookText | None:
     return None
 
 
+@dataclass(frozen=True)
+class Tab:
+    key: str
+    label: str
+
+
+def _tabs(*, has_text: bool, has_audio: bool, videos: list[Context]) -> list[Tab]:
+    """The hub's tabs, only those with something in them. Later specs add See it
+    and Go deeper by appending here and including their panel in perek.html."""
+    tabs: list[Tab] = []
+    if has_text:
+        tabs.append(Tab("read", "Read"))
+    if has_audio:
+        tabs.append(Tab("listen", "Listen"))
+    if videos:
+        tabs.append(Tab("watch", "Watch"))
+    return tabs
+
+
 def _text_context(book_text: BookText | None, perek: str) -> Context:
     index = texts.chapter_index(perek)
     hebrew = texts.chapter_lines(book_text, index)
@@ -95,6 +117,8 @@ def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpRespon
             "next_url": perek_path(sefer, str(number + 1)) if number < count else None,
             "parts": [],
             "text_only": True,
+            "tabs": _tabs(has_text=True, has_audio=False, videos=[]),
+            "summaries": summaries_for_perek(sefer, str(number)),
             "sefaria_url": sefaria_url(sefer, str(number)),
             "text": _text_context(book_text, str(number)),
         },
@@ -125,7 +149,6 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
                     item.reader.mname,
                     item.reader.lname,
                 ),
-                "tab": f"{item.reader.title} {item.reader.lname}",
                 "src": file_url(item.audio),
             }
             for item in record.teamim
@@ -134,26 +157,16 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
         parts.append(
             {
                 "index": i,
-                "hidden": i != 0,
-                "now_playing": f"Perek {record.unit}",
+                "label": f"Part {(record.part or '').upper()}" if many else "",
+                # ?part=b on the page's address picks this part (perek.js)
+                "part": record.part or "",
                 "title": record.unit_title,
                 "image": image,
                 "teacher": teacher,
                 "bio": bio,
                 "audio": file_url(record.audio),
                 "recording_id": record.id,
-                "tabs": [
-                    {
-                        "index": j,
-                        "label": f"Part {(other.part or '').upper()}",
-                        "active": j == i,
-                        # ?part=b on the page's address picks this part
-                        "part": other.part or "",
-                    }
-                    for j, other in enumerate(records)
-                ]
-                if many
-                else None,
+                "video_url": record.video_url or "",
                 "teamim": teamim,
             }
         )
@@ -172,7 +185,16 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
             "previous_url": previous_url,
             "next_url": next_url,
             "parts": parts,
+            "tabs": _tabs(
+                has_text=bool(text["hebrew"]),
+                has_audio=bool(parts),
+                videos=[p for p in parts if p["video_url"]],
+            ),
+            "videos": [p for p in parts if p["video_url"]],
             "text": text,
+            # Published summaries only, the same for everyone (this page is cached
+            # for PAGE_CACHE_SECONDS, so a new one shows up within that time)
+            "summaries": summaries_for_perek(sefer, perek),
             "sefaria_url": sefaria_url(sefer, perek),
         },
         program=DEFAULT_PROGRAM,

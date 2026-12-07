@@ -1,0 +1,22 @@
+{
+ "total":4187,
+ "years":{
+  "5781":{"year":5781,"start":"2020-09-19","end":"2021-09-06","days":353,"shabbatot":51,"holidays":11,"learning_days":291,"total":4187,"count":15},
+  "5782":{"year":5782,"start":"2021-09-07","end":"2022-09-25","days":384,"shabbatot":55,"holidays":13,"learning_days":316,"total":4187,"count":14},
+  "5783":{"year":5783,"start":"2022-09-26","end":"2023-09-15","days":355,"shabbatot":50,"holidays":14,"learning_days":291,"total":4187,"count":15},
+  "5784":{"year":5784,"start":"2023-09-16","end":"2024-10-02","days":383,"shabbatot":55,"holidays":12,"learning_days":316,"total":4187,"count":14},
+  "5785":{"year":5785,"start":"2024-10-03","end":"2025-09-22","days":355,"shabbatot":51,"holidays":13,"learning_days":291,"total":4187,"count":15},
+  "5786":{"year":5786,"start":"2025-09-23","end":"2026-09-11","days":354,"shabbatot":50,"holidays":14,"learning_days":290,"total":4187,"count":15},
+  "5787":{"year":5787,"start":"2026-09-12","end":"2027-10-01","days":385,"shabbatot":55,"holidays":11,"learning_days":319,"total":4187,"count":14},
+  "5788":{"year":5788,"start":"2027-10-02","end":"2028-09-20","days":355,"shabbatot":51,"holidays":12,"learning_days":292,"total":4187,"count":15},
+  "5789":{"year":5789,"start":"2028-09-21","end":"2029-09-09","days":354,"shabbatot":51,"holidays":12,"learning_days":291,"total":4187,"count":15},
+  "5790":{"year":5790,"start":"2029-09-10","end":"2030-09-27","days":383,"shabbatot":54,"holidays":14,"learning_days":315,"total":4187,"count":14},
+  "5791":{"year":5791,"start":"2030-09-28","end":"2031-09-17","days":355,"shabbatot":51,"holidays":12,"learning_days":292,"total":4187,"count":15},
+  "5792":{"year":5792,"start":"2031-09-18","end":"2032-09-05","days":354,"shabbatot":51,"holidays":12,"learning_days":291,"total":4187,"count":15},
+  "5793":{"year":5793,"start":"2032-09-06","end":"2033-09-23","days":383,"shabbatot":54,"holidays":14,"learning_days":315,"total":4187,"count":14},
+  "5794":{"year":5794,"start":"2033-09-24","end":"2034-09-13","days":355,"shabbatot":51,"holidays":12,"learning_days":292,"total":4187,"count":15},
+  "5795":{"year":5795,"start":"2034-09-14","end":"2035-10-03","days":385,"shabbatot":55,"holidays":14,"learning_days":316,"total":4187,"count":14},
+  "5796":{"year":5796,"start":"2035-10-04","end":"2036-09-21","days":354,"shabbatot":51,"holidays":12,"learning_days":291,"total":4187,"count":15},
+  "5797":{"year":5797,"start":"2036-09-22","end":"2037-09-09","days":353,"shabbatot":50,"holidays":15,"learning_days":288,"total":4187,"count":15}
+ }
+}

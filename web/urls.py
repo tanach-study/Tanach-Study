@@ -72,16 +72,20 @@ urlpatterns = [
     path("sw.js", pwa.service_worker),
     path("offline/", static_page(pwa.offline)),
     path("mishna-study/parts/", static_page(pages.mishna_parts)),
+    path("talmud-study/today/", db_page(talmud.today)),
     path("talmud-study/", static_page(pages.talmud_parts)),
     path("talmud-study/parts/", static_page(pages.talmud_parts)),
     path("yerushalmi/", static_page(pages.yerushalmi)),
     path("tanach-study/sefarim/<str:sefer>/", db_page(tanach.sefer)),
     path("tanach-study/perakim/<str:sefer>/<str:perek>/", db_page(tanach.perek)),
+    path("parasha-study/this-week/", db_page(parasha.this_week)),
     path("parasha-study/sefarim/<str:sefer>/", db_page(parasha.sefer_page)),
     path(
         "parasha-study/perakim/<str:sefer>/<str:parasha>/",
         db_page(parasha.parasha_page),
     ),
+    path("mishna-study/year/", db_page(mishna.year_page)),
+    path("mishna-study/year/<int:year>/", db_page(mishna.year_page)),
     path("mishna-study/masechet/<str:seder>/<str:masechet>/", db_page(mishna.masechet)),
     path(
         "mishna-study/perek/<str:seder>/<str:masechet>/<str:perek>/",
@@ -98,6 +102,8 @@ urlpatterns = [
     ),
     path("schedules/", db_page(schedules.schedule_list)),
     path("schedules/<uuid:schedule_id>/", db_page(schedules.schedule_detail)),
+    # A featured schedule's readable address (after the uuid, which it would match)
+    path("schedules/<slug:slug>/", db_page(schedules.schedule_by_slug)),
     # The old address of a schedule (/schedules without the slash is redirected
     # by APPEND_SLASH)
     path(

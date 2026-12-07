@@ -25,4 +25,5 @@ urlpatterns = [
     path("feeds/rss/all", RSSAllFeed()),
     path("feeds/atom/all", AtomAllFeed()),
     path("feeds/rss/schedule/<uuid:schedule_id>", ScheduleFeed()),
+    path("feeds/rss/schedule/<slug:slug>", ScheduleFeed()),
 ]

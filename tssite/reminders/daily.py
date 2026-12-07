@@ -27,6 +27,7 @@ from allauth.socialaccount.models import SocialAccount
 from django.conf import settings
 from django.contrib.auth.models import User
 
+from tssite.content.api import post_for
 from tssite.progress.api import LearnerSettings, is_rest_day, streak_for
 from tssite.reminders.compose import reminder_email
 from tssite.reminders.senders import EmailSender, default_sender
@@ -158,7 +159,9 @@ def send_due_reminders(
             report.skip(f"no class today ({plan.kind.value})")
             continue
         streak = streak_for(learner.user, day, paused_days(pauses))
-        message = reminder_email(learner, track, plan, streak, day)
+        message = reminder_email(
+            learner, track, plan, streak, day, post_for(schedule.id, day)
+        )
         if message is None:
             report.skip("nothing to send")
             continue

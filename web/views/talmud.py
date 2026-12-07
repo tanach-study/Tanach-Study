@@ -1,12 +1,15 @@
 """Talmud Study: masechtot and dapim."""
 
+import datetime
+
 from django.http import Http404, HttpRequest, HttpResponse
 
-from tssite.catalog.api import catalog, talmud
-from tssite.core.files import file_url
+from tssite.catalog.api import TalmudLesson, catalog, talmud
+from tssite.core.files import cdn_url, file_url
 from tssite.people.api import player_name
+from tssite.schedules.api import local_today
 
-from .common import render_page
+from .common import Context, render_page
 
 # These pages use the default theme, like the Gatsby site's did
 PROGRAM = "tanachstudy"
@@ -14,6 +17,34 @@ PROGRAM = "tanachstudy"
 
 def _sponsor(sponsor: str | None) -> str | None:
     return sponsor or None
+
+
+def _players(records: list[TalmudLesson]) -> list[Context]:
+    players: list[Context] = []
+    for record in records:
+        teacher = record.teacher
+        names = (
+            (teacher.title, teacher.fname, teacher.mname, teacher.lname)
+            if teacher
+            else ("", "", None, "")
+        )
+        players.append(
+            {
+                "index": None,
+                "hidden": False,
+                "now_playing": f"Daf {record.daf}",
+                "title": record.daf,
+                "image": teacher.image_url if teacher else None,
+                "teacher": player_name(*names),
+                "bio": teacher.short_bio if teacher else "",
+                # an imported recording (R. Joseph Salem's archive) plays from
+                # its own address
+                "audio": file_url(record.audio) or cdn_url(record.audio_url),
+                "recording_id": record.id,
+                "tabs": None,
+            }
+        )
+    return players
 
 
 def masechet(request: HttpRequest, seder: str, masechet: str) -> HttpResponse:
@@ -63,28 +94,7 @@ def daf(request: HttpRequest, seder: str, masechet: str, daf: str) -> HttpRespon
         else None
     )
 
-    players = []
-    for record in records:
-        teacher = record.teacher
-        names = (
-            (teacher.title, teacher.fname, teacher.mname, teacher.lname)
-            if teacher
-            else ("", "", None, "")
-        )
-        players.append(
-            {
-                "index": None,
-                "hidden": False,
-                "now_playing": f"Daf {record.daf}",
-                "title": record.daf,
-                "image": teacher.image_url if teacher else None,
-                "teacher": player_name(*names),
-                "bio": teacher.short_bio if teacher else "",
-                "audio": file_url(record.audio),
-                "recording_id": record.id,
-                "tabs": None,
-            }
-        )
+    players = _players(records)
 
     return render_page(
         request,
@@ -99,3 +109,56 @@ def daf(request: HttpRequest, seder: str, masechet: str, daf: str) -> HttpRespon
         },
         program=PROGRAM,
     )
+
+
+PAGE_TIMEZONE = "America/New_York"
+
+
+def _now() -> datetime.datetime:
+    return datetime.datetime.now(datetime.UTC)
+
+
+def today(request: HttpRequest) -> HttpResponse:
+    """/talmud-study/today/: the day's daf of the Daf Yomi cycle. The day is
+    ?date=YYYY-MM-DD if given, else today in New York (the daf changes at
+    midnight there; a signed-in learner's Today page uses their own time zone)."""
+    day = local_today(PAGE_TIMEZONE, _now())
+    asked = request.GET.get("date", "")
+    if asked:
+        try:
+            day = datetime.date.fromisoformat(asked)
+        except ValueError as error:
+            raise Http404 from error
+    masechet, number = talmud.daf_yomi(day)
+    records = talmud.daf_records(masechet.seder, masechet.slug, str(number))
+    after_archive = talmud.MASECHTOT.index(masechet) > talmud.MASECHTOT.index(
+        MENACHOT
+    ) or (masechet == MENACHOT and number > MENACHOT_LAST)
+    one_day = datetime.timedelta(days=1)
+    return render_page(
+        request,
+        "web/talmud/today.html",
+        {
+            "page_title": f"Today's daf: {talmud.daf_label(masechet, number)}",
+            "day": f"{day:%A, %B} {day.day}, {day.year}",
+            "label": talmud.daf_label(masechet, number),
+            "hebrew": talmud.daf_label_he(masechet, number),
+            "players": _players(records),
+            "has_salem": any(r.series == talmud.SALEM_SERIES for r in records),
+            "after_archive": after_archive,
+            "salem_show": talmud.SALEM_SHOW,
+            "sefaria_url": talmud.sefaria_link(masechet.slug, number),
+            "daf_url": talmud.daf_path(masechet.seder, masechet.slug, str(number))
+            if records
+            else None,
+            "previous": (day - one_day).isoformat(),
+            "next": (day + one_day).isoformat(),
+            "is_shabbat": day.weekday() == SHABBAT_WEEKDAY,
+        },
+        program=PROGRAM,
+    )
+
+
+SHABBAT_WEEKDAY = 5
+MENACHOT = next(m for m in talmud.MASECHTOT if m.slug == "menahot")
+MENACHOT_LAST = 110  # the archive's last daf

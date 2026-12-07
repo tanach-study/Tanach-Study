@@ -200,3 +200,8 @@
 .switch input { width: 1.2rem; height: 1.2rem; accent-color: var(--ts-teal); }
 .time-select { padding: 0.5rem 0.75rem; border: 1px solid var(--ts-line); border-radius: 10px; font: inherit; background: #fff; }
 .email-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+
+/* A featured schedule the learner follows, in its program's colour (spec 13) */
+.panel.hero.followed { background: linear-gradient(160deg, var(--program, var(--ts-teal)) 0%, color-mix(in srgb, var(--program, var(--ts-teal)) 70%, #000) 100%); }
+.panel.hero + .panel.hero { margin-top: 1rem; }
+.button.light.ghost { background: transparent; border: 2px solid #fff; }

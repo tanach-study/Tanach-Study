@@ -1,19 +1,34 @@
-from django.contrib import admin
-from django.db import models
-from django.forms import BaseModelFormSet, ModelForm
-from django.http import HttpRequest
+import datetime
+import uuid
+import zoneinfo
 
+from django.conf import settings
+from django.contrib import admin
+from django.core.exceptions import PermissionDenied
+from django.db import models
+from django.forms import BaseModelFormSet, ModelForm, Textarea
+from django.http import HttpRequest, HttpResponse
+from django.shortcuts import get_object_or_404
+from django.urls import URLPattern, path, reverse
+from django.utils import timezone
+from django.utils.html import format_html
+
+from tssite.catalog.api import lesson_label, lesson_path, lessons_by_id
+from tssite.content.api import Language, Status, whatsapp_text
 from tssite.media.api import create_transcoder_job
 from tssite.models import (
     Book,
     BookGroup,
     Corpus,
+    DailyPost,
     LearnerSettings,
     LearningDay,
     Part,
+    PerekSummary,
     Recording,
     RecordingPosition,
     Schedule,
+    ScheduleFollow,
     SchedulePause,
     Series,
     Sponsor,
@@ -22,6 +37,7 @@ from tssite.models import (
     Unit,
     UnitCompletion,
 )
+from tssite.schedules.api import DayKind, local_today, schedule_day
 
 
 @admin.register(Sponsor)
@@ -136,8 +152,17 @@ class SchedulePauseInline(admin.TabularInline[SchedulePause, Schedule]):
 
 @admin.register(Schedule)
 class ScheduleAdmin(admin.ModelAdmin[Schedule]):
-    list_display = ["name", "start_date", "track", "per_day", "owner", "active"]
-    list_filter = ["track", "active"]
+    list_display = [
+        "name",
+        "start_date",
+        "track",
+        "per_day",
+        "owner",
+        "active",
+        "is_featured",
+        "slug",
+    ]
+    list_filter = ["track", "active", "is_featured", "calendar"]
     raw_id_fields = ["owner"]
     inlines = [SchedulePauseInline]
 
@@ -174,6 +199,251 @@ class LearnerSettingsAdmin(_ReadOnly[LearnerSettings]):
     list_display = ["user", "timezone", "reminder_enabled", "reminder_time"]
     exclude = ["unsubscribe_token"]
     raw_id_fields = ["user"]
+
+
+@admin.register(ScheduleFollow)
+class ScheduleFollowAdmin(_ReadOnly[ScheduleFollow]):
+    list_display = ["user", "schedule", "active", "created_at"]
+    raw_id_fields = ["user", "schedule"]
+
+
+def _uuid(value: str | None) -> uuid.UUID | None:
+    try:
+        return uuid.UUID(value or "")
+    except ValueError:
+        return None
+
+
+def _day_param(value: str | None) -> datetime.date | None:
+    try:
+        return datetime.date.fromisoformat(value or "")
+    except ValueError:
+        return None
+
+
+def _next_learning_day(schedule: Schedule) -> datetime.date | None:
+    """Today in the schedule's time zone, or the next day with a class (no post
+    is expected on Shabbat or yom tov)."""
+    day = local_today(schedule.timezone, timezone.now())
+    for _ in range(10):
+        if schedule_day(schedule, day).kind in (DayKind.LEARN, DayKind.REVIEW):
+            return day
+        day += datetime.timedelta(days=1)
+    return None
+
+
+def _steps_of(schedule: Schedule, day: datetime.date) -> list[tuple[str, str, int]]:
+    """(label, page path, unit id) of the day's perakim."""
+    plan = schedule_day(schedule, day)
+    lessons = lessons_by_id(
+        step.recording_ids[0] for step in plan.steps if step.recording_ids
+    )
+    found: list[tuple[str, str, int]] = []
+    for step in plan.steps:
+        lesson = lessons.get(step.recording_ids[0]) if step.recording_ids else None
+        if lesson is not None:
+            found.append((lesson_label(lesson), lesson_path(lesson), step.unit_id))
+    return found
+
+
+def _post_links(post: DailyPost) -> list[tuple[str, str]]:
+    return [
+        (label, path_) for label, path_, _unit in _steps_of(post.schedule, post.day)
+    ]
+
+
+def _prefill(steps: list[tuple[str, str, int]], language: str) -> str:
+    """The day's perakim, each with its summary (published or draft) to edit."""
+    blocks: list[str] = []
+    for label, _path, unit_id in steps:
+        summary = (
+            PerekSummary.objects.filter(unit_id=unit_id, language=language)
+            .order_by("source_name", "id")
+            .first()
+        )
+        if summary is not None:
+            blocks.append(f"{label}\n{summary.body.strip()}")
+    return "\n\n".join(blocks)
+
+
+# Hebrew and mixed text: the browser picks the direction of each textarea
+def _auto_direction() -> Textarea:
+    return Textarea(attrs={"dir": "auto", "rows": 12})
+
+
+class PerekSummaryForm(ModelForm[PerekSummary]):
+    class Meta:
+        model = PerekSummary
+        fields = "__all__"
+        widgets = {"body": _auto_direction()}
+
+
+class DailyPostForm(ModelForm[DailyPost]):
+    class Meta:
+        model = DailyPost
+        fields = "__all__"
+        widgets = {"body_en": _auto_direction(), "body_he": _auto_direction()}
+
+
+class _PublishActions[M: models.Model](admin.ModelAdmin[M]):
+    """Publish and unpublish actions for models with `status` and `published_at`."""
+
+    actions = ["publish_selected", "unpublish_selected"]
+
+    @admin.action(
+        description="Publish the selected (visible on the site, in the email)"
+    )
+    def publish_selected(
+        self, request: HttpRequest, queryset: models.QuerySet[M]
+    ) -> None:
+        count = queryset.exclude(status=Status.PUBLISHED).update(
+            status=Status.PUBLISHED, published_at=timezone.now()
+        )
+        self.message_user(request, f"Published {count}.")
+
+    @admin.action(description="Back to draft (hidden from the site)")
+    def unpublish_selected(
+        self, request: HttpRequest, queryset: models.QuerySet[M]
+    ) -> None:
+        count = queryset.update(status=Status.DRAFT, published_at=None)
+        self.message_user(request, f"Moved {count} back to draft.")
+
+
+@admin.register(PerekSummary)
+class PerekSummaryAdmin(_PublishActions[PerekSummary]):
+    list_display = ["unit", "language", "source_name", "status", "published_at"]
+    list_filter = ["status", "language", "source_name"]
+    raw_id_fields = ["unit", "created_by"]
+    form = PerekSummaryForm
+
+    def save_model(
+        self,
+        request: HttpRequest,
+        obj: PerekSummary,
+        form: ModelForm[PerekSummary],
+        change: bool,
+    ) -> None:
+        if obj.status == Status.PUBLISHED and obj.published_at is None:
+            obj.published_at = timezone.now()
+        if obj.created_by is None:
+            obj.created_by = request.user  # type: ignore[assignment]
+        super().save_model(request, obj, form, change)
+
+
+@admin.register(DailyPost)
+class DailyPostAdmin(_PublishActions[DailyPost]):
+    """The daily post, written once: draft, preview, publish, copy for WhatsApp.
+
+    /admin/tssite/dailypost/add/?schedule=<id>&day=YYYY-MM-DD starts a post with
+    the day's perakim and their summaries (without `day`, the schedule's next
+    learning day)."""
+
+    list_display = ["day", "schedule", "title", "status", "published_at"]
+    list_filter = ["status", "schedule"]
+    raw_id_fields = ["created_by"]
+    form = DailyPostForm
+    readonly_fields = ["whatsapp_copy", "email_day"]
+
+    fields = [
+        "schedule",
+        "day",
+        "title",
+        "body_en",
+        "body_he",
+        "status",
+        "published_at",
+        "created_by",
+        "email_day",
+        "whatsapp_copy",
+    ]
+
+    @admin.display(description="Copy for WhatsApp")
+    def whatsapp_copy(self, obj: DailyPost) -> str:
+        if not obj.pk:
+            return "Save the post first, then copy it for WhatsApp here."
+        url = reverse("admin:tssite_dailypost_whatsapp", args=[obj.pk])
+        return format_html(
+            '<a class="button" href="{}" target="_blank">Open the WhatsApp text (select all, copy)</a>',
+            url,
+        )
+
+    @admin.display(description="Which day the email uses")
+    def email_day(self, obj: DailyPost) -> str:
+        schedule = Schedule.objects.filter(pk=obj.schedule_id).first()
+        if schedule is None:
+            return "Choose a schedule and a day."
+        zone = schedule.timezone
+        now = timezone.now()
+        shown = [
+            f"{name}: {now.astimezone(zoneinfo.ZoneInfo(tz)):%a %b %d}"
+            for name, tz in (
+                ("New York", "America/New_York"),
+                ("Jerusalem", "Asia/Jerusalem"),
+            )
+        ]
+        return (
+            f"The day is a date in the schedule's time zone ({zone}); the reminder "
+            f"email sends this post when that date is today for the learner. "
+            f"Right now it is {' · '.join(shown)}. Published posts only."
+        )
+
+    def get_urls(self) -> list[URLPattern]:
+        custom = [
+            path(
+                "<int:pk>/whatsapp/",
+                self.admin_site.admin_view(self.whatsapp_view),
+                name="tssite_dailypost_whatsapp",
+            )
+        ]
+        return custom + super().get_urls()
+
+    def whatsapp_view(self, request: HttpRequest, pk: int) -> HttpResponse:
+        """The post as WhatsApp text (staff only), for copying."""
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+        post = get_object_or_404(DailyPost, pk=pk)
+        links = [
+            (label, f"{settings.REMINDER_SITE_URL}{path_}")
+            for label, path_ in _post_links(post)
+        ]
+        text = whatsapp_text(post.title, post.body_en, post.body_he, links)
+        return HttpResponse(text, content_type="text/plain; charset=utf-8")
+
+    def get_changeform_initial_data(
+        self, request: HttpRequest
+    ) -> dict[str, str | list[str]]:
+        initial = dict(super().get_changeform_initial_data(request))
+        wanted = _uuid(request.GET.get("schedule"))
+        schedule = Schedule.objects.filter(pk=wanted).first() if wanted else None
+        if schedule is None:
+            return initial
+        day = _day_param(request.GET.get("day")) or _next_learning_day(schedule)
+        if day is None:
+            return initial
+        steps = _steps_of(schedule, day)
+        initial.update(
+            {
+                "schedule": str(schedule.pk),
+                "day": day.isoformat(),
+                "title": ", ".join(label for label, _path, _unit in steps),
+                "body_en": _prefill(steps, Language.ENGLISH),
+                "body_he": _prefill(steps, Language.HEBREW),
+            }
+        )
+        return initial
+
+    def save_model(
+        self,
+        request: HttpRequest,
+        obj: DailyPost,
+        form: ModelForm[DailyPost],
+        change: bool,
+    ) -> None:
+        if obj.status == Status.PUBLISHED and obj.published_at is None:
+            obj.published_at = timezone.now()
+        if obj.created_by is None:
+            obj.created_by = request.user  # type: ignore[assignment]
+        super().save_model(request, obj, form, change)
 
 
 admin.site.register(Teacher)

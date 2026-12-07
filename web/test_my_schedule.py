@@ -323,7 +323,7 @@ class MySchedulePageTests(TestCase):
         cases: list[dict[str, object]] = [
             {"track": "nope"},
             {"start_date": "2001-01-01"},
-            {"per_day": "5"},
+            {"per_day": "4"},  # 1, 2, 3 or 5 (5: own-pace Mishna, spec 16)
         ]
         for fields in cases:
             with self.subTest(fields=fields):

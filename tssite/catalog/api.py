@@ -9,6 +9,8 @@ from tssite.catalog import (
     catalog,
     mishna,
     parasha_plus,
+    podcast_import,
+    salem,
     talmud,
     teachers,
     torah,
@@ -28,6 +30,7 @@ from tssite.catalog.catalog import (
     with_nodes,
 )
 from tssite.catalog.lessons import Lesson, TalmudLesson, TeamimItem
+from tssite.catalog.steps import lesson_label, lesson_path
 
 __all__ = [
     "LISTING_ORDERING",
@@ -37,11 +40,15 @@ __all__ = [
     "TeamimItem",
     "TrackUnit",
     "catalog",
+    "lesson_label",
+    "lesson_path",
     "lessons",
     "lessons_by_id",
     "mishna",
     "nach_units_by_sefer",
     "parasha_plus",
+    "podcast_import",
+    "salem",
     "schedule_lesson_count",
     "schedule_lessons",
     "talmud",

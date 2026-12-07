@@ -404,6 +404,232 @@ the launch notes.
 To try it locally, run the server with `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
 and the dev client's values set (and `DEBUG=1`).
 
+### Release 2 tables (week 2, spec 10)
+
+One migration (`0040_release_2_tracks_and_summaries`) adds everything week 2
+needs, so the rest of the week ships code only:
+
+- `Schedule.calendar` (`diaspora` | `israel`), `Schedule.is_featured` and
+  `Schedule.slug` (unique when not empty). All have database defaults, so the
+  launch container can keep inserting schedules while a deploy runs.
+- `ScheduleFollow`: a learner following a featured schedule (one row per learner
+  and schedule; deleted with either). Read-only in the admin.
+- `LearnerSettings.calendar`: the calendar a learner keeps.
+- `tssite.content`: `PerekSummary` (one per unit, language and source) and
+  `DailyPost` (one per schedule and day). Both start as drafts, are edited in the
+  admin with `dir="auto"` textareas, and keep their text when the staff member
+  who wrote them is deleted (`created_by` becomes null). `DailyPost.schedule` is
+  a string reference so `tssite.content` does not import `tssite.schedules`.
+
+### Player controls (week 2, spec 11)
+
+Every player (`audio_player`, `combo_player`, `teamim_card` and the listens on
+Today) includes `web/partials/player_controls.html`: back and forward 15
+seconds, play/pause, playback speed and a sleep timer (15, 30, 45 or 60 minutes
+of playing, or the end of the recording, then a 4-second fade and pause).
+`web/static/web/js/player.js` runs it in the browser only: the speed is kept in
+`localStorage` (`ts.speed`) and applied to every `<audio>` on load, on
+`loadedmetadata` and on `play`; the Media Session API gets seek back/forward
+handlers and the card's title and teacher. Media controls stay left-to-right on
+Hebrew pages. Add `?sleeptest=1` to a page for a 10-second sleep option when
+checking the timer by hand. The CSS is in `web/static/web/css/player.css`
+(loaded by the site and the learner pages).
+
+### Checking media links (week 2, spec 12)
+
+`uv run python manage.py check_media_links [--corpus talmud] [--format csv]`
+lists every recording whose audio (the uploaded file on the CDN, or the
+external `audio_url`) or video link does not load, then prints a summary line
+to stderr (`checked N, ok N, broken N, missing N`). It exits 1 if anything is
+broken, unreachable or missing. Each link gets a HEAD (a one-byte
+`Range: bytes=0-0` GET when the server answers 403 or 405), with `--timeout`
+(10 s) and `--workers` (8) threads. A recording with no file and no URL is
+`missing`; a link that answers 4xx/5xx is `broken`; one that times out or fails
+to connect is `unreachable`. `--all` lists the good links too; `--limit N`
+checks only the first N recordings; `--include-parts-json` also checks the
+active links in `web/data/mishna_parts.json` and `talmud_parts.json` against
+`--site-url` (https://tanachstudy.com). The CSV is UTF-8 with a byte-order mark
+(Excel shows Hebrew titles), with times in UTC ending in `Z`. It is read-only:
+it never writes to the database or the bucket. The code is in
+`tssite/media/links.py`; tests use a fake `Fetcher`, so CI needs no network.
+It has not been run against production.
+
+### Tracks, programs and featured schedules (week 2, spec 13)
+
+`tssite/schedules/tracks.py` lists the eight programs (`PROGRAMS`: key, name,
+Hebrew name and brand colour; Today lists a learner's schedules in their
+`order`: Nach, then parasha, mishna, daf) and the tracks. A track either walks
+its units from the schedule's start date (`units()`, `per_day` a learning day,
+skipping Shabbat and yom tov) or is calendar-driven (`day_plan(day,
+calendar)`, registered by the module that knows the calendar with
+`register()`); `schedule_day` dispatches on it. New keys: `shnayim` (Nach, two a
+day, followed rather than started), `emunah` (registered, but its classes are
+not catalog recordings yet, so it is not offered), `parasha-plus:<track>`. The
+holiday calendar is a parameter everywhere (`learning_dates(...,
+calendar="israel")` keeps one day of yom tov, worked out with `hdate`).
+
+Featured schedules are public schedules with `is_featured` and a `slug`.
+`manage.py seed_featured_schedules` creates or updates them by slug (safe to
+run again; it skips a track this release does not have). The start date of
+שניים ליום is `SHNAYIM_START_DATE` (a placeholder, 2026-10-18, until decision
+D-11; `--shnayim-start` overrides it).
+
+- `/schedules/` lists the featured schedules first ("Learn together"), each in
+  its program colour, then the other public schedules exactly as before (a
+  snapshot test, `web/test_data/`, holds the launch output).
+- `/schedules/<slug>/` (and `/schedules/<uuid>/` of a featured one) shows
+  today's steps, the next two weeks and a Follow button; `/feeds/rss/schedule/<slug>`
+  is its feed (the last month).
+- `follow.js` asks `GET /accounts/schedules/following/` (through `tsPrivate`,
+  so a visitor makes no request) and posts to
+  `/accounts/schedules/<uuid>/follow/` or `/unfollow/`; anonymous calls get a
+  401 JSON. Only featured schedules can be followed.
+- Today shows the learner's own schedule and every schedule they follow. A
+  followed schedule's day is the follower's: their time zone and their
+  calendar.
+
+### This week's parasha and the daily parasha (week 2, spec 14)
+
+`tssite/schedules/data/parasha_weeks.json` holds every Shabbat from 2020 to
+2036, outside Israel and in Israel: the parasha(s) read (as the site's
+`(sefer, slug)`, from Hebcal's `parshaNum`), the names, the haftara for
+Sephardim and for Ashkenazim, the seven aliyot, or the holiday read instead.
+`manage.py generate_parasha_weeks` writes it from Hebcal's leyning API (CC BY
+4.0; credited on the page; a polite one request a second, six months a
+request). The site never calls Hebcal; a test fails a year before the file runs
+out.
+
+`tssite/schedules/parasha.py` registers the calendar-driven track
+`parasha-daily`: Sunday (day 1) to Friday (day 6) plays Part k of the six-part
+Parasha Study recording of that Shabbat's parasha (both parashot of a double);
+a parasha without a recorded part k says to read the aliyot (1+2, 3, 4, 5, 6,
+7); Shabbat is `DayKind.REVIEW` with the week's parts; a week whose Shabbat is
+yom tov or chol hamoed rests; a weekday yom tov rests ("Catch up on Shabbat").
+Each follower gets their own calendar's parasha. Marking a part learned writes
+the same `UnitCompletion` and `LearningDay` as Nach, so streaks count it.
+
+`/parasha-study/this-week/` (`?calendar=israel`) shows the parasha, the
+haftara (Sephardim first when the customs differ), the six days with today's
+part and player (today in New York, like the other public pages), and the
+week's Parasha Plus classes.
+
+### Mishna in a year, Mishna Yomit and own pace (spec 15)
+
+`tssite/schedules/mishna_plan.py` registers three Mishna tracks over
+`catalog.mishna.mishna_sequence()`: every mishna of the six sedarim in order
+(4,187 in the site's texts, Avot with its sixth perek), each with its
+recording: the first of the part numbered like the mishna, else the whole-perek
+recording; a recording covering several mishnayot plays once; a mishna with no
+recording counts as "text only; recording coming". Imported second voices
+(series `dana`) are never the default.
+
+- `mishna-year` (shared): each Hebrew year gets one daily number,
+  `ceil(4187 / learning days)`, where learning days are the year's days less
+  Shabbat and the skip days (outside Israel, so every follower is on the same
+  mishna). 5787: 385 − 55 − 11 = 319 days, 14 a day. The plans live in
+  `data/mishna_plans.json` and a published year is never recomputed
+  (`manage.py generate_mishna_plans` only adds missing years unless
+  `--recompute`).
+- `mishna-yomit` (shared): `data/mishna_yomit.json`, from Hebcal (CC BY 4.0;
+  `generate_mishna_plans --yomit`, one year a request), two a day, every day.
+- `mishna-own` (personal): the recorded mishnayot in order, `per_day` a
+  learning day from the start date, resting on Shabbat.
+
+`/mishna-study/year/` and `/mishna-study/year/<hebrew-year>/` show the math,
+today's range in English and Hebrew letters, the week ahead and the shared
+progress. They are a 404, and `seed_featured_schedules` skips `mishna-5787`,
+until `MISHNA_YEAR_PUBLISHED=1` (decision D-12; off by default).
+
+`manage.py import_podcast_feed --source dana [--dry-run] [--file feed.xml]`
+(`tssite/catalog/podcast_import.py`) reads a teacher's public RSS feed, keeps
+items naming him, maps "Daily Mishna #91 Peah 5:4" to mishna/zeraim/peah/5,
+part 4, and creates `Recording`s (series `dana`, sequence 900 so they list
+after Jesse's, `audio_url` = the enclosure), skipping ones already there.
+Writing needs `IMPORT_DANA=1` (decision D-10; off by default); `--dry-run`
+only reports.
+
+### Daf Yomi, R. Joseph Salem's archive and own-pace Talmud (spec 16)
+
+`tssite/catalog/talmud.py` has the Daf Yomi cycle as a typed table
+(`MASECHTOT`: seder, the site's slug, English and Hebrew names, hdate's name,
+the Internet Archive's name, Sefaria's name, last daf). `daf_yomi(day)` reads
+`HDate(day).daf_yomi_repr` (every day, Shabbat and Yom Tov too; the same in
+Israel). Meilah runs to daf 37 because the cycle numbers Kinnim, Tamid and
+Middot as part of it.
+
+`manage.py import_salem_archive [--dry-run] [--refresh]` imports
+R. Joseph Salem's 2,311 recordings (Berachot 2 to Menachot 110, and Chullin
+2-6; the archive lacks Shabbat 37, 41 and Eruvin 41) from
+`tssite/catalog/data/salem_archive.json` (item id and the MP3 name the
+archive's metadata gives; `--refresh` rebuilds it, asking the archive only
+about new items). It creates the Book/Unit/Part rows a masechet needs, one
+`Recording` per daf (series `salem-archive`, `audio_url` =
+`https://archive.org/download/<id>/<file>`), and is safe to run again. Imported
+Talmud series (`salem-archive`, `soffer`) are on the masechet and daf pages, R.
+Joseph Salem first, but never in the site's own Talmud RSS/Atom feeds or `/all`
+(they have no file on the CDN). The report-only CSP allows archive.org audio;
+SoundCloud hosts are added only with `IMPORT_SOFFER=1`.
+
+`/talmud-study/today/` shows the day's daf (`?date=YYYY-MM-DD`, else today in
+New York) with its players, the Sefaria link, and, after Menachot 110, "Not in
+the archive yet" with R. Salem's Spotify show. Tracks: `daf-yomi` (shared,
+calendar-driven) and `talmud-own:<masechet>` (personal, a daf a step, Salem's
+recording first), offered in the schedule picker as "One masechet of Talmud"
+for masechtot with recordings. My learning lists the masechtot with dapim
+learned ("Your Shas").
+
+`import_podcast_feed --source soffer` reads R. Joey Soffer's SoundCloud RSS,
+keeps "Arachin daf 2" items and skips Rashi and Shemirat Halashon; writing
+needs `IMPORT_SOFFER=1` (decision D-10; off by default).
+
+### Summaries and the daily post (spec 17)
+
+`tssite/content/views.py` is what pages and emails read: published rows only,
+so a draft never leaves the admin. `summaries_for_perek(sefer, perek)` and
+`summaries_for_units(ids)` return `SummaryView`s (English first, Hebrew with
+`dir="rtl" lang="he"`, mixed text `dir="auto"` per paragraph), each with a credit
+line ("From שניים ליום, Yeshivat Har Etzion · link"). `post_for(schedule_id, day)`
+is the schedule's published post for its local day.
+
+- Perek page (`web/partials/summary_card.html`) and Today show the summary
+  before the audio; Today also shows the post above the day's perakim. The perek
+  page is a `db_page`: a newly published summary appears within
+  `PAGE_CACHE_SECONDS` (no invalidation yet).
+- The reminder email (text and HTML) includes the published post for the
+  learner's local day; an unpublished post adds nothing.
+- Har Etzion's summaries (any `source_name` containing "Har Etzion") show only a
+  one-line excerpt and the link unless `SHNAYIM_FULL_TEXT=1` (decision D-7; off
+  by default); our own summary of the same perek and language is shown instead
+  when there is one.
+- Admin: Perek summaries and Daily posts have Publish / Back to draft actions;
+  `/admin/tssite/dailypost/add/?schedule=<id>[&day=YYYY-MM-DD]` is prefilled with
+  the day's perakim and their summaries (no `day`: the next learning day, since
+  no post is expected on Shabbat or yom tov); the change page shows which date
+  New York and Jerusalem are on, and a link to
+  `/admin/tssite/dailypost/<id>/whatsapp/` (staff only, plain text: *bold*
+  title, English then Hebrew, an RLM around Hebrew words inside English lines,
+  the perek links).
+- `manage.py import_summaries file.csv [--publish]` (date, sefer, perek,
+  language, text, source) creates drafts, never overwrites a published summary,
+  and lists the rows it could not map (a perek with no class has no unit yet).
+
+### The perek page as a hub (spec 18)
+
+`/tanach-study/perakim/<sefer>/<perek>/` is blocks in `perek.html`: `summary`
+(spec 17), `tabs` (`_tabs.html`: a keyboard-operable tablist, arrow keys, Home
+and End; a tab is listed only if it has content: Read, Listen, Watch; See it and
+Go deeper are added by appending to `_tabs()` in `web/views/tanach.py` and
+including their panel), `text` and `listen`. On a wide screen the text is the
+left 60% and the Listen rail (`partials/listen_rail.html`) sticks on the right;
+on a phone the rail comes first. The rail lists every recording (the catalog's
+order, Tanach Study's own first) with its teacher and a Watch link, and the
+teamim readings as their own group. All recordings stay on the page, so picking
+a part never hides (and cuts off) the one playing; `perek.js` pauses the others
+when one starts and marks `?part=b`. Nothing about the visitor is read: the page
+is identical for everyone and sets no cookie. Not done: one `<audio>` reused for
+every recording with a docked player (it needs `progress.js`' per-recording
+position tracking reworked) and recording lengths (not stored).
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic
@@ -441,8 +667,8 @@ tssite.urls
 web | tssite.views | tssite.feeds          presentation: pages, /all, RSS/Atom/podcast
 tssite.reminders                           the daily email reminder
 tssite.progress                            each learner's positions, perakim learned, learning days, settings
-tssite.schedules                           Schedule, SchedulePause, holiday skip days
-tssite.catalog                             what the pages ask: books, perakim, recordings, teachers (as Lesson objects)
+tssite.schedules                           Schedule, SchedulePause, ScheduleFollow, tracks, holiday skip days
+tssite.catalog | tssite.content            what the pages ask (Lesson objects) | perek summaries and daily posts
 tssite.media                               Recording, TeamimReading, the transcoder
 tssite.library                             the structure: Corpus, BookGroup, Book, Unit, Part, Series, Sponsor; texts
 tssite.people                              Teacher and how names are written

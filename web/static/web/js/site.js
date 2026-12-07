@@ -201,18 +201,7 @@
     }
   });
 
-  // The playback speed selector changes the speed of the audio in its card.
-  document.addEventListener('change', function (event) {
-    var el = event.target;
-    if (!el.matches || !el.matches('[data-action="change-speed"]')) {
-      return;
-    }
-    var content = el.closest('.card-content');
-    var audio = content && content.querySelector('audio');
-    if (audio) {
-      audio.playbackRate = parseFloat(el.value);
-    }
-  });
+  // Playback speed, skipping and the sleep timer are in player.js.
 
   // ?part=b in the address (the feeds link parts this way) picks that part
   function selectPartFromAddress() {
