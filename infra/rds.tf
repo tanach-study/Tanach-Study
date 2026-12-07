@@ -1,7 +1,8 @@
 # The production database `studydata` (an encrypted gp3 Postgres 18 instance,
-# `aws_db_instance.production`), the retired original it replaced
-# (`studydata_old`, to be deleted) and the security group. The security group and
-# the original predate Terraform and were imported (applied 2026-12-06).
+# `aws_db_instance.production`) and its security group. The original database
+# (unencrypted, Postgres 16, gp2) predated Terraform and was imported; it was
+# replaced on 2026-12-07 and deleted afterwards, leaving its final snapshot
+# `studydata-final`.
 
 # The group's one ingress rule (Postgres from the app server) is its own
 # resource, `rds_from_app` in ec2.tf. Do not add inline ingress or egress blocks
@@ -18,70 +19,6 @@ resource "aws_security_group" "data" {
 
   lifecycle {
     prevent_destroy = true
-  }
-}
-
-# The original production database, retired on 2026-12-07: the data was copied to
-# `production` below and the two were swapped by renaming. Being deleted in two
-# steps: this one turns off deletion_protection, the next change removes the
-# resource (Terraform takes a final snapshot, `studydata-final`, first).
-resource "aws_db_instance" "studydata_old" {
-  identifier = "studydata-old"
-
-  engine         = "postgres"
-  engine_version = "16.13"
-  instance_class = "db.t3.micro"
-  license_model  = "postgresql-license"
-
-  allocated_storage = 21
-  storage_type      = "gp2"
-
-  # Not encrypted, and RDS cannot encrypt an existing instance in place; that is
-  # why `production` exists.
-  storage_encrypted = false
-
-  db_name  = "tsprod"
-  username = "samson"
-  # The password is deliberately not here: it lives in Parameter Store
-  # (/tanach-study/prod/DB_PASSWORD) and must never reach Terraform state.
-
-  port                   = 5432
-  network_type           = "IPV4"
-  availability_zone      = var.availability_zone
-  multi_az               = false
-  publicly_accessible    = false
-  db_subnet_group_name   = "default"
-  vpc_security_group_ids = [aws_security_group.data.id]
-
-  parameter_group_name = "default.postgres16"
-  option_group_name    = "default:postgres-16"
-  ca_cert_identifier   = "rds-ca-rsa2048-g1"
-
-  backup_retention_period = 7
-  backup_window           = "07:39-08:09"
-  maintenance_window      = "thu:03:54-thu:04:24"
-  copy_tags_to_snapshot   = true
-
-  auto_minor_version_upgrade          = true
-  iam_database_authentication_enabled = false
-  monitoring_interval                 = 0
-
-  database_insights_mode                = "standard"
-  performance_insights_enabled          = true
-  performance_insights_retention_period = 7
-  # The AWS-managed key aws/rds.
-  performance_insights_kms_key_id = "arn:aws:kms:us-east-1:396299985109:key/7492e948-4423-492d-a522-c6e66ad970ed"
-
-  deletion_protection       = false
-  skip_final_snapshot       = false
-  final_snapshot_identifier = "studydata-final"
-
-  lifecycle {
-    prevent_destroy = true
-
-    # password: see above. engine_version: minor upgrades happen by themselves
-    # (auto_minor_version_upgrade), so the number here only has to be a floor.
-    ignore_changes = [password, engine_version]
   }
 }
 
