@@ -1,6 +1,6 @@
 """The public surface of `tssite.library`: the structure of what is studied, and its text."""
 
-from tssite.library import texts
+from tssite.library import mam, texts
 from tssite.library import topics as topics_file
 from tssite.library.books import BOOKS, BY_KEY, BookInfo
 from tssite.library.gematriya import gematriya
@@ -15,7 +15,7 @@ from tssite.library.models import (
     Unit,
 )
 from tssite.library.refs import Reference, books_named, chapter_count, parse_reference
-from tssite.library.schemas import BookText
+from tssite.library.schemas import DATA_DIR, BookText, TeamimBook
 from tssite.library.search import (
     MAX_HITS,
     PhraseResult,
@@ -37,6 +37,7 @@ def hebrew_book_name(slug: str) -> str:
 
 __all__ = [
     "BOOKS",
+    "DATA_DIR",
     "MAX_HITS",
     "SEFER_NAMES",
     "Book",
@@ -49,6 +50,7 @@ __all__ = [
     "Reference",
     "Series",
     "Sponsor",
+    "TeamimBook",
     "Topic",
     "Unit",
     "VerseHit",
@@ -57,6 +59,7 @@ __all__ = [
     "gematriya",
     "hebrew_book_name",
     "hint_for",
+    "mam",
     "parse_reference",
     "perek_name",
     "phrase_search",

@@ -2,11 +2,13 @@
 
 from tssite.progress.catchup import Waiting, catch_up_queue, shift_schedule
 from tssite.progress.models import (
+    ContinuousPlayback,
     LearnerSettings,
     LearningDay,
     RecordingPosition,
     UnitCompletion,
 )
+from tssite.progress.prefs import TextPrefs, read_prefs
 from tssite.progress.services import (
     MAX_RECORDINGS_PER_REQUEST,
     Learned,
@@ -37,6 +39,7 @@ from tssite.progress.streaks import (
 
 __all__ = [
     "MAX_RECORDINGS_PER_REQUEST",
+    "ContinuousPlayback",
     "Learned",
     "LearnerSettings",
     "LearningDay",
@@ -44,6 +47,7 @@ __all__ = [
     "RecordingPosition",
     "Streak",
     "Summary",
+    "TextPrefs",
     "UnitCompletion",
     "Waiting",
     "WeekTotals",
@@ -58,6 +62,7 @@ __all__ = [
     "learning_summary",
     "mark_learned",
     "positions_for",
+    "read_prefs",
     "save_position",
     "shift_schedule",
     "streak_for",

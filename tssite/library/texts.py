@@ -6,7 +6,7 @@ on the CDN.
 """
 
 from .gematriya import gematriya
-from .schemas import BookText, book_texts
+from .schemas import BookText, TeamimBook, book_texts, teamim_texts
 
 VerseRow = dict[str, str | int]
 
@@ -14,6 +14,11 @@ VerseRow = dict[str, str | int]
 def load_text_file(group: str, name: str) -> dict[str, BookText]:
     """Load tssite/library/data/<group>/<name>.json (kept in memory, a few at a time)."""
     return book_texts(group, name)
+
+
+def load_teamim_file(name: str) -> dict[str, TeamimBook]:
+    """The text with טעמים of a file's books (torah, neviim_rishonim...)."""
+    return teamim_texts(name)
 
 
 def chapter_index(perek: str | int | None) -> int | None:

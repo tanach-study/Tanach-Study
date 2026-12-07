@@ -779,6 +779,30 @@ Every perek of Nach (with or without a class), every perek of Mishna and every d
 - **It is OFF** (`SEFARIA_LINKER_ENABLED=1` turns it on). It loads a script from sefaria.org and tells Sefaria each page address and the citations found, and nobody has tried it in a browser yet (the box cannot reach it), so try it on a staging page first. The enforced Content-Security-Policy has no `script-src` and is unchanged; the report-only one now lists `https://www.sefaria.org` in `script-src` and `connect-src`, so its violation reports show what a strict policy would need.
 - **People and places** (`tssite/library/topics.py`, `_people_places.html`): a perek page lists up to eight people (first) and places, each linked to `sefaria.org/topics/<slug>`, from `tssite/library/data/topics.json`. Nothing is requested from Sefaria when a page is shown. The file in the repo is a **starter** of three perakim whose topic pages were checked by hand (Judges 6: Gideon; Joshua 2 and 6: Jericho). **To fill it in**, run `python manage.py generate_topics [--sefer yehoshua] [--places places.txt] [--out FILE]` on a machine that can reach Sefaria's API: it reads `ref-topic-links` for every perek of Nach, keeps the topics Sefaria marks as people, and keeps as places only the slugs listed in `places.txt` (Sefaria's topic data does not say which topics are places), then rewrites the file. The command's fetch was tested only against a stand-in, not against Sefaria, whose `ref-topic-links` endpoint answered with an error from the box.
 
+## Release 5: reading (week 5)
+
+**Spec 34, the foundation.** One migration for the week (`0045_release_5_reading`):
+
+- `ContinuousPlayback` (progress): one row per learner, the teamim reading they
+  stopped in and the second, for the continuous reading (spec 35).
+- `LearnerSettings.ui_language` (`en` or `he`) and `LearnerSettings.text_prefs`
+  (JSON). `tssite.progress.prefs.TextPrefs` (pydantic) is the shape of
+  `text_prefs`: `teamim`, `nikud`, `size`, `layout`, `high_contrast`.
+  `read_prefs()` validates on read and falls back to the default for any key
+  that is not valid.
+
+**The text with טעמים** is `tssite/library/data/tanach_teamim/*.json`, the same
+grouping and shape as `data/tanach` plus `marks` (the paragraph mark after each
+verse: `petucha`, `setuma` or `none`) and `ketiv_qere` (pairs by `chapter:verse`;
+the text holds the qere). It is "Miqra according to the Masorah" from Sefaria's
+public export under CC BY-SA 4.0 (`LICENSE.md` beside the data; the credit is
+shown on every page that shows it). Rebuild with `manage.py import_mam_text`; it
+checks the verse count of all 929 perakim against `data/tanach` and refuses to
+write anything if one differs. `data/tanach` stays as it is for search, print
+and the verse-by-verse text: the two editions differ in spelling or reading in
+about 5% of verses (1,136 of 23,206 after the ketiv/qere are lined up), which the
+import prints.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

@@ -25,6 +25,7 @@ from tssite.library.models import (
 from tssite.media.models import Recording, TeamimReading, Video, VideoLink
 from tssite.people.models import Teacher
 from tssite.progress.models import (
+    ContinuousPlayback,
     LearnerSettings,
     LearningDay,
     RecordingPosition,
