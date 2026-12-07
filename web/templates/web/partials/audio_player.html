@@ -15,7 +15,7 @@
       <div class="row">
         <audio src="{{ player.audio }}"{% if player.recording_id %} data-recording-id="{{ player.recording_id }}"{% endif %} controls class="col l12 m12 s12"></audio>
       </div>
-      {% include "web/partials/speed_select.html" %}
+      {% include "web/partials/player_controls.html" %}
     </div>
     {% if player.tabs %}
     <div class="card-tabs">

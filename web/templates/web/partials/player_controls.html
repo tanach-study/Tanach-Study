@@ -1,0 +1,30 @@
+{# Controls for the nearest <audio> above this partial (web/static/web/js/player.js). Media controls stay left-to-right on Hebrew pages, like every audio app. #}
+<div class="player-controls" dir="ltr" data-player-controls>
+  <button type="button" class="player-btn" data-action="skip" data-seconds="-15" aria-label="Back 15 seconds">&#8634; 15</button>
+  <button type="button" class="player-btn player-btn-play" data-action="toggle-play" aria-label="Play">&#9654;</button>
+  <button type="button" class="player-btn" data-action="skip" data-seconds="15" aria-label="Forward 15 seconds">15 &#8635;</button>
+  <label class="player-field"><span class="visually-hidden">Playback speed</span>
+    <select class="speed-selector" data-action="change-speed" aria-label="Playback speed">
+      <option value="0.5">0.5×</option>
+      <option value="0.75">0.75×</option>
+      <option value="0.9">0.9×</option>
+      <option value="1" selected>1×</option>
+      <option value="1.1">1.1×</option>
+      <option value="1.25">1.25×</option>
+      <option value="1.5">1.5×</option>
+      <option value="1.75">1.75×</option>
+      <option value="2">2×</option>
+    </select>
+  </label>
+  <label class="player-field"><span class="visually-hidden">Sleep timer</span>
+    <select class="sleep-selector" data-action="sleep-timer" aria-label="Sleep timer">
+      <option value="" selected>Sleep timer</option>
+      <option value="15">15 min</option>
+      <option value="30">30 min</option>
+      <option value="45">45 min</option>
+      <option value="60">60 min</option>
+      <option value="end">End of recording</option>
+    </select>
+  </label>
+  <span class="sleep-status" data-sleep-status role="status" aria-live="polite" hidden><span data-sleep-text></span> <button type="button" class="player-link" data-action="sleep-cancel">Cancel</button></span>
+</div>

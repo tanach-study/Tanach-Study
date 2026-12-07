@@ -41,6 +41,7 @@
       <div class="listen">
         <p class="small listen-by">{% if listen.part %}Part {{ listen.part }} · {% endif %}{{ listen.teacher }}</p>
         <audio controls preload="none" src="{{ listen.audio }}" data-recording-id="{{ listen.recording_id }}"></audio>
+        {% include "web/partials/player_controls.html" %}
       </div>
       {% endfor %}
       <div class="step-actions">

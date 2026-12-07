@@ -421,6 +421,20 @@ needs, so the rest of the week ships code only:
   who wrote them is deleted (`created_by` becomes null). `DailyPost.schedule` is
   a string reference so `tssite.content` does not import `tssite.schedules`.
 
+### Player controls (week 2, spec 11)
+
+Every player (`audio_player`, `combo_player`, `teamim_card` and the listens on
+Today) includes `web/partials/player_controls.html`: back and forward 15
+seconds, play/pause, playback speed and a sleep timer (15, 30, 45 or 60 minutes
+of playing, or the end of the recording, then a 4-second fade and pause).
+`web/static/web/js/player.js` runs it in the browser only: the speed is kept in
+`localStorage` (`ts.speed`) and applied to every `<audio>` on load, on
+`loadedmetadata` and on `play`; the Media Session API gets seek back/forward
+handlers and the card's title and teacher. Media controls stay left-to-right on
+Hebrew pages. Add `?sleeptest=1` to a page for a 10-second sleep option when
+checking the timer by hand. The CSS is in `web/static/web/css/player.css`
+(loaded by the site and the learner pages).
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

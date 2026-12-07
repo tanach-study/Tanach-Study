@@ -1,0 +1,65 @@
+/* Player controls (web/static/web/js/player.js), on the site and the learner pages */
+.player-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.player-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid #c9d3d8;
+  border-radius: 22px;
+  background: #fff;
+  color: #1a3a46;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.player-btn:hover {
+  background: #eef5f7;
+}
+
+.player-btn:focus-visible,
+.player-link:focus-visible,
+.player-controls select:focus-visible {
+  outline: 3px solid #00748d;
+  outline-offset: 2px;
+}
+
+.player-controls select.speed-selector,
+.player-controls select.sleep-selector {
+  display: unset;
+  min-height: 44px;
+  width: auto;
+  border: 1px solid #c9d3d8;
+  border-radius: 6px;
+  padding: 0 0.5rem;
+  background: #fff;
+}
+
+.sleep-status {
+  font-size: 0.9rem;
+  color: #1a3a46;
+}
+
+.player-link {
+  border: 0;
+  background: none;
+  color: #00748d;
+  text-decoration: underline;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
