@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.db import models
-from django.forms import BaseModelFormSet, ModelForm
+from django.forms import BaseModelFormSet, ModelForm, Textarea
 from django.http import HttpRequest
 
 from tssite.media.api import create_transcoder_job
@@ -8,12 +8,15 @@ from tssite.models import (
     Book,
     BookGroup,
     Corpus,
+    DailyPost,
     LearnerSettings,
     LearningDay,
     Part,
+    PerekSummary,
     Recording,
     RecordingPosition,
     Schedule,
+    ScheduleFollow,
     SchedulePause,
     Series,
     Sponsor,
@@ -136,8 +139,17 @@ class SchedulePauseInline(admin.TabularInline[SchedulePause, Schedule]):
 
 @admin.register(Schedule)
 class ScheduleAdmin(admin.ModelAdmin[Schedule]):
-    list_display = ["name", "start_date", "track", "per_day", "owner", "active"]
-    list_filter = ["track", "active"]
+    list_display = [
+        "name",
+        "start_date",
+        "track",
+        "per_day",
+        "owner",
+        "active",
+        "is_featured",
+        "slug",
+    ]
+    list_filter = ["track", "active", "is_featured", "calendar"]
     raw_id_fields = ["owner"]
     inlines = [SchedulePauseInline]
 
@@ -174,6 +186,47 @@ class LearnerSettingsAdmin(_ReadOnly[LearnerSettings]):
     list_display = ["user", "timezone", "reminder_enabled", "reminder_time"]
     exclude = ["unsubscribe_token"]
     raw_id_fields = ["user"]
+
+
+@admin.register(ScheduleFollow)
+class ScheduleFollowAdmin(_ReadOnly[ScheduleFollow]):
+    list_display = ["user", "schedule", "active", "created_at"]
+    raw_id_fields = ["user", "schedule"]
+
+
+# Hebrew and mixed text: the browser picks the direction of each textarea
+def _auto_direction() -> Textarea:
+    return Textarea(attrs={"dir": "auto", "rows": 12})
+
+
+class PerekSummaryForm(ModelForm[PerekSummary]):
+    class Meta:
+        model = PerekSummary
+        fields = "__all__"
+        widgets = {"body": _auto_direction()}
+
+
+class DailyPostForm(ModelForm[DailyPost]):
+    class Meta:
+        model = DailyPost
+        fields = "__all__"
+        widgets = {"body_en": _auto_direction(), "body_he": _auto_direction()}
+
+
+@admin.register(PerekSummary)
+class PerekSummaryAdmin(admin.ModelAdmin[PerekSummary]):
+    list_display = ["unit", "language", "source_name", "status", "published_at"]
+    list_filter = ["status", "language", "source_name"]
+    raw_id_fields = ["unit", "created_by"]
+    form = PerekSummaryForm
+
+
+@admin.register(DailyPost)
+class DailyPostAdmin(admin.ModelAdmin[DailyPost]):
+    list_display = ["day", "schedule", "title", "status", "published_at"]
+    list_filter = ["status", "schedule"]
+    raw_id_fields = ["created_by"]
+    form = DailyPostForm
 
 
 admin.site.register(Teacher)

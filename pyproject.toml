@@ -117,7 +117,7 @@ include_external_packages = false
 # The packages, from the outermost down. A package may import only from layers
 # below it; modules on the same line may not import each other.
 [[tool.importlinter.contracts]]
-name = "Layers: web and the feeds sit on reminders, progress, schedules, the catalog, media, the library, people and core"
+name = "Layers: web and the feeds sit on reminders, progress, schedules, the catalog and content, media, the library, people and core"
 type = "layers"
 layers = [
     "tssite.urls",
@@ -125,7 +125,7 @@ layers = [
     "tssite.reminders",
     "tssite.progress",
     "tssite.schedules",
-    "tssite.catalog",
+    "tssite.catalog | tssite.content",
     "tssite.media",
     "tssite.library",
     "tssite.people",
@@ -178,6 +178,21 @@ unmatched_ignore_imports_alerting = "none"
 ignore_imports = [
     "web.** -> tssite.catalog.api",
     "tssite.** -> tssite.catalog.api",
+    "web.tests -> **",
+    "web.test_accounts -> **",
+    "tssite.tests -> **",
+]
+
+[[tool.importlinter.contracts]]
+name = "tssite.content is used through tssite.content.api"
+type = "forbidden"
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog"]
+forbidden_modules = ["tssite.content"]
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = "none"
+ignore_imports = [
+    "web.** -> tssite.content.api",
+    "tssite.** -> tssite.content.api",
     "web.tests -> **",
     "web.test_accounts -> **",
     "tssite.tests -> **",
@@ -246,7 +261,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "Only Django (admin, migrations) imports tssite.models"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.media", "tssite.library", "tssite.people", "tssite.core"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.content", "tssite.media", "tssite.library", "tssite.people", "tssite.core"]
 forbidden_modules = ["tssite.models"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"

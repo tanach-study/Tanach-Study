@@ -404,6 +404,23 @@ the launch notes.
 To try it locally, run the server with `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
 and the dev client's values set (and `DEBUG=1`).
 
+### Release 2 tables (week 2, spec 10)
+
+One migration (`0040_release_2_tracks_and_summaries`) adds everything week 2
+needs, so the rest of the week ships code only:
+
+- `Schedule.calendar` (`diaspora` | `israel`), `Schedule.is_featured` and
+  `Schedule.slug` (unique when not empty). All have database defaults, so the
+  launch container can keep inserting schedules while a deploy runs.
+- `ScheduleFollow`: a learner following a featured schedule (one row per learner
+  and schedule; deleted with either). Read-only in the admin.
+- `LearnerSettings.calendar`: the calendar a learner keeps.
+- `tssite.content`: `PerekSummary` (one per unit, language and source) and
+  `DailyPost` (one per schedule and day). Both start as drafts, are edited in the
+  admin with `dir="auto"` textareas, and keep their text when the staff member
+  who wrote them is deleted (`created_by` becomes null). `DailyPost.schedule` is
+  a string reference so `tssite.content` does not import `tssite.schedules`.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic
@@ -441,8 +458,8 @@ tssite.urls
 web | tssite.views | tssite.feeds          presentation: pages, /all, RSS/Atom/podcast
 tssite.reminders                           the daily email reminder
 tssite.progress                            each learner's positions, perakim learned, learning days, settings
-tssite.schedules                           Schedule, SchedulePause, holiday skip days
-tssite.catalog                             what the pages ask: books, perakim, recordings, teachers (as Lesson objects)
+tssite.schedules                           Schedule, SchedulePause, ScheduleFollow, tracks, holiday skip days
+tssite.catalog | tssite.content            what the pages ask (Lesson objects) | perek summaries and daily posts
 tssite.media                               Recording, TeamimReading, the transcoder
 tssite.library                             the structure: Corpus, BookGroup, Book, Unit, Part, Series, Sponsor; texts
 tssite.people                              Teacher and how names are written

@@ -13,6 +13,7 @@ from django.db import models
 
 from tssite.library.api import Unit
 from tssite.media.api import Recording
+from tssite.schedules.api import Calendar
 
 
 class RecordingPosition(models.Model):
@@ -131,6 +132,13 @@ class LearnerSettings(models.Model):
     last_reminder_on = models.DateField(null=True, blank=True)
     # In every reminder's unsubscribe link; works without signing in
     unsubscribe_token = models.UUIDField(default=_new_token, unique=True)
+    # Release 2: the holiday calendar the learner keeps (second day of yom tov)
+    calendar = models.CharField(
+        max_length=16,
+        choices=Calendar.choices,
+        default=Calendar.DIASPORA,
+        db_default=Calendar.DIASPORA,
+    )
 
     class Meta:
         verbose_name_plural = "learner settings"
