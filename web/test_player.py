@@ -19,7 +19,7 @@ class PlayerTemplateTests(SimpleTestCase):
             "web/partials/audio_player.html",
             "web/partials/combo_player.html",
             "web/partials/teamim_card.html",
-            "learner/today.html",
+            "learner/_today_block.html",
         ]:
             with self.subTest(name):
                 source = (TEMPLATES / name).read_text()

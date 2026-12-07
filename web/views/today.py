@@ -31,6 +31,7 @@ from tssite.schedules.api import (
     DayKind,
     DayPlan,
     Schedule,
+    active_schedules_for,
     hebrew_date,
     local_today,
     paused_days,
@@ -154,6 +155,50 @@ def _now() -> datetime.datetime:
     return timezone.now()
 
 
+def _block(
+    user: User,
+    schedule: Schedule,
+    day: datetime.date,
+    calendar: str,
+    *,
+    followed: bool,
+) -> tuple[Context, set[int]]:
+    """One schedule's card on Today, and the recordings it plays."""
+    track = track_of(schedule.track)
+    units = None if track.calendar_driven else track.units()
+    pauses = list(schedule.schedulepause_set.all())
+    plan = schedule_day(schedule, day, pauses, units, calendar)
+    steps = step_views(list(plan.steps))
+    block: Context = {
+        "schedule": schedule,
+        "followed": followed,
+        "track": track,
+        "colour": track.colour,
+        "plan": plan,
+        "kind": plan.kind.value,
+        "headline": _headline(
+            plan, schedule, schedule.name if followed else track.name
+        ),
+        "cards": _step_cards(user, steps),
+        "next_day": short_day(plan.next_day) if plan.next_day else None,
+        "catch_up": [],
+        "behind": 0,
+        "more_behind": 0,
+        "show_progress": plan.kind != DayKind.NOT_STARTED and not track.calendar_driven,
+        "unit_word": "dapim" if track.unit_kind == "daf" else "perakim",
+    }
+    if units is not None and not followed:
+        catch_up, behind = _catch_up(user, units, plan)
+        block.update(
+            {
+                "catch_up": catch_up,
+                "behind": behind,
+                "more_behind": max(0, behind - len(catch_up)),
+            }
+        )
+    return block, {listen.recording_id for s in steps for listen in s.listens}
+
+
 @login_required
 @require_GET
 def today(request: HttpRequest) -> HttpResponse:
@@ -161,10 +206,12 @@ def today(request: HttpRequest) -> HttpResponse:
     if user is None:
         raise PermissionDenied
     now = _now()
+    settings = learner_settings(user)
     schedule = active_schedule(user)
-    zone = schedule.timezone if schedule else learner_settings(user).timezone
+    zone = schedule.timezone if schedule else settings.timezone
     day = local_today(zone, now)
     pauses = list(schedule.schedulepause_set.all()) if schedule else []
+    kept = active_schedules_for(user, schedule)
     context: Context = {
         "page_title": "Today",
         "streak": streak_chip(streak_for(user, day, paused_days(pauses))),
@@ -172,30 +219,33 @@ def today(request: HttpRequest) -> HttpResponse:
         "date": long_day(day),
         "hebrew_date": hebrew_date(day),
         "schedule": schedule,
+        "has_schedules": bool(kept),
     }
-    if schedule is None:
+    if not kept:
         context["continue"] = _continue_card(user, set())
         return render_learner(request, "learner/today.html", context, "today")
 
-    track = track_of(schedule.track)
-    units = track.units()
-    plan = schedule_day(schedule, day, pauses, units)
-    steps = step_views(list(plan.steps))
-    today_ids = {listen.recording_id for s in steps for listen in s.listens}
-    catch_up, behind = _catch_up(user, units, plan)
+    blocks: list[Context] = []
+    today_ids: set[int] = set()
+    for item in kept:
+        # A followed schedule's "today" is the follower's: their time zone and
+        # their calendar (one day of yom tov in Israel)
+        if item.followed:
+            item_day = local_today(settings.timezone, now)
+            calendar = settings.calendar
+        else:
+            item_day, calendar = day, item.schedule.calendar
+        block, ids = _block(
+            user, item.schedule, item_day, calendar, followed=item.followed
+        )
+        blocks.append(block)
+        today_ids |= ids
     context.update(
         {
-            "track": track,
-            "plan": plan,
-            "kind": plan.kind.value,
-            "headline": _headline(plan, schedule, track.name),
-            "cards": _step_cards(user, steps),
-            "next_day": short_day(plan.next_day) if plan.next_day else None,
+            "blocks": blocks,
             "continue": _continue_card(user, today_ids),
-            "catch_up": catch_up,
-            "behind": behind,
-            "more_behind": max(0, behind - len(catch_up)),
-            "reminder_on": learner_settings(user).reminder_enabled,
+            "reminder_on": settings.reminder_enabled,
+            "all_finished": all(b["kind"] == "finished" for b in blocks),
         }
     )
     return render_learner(request, "learner/today.html", context, "today")

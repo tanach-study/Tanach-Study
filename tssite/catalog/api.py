@@ -28,6 +28,7 @@ from tssite.catalog.catalog import (
     with_nodes,
 )
 from tssite.catalog.lessons import Lesson, TalmudLesson, TeamimItem
+from tssite.catalog.steps import lesson_label, lesson_path
 
 __all__ = [
     "LISTING_ORDERING",
@@ -37,6 +38,8 @@ __all__ = [
     "TeamimItem",
     "TrackUnit",
     "catalog",
+    "lesson_label",
+    "lesson_path",
     "lessons",
     "lessons_by_id",
     "mishna",

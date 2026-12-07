@@ -195,7 +195,9 @@ _TRACK_ORDERING = (
 )
 
 
-def track_units(divisions: Sequence[str], book: str | None = None) -> list[TrackUnit]:
+def track_units(
+    divisions: Sequence[str], book: str | None = None, group: str | None = None
+) -> list[TrackUnit]:
     """The perakim of these corpora (or one sefer of them) in order, one step
     each, for a learner's personal schedule.
 
@@ -207,6 +209,8 @@ def track_units(divisions: Sequence[str], book: str | None = None) -> list[Track
     queryset = Recording.objects.filter(**{f"{_CORPUS}__key__in": divisions})
     if book is not None:
         queryset = queryset.filter(**{f"{_BOOK}__slug": book})
+    if group is not None:
+        queryset = queryset.filter(**{f"{_GROUP}__slug": group})
     rows = (
         queryset.exclude(**{f"{_UNIT}__slug": "0"})
         .exclude(teacher__lname="Testing")
@@ -322,6 +326,22 @@ def nach_sefer_titles() -> list[tuple[str, str | None]]:
         .values_list(f"{_BOOK}__slug", f"{_BOOK}__title")
     )
     return list(dict.fromkeys(rows))
+
+
+def group_titles(division: str) -> list[tuple[str, str]]:
+    """(slug, title) of every group of a corpus with a class (the Parasha Plus
+    tracks: Rashi, Ramban...), in order."""
+    rows = (
+        where(Recording.objects.all(), division=division)
+        .exclude(teacher__lname="Testing")
+        .exclude(**{f"{_GROUP}__slug": ""})
+        .order_by(f"{_GROUP}__sequence", f"{_GROUP}__slug")
+        .values_list(f"{_GROUP}__slug", f"{_GROUP}__title")
+    )
+    return [
+        (slug, title or slug.replace("_", " ").title())
+        for slug, title in dict.fromkeys(rows)
+    ]
 
 
 def sefer_title(sefer: str) -> str | None:

@@ -322,3 +322,9 @@ REMINDER_EREV_LATEST_HOUR = int(os.getenv("REMINDER_EREV_LATEST_HOUR") or 12)
 EMAIL_BACKEND = os.getenv(
     "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
 )
+
+# Release 2 (week 2). Everything that waits on a decision is OFF by default.
+# D-11: the date the WhatsApp group's שניים ליום schedule started. Until Jesse
+# confirms it, `seed_featured_schedules` uses this placeholder (the Sunday after
+# Simchat Torah 5787); change it and run the command again.
+SHNAYIM_START_DATE = os.getenv("SHNAYIM_START_DATE", "2026-10-18")

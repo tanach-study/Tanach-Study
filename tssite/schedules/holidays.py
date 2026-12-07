@@ -63,10 +63,12 @@ def _skipped_name(entries: list[Holiday]) -> str | None:
 
 
 @cache
-def _year_skips(hebrew_year: int, any_day: datetime.date) -> dict[datetime.date, str]:
+def _year_skips(
+    hebrew_year: int, any_day: datetime.date, diaspora: bool = True
+) -> dict[datetime.date, str]:
     """{date: holiday name} for one Hebrew year, straight from `hdate`."""
     by_day: dict[datetime.date, list[Holiday]] = {}
-    for holiday, day in HDate(any_day, diaspora=True).get_holidays_for_year():
+    for holiday, day in HDate(any_day, diaspora=diaspora).get_holidays_for_year():
         by_day.setdefault(day.gdate, []).append(holiday)
     skips: dict[datetime.date, str] = {}
     for day, entries in by_day.items():
@@ -145,8 +147,31 @@ def hebrew_date(day: datetime.date) -> str:
     return " ".join(word for word in text.split(" ") if word != "ה'")
 
 
-def is_holiday_skip(day: datetime.date) -> bool:
-    """Whether no class is held on this date for a holiday."""
+@cache
+def _israel_skips(gregorian_year: int) -> frozenset[datetime.date]:
+    """The skip days of a Gregorian year as kept in Israel (one day of yom tov).
+
+    Israel keeps a subset of the diaspora's days, so this is worked out with
+    `hdate` (a year at a time, cached) rather than stored in a second file.
+    """
+    days: set[datetime.date] = set()
+    for probe in (
+        datetime.date(gregorian_year, 1, 1),
+        datetime.date(gregorian_year, 10, 15),
+    ):
+        hebrew_year = HDate(probe, diaspora=False).hdate.year
+        days.update(_year_skips(hebrew_year, probe, False))
+        days.update(
+            _year_skips(hebrew_year - 1, probe - datetime.timedelta(days=380), False)
+        )
+    return frozenset(d for d in days if d.year == gregorian_year)
+
+
+def is_holiday_skip(day: datetime.date, calendar: str = "diaspora") -> bool:
+    """Whether no class is held on this date for a holiday, outside Israel (the
+    default, what every schedule has always done) or in Israel."""
+    if calendar == "israel":
+        return day in _israel_skips(day.year)
     first, last, days = skip_table()
     if first <= day <= last:
         return day in days

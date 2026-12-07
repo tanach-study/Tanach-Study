@@ -1,17 +1,59 @@
-"""What a learner's personal schedule can walk through.
+"""What a schedule can walk through: the tracks, and the programs they belong to.
 
-A track is a list of corpora (and optionally one sefer of them); its steps are
-the perakim, in Tanach order, from `tssite.catalog.api.track_units`. The keys
-are stored on `Schedule.track`, so they must not change once used: "nach",
-"neviim", "ketuvim", "tehillim", and "sefer:<slug>" for any one sefer of Nach.
+A track is either a list of units walked from the schedule's start date
+(`per_day` a learning day, skipping Shabbat and yom tov), or calendar-driven:
+the daily parasha, Mishna Yomit and Daf Yomi read the calendar and ignore the
+start date (`day_plan`). The keys are stored on `Schedule.track`, so they must
+not change once used: "nach", "neviim", "ketuvim", "tehillim", "shnayim",
+"emunah", "sefer:<slug>", "parasha-plus:<track>", and the calendar tracks the
+later modules add ("parasha-daily", "mishna-year", "mishna-yomit",
+"mishna-own", "daf-yomi", "talmud-own:<masechet>").
 """
 
+import datetime
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Literal
 
 from tssite.catalog.api import TrackUnit, catalog, track_units
+from tssite.schedules.days import DayPlan
 
 NACH = ("neviim_rishonim", "neviim_aharonim", "tere_assar", "ketuvim")
 SEFER_PREFIX = "sefer:"
+PARASHA_PLUS_PREFIX = "parasha-plus:"
+
+UnitKind = Literal["perek", "parasha-part", "mishna", "daf", "mizmor", "episode"]
+DayPlanner = Callable[[datetime.date, str], DayPlan]
+
+
+@dataclass(frozen=True)
+class Program:
+    """A Tanach Study program, with its colour and Hebrew name (brand guide)."""
+
+    key: str
+    name: str
+    hebrew: str
+    colour: str
+    # The order Today lists a learner's schedules in: Nach, parasha, mishna, daf
+    order: int
+
+
+PROGRAMS: tuple[Program, ...] = (
+    Program("tanach", "Tanach", "תנ״ך", "#00748D", 0),
+    Program("sefer", "One sefer", "ספר", "#2E6DB4", 0),
+    Program("tehillim", "Tehillim", "תהילים", "#6B3A8C", 0),
+    Program("parasha", "Parasha", "פרשה", "#2E6B4F", 1),
+    Program("parasha-plus", "Parasha Plus", "פרשה פלוס", "#2E6B4F", 1),
+    Program("mishna", "Mishna", "משנה", "#A4343A", 2),
+    Program("talmud", "Talmud", "תלמוד", "#B8741A", 3),
+    Program("emunah", "Emunah", "אמונה", "#C9554F", 4),
+)
+_PROGRAMS = {program.key: program for program in PROGRAMS}
+ENDORSEMENT = "a Tanach Study program"
+
+
+def get_program(key: str) -> Program:
+    return _PROGRAMS.get(key, PROGRAMS[0])
 
 
 @dataclass(frozen=True)
@@ -22,9 +64,32 @@ class Track:
     description: str
     divisions: tuple[str, ...]
     book: str | None = None
+    program: str = "tanach"
+    unit_kind: UnitKind = "perek"
+    default_per_day: int = 1
+    # Only this group of the corpora (a Parasha Plus track: Rashi, Ramban...)
+    group: str | None = None
+    # Read from the calendar rather than walked from a start date
+    day_plan: DayPlanner | None = None
+    # Whether a learner can start it as their own schedule (calendar-driven
+    # tracks are followed instead)
+    personal: bool = True
+    note: str = ""
+
+    @property
+    def calendar_driven(self) -> bool:
+        return self.day_plan is not None
+
+    @property
+    def colour(self) -> str:
+        return get_program(self.program).colour
+
+    @property
+    def program_hebrew(self) -> str:
+        return get_program(self.program).hebrew
 
     def units(self) -> list[TrackUnit]:
-        return track_units(self.divisions, self.book)
+        return track_units(self.divisions, self.book, self.group)
 
 
 TRACKS: tuple[Track, ...] = (
@@ -56,10 +121,53 @@ TRACKS: tuple[Track, ...] = (
         "All 150 perakim of Tehillim.",
         ("ketuvim",),
         "tehillim",
+        program="tehillim",
+        unit_kind="mizmor",
+    ),
+    Track(
+        "shnayim",
+        "Two a day (with the WhatsApp group)",
+        "שניים ליום",
+        "Two perakim of Nach each learning day, the schedule of the Tanach Study "
+        "WhatsApp group.",
+        NACH,
+        default_per_day=2,
+        # Followed as the featured schedule, so everyone is on the same perek
+        personal=False,
+    ),
+    Track(
+        "emunah",
+        "Emunah",
+        "אמונה",
+        "The Emunah Study classes in order.",
+        ("emunah",),
+        program="emunah",
+        unit_kind="episode",
+        # The Emunah Study classes are pages, not catalog recordings, yet
+        personal=False,
+        note="Coming soon: the Emunah Study classes are not in the catalog yet.",
     ),
 )
 
 _BY_KEY = {track.key: track for track in TRACKS}
+# Calendar-driven tracks, added by the modules that know their calendar
+_CALENDAR_TRACKS: dict[str, Track] = {}
+
+
+def register(track: Track) -> Track:
+    """Add a track (the parasha, mishna and daf modules call this)."""
+    _CALENDAR_TRACKS[track.key] = track
+    return track
+
+
+def unregister(key: str) -> None:
+    """Remove a registered track (for tests)."""
+    _CALENDAR_TRACKS.pop(key, None)
+
+
+def all_tracks() -> list[Track]:
+    """Every fixed track, in the order the pages list them."""
+    return [*TRACKS, *_CALENDAR_TRACKS.values()]
 
 
 def sefarim() -> list[tuple[str, str]]:
@@ -70,14 +178,41 @@ def sefarim() -> list[tuple[str, str]]:
     ]
 
 
+def parasha_plus_tracks() -> list[tuple[str, str]]:
+    """(slug, title) of every Parasha Plus track (Rashi, Ramban...) with classes."""
+    return catalog.group_titles("parasha")
+
+
 def get_track(key: str) -> Track | None:
     """The track stored as `key`, or None if there is no such track."""
-    track = _BY_KEY.get(key)
+    track = _BY_KEY.get(key) or _CALENDAR_TRACKS.get(key)
     if track is not None:
         return track
     if key.startswith(SEFER_PREFIX):
         slug = key.removeprefix(SEFER_PREFIX)
         for sefer, title in sefarim():
             if sefer == slug:
-                return Track(key, title, "", f"Every perek of {title}.", NACH, slug)
+                return Track(
+                    key,
+                    title,
+                    "",
+                    f"Every perek of {title}.",
+                    NACH,
+                    slug,
+                    program="sefer",
+                )
+    if key.startswith(PARASHA_PLUS_PREFIX):
+        slug = key.removeprefix(PARASHA_PLUS_PREFIX)
+        for group, title in parasha_plus_tracks():
+            if group == slug:
+                return Track(
+                    key,
+                    f"Parasha Plus: {title}",
+                    "פרשה פלוס",
+                    f"Every {title} class of Parasha Plus, in order.",
+                    ("parasha",),
+                    program="parasha-plus",
+                    unit_kind="parasha-part",
+                    group=slug,
+                )
     return None

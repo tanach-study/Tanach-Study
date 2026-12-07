@@ -98,6 +98,8 @@ urlpatterns = [
     ),
     path("schedules/", db_page(schedules.schedule_list)),
     path("schedules/<uuid:schedule_id>/", db_page(schedules.schedule_detail)),
+    # A featured schedule's readable address (after the uuid, which it would match)
+    path("schedules/<slug:slug>/", db_page(schedules.schedule_by_slug)),
     # The old address of a schedule (/schedules without the slash is redirected
     # by APPEND_SLASH)
     path(

@@ -13,15 +13,28 @@ import calendar
 import datetime
 import uuid
 
-from django.http import HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 
 from tssite.catalog.api import Lesson, schedule_lesson_count
 from tssite.core.files import cdn_url, file_url
 from tssite.core.paths import perek_path
-from tssite.schedules.api import Schedule, SchedulePause
+from tssite.schedules.api import (
+    ENDORSEMENT,
+    DayKind,
+    DayPlan,
+    Schedule,
+    SchedulePause,
+    featured_by_slug,
+    featured_schedules,
+    get_program,
+    local_today,
+    schedule_day,
+    track_of,
+)
 
 from .common import Context
+from .learner import StepView, long_day, short_day, step_views
 from .marketing import base_context
 
 LIST_DAYS_BEFORE = 7
@@ -70,11 +83,53 @@ def _next_up(schedule: Schedule, today: datetime.date) -> tuple[Lesson | None, s
     return None, "No class today"
 
 
+FEATURED_DAYS_AHEAD = 14
+
+
+def _now() -> datetime.datetime:
+    """The time now (a function, so tests can set the clock)."""
+    return datetime.datetime.now(datetime.UTC)
+
+
+def _featured_plan(schedule: Schedule, day: datetime.date) -> DayPlan:
+    pauses = list(schedule.schedulepause_set.all())
+    return schedule_day(schedule, day, pauses, None, schedule.calendar)
+
+
+def _plan_text(plan: DayPlan, steps: list[StepView]) -> str:
+    if plan.kind == DayKind.LEARN and steps:
+        return " · ".join(step.label for step in steps)
+    if plan.kind == DayKind.REST and plan.reason:
+        return f"No class today: {plan.reason[0]}"
+    if plan.kind == DayKind.NOT_STARTED and plan.next_day:
+        return f"Starts {_day(plan.next_day)}"
+    if plan.kind == DayKind.FINISHED:
+        return "Finished"
+    return "No class today"
+
+
+def _featured_card(schedule: Schedule) -> Context:
+    track = track_of(schedule.track)
+    program = get_program(track.program)
+    today = local_today(schedule.timezone, _now())
+    plan = _featured_plan(schedule, today)
+    return {
+        "id": str(schedule.id),
+        "name": schedule.name,
+        "url": f"/schedules/{schedule.slug or schedule.id}/",
+        "track": track,
+        "program": program,
+        "next_up": _plan_text(plan, step_views(list(plan.steps))),
+        "percent": plan.percent,
+        "calendar_driven": track.calendar_driven,
+    }
+
+
 def schedule_list(request: HttpRequest) -> HttpResponse:
     today = datetime.date.today()
     total = schedule_lesson_count()
     rows: list[Context] = []
-    for schedule in Schedule.objects.public():
+    for schedule in Schedule.objects.public().filter(is_featured=False):
         _record, text = _next_up(schedule, today)
         done = len(schedule.get_classes(until=today))
         rows.append(
@@ -89,12 +144,75 @@ def schedule_list(request: HttpRequest) -> HttpResponse:
         )
     context = base_context(request, "Schedules", "/schedules/")
     context["schedules"] = rows
+    context["featured"] = [_featured_card(s) for s in featured_schedules()]
+    context["endorsement"] = ENDORSEMENT
     return render(request, "web/schedules/list.html", context)
+
+
+def schedule_by_slug(request: HttpRequest, slug: str) -> HttpResponse:
+    """/schedules/shnayim-leyom/: the readable address of a featured schedule."""
+    schedule = featured_by_slug(slug)
+    if schedule is None:
+        raise Http404
+    return _featured_page(request, schedule)
+
+
+def _featured_page(request: HttpRequest, schedule: Schedule) -> HttpResponse:
+    """A featured schedule: today's steps, the next two weeks, and Follow.
+
+    The page is the same for every visitor (it is cached); follow.js asks
+    /accounts/schedules/following/ whether the visitor follows it.
+    """
+    track = track_of(schedule.track)
+    program = get_program(track.program)
+    today = local_today(schedule.timezone, _now())
+    plan = _featured_plan(schedule, today)
+    steps = step_views(list(plan.steps))
+    units = None if track.calendar_driven else track.units()
+    pauses = list(schedule.schedulepause_set.all())
+    days: list[Context] = []
+    for n in range(1, FEATURED_DAYS_AHEAD + 1):
+        day = today + datetime.timedelta(days=n)
+        later = schedule_day(schedule, day, pauses, units, schedule.calendar)
+        if later.kind == DayKind.FINISHED:
+            break
+        later_steps = (
+            step_views(list(later.steps)) if later.kind == DayKind.LEARN else []
+        )
+        days.append(
+            {
+                "date": short_day(day),
+                "kind": later.kind.value,
+                "text": _plan_text(later, later_steps),
+                "steps": later_steps,
+            }
+        )
+    path = f"/schedules/{schedule.slug or schedule.id}/"
+    context = base_context(request, schedule.name, path, wide=True)
+    context.update(
+        {
+            "schedule": schedule,
+            "track": track,
+            "program": program,
+            "endorsement": ENDORSEMENT,
+            "today": long_day(today),
+            "plan": plan,
+            "kind": plan.kind.value,
+            "headline": _plan_text(plan, steps),
+            "steps": steps,
+            "days": days,
+            "calendar_driven": track.calendar_driven,
+            "skips_shabbat": track.key != "daf-yomi",
+        }
+    )
+    return render(request, "web/schedules/featured.html", context)
 
 
 def schedule_detail(request: HttpRequest, schedule_id: uuid.UUID) -> HttpResponse:
     # A learner's own schedule is theirs alone (it is under /accounts/schedule/)
     schedule = get_object_or_404(Schedule.objects.public(), id=schedule_id)
+    if schedule.is_featured:
+        return _featured_page(request, schedule)
     today = datetime.date.today()
     pauses = list(schedule.schedulepause_set.all())
 

@@ -454,6 +454,40 @@ it never writes to the database or the bucket. The code is in
 `tssite/media/links.py`; tests use a fake `Fetcher`, so CI needs no network.
 It has not been run against production.
 
+### Tracks, programs and featured schedules (week 2, spec 13)
+
+`tssite/schedules/tracks.py` lists the eight programs (`PROGRAMS`: key, name,
+Hebrew name and brand colour; Today lists a learner's schedules in their
+`order`: Nach, then parasha, mishna, daf) and the tracks. A track either walks
+its units from the schedule's start date (`units()`, `per_day` a learning day,
+skipping Shabbat and yom tov) or is calendar-driven (`day_plan(day,
+calendar)`, registered by the module that knows the calendar with
+`register()`); `schedule_day` dispatches on it. New keys: `shnayim` (Nach, two a
+day, followed rather than started), `emunah` (registered, but its classes are
+not catalog recordings yet, so it is not offered), `parasha-plus:<track>`. The
+holiday calendar is a parameter everywhere (`learning_dates(...,
+calendar="israel")` keeps one day of yom tov, worked out with `hdate`).
+
+Featured schedules are public schedules with `is_featured` and a `slug`.
+`manage.py seed_featured_schedules` creates or updates them by slug (safe to
+run again; it skips a track this release does not have). The start date of
+שניים ליום is `SHNAYIM_START_DATE` (a placeholder, 2026-10-18, until decision
+D-11; `--shnayim-start` overrides it).
+
+- `/schedules/` lists the featured schedules first ("Learn together"), each in
+  its program colour, then the other public schedules exactly as before (a
+  snapshot test, `web/test_data/`, holds the launch output).
+- `/schedules/<slug>/` (and `/schedules/<uuid>/` of a featured one) shows
+  today's steps, the next two weeks and a Follow button; `/feeds/rss/schedule/<slug>`
+  is its feed (the last month).
+- `follow.js` asks `GET /accounts/schedules/following/` (through `tsPrivate`,
+  so a visitor makes no request) and posts to
+  `/accounts/schedules/<uuid>/follow/` or `/unfollow/`; anonymous calls get a
+  401 JSON. Only featured schedules can be followed.
+- Today shows the learner's own schedule and every schedule they follow. A
+  followed schedule's day is the follower's: their time zone and their
+  calendar.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

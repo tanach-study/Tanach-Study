@@ -13,15 +13,23 @@ from django.contrib.auth.models import User
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 
-from tssite.catalog.api import Lesson, TrackUnit, lessons_by_id
+from tssite.catalog.api import (
+    Lesson,
+    TrackUnit,
+    lesson_label,
+    lesson_path,
+    lessons_by_id,
+)
 from tssite.core.files import cdn_url, file_url
-from tssite.core.paths import perek_path
 from tssite.library.api import perek_name
 from tssite.people.api import display_name
 from tssite.progress.api import LearnerSettings
 from tssite.schedules.api import Schedule
 
 from .common import Context
+
+# Steps from these are not perakim of Nach (they have no Hebrew perek name)
+OTHER_CORPORA = frozenset({"torah", "parasha", "mishna", "talmud"})
 
 # (key, label, path) of the learner's tabs, in order
 TABS: tuple[tuple[str, str, str], ...] = (
@@ -80,9 +88,11 @@ def step_views(units: Sequence[TrackUnit]) -> list[StepView]:
         steps.append(
             StepView(
                 unit_id=unit.unit_id,
-                label=f"{first.section_title or first.section} {first.unit}",
-                hebrew=perek_name(first.section, first.unit),
-                url=perek_path(first.section, first.unit),
+                label=lesson_label(first),
+                hebrew=""
+                if first.division in OTHER_CORPORA
+                else perek_name(first.section, first.unit),
+                url=lesson_path(first),
                 listens=tuple(
                     Listen(
                         recording_id=lesson.id,

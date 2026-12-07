@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schedules — Tanach Study</title>
+  
+  <link rel="canonical" href="http://testserver/schedules/">
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="anonymous">
+  <link rel="icon" href="/static/web/brand/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/static/web/brand/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/web/brand/apple-touch-icon.png">
+  <meta name="theme-color" content="#00748d">
+  <link rel="stylesheet" href="/static/web/css/brand.css">
+  <meta property="og:site_name" content="Tanach Study">
+  <meta property="og:title" content="Schedules — Tanach Study">
+  <meta property="og:url" content="http://testserver/schedules/">
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&family=Jost:wght@400..700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://cdn.tanachstudy.com/assets/fonts/fontawesome/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/static/web/css/marketing.css">
+  <link rel="stylesheet" href="/static/web/css/schedules.css">
+</head>
+<body>
+<header class="site-header">
+  <a href="/"><img class="logo" src="/static/web/brand/logo-horizontal.svg" alt="Tanach Study תנ״ך" width="234" height="52"></a>
+  <nav id="site-nav">
+    <a href="/">Home</a>
+    <a href="/about/">About</a>
+    <a href="/signup/">Sign Up</a>
+    <a href="/events/">Events</a>
+    <a href="/donate/">Donate</a>
+    <a href="/contact/">Contact</a>
+    
+    <span class="social">
+  <a href="https://facebook.com/tanach-study" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+  <a href="https://instagram.com/tanachstudy" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+  <a href="https://www.youtube.com/channel/UC0b52aDc7f8VTtxT-Ktfb6Q/videos" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+</span>
+
+  </nav>
+  <button class="menu-button" type="button" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i></i><i></i></button>
+</header>
+<main>
+<div class="sched">
+  <h1>Your schedules</h1>
+  <div class="stack">
+    
+    <a class="big" href="/schedules/0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0/">
+      <div class="ring" style="--p: 100"><span>100%</span></div>
+      <div>
+        <h3>Nach Yomi</h3>
+        <div class="muted small">Today</div>
+        <b>No class today</b>
+      </div>
+    </a>
+    
+  </div>
+  <button class="btn ghost" type="button" data-open="new-schedule">＋ New schedule</button>
+  <dialog id="new-schedule" class="dialog">
+  <form method="dialog" data-needs-login>
+    <h3>New schedule</h3>
+    <p class="note">Saving is not available yet: it needs login, which is coming soon.</p>
+    <label>Name<input type="text" name="name" placeholder="e.g. Daily Nach"></label>
+    <label>Start date<input type="date" name="start_date"></label>
+    <div class="actions">
+      <button class="btn ghost" value="cancel">Cancel</button>
+      <button class="btn" type="button" disabled>Create schedule</button>
+    </div>
+  </form>
+</dialog>
+
+</div>
+</main>
+<footer class="site-footer">
+  <div>
+    <h2>Tanach Study</h2>
+    <p>Our mission is to create a platform for all to easily study the entire canon of the foundational texts of Judaism in a comprehensible manner.</p>
+  </div>
+  <div>
+    <span class="social">
+  <a href="https://facebook.com/tanach-study" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+  <a href="https://instagram.com/tanachstudy" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+  <a href="https://www.youtube.com/channel/UC0b52aDc7f8VTtxT-Ktfb6Q/videos" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+</span>
+
+    <ul><li><a href="/about/">About</a></li><li><a href="/signup/">Sign Up</a></li><li><a href="/events/">Events</a></li><li><a href="/donate/">Donate</a></li><li><a href="/contact/">Contact</a></li></ul>
+  </div>
+</footer>
+<script src="/static/web/js/marketing.js" defer></script>
+<script src="/static/web/js/pwa.js" defer></script>
+<script src="/static/web/js/schedules.js" defer></script>
+</body>
+</html>

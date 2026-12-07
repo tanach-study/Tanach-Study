@@ -3,7 +3,8 @@
 {% block head_extra %}<link rel="stylesheet" href="{% static 'web/css/schedules.css' %}">{% endblock %}
 {% block content %}
 <div class="sched">
-  <h1>Your schedules</h1>
+  <h1>Your schedules</h1>{% if featured %}
+  {% include "web/schedules/_featured_list.html" %}{% endif %}
   <div class="stack">
     {% for s in schedules %}
     <a class="big" href="{{ s.url }}">
@@ -22,4 +23,6 @@
   {% include "web/schedules/_new_schedule.html" %}
 </div>
 {% endblock %}
-{% block scripts %}<script src="{% static 'web/js/schedules.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'web/js/schedules.js' %}" defer></script>{% if featured %}
+<script src="{% static 'web/js/private.js' %}" defer></script>
+<script src="{% static 'web/js/follow.js' %}" defer></script>{% endif %}{% endblock %}

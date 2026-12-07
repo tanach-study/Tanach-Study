@@ -10,16 +10,14 @@ schedule: its track's perakim, `per_day` of them on each learning day.
 import datetime
 import zoneinfo
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
-from enum import StrEnum
 from functools import cache
 from typing import Protocol
 
 from tssite.catalog.api import TrackUnit
+from tssite.schedules.days import SHABBAT, DayKind, DayPlan
 from tssite.schedules.holidays import holiday_name, is_holiday_skip
 from tssite.schedules.tracks import Track, get_track
 
-SHABBAT = 5  # Monday = 0; Sunday = 6
 # A schedule finishing further off than this is not worked out day by day
 MAX_DAYS = 365 * 30
 
@@ -36,6 +34,7 @@ def learning_dates(
     start: datetime.date,
     pauses: Iterable[Pause],
     until: datetime.date | None = None,
+    calendar: str = "diaspora",
 ) -> Iterator[datetime.date]:
     """The days a schedule holds a class, from `start` on (through `until`).
 
@@ -51,7 +50,7 @@ def learning_dates(
             if pause.start_date == day:
                 offset += max(1, (pause.end_date - pause.start_date).days)
                 day = start + datetime.timedelta(days=offset)
-        if day.weekday() == SHABBAT or is_holiday_skip(day):
+        if day.weekday() == SHABBAT or is_holiday_skip(day, calendar):
             offset += 1
             day = start + datetime.timedelta(days=offset)
             continue
@@ -70,32 +69,6 @@ def paused_days(pauses: Iterable[Pause]) -> set[datetime.date]:
             pause.start_date + datetime.timedelta(days=n) for n in range(length)
         )
     return days
-
-
-class DayKind(StrEnum):
-    LEARN = "learn"  # perakim to learn
-    REST = "rest"  # Shabbat, a holiday or a pause
-    NOT_STARTED = "not_started"
-    FINISHED = "finished"
-
-
-@dataclass(frozen=True)
-class DayPlan:
-    day: datetime.date
-    kind: DayKind
-    # The perakim for the day (LEARN), or the next ones (REST, NOT_STARTED)
-    steps: tuple[TrackUnit, ...]
-    # How many perakim the schedule had before this day, and in all
-    done_before: int
-    total: int
-    # Why there is no class (REST): ("Shabbat", "שבת"), a holiday or a pause
-    reason: tuple[str, str] | None = None
-    # The next learning day (REST, NOT_STARTED)
-    next_day: datetime.date | None = None
-
-    @property
-    def percent(self) -> int:
-        return min(100, self.done_before * 100 // self.total) if self.total else 0
 
 
 def rest_reason(day: datetime.date, pauses: Iterable[Pause]) -> tuple[str, str]:
@@ -133,14 +106,23 @@ def schedule_day(
     day: datetime.date,
     pauses: Iterable[Pause] = (),
     units: list[TrackUnit] | None = None,
+    calendar: str = "diaspora",
 ) -> DayPlan:
-    """What a personal schedule has on `day`."""
+    """What a schedule has on `day`, kept by `calendar` (the learner's).
+
+    A calendar-driven track (the daily parasha, Daf Yomi, Mishna Yomit) reads
+    the calendar and ignores the start date; every other track walks its units
+    from the start date, `per_day` a learning day.
+    """
+    track = track_of(schedule.track)
+    if track.day_plan is not None:
+        return track.day_plan(day, calendar)
     pauses = list(pauses)
-    steps = units if units is not None else track_of(schedule.track).units()
+    steps = units if units is not None else track.units()
     per_day = max(1, schedule.per_day)
     total = len(steps)
     if day < schedule.start_date:
-        first = next(learning_dates(schedule.start_date, pauses), None)
+        first = next(learning_dates(schedule.start_date, pauses, None, calendar), None)
         return DayPlan(
             day,
             DayKind.NOT_STARTED,
@@ -151,7 +133,7 @@ def schedule_day(
         )
     learned_days = 0
     today_is_learning = False
-    for date in learning_dates(schedule.start_date, pauses, until=day):
+    for date in learning_dates(schedule.start_date, pauses, day, calendar):
         if date > day:
             break
         if date == day:
@@ -164,7 +146,7 @@ def schedule_day(
     upcoming = tuple(steps[done : done + per_day])
     if today_is_learning:
         return DayPlan(day, DayKind.LEARN, upcoming, done, total)
-    after = learning_dates(day + datetime.timedelta(days=1), pauses)
+    after = learning_dates(day + datetime.timedelta(days=1), pauses, None, calendar)
     return DayPlan(
         day,
         DayKind.REST,
@@ -195,11 +177,12 @@ def upcoming_days(
     units: list[TrackUnit],
     count: int,
     pauses: Iterable[Pause] = (),
+    calendar: str = "diaspora",
 ) -> list[tuple[datetime.date, tuple[TrackUnit, ...]]]:
     """The first `count` learning days and their perakim (for a preview)."""
     per_day = max(1, per_day)
     days: list[tuple[datetime.date, tuple[TrackUnit, ...]]] = []
-    for n, date in enumerate(learning_dates(start, pauses)):
+    for n, date in enumerate(learning_dates(start, pauses, None, calendar)):
         chunk = tuple(units[n * per_day : (n + 1) * per_day])
         if not chunk or len(days) >= count:
             break

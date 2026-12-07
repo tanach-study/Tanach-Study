@@ -52,7 +52,7 @@ MAX_DAYS_BACK = 366
 
 
 def _track_choices() -> list[tuple[str, str]]:
-    choices = [(track.key, track.name) for track in TRACKS]
+    choices = [(track.key, track.name) for track in TRACKS if track.personal]
     choices += [(f"sefer:{slug}", title) for slug, title in sefarim()]
     return choices
 
@@ -169,7 +169,7 @@ def schedule_new(request: HttpRequest) -> HttpResponse:
     context: Context = {
         "page_title": "Start a schedule",
         "form": form,
-        "tracks": TRACKS,
+        "tracks": [track for track in TRACKS if track.personal],
         "sefarim": sefarim(),
         "current": current,
         "selected_track": form["track"].value() or "nach",
