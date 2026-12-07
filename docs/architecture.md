@@ -613,6 +613,23 @@ is the schedule's published post for its local day.
   language, text, source) creates drafts, never overwrites a published summary,
   and lists the rows it could not map (a perek with no class has no unit yet).
 
+### The perek page as a hub (spec 18)
+
+`/tanach-study/perakim/<sefer>/<perek>/` is blocks in `perek.html`: `summary`
+(spec 17), `tabs` (`_tabs.html`: a keyboard-operable tablist, arrow keys, Home
+and End; a tab is listed only if it has content: Read, Listen, Watch; See it and
+Go deeper are added by appending to `_tabs()` in `web/views/tanach.py` and
+including their panel), `text` and `listen`. On a wide screen the text is the
+left 60% and the Listen rail (`partials/listen_rail.html`) sticks on the right;
+on a phone the rail comes first. The rail lists every recording (the catalog's
+order, Tanach Study's own first) with its teacher and a Watch link, and the
+teamim readings as their own group. All recordings stay on the page, so picking
+a part never hides (and cuts off) the one playing; `perek.js` pauses the others
+when one starts and marks `?part=b`. Nothing about the visitor is read: the page
+is identical for everyone and sets no cookie. Not done: one `<audio>` reused for
+every recording with a docked player (it needs `progress.js`' per-recording
+position tracking reworked) and recording lengths (not stored).
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

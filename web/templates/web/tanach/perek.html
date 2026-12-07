@@ -1,8 +1,8 @@
 {% extends "web/base.html" %}
 {% load static %}
-{% block head %}<link rel="stylesheet" href="{% static 'web/css/summary.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/summary.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek.css' %}">{% endblock %}
 {% block content %}
-<div class="container">
+<div class="container perek-hub">
   <h3>{{ page_title }}</h3>
   {% if hebrew_title %}<h4 class="perek-hebrew rtl" lang="he" dir="rtl">{{ hebrew_title }}</h4>{% endif %}
   {# Filled in by progress.js for a signed-in learner; the same (hidden) for everyone else #}
@@ -17,7 +17,10 @@
     <div class="col l6 m6 s6 left-align">{% if previous_url %}<a href="{{ previous_url }}">Previous Perek</a>{% endif %}</div>
     <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Perek</a>{% endif %}</div>
   </div>
-  {% include "web/partials/summary_card.html" with summaries=summaries %}
+
+  {% block summary %}{% include "web/partials/summary_card.html" with summaries=summaries %}{% endblock %}
+  {% block tabs %}{% include "web/tanach/_tabs.html" %}{% endblock %}
+
   {% if text_only %}
   <div class="card text-only-note">
     <div class="card-content">
@@ -26,24 +29,31 @@
     </div>
   </div>
   {% endif %}
-  <div class="row" data-part-group>
-    {% for part in parts %}
-    {% include "web/partials/audio_player.html" with player=part %}
-    {% include "web/partials/teamim_card.html" %}
-    {% endfor %}
-  </div>
-  <div class="divider hide-on-med-and-down"></div>
-  <br class="hide-on-med-and-down">
-  <div data-text-viewer>
-    {% include "web/partials/language_selector.html" with button_class=program.background_class %}
-    <div class="row">
-      <div class="card">
-        <div class="card-content">
-          {% if text.hebrew %}{% include "web/partials/verse_text.html" %}{% else %}<p>The text of this perek isn't on the site yet.{% if sefaria_url %} <a href="{{ sefaria_url }}" target="_blank" rel="noopener">Read it on Sefaria</a>.{% endif %}</p>{% endif %}
+
+  <div class="hub">
+    <div class="hub-main">
+      {% block text %}
+      <section id="read" class="hub-panel" data-hub-panel data-text-viewer>
+        {% include "web/partials/language_selector.html" with button_class=program.background_class %}
+        <div class="row">
+          <div class="card">
+            <div class="card-content">
+              {% if text.hebrew %}{% include "web/partials/verse_text.html" %}{% else %}<p>The text of this perek isn't on the site yet.{% if sefaria_url %} <a href="{{ sefaria_url }}" target="_blank" rel="noopener">Read it on Sefaria</a>.{% endif %}</p>{% endif %}
+            </div>
+            {% if sefaria_url and text.hebrew %}<div class="card-action sefaria-link"><a href="{{ sefaria_url }}" target="_blank" rel="noopener">Read with commentaries on Sefaria</a></div>{% endif %}
+          </div>
         </div>
-        {% if sefaria_url and text.hebrew %}<div class="card-action sefaria-link"><a href="{{ sefaria_url }}" target="_blank" rel="noopener">Read with commentaries on Sefaria</a></div>{% endif %}
-      </div>
+      </section>
+      {% endblock %}
+      {% if videos %}
+      <section id="watch" class="hub-panel" data-hub-panel>
+        <h4>Watch</h4>
+        <ul>{% for video in videos %}<li><a href="{{ video.video_url }}" target="_blank" rel="noopener">{{ video.teacher }}{% if video.label %}, {{ video.label }}{% endif %} on YouTube</a></li>{% endfor %}</ul>
+      </section>
+      {% endif %}
     </div>
+    {% block listen %}{% if parts %}{% include "web/partials/listen_rail.html" %}{% endif %}{% endblock %}
   </div>
 </div>
+<script src="{% static 'web/js/perek.js' %}" defer></script>
 {% endblock %}
