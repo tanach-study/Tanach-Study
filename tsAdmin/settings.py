@@ -387,3 +387,7 @@ MESSAGE_RETENTION_DAYS = int(os.getenv("MESSAGE_RETENTION_DAYS") or 90)
 # OFF until a rav approves the שמות הקודש substitution table (decision D-17); while
 # off these addresses are 404s and no page links to them.
 PRINT_CENTER_ENABLED = os.getenv("PRINT_CENTER_ENABLED", "") == "1"
+
+# OFF until Jesse names the outside teachers worth listing on a perek (decision
+# D-25); while off, a perek page shows only the teachers who recorded it here.
+OUTSIDE_TEACHERS_ENABLED = os.getenv("OUTSIDE_TEACHERS_ENABLED", "") == "1"

@@ -35,3 +35,11 @@
   .lesson-row { flex-direction: column; align-items: stretch; gap: .4rem; }
   .lesson-audio { width: 100%; max-width: none; }
 }
+
+/* Teacher page (spec 29) */
+.teacher-links { list-style: none; margin: .6rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.taught-group { margin-top: 1rem; }
+.taught-group h5 { margin: 0 0 .3rem; }
+.taught-dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: var(--chip); margin-right: .5rem; }
+.taught-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; }
+.taught-group small { color: #666; }

@@ -7,12 +7,16 @@ from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import catalog
-from tssite.content.api import summaries_for_perek
+from tssite.content.api import (
+    OutsideLink,
+    outside_teachers_for_perek,
+    summaries_for_perek,
+)
 from tssite.core.files import file_url
 from tssite.core.paths import perek_path
 from tssite.library.api import BookText, perek_name, sefaria_url, texts
 from tssite.media.api import videos_for_perek, youtube_id_of
-from tssite.people.api import Teacher, player_name, reader_name
+from tssite.people.api import Teacher, player_name, reader_name, teacher_slug
 from web.programs import DEFAULT_PROGRAM
 
 from .common import Context, render_page
@@ -50,6 +54,22 @@ def _teacher_fields(teacher: Teacher | None) -> tuple[str | None, str, str]:
         return None, "", ""
     names = (teacher.title, teacher.fname, teacher.mname, teacher.lname)
     return teacher.image_url, player_name(*names), teacher.short_bio
+
+
+def _teacher_url(teacher: Teacher | None) -> str:
+    """The teacher's page, where the class names them."""
+    if teacher is None:
+        return ""
+    return f"/teachers/{teacher_slug(teacher.title, teacher.fname, teacher.mname, teacher.lname)}/"
+
+
+def _outside_teachers(sefer: str, perek: str) -> list[OutsideLink]:
+    """Other teachers on the perek who are not ours (off until D-25)."""
+    return (
+        outside_teachers_for_perek(sefer, perek)
+        if settings.OUTSIDE_TEACHERS_ENABLED
+        else []
+    )
 
 
 NACH_TEXT_FILES = ("neviim_rishonim", "neviim_aharonim", "tere_assar", "ketuvim")
@@ -133,6 +153,7 @@ def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpRespon
             "watch_cards": watch_cards,
             "videos": [],
             "summaries": summaries_for_perek(sefer, str(number)),
+            "outside_teachers": _outside_teachers(sefer, str(number)),
             "sefaria_url": sefaria_url(sefer, str(number)),
             "print_url": _print_url(sefer, str(number)),
             "text": _text_context(book_text, str(number)),
@@ -178,6 +199,7 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
                 "title": record.unit_title,
                 "image": image,
                 "teacher": teacher,
+                "teacher_url": _teacher_url(record.teacher),
                 "bio": bio,
                 "audio": file_url(record.audio),
                 "recording_id": record.id,
@@ -221,6 +243,7 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
             # Published summaries only, the same for everyone (this page is cached
             # for PAGE_CACHE_SECONDS, so a new one shows up within that time)
             "summaries": summaries_for_perek(sefer, perek),
+            "outside_teachers": _outside_teachers(sefer, perek),
             "sefaria_url": sefaria_url(sefer, perek),
             "print_url": _print_url(sefer, perek),
         },

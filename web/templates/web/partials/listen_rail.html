@@ -7,7 +7,7 @@
       <div class="rail-head">
         {% if part.image %}<img class="rail-teacher-img" src="{{ part.image }}" alt="" loading="lazy">{% endif %}
         <div>
-          <p class="rail-teacher">{{ part.teacher }}</p>
+          <p class="rail-teacher">{% if part.teacher_url %}<a href="{{ part.teacher_url }}">{{ part.teacher }}</a>{% else %}{{ part.teacher }}{% endif %}</p>
           <p class="rail-label">{% if part.label %}{{ part.label }}{% else %}Perek {{ part.title|default:"" }}{% endif %}{% if part.video_url %} · <a href="{{ part.video_url }}" target="_blank" rel="noopener">Watch</a>{% endif %}</p>
         </div>
       </div>

@@ -1,4 +1,6 @@
 {% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/library.css' %}"><title>{{ name }} · Tanach Study</title>{% endblock %}
 {% block content %}
 <div class="container">
   <div class="section">
@@ -6,28 +8,45 @@
       <div class="card-content">
         <div class="row valign-wrapper">
           <div class="col l3 m4 s12 offset-l1 valign">
-            <img {% if image is not None %}src="{{ image }}" {% endif %}alt="" class="responsive-img full-width circle">
+            <img {% if image is not None %}src="{{ image }}" {% endif %}alt="{{ name }}" class="responsive-img full-width circle">
           </div>
           <div class="col l8 m8 s12 valign">
             <h2 class="teacher-title">{{ name }}</h2>
-            <div><i>{{ short_bio|default_if_none:"" }}</i></div>
+            {% if short_bio %}<div dir="auto"><i>{{ short_bio }}</i></div>{% endif %}
+            {% if links %}
+            <ul class="teacher-links" aria-label="{{ name }} elsewhere">
+              {% for link in links %}<li><a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a></li>{% endfor %}
+            </ul>
+            {% endif %}
           </div>
         </div>
+        {% if long_bio %}
         <div class="row">
           <div class="col l10 m12 s12 offset-l1">
-            <p>{{ long_bio|default_if_none:"" }}</p>
+            <p dir="auto">{{ long_bio }}</p>
           </div>
         </div>
+        {% endif %}
       </div>
     </div>
+    {% if taught %}
     <div class="card">
       <div class="card-content">
-        <div class="row">
-          {# (always empty: the Gatsby page read a list of books that the data does not have) #}
-          <h4 class="col l12 m12 s12 left-align">Sefarim that {{ name }} Taught</h4>
-        </div>
+        <h4 class="left-align">What {{ name }} teaches here</h4>
+        <p class="library-count">{{ total_classes }} class{{ total_classes|pluralize:"es" }}. <a href="/library/?teacher={{ slug }}">See them all in the library</a>.</p>
+        {% for group in taught %}
+        <section class="taught-group">
+          <h5 style="--chip: {{ group.colour }}"><span class="taught-dot" aria-hidden="true"></span>{{ group.name }}{% if group.hebrew %} <span lang="he" dir="rtl">{{ group.hebrew }}</span>{% endif %} <small>{{ group.classes }}</small></h5>
+          <ul class="taught-list">
+            {% for sefer in group.sefarim %}
+            <li><a href="/library/?teacher={{ slug }}&amp;sefer={{ sefer.slug }}{% if group.key %}&amp;program={{ group.key }}{% endif %}">{{ sefer.title }}{% if sefer.hebrew %} <span lang="he" dir="rtl">{{ sefer.hebrew }}</span>{% endif %}</a> <small>{{ sefer.classes }}</small></li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% endfor %}
       </div>
     </div>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

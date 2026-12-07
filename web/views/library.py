@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 
 from django.http import HttpRequest, HttpResponse
 
-from tssite.catalog.api import library
+from tssite.catalog.api import library, programs
 from tssite.schedules.api import PROGRAMS
 
 from .common import Context, render_page
@@ -18,7 +18,7 @@ def _filters(query: Mapping[str, str]) -> library.Filters:
     sort = query.get("sort", "site")
     page = query.get("page", "1")
     return library.Filters(
-        program=program if program in library.PROGRAM_CORPORA else "",
+        program=program if program in programs.PROGRAM_CORPORA else "",
         teacher=query.get("teacher", "")[:120],
         sefer=query.get("sefer", "")[:120],
         video=query.get("video") == "1",

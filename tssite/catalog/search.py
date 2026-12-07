@@ -10,20 +10,11 @@ from django.db.models.functions import Cast
 from tssite.catalog import teachers
 from tssite.catalog.catalog import recordings, with_nodes
 from tssite.catalog.lessons import Lesson, lesson_of
+from tssite.catalog.programs import NACH_DIVISIONS, tradition_rank
 from tssite.catalog.steps import lesson_label, lesson_path
-from tssite.people.api import Teacher
 
 MAX_TOKENS = 6
 SNIPPET_LENGTH = 200
-NACH = ("neviim_rishonim", "neviim_aharonim", "tere_assar", "ketuvim")
-
-
-def tradition_rank(teacher: Teacher | None) -> int:
-    """Sephardic teachers first, then Tanach Study's own (no tradition set),
-    then the rest. Python's sort is stable, so the catalog's order holds inside."""
-    if teacher is None or teacher.tradition == Teacher.Tradition.UNSPECIFIED:
-        return 1
-    return 0 if teacher.tradition == Teacher.Tradition.SEPHARDIC else 2
 
 
 @dataclass(frozen=True)
@@ -125,7 +116,7 @@ def perek_classes(pairs: Iterable[tuple[str, str]]) -> dict[tuple[str, str], Cla
     if not wanted:
         return {}
     queryset = recordings().filter(
-        part__unit__book__group__corpus__key__in=NACH,
+        part__unit__book__group__corpus__key__in=NACH_DIVISIONS,
         part__unit__book__slug__in={sefer for sefer, _ in wanted},
         part__unit__slug__in={perek for _, perek in wanted},
     )

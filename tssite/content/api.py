@@ -2,6 +2,7 @@
 intros and links to outside resources."""
 
 from tssite.content.importers import ImportReport, import_csv
+from tssite.content.links import OutsideLink, outside_teachers_for_perek
 from tssite.content.models import (
     BookIntro,
     DailyPost,
@@ -31,12 +32,14 @@ __all__ = [
     "ExternalResource",
     "ImportReport",
     "Language",
+    "OutsideLink",
     "PerekSummary",
     "PostView",
     "Status",
     "SummaryView",
     "excerpt",
     "import_csv",
+    "outside_teachers_for_perek",
     "paragraphs",
     "post_for",
     "summaries_for_perek",

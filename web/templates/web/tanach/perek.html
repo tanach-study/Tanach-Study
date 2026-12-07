@@ -55,6 +55,16 @@
     </div>
     {% block listen %}{% if parts %}{% include "web/partials/listen_rail.html" %}{% endif %}{% endblock %}
   </div>
+  {% if outside_teachers %}
+  <section class="outside-teachers" aria-labelledby="outside-teachers-title">
+    <h4 id="outside-teachers-title">Other teachers on this perek</h4>
+    <ul>
+      {% for link in outside_teachers %}
+      <li><a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.title }}</a>{% if link.credit %} <span class="outside-credit">{{ link.credit }}</span>{% endif %}<p dir="auto">{{ link.synopsis }}</p></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
 </div>
 <script src="{% static 'web/js/perek.js' %}" defer></script>
 <script src="{% static 'web/js/phrase-select.js' %}" defer></script>

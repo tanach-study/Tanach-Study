@@ -23,13 +23,8 @@ from django.db.models import (
 from django.db.models.expressions import OrderBy
 
 from tssite.catalog import teachers
-from tssite.catalog.catalog import (
-    NACH_DIVISIONS,
-    RECORD_ORDERING,
-    TALMUD,
-    with_nodes,
-)
-from tssite.catalog.search import tradition_rank
+from tssite.catalog.catalog import RECORD_ORDERING, with_nodes
+from tssite.catalog.programs import PROGRAM_CORPORA, TALMUD, program_of, tradition_rank
 from tssite.core.files import cdn_url, file_url
 from tssite.library.api import hebrew_book_name, perek_name
 from tssite.media.api import Recording, TeamimReading, VideoLink
@@ -40,15 +35,6 @@ _BOOK = "part__unit__book"
 _CORPUS = "part__unit__book__group__corpus"
 _UNIT = "part__unit"
 
-# (key, the corpora it covers); keys are the track programs (tssite.schedules)
-PROGRAM_CORPORA: dict[str, tuple[str, ...]] = {
-    "tanach": NACH_DIVISIONS,
-    "tehillim": ("ketuvim",),
-    "parasha": ("torah",),
-    "parasha-plus": ("parasha",),
-    "mishna": ("mishna",),
-    "talmud": (TALMUD,),
-}
 SORTS = ("site", "newest")
 
 
@@ -107,15 +93,6 @@ def duration_text(seconds: int | None) -> str:
         return f"{minutes} min"
     hours, minutes = divmod(minutes, 60)
     return f"{hours} hr {minutes} min" if minutes else f"{hours} hr"
-
-
-def _program_of(corpus: str, book: str) -> str:
-    if corpus == "ketuvim" and book == "tehillim":
-        return "tehillim"
-    for key, corpora in PROGRAM_CORPORA.items():
-        if corpus in corpora and key != "tehillim":
-            return key
-    return ""
 
 
 def _in_program(queryset: QuerySet[Recording], program: str) -> QuerySet[Recording]:
@@ -184,7 +161,7 @@ def _row(recording: Recording) -> Row:
     unit = part.unit
     book = unit.book
     corpus = book.group.corpus.key
-    program = _program_of(corpus, book.slug)
+    program = program_of(corpus, book.slug)
     sefer_title = book.title or book.slug.replace("-", " ").title()
     teacher = recording.teacher
     audio = file_url(recording.audio) or cdn_url(recording.audio_url) or ""
@@ -291,7 +268,7 @@ def _program_options(queryset: QuerySet[Recording]) -> list[Option]:
     )
     keys: list[str] = []
     for corpus, book in present:
-        program = _program_of(corpus, book)
+        program = program_of(corpus, book)
         if program and program not in keys:
             keys.append(program)
     return [Option(key, key) for key in PROGRAM_CORPORA if key in keys]

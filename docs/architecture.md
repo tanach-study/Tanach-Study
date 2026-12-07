@@ -735,12 +735,20 @@ One box (in the top bar and on `/search/`) that understands, in this order:
 
 The teacher filter uses the same name-derived slug as the Teachers page, not the new `Teacher.slug` column (spec 29 moves the pages to that column).
 
+## Teacher pages and the teachers on a perek (week 4, spec 29)
+
+- **A teacher's page** (`/teachers/<slug>/`) shows the bio only if there is one (`dir="auto"`, so a Hebrew bio reads right to left), a row of their own public output (Podcast, YouTube, Articles, Website: only the ones filled in on the Teacher row, each `rel="noopener"`), and **what they teach here**: the programs in the site's order, each with its sefarim (Hebrew and English names) and how many classes, computed from the recordings (`catalog.teachers.sefarim_taught`; introductions and Testing classes are not counted; a person written as two rows counts once). Every sefer links to the library filtered to that teacher and sefer. A teacher with nothing filled in shows no empty heading.
+- **The Teachers list** is ordered Sephardic first, then the rest, each group alphabetical as before (`ordered_for_list`; the stable sort changes nothing until a tradition is set in the admin).
+- **On a perek** the classes are ordered Sephardic teachers first (`nach_perek_records`), so the first player and the Listen rail follow the rule; the teacher's name in the rail now links to their page.
+- **Other good teachers on the perek (J1e)** are outside teachers: an `ExternalResource` of kind `teacher` and its published `ExternalLink`s (with a synopsis; a resource with permission `none` is never shown). The block ("Other teachers on this perek") is behind `OUTSIDE_TEACHERS_ENABLED` (**off**) until Jesse names the teachers (D-25); with it off the perek page is unchanged. Spec 32's "Go further" block must leave kind `teacher` resources out, this block lists them.
+- The teacher page still finds the teacher by the name-derived slug; the `Teacher.slug` column is filled by `backfill_teacher_slugs` and not read yet.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic
   Transcoder) does not work.
 - Parasha Plus and Talmud masechet pages have no previous/next links.
-- Teacher cards and pages show empty short-bio and "Sefarim taught" sections.
+- The Teachers list cards still show no short bio (the Gatsby page looked it up under the wrong name; a teacher's own page shows bio, links and what they teach, and shows nothing for what is empty).
 - On Parasha Study, the "Entire Parasha" text tab is empty, and a part that
   starts mid-chapter is shown from verse 1 of that chapter.
 - `?part=` is ignored on Tanach pages.
