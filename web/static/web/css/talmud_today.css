@@ -1,3 +1,4 @@
+.talmud-today nav.tt-days { background: none; box-shadow: none; height: auto; line-height: 1.6; color: inherit; }
 .talmud-today .tt-eyebrow { text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; color: #6b6b6b; margin-bottom: 0; }
 .talmud-today h2 { margin-top: .4rem; font-size: 2.2rem; }
 .talmud-today .tt-he { font-family: "Frank Ruhl Libre", "Times New Roman", serif; margin-inline-start: .5rem; }
