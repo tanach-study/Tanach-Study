@@ -60,7 +60,7 @@ Terraform and sends no security headers.
 | `/tanach-study/...`, `/parasha-study/...`, `/mishna-study/parts/`, `/mishna-study/masechet/...`, `/parasha-plus-study/...`, `/talmud-study/...`, `/yerushalmi/`, `/teachers/...` | Public pages (`web/`) |
 | `/`, `/about/`, `/events/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, `/privacy/` (privacy policy) and `/terms/` (terms of use), and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/sefer-study/` | Marketing pages (`web/data/marketing/pages.json`) |
 | `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...`, `/events/...` and a few unlinked draft pages | More marketing pages, kept at their Squarespace addresses |
-| `/accounts/...` | Sign in with Google and the account page (see [Accounts](#accounts)); off until configured |
+| `/accounts/...` | Sign in with Google, the account page and the learner's own pages and endpoints (see [Accounts](#accounts)); off until configured |
 | `/robots.txt` | Crawler file: allows everything, the same on every host |
 | `/manifest.webmanifest` | Web app manifest |
 
@@ -190,6 +190,29 @@ keeps its own username and password login.
   `allauth/layouts/`; the last makes any allauth page we did not override use the
   site layout.
 
+### The learner's own pages and data
+
+Everything personal (where a learner stopped, what they learned, their schedule
+and reminder) lives under `/accounts/`, so it inherits the rules above: CloudFront
+never caches it and every response is `no-store, private`. The routes are in
+`web/private_urls.py` (included from `tsAdmin/urls.py` before allauth's), and none
+is wrapped in `static_page` or `db_page`.
+
+- The data is in `tssite.progress` (`RecordingPosition`, `UnitCompletion`,
+  `LearningDay`, `LearnerSettings`) and in `Schedule.owner`. Every row is deleted
+  with its user (all `CASCADE`); `/accounts/delete/` deletes an account and
+  everything stored about the learner. Staff accounts cannot delete themselves
+  there.
+- Public pages stay identical for everyone. Their scripts ask for anything
+  personal through `web/static/web/js/private.js`, which calls the JSON endpoints
+  and resolves to `null` when nobody is signed in (401) or sign-in is off (404).
+  The CSRF cookie is HttpOnly, so `GET /accounts/whoami/` hands the token to
+  scripts, which send it as `X-CSRFToken`.
+- JSON endpoints answer 401 (not a redirect to the login page) for visitors
+  (`web.views.private.json_login_required`); bodies are parsed by pydantic models.
+- Dates a learner's activity counts toward are their own: the browser sends its
+  local date, believed only within a day of UTC (`web.views.private.local_day`).
+
 ### Setting up Google sign-in
 
 1. In Google Cloud, create an OAuth consent screen (External) with the app name,
@@ -242,6 +265,8 @@ split into packages so people can work in parallel; `web` holds the pages.
 ```
 tssite.urls
 web | tssite.views | tssite.feeds          presentation: pages, /all, RSS/Atom/podcast
+tssite.reminders                           the daily email reminder
+tssite.progress                            each learner's positions, perakim learned, learning days, settings
 tssite.schedules                           Schedule, SchedulePause, holiday skip days
 tssite.catalog                             what the pages ask: books, perakim, recordings, teachers (as Lesson objects)
 tssite.media                               Recording, TeamimReading, the transcoder

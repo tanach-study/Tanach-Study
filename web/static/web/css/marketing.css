@@ -108,3 +108,7 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 .account-card dl { margin: 0; }
 .account-card dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #666; }
 .account-card dd { margin: 0 0 0.8rem; overflow-wrap: anywhere; }
+.account .button.danger { border-color: #9b2c2c; background: #9b2c2c; }
+.account .button.danger:hover { background: #fff; color: #9b2c2c; }
+.account-delete { margin-top: 2.5rem; font-size: 13px; }
+.account-delete a { color: #666; }

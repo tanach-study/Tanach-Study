@@ -3,7 +3,9 @@
 import datetime
 import uuid
 
+from django.conf import settings
 from django.db import models
+from django.utils.timezone import now
 
 from tssite.catalog.api import Lesson, schedule_lessons
 from tssite.schedules.holidays import is_holiday_skip
@@ -13,6 +15,25 @@ class Schedule(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     name = models.CharField(max_length=256)
     start_date = models.DateField()
+    # A learner's own schedule. Public schedules (and every schedule made before
+    # accounts) have no owner.
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="owned_schedules",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
+    # What it walks through (see tssite/schedules/tracks.py). The database
+    # defaults let the previous release, which does not know these columns,
+    # keep inserting schedules while a deploy runs.
+    track = models.CharField(max_length=64, default="nach", db_default="nach")
+    per_day = models.PositiveSmallIntegerField(default=1, db_default=1)
+    # The owner's IANA time zone: "today" for this schedule is today there
+    timezone = models.CharField(max_length=64, default="UTC", db_default="UTC")
+    # A learner has one active schedule; starting another archives the last
+    active = models.BooleanField(default=True, db_default=True)
+    created_at = models.DateTimeField(default=now, null=True, blank=True)
 
     class Meta:
         ordering = ["start_date", "name"]
@@ -83,7 +104,9 @@ class SchedulePause(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     start_date = models.DateField()
     end_date = models.DateField()
-    schedule = models.ForeignKey(Schedule, on_delete=models.SET_DEFAULT, default=None)
+    # CASCADE: with the old SET_DEFAULT (default None) on a required column,
+    # deleting a schedule that had pauses failed with an IntegrityError.
+    schedule = models.ForeignKey(Schedule, on_delete=models.CASCADE)
 
     class Meta:
         ordering = ["start_date", "end_date"]

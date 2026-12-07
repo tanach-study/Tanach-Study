@@ -117,11 +117,13 @@ include_external_packages = false
 # The packages, from the outermost down. A package may import only from layers
 # below it; modules on the same line may not import each other.
 [[tool.importlinter.contracts]]
-name = "Layers: web and the feeds sit on schedules, the catalog, media, the library, people and core"
+name = "Layers: web and the feeds sit on reminders, progress, schedules, the catalog, media, the library, people and core"
 type = "layers"
 layers = [
     "tssite.urls",
     "web | tssite.views | tssite.feeds",
+    "tssite.reminders",
+    "tssite.progress",
     "tssite.schedules",
     "tssite.catalog",
     "tssite.media",
@@ -139,9 +141,37 @@ ignore_imports = [
 # A package is used through its `api` module; its other modules are private.
 
 [[tool.importlinter.contracts]]
+name = "tssite.reminders is used through tssite.reminders.api"
+type = "forbidden"
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds"]
+forbidden_modules = ["tssite.reminders"]
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = "none"
+ignore_imports = [
+    "web.** -> tssite.reminders.api",
+    "tssite.** -> tssite.reminders.api",
+    "web.tests -> **",
+    "tssite.tests -> **",
+]
+
+[[tool.importlinter.contracts]]
+name = "tssite.progress is used through tssite.progress.api"
+type = "forbidden"
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders"]
+forbidden_modules = ["tssite.progress"]
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = "none"
+ignore_imports = [
+    "web.** -> tssite.progress.api",
+    "tssite.** -> tssite.progress.api",
+    "web.tests -> **",
+    "tssite.tests -> **",
+]
+
+[[tool.importlinter.contracts]]
 name = "tssite.catalog is used through tssite.catalog.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress", "tssite.schedules"]
 forbidden_modules = ["tssite.catalog"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -156,7 +186,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "tssite.media is used through tssite.media.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.catalog"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog"]
 forbidden_modules = ["tssite.media"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -171,7 +201,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "tssite.library is used through tssite.library.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.catalog", "tssite.media"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.media"]
 forbidden_modules = ["tssite.library"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -186,7 +216,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "tssite.people is used through tssite.people.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.catalog", "tssite.media", "tssite.library"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.media", "tssite.library"]
 forbidden_modules = ["tssite.people"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -201,7 +231,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "tssite.schedules is used through tssite.schedules.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress"]
 forbidden_modules = ["tssite.schedules"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -216,7 +246,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "Only Django (admin, migrations) imports tssite.models"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.schedules", "tssite.catalog", "tssite.media", "tssite.library", "tssite.people", "tssite.core"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.media", "tssite.library", "tssite.people", "tssite.core"]
 forbidden_modules = ["tssite.models"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"

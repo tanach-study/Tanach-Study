@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db import models
 from django.forms import BaseModelFormSet, ModelForm
 from django.http import HttpRequest
 
@@ -7,8 +8,11 @@ from tssite.models import (
     Book,
     BookGroup,
     Corpus,
+    LearnerSettings,
+    LearningDay,
     Part,
     Recording,
+    RecordingPosition,
     Schedule,
     SchedulePause,
     Series,
@@ -16,6 +20,7 @@ from tssite.models import (
     Teacher,
     TeamimReading,
     Unit,
+    UnitCompletion,
 )
 
 
@@ -131,7 +136,44 @@ class SchedulePauseInline(admin.TabularInline[SchedulePause, Schedule]):
 
 @admin.register(Schedule)
 class ScheduleAdmin(admin.ModelAdmin[Schedule]):
+    list_display = ["name", "start_date", "track", "per_day", "owner", "active"]
+    list_filter = ["track", "active"]
+    raw_id_fields = ["owner"]
     inlines = [SchedulePauseInline]
+
+
+# A learner's own data: shown read-only, for support. Staff do not edit it.
+class _ReadOnly[M: models.Model](admin.ModelAdmin[M]):
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False
+
+    def has_change_permission(self, request: HttpRequest, obj: M | None = None) -> bool:
+        return False
+
+
+@admin.register(RecordingPosition)
+class RecordingPositionAdmin(_ReadOnly[RecordingPosition]):
+    list_display = ["user", "recording", "position_seconds", "updated_at"]
+    raw_id_fields = ["user", "recording"]
+
+
+@admin.register(UnitCompletion)
+class UnitCompletionAdmin(_ReadOnly[UnitCompletion]):
+    list_display = ["user", "unit", "completed_at"]
+    raw_id_fields = ["user", "unit", "recording"]
+
+
+@admin.register(LearningDay)
+class LearningDayAdmin(_ReadOnly[LearningDay]):
+    list_display = ["user", "day", "listened_seconds", "units_learned"]
+    raw_id_fields = ["user"]
+
+
+@admin.register(LearnerSettings)
+class LearnerSettingsAdmin(_ReadOnly[LearnerSettings]):
+    list_display = ["user", "timezone", "reminder_enabled", "reminder_time"]
+    exclude = ["unsubscribe_token"]
+    raw_id_fields = ["user"]
 
 
 admin.site.register(Teacher)

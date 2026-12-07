@@ -16,5 +16,6 @@
     {% csrf_token %}
     <button class="button" type="submit">Sign out</button>
   </form>
+  <p class="account-delete"><a href="{% url 'account_delete' %}">Delete my account</a></p>
 </div>
 {% endblock %}

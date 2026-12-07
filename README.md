@@ -39,7 +39,11 @@ set; see [Accounts](docs/architecture.md#accounts).
 
 `CI=true` makes Django use a local SQLite file (`db.sqlite3`) instead of
 PostgreSQL. The public pages read the database, so most pages need data; load
-it from a database dump or point `DB_*` at a PostgreSQL database instead.
+it from a database dump or point `DB_*` at a PostgreSQL database instead. With no
+dump, `uv run python manage.py seed_demo_data` (DEBUG or CI only) fills an empty
+database with a sample recording for every Nevi'im and Ketuvim perek; run the
+server with `AWS_STORAGE_BUCKET_NAME=dev AWS_S3_CUSTOM_DOMAIN=cdn.tanachstudy.com`
+so audio URLs can be built (no AWS access is used).
 
 Checks that CI runs on every push:
 
