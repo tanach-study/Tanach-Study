@@ -23,8 +23,15 @@ from django.views.decorators.http import require_POST
 from tssite.images import review
 from tssite.images.credit import CreditLine, credit_line
 from tssite.images.importer import RIGHTS_FIELDS
+from tssite.images.importers import (
+    BadSource,
+    Fetcher,
+    NotFree,
+    UrlFetcher,
+    import_from_url,
+)
 from tssite.images.models import Image, ImageSuggestion, ImageUse, Place, PlaceMention
-from tssite.images.storage import image_url
+from tssite.images.storage import default_store, image_url
 
 
 def _staff_user(request: HttpRequest) -> User:
@@ -73,6 +80,8 @@ class ImageUseInline(admin.TabularInline[ImageUse, Image]):
 @admin.register(Image)
 class ImageAdmin(admin.ModelAdmin[Image]):
     change_list_template = "admin/tssite/image/change_list.html"
+    # What reads the source's web page (replaced in tests; the real one is the network)
+    fetcher: Callable[[], Fetcher] = UrlFetcher
     list_display = [
         "preview",
         "__str__",
@@ -257,6 +266,7 @@ class ImageAdmin(admin.ModelAdmin[Image]):
         wrap = self.admin_site.admin_view
         return [
             path("review/", wrap(self.review_queue), name="tssite_image_review"),
+            path("import/", wrap(self.import_by_url), name="tssite_image_import"),
             path(
                 "review/<int:image_id>/<str:decision>/",
                 wrap(require_POST(self.review_decision)),
@@ -264,6 +274,41 @@ class ImageAdmin(admin.ModelAdmin[Image]):
             ),
             *super().get_urls(),
         ]
+
+    def import_by_url(self, request: HttpRequest) -> HttpResponse:
+        """Paste a Commons, Met or Library of Congress address; the licence and
+        author are read from the source. The picture arrives pending."""
+        _staff_user(request)
+        if not self.has_add_permission(request):
+            raise PermissionDenied
+        context = {
+            **self.admin_site.each_context(request),
+            "title": "Import a picture by its web address",
+            "url": "",
+            "passages": "",
+            "image": None,
+        }
+        if request.method == "POST":
+            url = request.POST.get("url", "").strip()
+            passages = request.POST.get("passages", "")
+            context.update(url=url, passages=passages)
+            try:
+                image, created = import_from_url(
+                    url,
+                    self.fetcher(),
+                    default_store(),
+                    passages=[line for line in passages.splitlines() if line.strip()],
+                )
+            except (NotFree, BadSource) as error:
+                self.message_user(request, str(error), messages.ERROR)
+            else:
+                self.message_user(
+                    request,
+                    f"{'Imported' if created else 'Already in the library'}: {image} (pending review).",
+                )
+                context["image"] = image
+                context["credit"] = credit_line(image)
+        return TemplateResponse(request, "admin/tssite/image/import.html", context)
 
     def review_queue(self, request: HttpRequest) -> HttpResponse:
         user = _staff_user(request)

@@ -73,7 +73,7 @@ def _book_slug(name: str) -> str:
     return names.get(name, name.strip().lower())
 
 
-def _find_book(name: str) -> Book | None:
+def find_book(name: str) -> Book | None:
     return (
         Book.objects.filter(
             slug=_book_slug(name), group__corpus__key__in=TANACH_CORPORA
@@ -113,7 +113,7 @@ def _check(pilot: PilotFile, folder: Path) -> list[str]:
         if use.verse_end < use.verse_start or use.verse_start < 1 or use.chapter < 1:
             problems.append(f"{where}: bad verse range")
         if use.book not in book_names:
-            book_names[use.book] = _find_book(use.book) is not None
+            book_names[use.book] = find_book(use.book) is not None
         if not book_names[use.book]:
             problems.append(
                 f"{where}: no book {use.book!r} in the library "
@@ -248,7 +248,7 @@ def import_pilot(
             if record.thumb_file:
                 thumb_key = thumb_key_for(record)
             images[record.id] = _sync_image(record, thumb_key, report)
-        books = {name: _find_book(name) for name in {u.book for u in pilot.uses}}
+        books = {name: find_book(name) for name in {u.book for u in pilot.uses}}
         for use in pilot.uses:
             book = books[use.book]
             if book is not None:

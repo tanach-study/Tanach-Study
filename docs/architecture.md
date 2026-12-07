@@ -389,6 +389,21 @@ the launch notes.
 - **Importing**: `manage.py import_see_it <pilot.json>` (see
   `tssite/images/importer.py`): validates everything first, stores the files, and
   creates pictures as pending and uses as suggested. Safe to run again.
+- **Release 6 foundation (spec 40)**: one migration, `0046_release_6_see_it`, creates
+  `Image`, `ImageUse`, `ImageSuggestion` (a proposed match, kept so a rejected one is
+  not proposed again), `Place` and `PlaceMention` (specs 43 and 44 add no migration).
+  An `ai` picture is always `sensitive` (set in `Image.save`).
+- **Importing one picture by address (spec 41)**: `manage.py import_image <url>
+  --use "Judges 6:11"` and `/admin/tssite/image/import/` read Wikimedia Commons (the
+  `imageinfo` API: `Artist`, `LicenseShortName`, `LicenseUrl`), the Met (Open Access,
+  CC0 only) and the Library of Congress (`no known restrictions` only) through a
+  `Fetcher` Protocol (`tssite/images/importers.py`). A licence that is not public
+  domain, CC0, CC BY or CC BY-SA is refused with a message (D-3). The picture arrives
+  pending. The tests use answers saved from the real APIs and make no request.
+  The starter list of realia (`tssite/images/data/starter_realia.json`, 51 words,
+  edited by Jesse, C-4) and `tssite.images.api.coverage()` say which words have a
+  picture. Not done: resizing to 400/800/1600 px (needs Pillow, ask Joey) and the
+  UBS MARBLE XML importer (no sample of the file format to build against).
 - Thumbnails (480 px) are made outside the app (the repo has no image library) and
   imported from `thumbs/` beside the JSON; a picture with none uses its full file.
 
