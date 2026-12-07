@@ -435,6 +435,25 @@ Hebrew pages. Add `?sleeptest=1` to a page for a 10-second sleep option when
 checking the timer by hand. The CSS is in `web/static/web/css/player.css`
 (loaded by the site and the learner pages).
 
+### Checking media links (week 2, spec 12)
+
+`uv run python manage.py check_media_links [--corpus talmud] [--format csv]`
+lists every recording whose audio (the uploaded file on the CDN, or the
+external `audio_url`) or video link does not load, then prints a summary line
+to stderr (`checked N, ok N, broken N, missing N`). It exits 1 if anything is
+broken, unreachable or missing. Each link gets a HEAD (a one-byte
+`Range: bytes=0-0` GET when the server answers 403 or 405), with `--timeout`
+(10 s) and `--workers` (8) threads. A recording with no file and no URL is
+`missing`; a link that answers 4xx/5xx is `broken`; one that times out or fails
+to connect is `unreachable`. `--all` lists the good links too; `--limit N`
+checks only the first N recordings; `--include-parts-json` also checks the
+active links in `web/data/mishna_parts.json` and `talmud_parts.json` against
+`--site-url` (https://tanachstudy.com). The CSV is UTF-8 with a byte-order mark
+(Excel shows Hebrew titles), with times in UTC ending in `Z`. It is read-only:
+it never writes to the database or the bucket. The code is in
+`tssite/media/links.py`; tests use a fake `Fetcher`, so CI needs no network.
+It has not been run against production.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic
