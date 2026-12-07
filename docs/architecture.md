@@ -344,6 +344,23 @@ scheduler (`docker exec tanach-study python manage.py send_daily_reminders`).
 None of that is applied by this change; the proposed Terraform is described in
 the launch notes.
 
+### The perek page for launch (launch slice 08)
+
+- A perek of Nach with no class yet no longer 404s: `web/views/tanach.py`
+  `_text_only_perek` renders its Hebrew/English text (from
+  `tssite/library/data/tanach/*.json`) with a "class coming soon" note, a
+  Sefaria link and previous/next by the sefer's chapter count. A perek past
+  the end of the sefer, or a sefer that is not in Nach, is still a 404. The page
+  is a `db_page` like the rest and the same for every visitor.
+- Every perek page shows its Hebrew name (`tssite/library/hebrew.py`
+  `perek_name`, e.g. יהושע ב׳) and a "Read with commentaries on Sefaria" link
+  (`tssite/library/sefaria.py`).
+- A perek in parts accepts `?part=b`: `site.js` picks that tab on load from
+  the tab's `data-part-name`. The query is read only in the browser, so it does
+  not change what CloudFront caches.
+- Known gap: a perek with only text cannot be marked learned (there is no
+  recording to hang the mark on), and tracks skip it.
+
 ### Setting up Google sign-in
 
 1. In Google Cloud, create an OAuth consent screen (External) with the app name,

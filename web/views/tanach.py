@@ -5,11 +5,11 @@ from django.http import Http404, HttpRequest, HttpResponse
 from tssite.catalog.api import catalog
 from tssite.core.files import file_url
 from tssite.core.paths import perek_path
-from tssite.library.api import texts
+from tssite.library.api import BookText, perek_name, sefaria_url, texts
 from tssite.people.api import Teacher, player_name, reader_name
 from web.programs import DEFAULT_PROGRAM
 
-from .common import render_page
+from .common import Context, render_page
 
 
 def sefer(request: HttpRequest, sefer: str) -> HttpResponse:
@@ -46,10 +46,66 @@ def _teacher_fields(teacher: Teacher | None) -> tuple[str | None, str, str]:
     return teacher.image_url, player_name(*names), teacher.short_bio
 
 
+NACH_TEXT_FILES = ("neviim_rishonim", "neviim_aharonim", "tere_assar", "ketuvim")
+
+
+def _book_text(sefer: str, division: str | None = None) -> BookText | None:
+    """The sefer's Hebrew and English text (from its division's file, or found
+    in any of Nach's when the division is not known)."""
+    for name in (division,) if division else NACH_TEXT_FILES:
+        found = texts.load_text_file("tanach", name).get(sefer)
+        if found is not None:
+            return found
+    return None
+
+
+def _text_context(book_text: BookText | None, perek: str) -> Context:
+    index = texts.chapter_index(perek)
+    hebrew = texts.chapter_lines(book_text, index)
+    english = texts.english_chapter_lines(book_text, index)
+    hebrew_verses, english_verses, parallel_verses = texts.verse_rows(hebrew, english)
+    return {
+        "hebrew": hebrew_verses,
+        "english": english_verses,
+        "parallel": parallel_verses,
+    }
+
+
+def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
+    """A perek with no class yet: its text, and where to hear or read more.
+
+    Only for a real perek (one the sefer's text has); anything else is a 404.
+    """
+    book_text = _book_text(sefer)
+    index = texts.chapter_index(perek)
+    if book_text is None or index is None or index >= len(book_text.hebrew):
+        raise Http404
+    title = catalog.sefer_title(sefer) or sefer.replace("-", " ").title()
+    count = len(book_text.hebrew)
+    number = index + 1
+    return render_page(
+        request,
+        "web/tanach/perek.html",
+        {
+            "page_title": f"Sefer {title} Perek {number}",
+            "hebrew_title": perek_name(sefer, str(number)),
+            "section_label": f"Sefer {title}",
+            "sefer_url": catalog.sefer_path(sefer),
+            "previous_url": perek_path(sefer, str(number - 1)) if number > 1 else None,
+            "next_url": perek_path(sefer, str(number + 1)) if number < count else None,
+            "parts": [],
+            "text_only": True,
+            "sefaria_url": sefaria_url(sefer, str(number)),
+            "text": _text_context(book_text, str(number)),
+        },
+        program=DEFAULT_PROGRAM,
+    )
+
+
 def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
     records = catalog.nach_perek_records(sefer, perek)
     if not records:
-        raise Http404
+        return _text_only_perek(request, sefer, perek)
     selected = records[0]
 
     section_label = (
@@ -91,6 +147,8 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
                         "index": j,
                         "label": f"Part {(other.part or '').upper()}",
                         "active": j == i,
+                        # ?part=b on the page's address picks this part
+                        "part": other.part or "",
                     }
                     for j, other in enumerate(records)
                 ]
@@ -100,11 +158,7 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
             }
         )
 
-    book_text = texts.load_text_file("tanach", selected.division).get(sefer)
-    index = texts.chapter_index(perek)
-    hebrew = texts.chapter_lines(book_text, index)
-    english = texts.english_chapter_lines(book_text, index)
-    hebrew_verses, english_verses, parallel_verses = texts.verse_rows(hebrew, english)
+    text = _text_context(_book_text(sefer, selected.division), perek)
 
     previous_url, next_url = catalog.perek_links(sefer, perek)
     return render_page(
@@ -112,16 +166,14 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
         "web/tanach/perek.html",
         {
             "page_title": f"{section_label} {unit_label}",
+            "hebrew_title": perek_name(sefer, perek),
             "section_label": section_label,
             "sefer_url": catalog.sefer_path(sefer),
             "previous_url": previous_url,
             "next_url": next_url,
             "parts": parts,
-            "text": {
-                "hebrew": hebrew_verses,
-                "english": english_verses,
-                "parallel": parallel_verses,
-            },
+            "text": text,
+            "sefaria_url": sefaria_url(sefer, perek),
         },
         program=DEFAULT_PROGRAM,
     )

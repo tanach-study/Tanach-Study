@@ -2,11 +2,12 @@
 {% block content %}
 <div class="container">
   <h3>{{ page_title }}</h3>
+  {% if hebrew_title %}<h4 class="perek-hebrew rtl" lang="he" dir="rtl">{{ hebrew_title }}</h4>{% endif %}
   {# Filled in by progress.js for a signed-in learner; the same (hidden) for everyone else #}
-  <div class="learned" data-learned data-recording-id="{{ parts.0.recording_id }}" hidden>
+  {% if parts %}<div class="learned" data-learned data-recording-id="{{ parts.0.recording_id }}" hidden>
     <button type="button" class="learned-button" data-learned-button>Mark learned</button>
     <span class="learned-count" data-learned-count></span>
-  </div>
+  </div>{% endif %}
   <div class="section row">
     <a class="left" href="{{ sefer_url }}"><i>Back to {{ section_label }}</i></a>
   </div>
@@ -14,6 +15,14 @@
     <div class="col l6 m6 s6 left-align">{% if previous_url %}<a href="{{ previous_url }}">Previous Perek</a>{% endif %}</div>
     <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Perek</a>{% endif %}</div>
   </div>
+  {% if text_only %}
+  <div class="card text-only-note">
+    <div class="card-content">
+      <span class="card-title">The class on this perek is coming soon</span>
+      <p>Here is the text of the perek in the meantime.{% if sefaria_url %} You can also read it with commentaries <a href="{{ sefaria_url }}" target="_blank" rel="noopener">on Sefaria</a>.{% endif %}</p>
+    </div>
+  </div>
+  {% endif %}
   <div class="row" data-part-group>
     {% for part in parts %}
     {% include "web/partials/audio_player.html" with player=part %}
@@ -27,8 +36,9 @@
     <div class="row">
       <div class="card">
         <div class="card-content">
-          {% include "web/partials/verse_text.html" %}
+          {% if text.hebrew %}{% include "web/partials/verse_text.html" %}{% else %}<p>The text of this perek isn't on the site yet.{% if sefaria_url %} <a href="{{ sefaria_url }}" target="_blank" rel="noopener">Read it on Sefaria</a>.{% endif %}</p>{% endif %}
         </div>
+        {% if sefaria_url and text.hebrew %}<div class="card-action sefaria-link"><a href="{{ sefaria_url }}" target="_blank" rel="noopener">Read with commentaries on Sefaria</a></div>{% endif %}
       </div>
     </div>
   </div>

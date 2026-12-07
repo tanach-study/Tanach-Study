@@ -17,6 +17,7 @@ from tssite.catalog.lessons import (
     talmud_lesson_of,
 )
 from tssite.core.paths import perek_path
+from tssite.library.api import Book
 from tssite.media.api import Recording, TeamimReading
 from tssite.people.api import display_name, teacher_slug
 
@@ -321,6 +322,16 @@ def nach_sefer_titles() -> list[tuple[str, str | None]]:
         .values_list(f"{_BOOK}__slug", f"{_BOOK}__title")
     )
     return list(dict.fromkeys(rows))
+
+
+def sefer_title(sefer: str) -> str | None:
+    """The title of a sefer of Nach (also when one of its perakim has no class)."""
+    return (
+        Book.objects.filter(slug=sefer, group__corpus__key__in=NACH_DIVISIONS)
+        .exclude(title=None)
+        .values_list("title", flat=True)
+        .first()
+    )
 
 
 def nach_sefer_order() -> list[str]:

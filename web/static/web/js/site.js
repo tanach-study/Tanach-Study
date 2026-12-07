@@ -214,7 +214,21 @@
     }
   });
 
+  // ?part=b in the address (the feeds link parts this way) picks that part
+  function selectPartFromAddress() {
+    var part = new URLSearchParams(window.location.search).get('part');
+    if (!part) {
+      return;
+    }
+    var tab = document.querySelector(
+      '[data-action="select-part"][data-part-name="' + part.replace(/[^\w-]/g, '') + '"]');
+    if (tab) {
+      actions['select-part'](tab);
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initMobileNav();
+    selectPartFromAddress();
   });
 })();

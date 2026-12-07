@@ -20,7 +20,7 @@
     {% if player.tabs %}
     <div class="card-tabs">
       <ul class="tabs tabs-fixed-width audio-tabs-container">
-        {% for tab in player.tabs %}<li class="tab"><div class="{% if tab.active %}nach-active-part {% endif %}tsblue-text" data-action="select-part" data-index="{{ tab.index }}">{{ tab.label }}</div></li>{% endfor %}
+        {% for tab in player.tabs %}<li class="tab"><div class="{% if tab.active %}nach-active-part {% endif %}tsblue-text" data-action="select-part" data-index="{{ tab.index }}"{% if tab.part %} data-part-name="{{ tab.part }}"{% endif %}>{{ tab.label }}</div></li>{% endfor %}
       </ul>
     </div>
     {% endif %}

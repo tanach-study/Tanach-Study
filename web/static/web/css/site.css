@@ -415,3 +415,8 @@ footer {
 .learned-toast button {
   color: #f4d58a;
 }
+
+/* Perek page: the Hebrew name, the note on a perek without a class, Sefaria */
+.perek-hebrew { margin-top: 0; font-family: Heebo, "Times New Roman", serif; color: #8a6a2e; }
+.text-only-note { border-left: 4px solid #b8893b; }
+.sefaria-link { text-align: center; }

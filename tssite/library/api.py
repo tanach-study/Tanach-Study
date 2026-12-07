@@ -13,6 +13,7 @@ from tssite.library.models import (
     Unit,
 )
 from tssite.library.schemas import BookText
+from tssite.library.sefaria import sefaria_url
 
 __all__ = [
     "SEFER_NAMES",
@@ -26,5 +27,6 @@ __all__ = [
     "Unit",
     "gematriya",
     "perek_name",
+    "sefaria_url",
     "texts",
 ]
