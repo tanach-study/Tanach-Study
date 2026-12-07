@@ -686,6 +686,14 @@ Template text for Meta to approve (utility category):
 - **Calendar feed.** `/feeds/ics/schedule/<token>.ics` is private (`Cache-Control: private, no-store`, 404 for an unknown or rotated token or an archived schedule); `/feeds/ics/featured/<slug>.ics` is public and cached. 60 days of all-day events with the Hebrew name first, no Shabbat and no paused days. The token is `Schedule.feed_token` (spec 19): on, new link (the old one stops), off. CloudFront needs a behaviour for `/feeds/ics/*` (decision D-13).
 - **Tests.** `web/test_schedule_tools.py`, `tssite/test_ics.py`. The calendar tests use a structural RFC 5545 checker, not a real Google or Apple Calendar import.
 
+## Weekly email: "Your week in Tanach" (Spec 25)
+
+- **Who and when.** `reminders.send_due_weekly(now)` (`manage.py send_weekly_email`, run every 15 minutes next to `send_daily_reminders`) emails learners with `LearnerSettings.weekly_email_enabled` on a local Sunday from `WEEKLY_EMAIL_HOUR` (8) for `REMINDER_WINDOW_HOURS`. If Sunday is a yom tov it goes on the next weekday that is not Shabbat or yom tov (`send_day`). `last_weekly_email_on` (claimed before sending, released on failure) makes it one a week. Same verified-email rule, List-Unsubscribe and one-click POST as the daily email.
+- **Content.** The week that just ended, local Sunday to Saturday: perakim learned and time listened (`progress.week_totals`, the same function "My learning" uses for its "This week" line), the streak, the seven days with Shabbat and yom tov marked as rest, the next lesson of the active schedule (Hebrew in `dir="rtl"` spans in the HTML) and one encouraging line. No comparisons.
+- **Quiet weeks.** A learner with nothing last week gets no email. After four weeks with nothing they get one "we saved your place" note (an `OutboundMessage` with `provider_id="saved-place"`; no new column), then nothing until they learn again. A learner who never learned gets nothing.
+- **Settings.** A checkbox on `/accounts/reminders/`. The weekly email's unsubscribe link carries `?list=weekly` and stops only the weekly email (the daily link only the daily one).
+- **Not done.** No Motzaei Shabbat timing (the spec leaves it out). The scheduler entry for `send_weekly_email` is an infra step for Joey.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

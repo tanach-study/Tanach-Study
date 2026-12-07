@@ -12,7 +12,14 @@ from django.views.decorators.http import require_GET
 from tssite.catalog.api import nach_units_by_sefer, talmud
 from tssite.core.paths import perek_path
 from tssite.library.api import SEFER_NAMES, gematriya
-from tssite.progress.api import Streak, learning_summary, streak_for, week_of
+from tssite.progress.api import (
+    Streak,
+    learning_summary,
+    streak_for,
+    sunday_of,
+    week_of,
+    week_totals,
+)
 from tssite.schedules.api import local_today, paused_days
 
 from .common import Context
@@ -91,6 +98,7 @@ def me(request: HttpRequest) -> HttpResponse:
             }
             for day, counted, rest in week_of(user, today)
         ],
+        "this_week": week_totals(user, sunday_of(today)),
         "sefarim": sefarim,
         "shas": [
             {

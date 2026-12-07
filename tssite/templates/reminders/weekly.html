@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your week in Tanach</title></head>
+<body style="margin:0;padding:0;background:#f6efe0;font-family:Helvetica,Arial,sans-serif;color:#2b2118;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6efe0;">
+  <tr><td align="center" style="padding:24px 12px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden;">
+      <tr><td style="background:#00748d;padding:22px 26px;color:#ffffff;">
+        <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#f4d58a;">{{ from }} to {{ to }}</div>
+        <div style="font-size:22px;margin-top:6px;">{% if saved_place %}We saved your place{% else %}Your week in Tanach{% endif %}</div>
+      </td></tr>
+      <tr><td style="padding:22px 26px;">
+        <p style="margin:0 0 14px;font-size:16px;">Hello {{ name }},</p>
+        {% if saved_place %}
+        <p style="margin:0 0 14px;font-size:16px;line-height:1.5;">It has been a while, and that is all right. We saved your place in Tanach.</p>
+        {% else %}
+        <div style="font-size:26px;font-weight:bold;margin:4px 0;">{% if perakim %}{{ perakim }} {{ perek_word }}{% if listened %} <span style="color:#b8893b;">· {{ listened }}</span>{% endif %}{% elif listened %}{{ listened }} of listening{% else %}A quieter week{% endif %}</div>
+        <div style="font-size:13px;color:#6b6257;">this week</div>
+        {% if streak %}<div style="margin:14px 0 4px;font-size:15px;"><strong>{{ streak }}-day streak</strong> <span style="color:#6b6257;">· Shabbat and yom tov never break it</span></div>{% endif %}
+        <table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 4px;"><tr>
+          {% for day in week %}<td align="center" style="padding:0 5px 0 0;">
+            <div lang="he" dir="rtl" style="font-size:13px;color:#6b6257;">{{ day.letter }}</div>
+            <div style="width:26px;height:26px;line-height:26px;border-radius:13px;font-size:14px;text-align:center;{% if day.state == 'learned' %}background:#00748d;color:#ffffff;{% elif day.state == 'rest' %}background:#f6efe0;color:#b8893b;{% else %}border:1px solid #d9cdb4;color:#d9cdb4;{% endif %}">{% if day.state == 'learned' %}&#10003;{% elif day.state == 'rest' %}&ndash;{% endif %}</div>
+          </td>{% endfor %}
+        </tr></table>
+        {% endif %}
+        {% if next %}
+        <div style="margin:20px 0 2px;font-size:13px;color:#6b6257;">Next</div>
+        {% for perek in next %}<div style="font-size:20px;font-weight:bold;">{{ perek.label }}{% if perek.hebrew %} <span dir="rtl" lang="he" style="color:#b8893b;">{{ perek.hebrew }}</span>{% endif %}</div>{% endfor %}
+        {% endif %}
+        <p style="margin:18px 0 0;font-size:15px;line-height:1.5;color:#4a3f33;">{{ line }}</p>
+        <div style="margin:20px 0 6px;">
+          <a href="{{ today_url }}" style="display:inline-block;background:#00748d;color:#ffffff;text-decoration:none;padding:12px 26px;border-radius:999px;font-weight:bold;">{% if next %}&#9654; Open Today{% else %}Open Tanach Study{% endif %}</a>
+        </div>
+        <div style="font-size:13px;"><a href="{{ me_url }}" style="color:#00748d;">Your learning so far</a></div>
+      </td></tr>
+      <tr><td style="padding:16px 26px;border-top:1px solid #e6dcc8;font-size:12px;color:#6b6257;">
+        You get this email because you turned on the weekly email at Tanach Study.
+        <a href="{{ settings_url }}" style="color:#00748d;">Change this</a> ·
+        <a href="{{ unsubscribe_url }}" style="color:#00748d;">Unsubscribe from the weekly email</a>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

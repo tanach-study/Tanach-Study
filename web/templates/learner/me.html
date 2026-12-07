@@ -27,6 +27,7 @@
     </li>
     {% endfor %}
   </ol>
+  <p class="small">{% if this_week.perakim or this_week.listened_seconds >= 60 %}This week: <strong>{{ this_week.perakim }}</strong> {% if this_week.perakim == 1 %}perek{% else %}perakim{% endif %}{% if this_week.minutes %}, <strong>{{ this_week.minutes }}</strong> min listened{% endif %}.{% endif %}</p>
   <p class="muted small">Shabbat and yom tov are rest days: they never break a streak.</p>
 </section>
 

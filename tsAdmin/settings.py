@@ -321,6 +321,8 @@ REMINDERS_REQUIRE_VERIFIED_EMAIL = os.getenv(
 # A reminder goes out from the learner's chosen time until this many hours after
 # it (so a scheduler that was down does not send one late at night)
 REMINDER_WINDOW_HOURS = int(os.getenv("REMINDER_WINDOW_HOURS") or 3)
+# The weekly "Your week in Tanach" email goes out at this local hour on Sunday
+WEEKLY_EMAIL_HOUR = int(os.getenv("WEEKLY_EMAIL_HOUR") or 8)
 # On the day before Shabbat or yom tov a reminder set later than this goes out
 # at this hour instead (local time), well before the day begins
 REMINDER_EREV_LATEST_HOUR = int(os.getenv("REMINDER_EREV_LATEST_HOUR") or 12)

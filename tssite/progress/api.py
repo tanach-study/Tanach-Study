@@ -23,11 +23,16 @@ from tssite.progress.services import (
 from tssite.progress.streaks import (
     Streak,
     Summary,
+    WeekTotals,
     compute_streak,
     is_rest_day,
+    last_counted_day,
     learning_summary,
     streak_for,
+    sunday_of,
     week_of,
+    week_starting,
+    week_totals,
 )
 
 __all__ = [
@@ -41,9 +46,11 @@ __all__ = [
     "Summary",
     "UnitCompletion",
     "Waiting",
+    "WeekTotals",
     "catch_up_queue",
     "compute_streak",
     "is_rest_day",
+    "last_counted_day",
     "latest_unfinished",
     "learned_for",
     "learned_unit_ids",
@@ -54,6 +61,9 @@ __all__ = [
     "save_position",
     "shift_schedule",
     "streak_for",
+    "sunday_of",
     "undo_learned",
     "week_of",
+    "week_starting",
+    "week_totals",
 ]

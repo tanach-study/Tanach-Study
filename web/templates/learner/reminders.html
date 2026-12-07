@@ -24,6 +24,10 @@
     <p class="muted small">In your time zone ({{ learner.timezone }}). On Fridays and before yom tov it comes by noon.</p>
     <input type="hidden" name="timezone" value="" data-timezone>
   </fieldset>
+  <fieldset>
+    <label class="switch"><input type="checkbox" name="weekly"{% if weekly %} checked{% endif %}> Send me <strong>Your week in Tanach</strong>, a short email on Sunday morning</label>
+    <p class="muted small">What you learned last week, your streak and what's next. It never comes on Shabbat or yom tov, and we won't write for weeks you were away, only once to say we saved your place.</p>
+  </fieldset>
   <p class="actions"><button class="button" type="submit">Save</button></p>
 </form>
 

@@ -34,6 +34,7 @@ def time_choices() -> list[tuple[str, str]]:
 
 class ReminderForm(forms.Form):
     enabled = forms.BooleanField(required=False)
+    weekly = forms.BooleanField(required=False)
     time = forms.ChoiceField(choices=time_choices)
     timezone = forms.CharField(max_length=64, required=False)
 
@@ -87,14 +88,21 @@ def reminder_settings(request: HttpRequest) -> HttpResponse:
             zone = str(form.cleaned_data["timezone"] or "")
             if zone and valid_timezone(zone):
                 learner.timezone = zone
+            learner.weekly_email_enabled = bool(form.cleaned_data["weekly"])
             learner.save(
-                update_fields=["reminder_enabled", "reminder_time", "timezone"]
+                update_fields=[
+                    "reminder_enabled",
+                    "reminder_time",
+                    "timezone",
+                    "weekly_email_enabled",
+                ]
             )
             return redirect("/accounts/reminders/?saved=1")
     else:
         form = ReminderForm(
             initial={
                 "enabled": learner.reminder_enabled,
+                "weekly": learner.weekly_email_enabled,
                 "time": learner.reminder_time.strftime("%H:%M"),
             }
         )
@@ -109,6 +117,7 @@ def reminder_settings(request: HttpRequest) -> HttpResponse:
         "times": time_choices(),
         "selected_time": str(form["time"].value()),
         "enabled": bool(form["enabled"].value()),
+        "weekly": bool(form["weekly"].value()),
         "saved": saved,
         **whatsapp_context(request, learner),
     }
@@ -136,13 +145,19 @@ def unsubscribe(request: HttpRequest, token: uuid.UUID) -> HttpResponse:
         return render(
             request, "learner/unsubscribe.html", {"unknown": True}, status=404
         )
+    # The weekly email's link carries ?list=weekly and stops only that email
+    weekly = request.GET.get("list") == "weekly"
+    on = learner.weekly_email_enabled if weekly else learner.reminder_enabled
     if request.method == "POST":
-        if learner.reminder_enabled:
-            learner.reminder_enabled = False
-            learner.save(update_fields=["reminder_enabled"])
-        return render(request, "learner/unsubscribe.html", {"done": True})
+        if on:
+            field = "weekly_email_enabled" if weekly else "reminder_enabled"
+            setattr(learner, field, False)
+            learner.save(update_fields=[field])
+        return render(
+            request, "learner/unsubscribe.html", {"done": True, "weekly": weekly}
+        )
     return render(
         request,
         "learner/unsubscribe.html",
-        {"email": learner.user.email, "enabled": learner.reminder_enabled},
+        {"email": learner.user.email, "enabled": on, "weekly": weekly},
     )

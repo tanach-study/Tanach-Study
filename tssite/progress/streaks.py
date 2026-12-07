@@ -132,9 +132,54 @@ def streak_for(
     return compute_streak(counted_days(user, since), today, rest)
 
 
+def sunday_of(day: datetime.date) -> datetime.date:
+    """The Sunday that starts the (Sunday to Saturday) week `day` is in."""
+    return day - datetime.timedelta(days=(day.weekday() + 1) % 7)
+
+
 def week_of(user: User, today: datetime.date) -> list[tuple[datetime.date, bool, bool]]:
     """Sunday to Saturday of this week: (day, counted, rest day)."""
-    sunday = today - datetime.timedelta(days=(today.weekday() + 1) % 7)
+    return week_starting(user, sunday_of(today))
+
+
+def week_starting(
+    user: User, sunday: datetime.date
+) -> list[tuple[datetime.date, bool, bool]]:
+    """The seven days from `sunday`: (day, counted, rest day)."""
     days = [sunday + datetime.timedelta(days=n) for n in range(7)]
-    counted = counted_days(user, sunday)
+    counted = counted_days(user, sunday) & set(days)
     return [(day, day in counted, is_rest_day(day)) for day in days]
+
+
+@dataclass(frozen=True)
+class WeekTotals:
+    perakim: int  # perakim marked learned that week (repeats included)
+    listened_seconds: int
+    days: int  # days that counted
+
+    @property
+    def minutes(self) -> int:
+        return self.listened_seconds // 60
+
+
+def week_totals(user: User, sunday: datetime.date) -> WeekTotals:
+    """What the learner did from `sunday` to the Saturday after it. Both "My
+    learning" and the weekly email read it, so their numbers always agree."""
+    saturday = sunday + datetime.timedelta(days=6)
+    rows = LearningDay.objects.filter(user=user, day__gte=sunday, day__lte=saturday)
+    totals = rows.aggregate(seconds=Sum("listened_seconds"), units=Sum("units_learned"))
+    return WeekTotals(
+        perakim=int(totals["units"] or 0),
+        listened_seconds=int(totals["seconds"] or 0),
+        days=rows.filter(_COUNTS).count(),
+    )
+
+
+def last_counted_day(user: User) -> datetime.date | None:
+    """The most recent day that counted, if any."""
+    return (
+        LearningDay.objects.filter(_COUNTS, user=user)
+        .order_by("-day")
+        .values_list("day", flat=True)
+        .first()
+    )

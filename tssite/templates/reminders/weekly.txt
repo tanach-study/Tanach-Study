@@ -1,0 +1,24 @@
+{% autoescape off %}{% if saved_place %}Hello {{ name }},
+
+It has been a while, and that is all right. We saved your place in Tanach.
+{% else %}Your week in Tanach, {{ from }} to {{ to }}
+
+Hello {{ name }},
+
+{% if perakim %}This week: {{ perakim }} {{ perek_word }}{% if listened %}, {{ listened }} of listening{% endif %}.{% else %}{% if listened %}This week: {{ listened }} of listening.{% else %}This week was a quieter one.{% endif %}{% endif %}
+{% if streak %}Streak: {{ streak }} day{{ streak|pluralize }}. Shabbat and yom tov never break it.
+{% endif %}
+{% for day in week %}{{ day.letter }} {% if day.state == "learned" %}[x]{% elif day.state == "rest" %}[-]{% else %}[ ]{% endif %}  {% endfor %}
+{% endif %}{% if next %}
+Next: {% for perek in next %}{{ perek.label }}{% if perek.hebrew %} ({{ perek.hebrew }}){% endif %}{% if not forloop.last %} & {% endif %}{% endfor %}
+{% endif %}
+{{ line }}
+
+{% if next %}Open Today{% else %}Open Tanach Study{% endif %}: {{ today_url }}
+Your learning so far: {{ me_url }}
+
+--
+You get this email because you turned on the weekly email at Tanach Study.
+Change this or turn it off: {{ settings_url }}
+Unsubscribe from the weekly email: {{ unsubscribe_url }}
+{% endautoescape %}
