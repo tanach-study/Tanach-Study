@@ -1,4 +1,6 @@
 {% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/summary.css' %}">{% endblock %}
 {% block content %}
 <div class="container">
   <h3>{{ page_title }}</h3>
@@ -15,6 +17,7 @@
     <div class="col l6 m6 s6 left-align">{% if previous_url %}<a href="{{ previous_url }}">Previous Perek</a>{% endif %}</div>
     <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Perek</a>{% endif %}</div>
   </div>
+  {% include "web/partials/summary_card.html" with summaries=summaries %}
   {% if text_only %}
   <div class="card text-only-note">
     <div class="card-content">

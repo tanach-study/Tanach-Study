@@ -3,9 +3,17 @@
   <h2>{{ block.headline.title }}{% if block.headline.hebrew %} <span class="he" lang="he" dir="rtl">{{ block.headline.hebrew }}</span>{% endif %}</h2>
   {% if block.headline.note %}<p>{{ block.headline.note }}</p>{% endif %}
 
+  {% if block.post %}
+  <div class="daily-post" data-daily-post>
+    {% if block.post.title %}<h3>{{ block.post.title }}</h3>{% endif %}
+    {% for paragraph in block.post.body_en %}<p dir="auto">{{ paragraph }}</p>{% endfor %}
+    {% for paragraph in block.post.body_he %}<p lang="he" dir="rtl">{{ paragraph }}</p>{% endfor %}
+  </div>
+  {% endif %}
   {% if block.kind == "learn" or block.kind == "review" %}
     {% for card in block.cards %}
     <article class="step">
+      {% include "web/partials/summary_card.html" with summaries=card.summaries %}
       <div class="step-title">
         <a href="{{ card.step.url }}"><strong>{{ card.step.label }}</strong></a>
         {% if card.step.hebrew %}<span class="he" lang="he" dir="rtl">{{ card.step.hebrew }}</span>{% endif %}

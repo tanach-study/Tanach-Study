@@ -340,3 +340,7 @@ IMPORT_SOFFER = os.getenv("IMPORT_SOFFER", "") == "1"
 # D-12: Mishna in a year: start mid-5787 now or wait for Rosh Hashana 5788? Until
 # decided, /mishna-study/year/ is a 404 and the mishna-5787 schedule is not seeded.
 MISHNA_YEAR_PUBLISHED = os.getenv("MISHNA_YEAR_PUBLISHED", "") == "1"
+# D-7: republishing Yeshivat Har Etzion's שניים ליום summaries in full waits on
+# their permission. OFF by default: their summaries show a one-line excerpt and
+# the link (our own summary is shown instead when there is one).
+SHNAYIM_FULL_TEXT = os.getenv("SHNAYIM_FULL_TEXT", "") == "1"

@@ -1,0 +1,7 @@
+.summary-card { background: #f7f4ee; border-inline-start: 4px solid #b8893b; border-radius: 8px; padding: .75rem 1.1rem; margin: 1rem 0; color: #2b2118; }
+.summary-card p { margin: .4rem 0; line-height: 1.55; }
+.summary-card .summary-eyebrow { text-transform: uppercase; letter-spacing: .06em; font-size: .75rem; color: #6b6257; margin: 0; }
+.summary-card .summary-credit { font-size: .8rem; color: #6b6257; }
+.daily-post { background: #fff6dc; border-radius: 12px; padding: .9rem 1.2rem; margin-bottom: 1rem; color: #2b2118; }
+.daily-post h3 { margin: 0 0 .4rem; font-size: 1.1rem; }
+.daily-post p { margin: .35rem 0; line-height: 1.55; }

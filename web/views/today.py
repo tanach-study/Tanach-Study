@@ -19,6 +19,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET
 
 from tssite.catalog.api import TrackUnit, lessons_by_id
+from tssite.content.api import post_for, summaries_for_units
 from tssite.core.paths import perek_path
 from tssite.library.api import perek_name
 from tssite.progress.api import (
@@ -109,6 +110,7 @@ def _catch_up(
 def _step_cards(user: User, steps: list[StepView]) -> list[Context]:
     first_ids = [s.first_recording_id for s in steps if s.first_recording_id]
     counts = learned_for(user, first_ids)
+    summaries = summaries_for_units(s.unit_id for s in steps)
     cards: list[Context] = []
     for step in steps:
         learned = counts.get(step.first_recording_id or 0)
@@ -116,6 +118,7 @@ def _step_cards(user: User, steps: list[StepView]) -> list[Context]:
             {
                 "step": step,
                 "times": learned.times if learned else 0,
+                "summaries": summaries.get(step.unit_id, []),
             }
         )
     return cards
@@ -186,6 +189,7 @@ def _block(
         "headline": _headline(
             plan, schedule, schedule.name if followed else track.name
         ),
+        "post": post_for(schedule.id, day),
         "cards": _step_cards(user, steps),
         "next_day": short_day(plan.next_day) if plan.next_day else None,
         "catch_up": [],

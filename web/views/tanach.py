@@ -3,6 +3,7 @@
 from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import catalog
+from tssite.content.api import summaries_for_perek
 from tssite.core.files import file_url
 from tssite.core.paths import perek_path
 from tssite.library.api import BookText, perek_name, sefaria_url, texts
@@ -95,6 +96,7 @@ def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpRespon
             "next_url": perek_path(sefer, str(number + 1)) if number < count else None,
             "parts": [],
             "text_only": True,
+            "summaries": summaries_for_perek(sefer, str(number)),
             "sefaria_url": sefaria_url(sefer, str(number)),
             "text": _text_context(book_text, str(number)),
         },
@@ -173,6 +175,9 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
             "next_url": next_url,
             "parts": parts,
             "text": text,
+            # Published summaries only, the same for everyone (this page is cached
+            # for PAGE_CACHE_SECONDS, so a new one shows up within that time)
+            "summaries": summaries_for_perek(sefer, perek),
             "sefaria_url": sefaria_url(sefer, perek),
         },
         program=DEFAULT_PROGRAM,

@@ -582,6 +582,37 @@ learned ("Your Shas").
 keeps "Arachin daf 2" items and skips Rashi and Shemirat Halashon; writing
 needs `IMPORT_SOFFER=1` (decision D-10; off by default).
 
+### Summaries and the daily post (spec 17)
+
+`tssite/content/views.py` is what pages and emails read: published rows only,
+so a draft never leaves the admin. `summaries_for_perek(sefer, perek)` and
+`summaries_for_units(ids)` return `SummaryView`s (English first, Hebrew with
+`dir="rtl" lang="he"`, mixed text `dir="auto"` per paragraph), each with a credit
+line ("From שניים ליום, Yeshivat Har Etzion · link"). `post_for(schedule_id, day)`
+is the schedule's published post for its local day.
+
+- Perek page (`web/partials/summary_card.html`) and Today show the summary
+  before the audio; Today also shows the post above the day's perakim. The perek
+  page is a `db_page`: a newly published summary appears within
+  `PAGE_CACHE_SECONDS` (no invalidation yet).
+- The reminder email (text and HTML) includes the published post for the
+  learner's local day; an unpublished post adds nothing.
+- Har Etzion's summaries (any `source_name` containing "Har Etzion") show only a
+  one-line excerpt and the link unless `SHNAYIM_FULL_TEXT=1` (decision D-7; off
+  by default); our own summary of the same perek and language is shown instead
+  when there is one.
+- Admin: Perek summaries and Daily posts have Publish / Back to draft actions;
+  `/admin/tssite/dailypost/add/?schedule=<id>[&day=YYYY-MM-DD]` is prefilled with
+  the day's perakim and their summaries (no `day`: the next learning day, since
+  no post is expected on Shabbat or yom tov); the change page shows which date
+  New York and Jerusalem are on, and a link to
+  `/admin/tssite/dailypost/<id>/whatsapp/` (staff only, plain text: *bold*
+  title, English then Hebrew, an RLM around Hebrew words inside English lines,
+  the perek links).
+- `manage.py import_summaries file.csv [--publish]` (date, sefer, perek,
+  language, text, source) creates drafts, never overwrites a published summary,
+  and lists the rows it could not map (a perek with no class has no unit yet).
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

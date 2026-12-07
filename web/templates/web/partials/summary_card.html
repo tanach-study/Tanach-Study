@@ -1,0 +1,8 @@
+{% comment %}A perek's summaries: before the audio, credited. `summaries` is a list of SummaryView.{% endcomment %}
+{% for summary in summaries %}
+<section class="summary-card" lang="{{ summary.language }}" dir="{{ summary.direction }}" data-summary>
+  <p class="summary-eyebrow">{% if summary.language == "he" %}תקציר{% else %}Summary{% endif %}</p>
+  {% for paragraph in summary.paragraphs %}<p dir="auto">{{ paragraph }}</p>{% endfor %}
+  <p class="summary-credit" dir="ltr">{{ summary.credit_line }}{% if summary.source_url %} · <a href="{{ summary.source_url }}" target="_blank" rel="noopener">{% if summary.is_excerpt %}Read the full summary{% else %}{{ summary.source_url|cut:"https://"|cut:"www." }}{% endif %}</a>{% endif %}</p>
+</section>
+{% endfor %}

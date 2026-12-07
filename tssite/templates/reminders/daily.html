@@ -10,6 +10,11 @@
         <div style="font-size:22px;margin-top:6px;">Good morning, {{ name }}</div>
       </td></tr>
       <tr><td style="padding:22px 26px;">
+        {% if post %}<div style="background:#fff6dc;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:15px;line-height:1.5;">
+          {% if post.title %}<div style="font-weight:bold;margin-bottom:4px;">{{ post.title }}</div>{% endif %}
+          {% for paragraph in post.body_en %}<p style="margin:6px 0;" dir="auto">{{ paragraph }}</p>{% endfor %}
+          {% for paragraph in post.body_he %}<p style="margin:6px 0;" lang="he" dir="rtl">{{ paragraph }}</p>{% endfor %}
+        </div>{% endif %}
         <div style="font-size:13px;color:#6b6257;">Today's {% if perakim|length == 1 %}perek{% else %}perakim{% endif %} in {{ track.name }}</div>
         {% for perek in perakim %}
         <div style="margin:10px 0 2px;font-size:22px;font-weight:bold;">{{ perek.label }}{% if perek.hebrew %} <span dir="rtl" lang="he" style="color:#b8893b;">{{ perek.hebrew }}</span>{% endif %}</div>
