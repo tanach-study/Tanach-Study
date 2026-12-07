@@ -1,0 +1,23 @@
+.mishna-year .my-eyebrow { text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; color: #6b6b6b; margin-bottom: 0; }
+.mishna-year h2 { margin-top: .4rem; font-size: 2.2rem; }
+.mishna-year .my-he { font-family: "Frank Ruhl Libre", "Times New Roman", serif; }
+.mishna-year .my-lead { font-size: 1.15rem; }
+.mishna-year .my-years a { margin-inline-end: 1rem; }
+.mishna-year .my-today { background: #f7f4ee; border-radius: 12px; padding: 1rem 1.25rem; }
+.mishna-year .my-range { font-size: 1.2rem; }
+.mishna-year .my-groups { padding-inline-start: 1.1rem; }
+.mishna-year .my-groups li { list-style: disc; margin: .3rem 0; }
+.mishna-year .my-coming { color: #8a5a00; }
+.mishna-year .my-progress { height: 10px; background: #e6e0d4; border-radius: 5px; overflow: hidden; }
+.mishna-year .my-bar { height: 100%; background: #2f6b4f; }
+.mishna-year table { width: 100%; border-collapse: collapse; }
+.mishna-year th, .mishna-year td { padding: .45rem .5rem; border-bottom: 1px solid #e6e0d4; text-align: start; font-weight: normal; vertical-align: top; }
+.mishna-year .my-math td { text-align: end; white-space: nowrap; }
+.mishna-year .my-result th, .mishna-year .my-result td { font-weight: bold; }
+.mishna-year .my-week .is-today { background: #fff6dc; }
+.mishna-year .my-credit { color: #6b6b6b; margin-top: 2rem; }
+@media (max-width: 600px) {
+  .mishna-year h2 { font-size: 1.6rem; }
+  .mishna-year .my-he { display: block; }
+  .mishna-year th, .mishna-year td { padding: .4rem .25rem; font-size: .95rem; }
+}

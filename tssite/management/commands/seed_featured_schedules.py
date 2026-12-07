@@ -54,6 +54,11 @@ class Command(BaseCommand):
             settings.SHNAYIM_START_DATE
         )
         for item in FEATURED:
+            if item.track == "mishna-year" and not settings.MISHNA_YEAR_PUBLISHED:
+                self.stdout.write(
+                    f"skipped {item.slug}: MISHNA_YEAR_PUBLISHED is off (D-12)"
+                )
+                continue
             if get_track(item.track) is None:
                 self.stdout.write(f"skipped {item.slug}: no {item.track} track yet")
                 continue

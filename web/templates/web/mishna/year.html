@@ -1,0 +1,77 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/mishna_year.css' %}">{% endblock %}
+{% block content %}
+<div class="container mishna-year">
+  <div class="section">
+    <p class="my-eyebrow">Mishna Study · Year {{ plan.year }} · <bdi lang="he" dir="rtl">שנת {{ hebrew_year }}</bdi></p>
+    <h2>Mishna in a year {{ plan.year }} <span class="my-he" lang="he" dir="rtl">משנה בשנה</span></h2>
+    <p class="my-lead">All of <bdi lang="he">ששה סדרי משנה</bdi> in one Hebrew year, with one simple daily number: <b>{{ plan.count }} <bdi lang="he">משניות</bdi> a day</b>.</p>
+    <nav class="my-years" aria-label="Other years">
+      {% if previous %}<a href="/mishna-study/year/{{ previous.year }}/">← {{ previous.year }}</a>{% endif %}
+      {% if not is_current %}<a href="/mishna-study/year/">This year</a>{% endif %}
+      {% if next %}<a href="/mishna-study/year/{{ next.year }}/">{{ next.year }} →</a>{% endif %}
+    </nav>
+  </div>
+
+  {% if is_current %}
+  <div class="section my-today">
+    <h4>Today · {{ today }}</h4>
+    {% if today_count %}
+    <p class="my-range"><b>{{ today_count }} <bdi lang="he">משניות</bdi> today: {{ today_label }}</b><br><bdi class="my-he" lang="he" dir="rtl">{{ today_hebrew }}</bdi></p>
+    <ul class="my-groups">
+      {% for g in today_groups %}
+      <li><a href="{{ g.url }}">{{ g.label }}</a> <bdi lang="he" dir="rtl">{{ g.hebrew }}</bdi>: mishnayot {{ g.first }}{% if g.last != g.first %}–{{ g.last }}{% endif %}{% if g.missing %} <span class="my-coming">({{ g.missing }} with text only; recording coming)</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% elif is_rest %}
+    <p>No new mishnayot today (Shabbat or Yom Tov). The plan goes on the next weekday.</p>
+    {% else %}
+    <p>The year's mishnayot are finished. <bdi lang="he">הדרן עלך</bdi>!</p>
+    {% endif %}
+    <div class="my-progress" role="img" aria-label="{{ percent }} percent of the year's plan">
+      <div class="my-bar" style="width: {{ percent }}%"></div>
+    </div>
+    <p class="small">Learning day {{ day_number }} of {{ plan.learning_days }} · {{ done }} of {{ total }} mishnayot done on the shared schedule ({{ percent }}%).</p>
+    <p><a class="btn" href="/schedules/mishna-{{ plan.year }}/">Follow Mishna in a year {{ plan.year }}</a></p>
+  </div>
+
+  <div class="section">
+    <h4>The week ahead</h4>
+    <table class="my-week">
+      <tbody>
+      {% for d in week %}
+      <tr{% if d.is_today %} class="is-today"{% endif %}>
+        <th scope="row">{{ d.date }}</th>
+        <td>{% if d.rest %}Rest{% else %}{{ d.label }}<br><bdi lang="he" dir="rtl">{{ d.hebrew }}</bdi>{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <div class="section my-math">
+    <h4>The math for {{ plan.year }}</h4>
+    <table>
+      <tbody>
+        <tr><th scope="row">Days in the year ({{ plan.start|date:"M j, Y" }} – {{ plan.end|date:"M j, Y" }})</th><td>{{ plan.days }}</td></tr>
+        <tr><th scope="row">Less Shabbatot</th><td>− {{ plan.shabbatot }}</td></tr>
+        <tr><th scope="row">Less days of Yom Tov (outside Israel)</th><td>− {{ plan.holidays }}</td></tr>
+        <tr><th scope="row">Learning days</th><td>{{ plan.learning_days }}</td></tr>
+        <tr><th scope="row">Mishnayot in the six sedarim</th><td>{{ total }}</td></tr>
+        <tr class="my-result"><th scope="row">{{ total }} ÷ {{ plan.learning_days }} = {{ exact }}, rounded up</th><td>{{ plan.count }} a day</td></tr>
+      </tbody>
+    </table>
+    <p class="small">At {{ plan.count }} a day the last mishna is learned on {{ finish_day|date:"l, F j, Y" }}{% if spare_days %}, leaving {{ spare_days }} spare day{{ spare_days|pluralize }} before Rosh Hashana for catching up{% endif %}. The number is set once for the year and never changes mid-year.</p>
+  </div>
+
+  {% if is_current and yomit_label %}
+  <div class="section">
+    <h4>Mishna Yomit</h4>
+    <p>The worldwide cycle (two a day, every day) is on <b>{{ yomit_label }}</b> <bdi lang="he" dir="rtl">{{ yomit_hebrew }}</bdi> today. It is also a schedule option; Mishna at your own pace is the third.</p>
+  </div>
+  {% endif %}
+  <p class="small my-credit">{{ yomit_credit }}.</p>
+</div>
+{% endblock %}

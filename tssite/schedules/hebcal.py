@@ -49,11 +49,11 @@ def default_fetcher() -> Fetcher:
 
 
 def windows(
-    first: datetime.date, last: datetime.date
+    first: datetime.date, last: datetime.date, days: int = WINDOW_DAYS
 ) -> Iterator[tuple[datetime.date, datetime.date]]:
     start = first
     while start <= last:
-        end = min(last, start + datetime.timedelta(days=WINDOW_DAYS - 1))
+        end = min(last, start + datetime.timedelta(days=days - 1))
         yield start, end
         start = end + datetime.timedelta(days=1)
 

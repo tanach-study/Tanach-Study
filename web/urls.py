@@ -83,6 +83,8 @@ urlpatterns = [
         "parasha-study/perakim/<str:sefer>/<str:parasha>/",
         db_page(parasha.parasha_page),
     ),
+    path("mishna-study/year/", db_page(mishna.year_page)),
+    path("mishna-study/year/<int:year>/", db_page(mishna.year_page)),
     path("mishna-study/masechet/<str:seder>/<str:masechet>/", db_page(mishna.masechet)),
     path(
         "mishna-study/perek/<str:seder>/<str:masechet>/<str:perek>/",

@@ -71,6 +71,8 @@ class Track:
     group: str | None = None
     # Read from the calendar rather than walked from a start date
     day_plan: DayPlanner | None = None
+    # Where the steps come from, if not the perakim of `divisions`
+    unit_source: Callable[[], list[TrackUnit]] | None = None
     # Whether a learner can start it as their own schedule (calendar-driven
     # tracks are followed instead)
     personal: bool = True
@@ -89,6 +91,8 @@ class Track:
         return get_program(self.program).hebrew
 
     def units(self) -> list[TrackUnit]:
+        if self.unit_source is not None:
+            return self.unit_source()
         return track_units(self.divisions, self.book, self.group)
 
 

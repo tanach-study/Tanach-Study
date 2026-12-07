@@ -513,6 +513,41 @@ haftara (Sephardim first when the customs differ), the six days with today's
 part and player (today in New York, like the other public pages), and the
 week's Parasha Plus classes.
 
+### Mishna in a year, Mishna Yomit and own pace (spec 15)
+
+`tssite/schedules/mishna_plan.py` registers three Mishna tracks over
+`catalog.mishna.mishna_sequence()`: every mishna of the six sedarim in order
+(4,187 in the site's texts, Avot with its sixth perek), each with its
+recording: the first of the part numbered like the mishna, else the whole-perek
+recording; a recording covering several mishnayot plays once; a mishna with no
+recording counts as "text only; recording coming". Imported second voices
+(series `dana`) are never the default.
+
+- `mishna-year` (shared): each Hebrew year gets one daily number,
+  `ceil(4187 / learning days)`, where learning days are the year's days less
+  Shabbat and the skip days (outside Israel, so every follower is on the same
+  mishna). 5787: 385 − 55 − 11 = 319 days, 14 a day. The plans live in
+  `data/mishna_plans.json` and a published year is never recomputed
+  (`manage.py generate_mishna_plans` only adds missing years unless
+  `--recompute`).
+- `mishna-yomit` (shared): `data/mishna_yomit.json`, from Hebcal (CC BY 4.0;
+  `generate_mishna_plans --yomit`, one year a request), two a day, every day.
+- `mishna-own` (personal): the recorded mishnayot in order, `per_day` a
+  learning day from the start date, resting on Shabbat.
+
+`/mishna-study/year/` and `/mishna-study/year/<hebrew-year>/` show the math,
+today's range in English and Hebrew letters, the week ahead and the shared
+progress. They are a 404, and `seed_featured_schedules` skips `mishna-5787`,
+until `MISHNA_YEAR_PUBLISHED=1` (decision D-12; off by default).
+
+`manage.py import_podcast_feed --source dana [--dry-run] [--file feed.xml]`
+(`tssite/catalog/podcast_import.py`) reads a teacher's public RSS feed, keeps
+items naming him, maps "Daily Mishna #91 Peah 5:4" to mishna/zeraim/peah/5,
+part 4, and creates `Recording`s (series `dana`, sequence 900 so they list
+after Jesse's, `audio_url` = the enclosure), skipping ones already there.
+Writing needs `IMPORT_DANA=1` (decision D-10; off by default); `--dry-run`
+only reports.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic
