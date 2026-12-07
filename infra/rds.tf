@@ -85,7 +85,10 @@ resource "aws_db_instance" "studydata" {
 # studydata-new: the replacement for `studydata`, which is not encrypted, sits on
 # gp2 and has 21 GB for about 30 MB of data. RDS can neither encrypt nor shrink
 # a database in place, so this is a second instance that the data is copied into
-# (pg_dump / pg_restore, run by a workflow, not from here), then swapped in.
+# (pg_dump / pg_restore, run by a workflow, not from here), then swapped in. It
+# is also Postgres 18, the newest major on RDS (standard support to 2031; 16,
+# the old one's, ends in 2029): a dump from 16 restores into 18, so the move
+# costs nothing extra.
 # Both run side by side until the swap, so expect about $12 a month extra until
 # the old one is deleted.
 #
@@ -108,7 +111,7 @@ resource "aws_db_instance" "studydata_new" {
   identifier = "studydata-new"
 
   engine         = "postgres"
-  engine_version = "16.13"
+  engine_version = "18.7"
   instance_class = var.db_instance_class
 
   # 20 GB is the smallest RDS allows for Postgres on gp3.
@@ -128,8 +131,8 @@ resource "aws_db_instance" "studydata_new" {
   db_subnet_group_name   = "default"
   vpc_security_group_ids = [aws_security_group.data.id]
 
-  parameter_group_name = "default.postgres16"
-  option_group_name    = "default:postgres-16"
+  parameter_group_name = "default.postgres18"
+  option_group_name    = "default:postgres-18"
 
   backup_retention_period = 7
   backup_window           = "07:39-08:09"
@@ -155,7 +158,8 @@ resource "aws_db_instance" "studydata_new" {
   lifecycle {
     prevent_destroy = true
 
-    # engine_version: see studydata above.
+    # engine_version: minor upgrades happen by themselves
+    # (auto_minor_version_upgrade), so the number here only has to be a floor.
     ignore_changes = [engine_version]
   }
 }
