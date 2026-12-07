@@ -14,6 +14,7 @@
     {% include "web/partials/combo_player.html" with player=item %}
     {% endfor %}
   </section>
+  {% if watch_cards %}<section class="row video-group" id="watch"><h4>Watch</h4>{% include "web/partials/watch_tab.html" with cards=watch_cards %}</section>{% endif %}
   <section class="row" data-text-viewer>
     <div>
       {% include "web/partials/language_selector.html" with button_class="msred" parallel_width="m4" %}

@@ -228,10 +228,11 @@ CONTENT_SECURITY_POLICY_REPORT_ONLY = "; ".join(
         "script-src 'self' https://donorbox.org",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tanachstudy.com",
         "font-src 'self' https://fonts.gstatic.com https://cdn.tanachstudy.com",
-        # lh3.googleusercontent.com: Google profile pictures on the account page
-        "img-src 'self' data: https://cdn.tanachstudy.com https://lh3.googleusercontent.com",
+        # lh3.googleusercontent.com: Google profile pictures on the account page;
+        # i.ytimg.com: video thumbnails (the player itself loads only on a click)
+        "img-src 'self' data: https://cdn.tanachstudy.com https://lh3.googleusercontent.com https://i.ytimg.com",
         f"media-src 'self' {_MEDIA_HOSTS}",
-        "frame-src https://www.youtube.com https://donorbox.org https://www.hatanakh.com",
+        "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://donorbox.org https://www.hatanakh.com",
         "connect-src 'self' https://donorbox.org",
         "object-src 'none'",
         "base-uri 'self'",
@@ -320,6 +321,8 @@ REMINDERS_REQUIRE_VERIFIED_EMAIL = os.getenv(
 # A reminder goes out from the learner's chosen time until this many hours after
 # it (so a scheduler that was down does not send one late at night)
 REMINDER_WINDOW_HOURS = int(os.getenv("REMINDER_WINDOW_HOURS") or 3)
+# The weekly "Your week in Tanach" email goes out at this local hour on Sunday
+WEEKLY_EMAIL_HOUR = int(os.getenv("WEEKLY_EMAIL_HOUR") or 8)
 # On the day before Shabbat or yom tov a reminder set later than this goes out
 # at this hour instead (local time), well before the day begins
 REMINDER_EREV_LATEST_HOUR = int(os.getenv("REMINDER_EREV_LATEST_HOUR") or 12)
@@ -344,3 +347,43 @@ MISHNA_YEAR_PUBLISHED = os.getenv("MISHNA_YEAR_PUBLISHED", "") == "1"
 # their permission. OFF by default: their summaries show a one-line excerpt and
 # the link (our own summary is shown instead when there is one).
 SHNAYIM_FULL_TEXT = os.getenv("SHNAYIM_FULL_TEXT", "") == "1"
+
+# Release 3 (week 3). Keys come from the environment and are never committed.
+# YOUTUBE_API_KEY: YouTube Data API v3 (`sync_youtube`); without it the command
+# stops with a clear message (or reads a yt-dlp export with --from-file).
+YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")
+YOUTUBE_CHANNEL_ID = os.getenv("YOUTUBE_CHANNEL_ID", "UC0b52aDc7f8VTtxT-Ktfb6Q")
+# AI_API_KEY: for an AI suggester of Nach video links. No provider is built in yet
+# (decision D-18), so `suggest_video_links --provider ai` stops with a message.
+AI_API_KEY = os.getenv("AI_API_KEY", "")
+# D-31: when "1", rule-matched video links are only *suggested* on Shabbat and
+# yom tov, so nothing is published automatically then. OFF by default.
+VIDEOS_PAUSE_ON_SHABBAT = os.getenv("VIDEOS_PAUSE_ON_SHABBAT", "") == "1"
+
+# WhatsApp (spec 22). Everything here is OFF until Jesse decides (D-6: the phone
+# number, the approved message templates and a monthly cost cap).
+# Layer 1: the free WhatsApp group. Set the invite link and the pages show a
+# "Join the WhatsApp group" button; empty means no button.
+WHATSAPP_GROUP_URL = os.getenv("WHATSAPP_GROUP_URL", "")
+# Layers 2 and 3 (a personal daily message, reply "done"): the Cloud API of the
+# WhatsApp Business Platform. Off by default: no settings section, no sending, and
+# the webhook answers 404.
+WHATSAPP_ENABLED = os.getenv("WHATSAPP_ENABLED", "") == "1"
+WHATSAPP_PHONE_NUMBER_ID = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "")
+WHATSAPP_ACCESS_TOKEN = os.getenv("WHATSAPP_ACCESS_TOKEN", "")
+# Signs the webhook's POSTs (X-Hub-Signature-256) and the GET verification
+WHATSAPP_APP_SECRET = os.getenv("WHATSAPP_APP_SECRET", "")
+WHATSAPP_VERIFY_TOKEN = os.getenv("WHATSAPP_VERIFY_TOKEN", "")
+# The pre-approved templates (Meta must approve their text; drafts are in the
+# README): the daily message, and the 6-digit code that checks a number
+WHATSAPP_DAILY_TEMPLATE = os.getenv("WHATSAPP_DAILY_TEMPLATE", "tanach_daily")
+WHATSAPP_CODE_TEMPLATE = os.getenv("WHATSAPP_CODE_TEMPLATE", "tanach_code")
+# Cost guard: the most daily messages one run may send (each is billed)
+WHATSAPP_DAILY_CAP = int(os.getenv("WHATSAPP_DAILY_CAP") or 500)
+# How long inbound message bodies are kept
+MESSAGE_RETENTION_DAYS = int(os.getenv("MESSAGE_RETENTION_DAYS") or 90)
+
+# The print center (spec 23): /print/perek/…, /print/week/ and /accounts/print/week/.
+# OFF until a rav approves the שמות הקודש substitution table (decision D-17); while
+# off these addresses are 404s and no page links to them.
+PRINT_CENTER_ENABLED = os.getenv("PRINT_CENTER_ENABLED", "") == "1"

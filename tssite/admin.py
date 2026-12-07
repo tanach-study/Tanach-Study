@@ -21,8 +21,10 @@ from tssite.models import (
     BookGroup,
     Corpus,
     DailyPost,
+    InboundMessage,
     LearnerSettings,
     LearningDay,
+    OutboundMessage,
     Part,
     PerekSummary,
     Recording,
@@ -36,6 +38,8 @@ from tssite.models import (
     TeamimReading,
     Unit,
     UnitCompletion,
+    Video,
+    VideoLink,
 )
 from tssite.schedules.api import DayKind, local_today, schedule_day
 
@@ -196,7 +200,14 @@ class LearningDayAdmin(_ReadOnly[LearningDay]):
 
 @admin.register(LearnerSettings)
 class LearnerSettingsAdmin(_ReadOnly[LearnerSettings]):
-    list_display = ["user", "timezone", "reminder_enabled", "reminder_time"]
+    list_display = [
+        "user",
+        "timezone",
+        "reminder_enabled",
+        "reminder_time",
+        "whatsapp_enabled",
+        "weekly_email_enabled",
+    ]
     exclude = ["unsubscribe_token"]
     raw_id_fields = ["user"]
 
@@ -205,6 +216,56 @@ class LearnerSettingsAdmin(_ReadOnly[LearnerSettings]):
 class ScheduleFollowAdmin(_ReadOnly[ScheduleFollow]):
     list_display = ["user", "schedule", "active", "created_at"]
     raw_id_fields = ["user", "schedule"]
+
+
+@admin.register(OutboundMessage)
+class OutboundMessageAdmin(_ReadOnly[OutboundMessage]):
+    list_display = ["created_at", "user", "channel", "kind", "day", "status"]
+    list_filter = ["channel", "kind", "status"]
+    raw_id_fields = ["user"]
+
+
+@admin.register(InboundMessage)
+class InboundMessageAdmin(_ReadOnly[InboundMessage]):
+    list_display = ["created_at", "channel", "user", "parsed_intent", "handled_at"]
+    list_filter = ["channel", "parsed_intent"]
+    raw_id_fields = ["user"]
+
+
+@admin.register(Video)
+class VideoAdmin(admin.ModelAdmin[Video]):
+    list_display = ["title", "youtube_id", "channel", "published_at", "embeddable"]
+    list_filter = ["channel", "embeddable"]
+    search_fields = ["title", "youtube_id", "description"]
+
+
+@admin.register(VideoLink)
+class VideoLinkAdmin(admin.ModelAdmin[VideoLink]):
+    """Suggested links wait here; the 'Confirm' action is what puts a video on
+    the site."""
+
+    list_display = ["video", "kind", "unit", "teacher", "status", "suggested_by"]
+    list_filter = ["status", "kind", "suggested_by"]
+    raw_id_fields = ["video", "unit", "part", "teacher", "confirmed_by"]
+    actions = ["confirm_selected", "reject_selected"]
+
+    @admin.action(description="Confirm the selected links (show them on the site)")
+    def confirm_selected(
+        self, request: HttpRequest, queryset: models.QuerySet[VideoLink]
+    ) -> None:
+        count = queryset.exclude(status=VideoLink.Status.CONFIRMED).update(
+            status=VideoLink.Status.CONFIRMED,
+            confirmed_by=request.user.pk,
+            confirmed_at=timezone.now(),
+        )
+        self.message_user(request, f"Confirmed {count}.")
+
+    @admin.action(description="Reject the selected links")
+    def reject_selected(
+        self, request: HttpRequest, queryset: models.QuerySet[VideoLink]
+    ) -> None:
+        count = queryset.update(status=VideoLink.Status.REJECTED)
+        self.message_user(request, f"Rejected {count}.")
 
 
 def _uuid(value: str | None) -> uuid.UUID | None:

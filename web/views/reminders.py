@@ -6,6 +6,7 @@ import datetime
 import uuid
 
 from django import forms
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse
@@ -22,7 +23,7 @@ from .learner import active_schedule, learner_settings, render_learner
 from .private import signed_in_user
 
 
-def _time_choices() -> list[tuple[str, str]]:
+def time_choices() -> list[tuple[str, str]]:
     choices = []
     for minutes in range(5 * 60, 22 * 60 + 1, 30):
         time = datetime.time(minutes // 60, minutes % 60)
@@ -33,8 +34,40 @@ def _time_choices() -> list[tuple[str, str]]:
 
 class ReminderForm(forms.Form):
     enabled = forms.BooleanField(required=False)
-    time = forms.ChoiceField(choices=_time_choices)
+    weekly = forms.BooleanField(required=False)
+    time = forms.ChoiceField(choices=time_choices)
     timezone = forms.CharField(max_length=64, required=False)
+
+
+WHATSAPP_NOTES = {
+    "sent": "We sent a 6-digit code to your WhatsApp. It works for 10 minutes.",
+    "linked": "Your number is linked. Your first message comes on your next learning day.",
+    "saved": "WhatsApp settings saved.",
+    "removed": "Your number was removed.",
+    "badnumber": "That doesn't look like a phone number. Include the country code, like +972 or +1.",
+    "taken": "That number is already linked to another account.",
+    "wait": "Please wait a minute before asking for another code.",
+    "limit": "Too many codes today. Please try again tomorrow.",
+    "failed": "We couldn't send the code. Please try again in a few minutes.",
+    "wrongcode": "That code isn't right. Check the message and try again.",
+    "expired": "That code has expired. Ask for a new one.",
+}
+
+
+def whatsapp_context(request: HttpRequest, learner: LearnerSettings) -> Context:
+    """What the WhatsApp section needs: the group link (always, when set), and the
+    personal-message form only while WHATSAPP_ENABLED is on."""
+    flag = request.GET.get("wa", "")
+    return {
+        "whatsapp_group_url": settings.WHATSAPP_GROUP_URL,
+        "whatsapp_enabled": settings.WHATSAPP_ENABLED,
+        "whatsapp_linked": bool(learner.whatsapp_opt_in_at and learner.whatsapp_number),
+        "whatsapp_note": WHATSAPP_NOTES.get(flag, ""),
+        "whatsapp_code_sent": flag in ("sent", "wrongcode"),
+        "whatsapp_times": time_choices(),
+        "whatsapp_selected_time": learner.whatsapp_time.strftime("%H:%M"),
+        "whatsapp_last4": learner.whatsapp_number[-4:],
+    }
 
 
 @login_required
@@ -55,14 +88,21 @@ def reminder_settings(request: HttpRequest) -> HttpResponse:
             zone = str(form.cleaned_data["timezone"] or "")
             if zone and valid_timezone(zone):
                 learner.timezone = zone
+            learner.weekly_email_enabled = bool(form.cleaned_data["weekly"])
             learner.save(
-                update_fields=["reminder_enabled", "reminder_time", "timezone"]
+                update_fields=[
+                    "reminder_enabled",
+                    "reminder_time",
+                    "timezone",
+                    "weekly_email_enabled",
+                ]
             )
             return redirect("/accounts/reminders/?saved=1")
     else:
         form = ReminderForm(
             initial={
                 "enabled": learner.reminder_enabled,
+                "weekly": learner.weekly_email_enabled,
                 "time": learner.reminder_time.strftime("%H:%M"),
             }
         )
@@ -74,10 +114,12 @@ def reminder_settings(request: HttpRequest) -> HttpResponse:
         "email": user.email,
         "can_email": can_email(user),
         "has_schedule": active_schedule(user) is not None,
-        "times": _time_choices(),
+        "times": time_choices(),
         "selected_time": str(form["time"].value()),
         "enabled": bool(form["enabled"].value()),
+        "weekly": bool(form["weekly"].value()),
         "saved": saved,
+        **whatsapp_context(request, learner),
     }
     status = 400 if form.is_bound else 200
     return render_learner(
@@ -103,13 +145,19 @@ def unsubscribe(request: HttpRequest, token: uuid.UUID) -> HttpResponse:
         return render(
             request, "learner/unsubscribe.html", {"unknown": True}, status=404
         )
+    # The weekly email's link carries ?list=weekly and stops only that email
+    weekly = request.GET.get("list") == "weekly"
+    on = learner.weekly_email_enabled if weekly else learner.reminder_enabled
     if request.method == "POST":
-        if learner.reminder_enabled:
-            learner.reminder_enabled = False
-            learner.save(update_fields=["reminder_enabled"])
-        return render(request, "learner/unsubscribe.html", {"done": True})
+        if on:
+            field = "weekly_email_enabled" if weekly else "reminder_enabled"
+            setattr(learner, field, False)
+            learner.save(update_fields=[field])
+        return render(
+            request, "learner/unsubscribe.html", {"done": True, "weekly": weekly}
+        )
     return render(
         request,
         "learner/unsubscribe.html",
-        {"email": learner.user.email, "enabled": learner.reminder_enabled},
+        {"email": learner.user.email, "enabled": on, "weekly": weekly},
     )

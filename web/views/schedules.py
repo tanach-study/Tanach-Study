@@ -13,6 +13,7 @@ import calendar
 import datetime
 import uuid
 
+from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 
@@ -205,6 +206,9 @@ def _featured_page(request: HttpRequest, schedule: Schedule) -> HttpResponse:
             "days": days,
             "calendar_driven": track.calendar_driven,
             "skips_shabbat": track.key != "daf-yomi",
+            "print_url": f"/print/week/?schedule={schedule.slug}"
+            if settings.PRINT_CENTER_ENABLED and schedule.slug
+            else "",
         }
     )
     return render(request, "web/schedules/featured.html", context)

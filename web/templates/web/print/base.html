@@ -1,0 +1,21 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }} — Tanach Study</title>
+  <meta name="robots" content="noindex">
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'web/css/print.css' %}">
+</head>
+<body class="print-page">
+<div class="print-bar">
+  <a href="{{ back_url }}">&larr; Back</a>
+  <button type="button" data-print>Print or save as PDF</button>
+  <nav class="print-modes" aria-label="What to print">{% for m in modes %}<a href="{{ m.url }}"{% if m.current %} aria-current="true"{% endif %}>{{ m.label }}</a>{% endfor %}</nav>
+  <span class="print-hint">Choose Letter or A4, "Margins: default", and turn "Headers and footers" off.</span>
+</div>
+{% block body %}{% endblock %}
+<script src="{% static 'web/js/print.js' %}" defer></script>
+</body>
+</html>

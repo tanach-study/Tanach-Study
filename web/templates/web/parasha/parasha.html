@@ -24,6 +24,7 @@
     {% include "web/partials/audio_player.html" with columns="col l6 m6 s12" %}
     {% endfor %}
   </div>
+  {% if watch_cards %}<section class="video-group" id="watch"><h4>Watch</h4>{% include "web/partials/watch_tab.html" with cards=watch_cards %}</section>{% endif %}
   <div class="divider hide-on-med-and-down"></div>
   <br class="hide-on-med-and-down">
   <div data-text-viewer>

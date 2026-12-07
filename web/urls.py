@@ -21,6 +21,11 @@ from .views import (
     talmud,
     tanach,
     teachers,
+    videos,
+    webhooks,
+)
+from .views import (
+    print as print_views,
 )
 
 
@@ -55,6 +60,15 @@ def _old_schedule_address(
 # Every public path ends in a trailing slash, like the Gatsby site's. A request
 # without one is redirected by Django's APPEND_SLASH handling.
 urlpatterns = [
+    # The WhatsApp Cloud API's callback (never cached; see web/views/webhooks.py)
+    path("hooks/whatsapp/", webhooks.whatsapp, name="whatsapp_webhook"),
+    # Printable pages: one perek, and the week's packet (404 until D-17)
+    path(
+        "print/perek/<str:sefer>/<str:perek>/",
+        db_page(print_views.perek),
+        name="print_perek",
+    ),
+    path("print/week/", db_page(print_views.featured_week), name="print_week"),
     path(
         "robots.txt",
         static_page(
@@ -110,6 +124,8 @@ urlpatterns = [
         "schedule/<uuid:schedule_id>",
         _old_schedule_address,
     ),
+    path("videos/", db_page(videos.library)),
+    path("videos/events/", db_page(videos.events)),
     path("teachers/", db_page(teachers.teacher_list)),
     path("teachers/<str:slug>/", db_page(teachers.teacher_page)),
 ]

@@ -1,5 +1,6 @@
 """The public surface of `tssite.progress`: what each learner has done."""
 
+from tssite.progress.catchup import Waiting, catch_up_queue, shift_schedule
 from tssite.progress.models import (
     LearnerSettings,
     LearningDay,
@@ -13,6 +14,7 @@ from tssite.progress.services import (
     latest_unfinished,
     learned_for,
     learned_unit_ids,
+    learned_unit_ids_between,
     mark_learned,
     positions_for,
     save_position,
@@ -21,11 +23,16 @@ from tssite.progress.services import (
 from tssite.progress.streaks import (
     Streak,
     Summary,
+    WeekTotals,
     compute_streak,
     is_rest_day,
+    last_counted_day,
     learning_summary,
     streak_for,
+    sunday_of,
     week_of,
+    week_starting,
+    week_totals,
 )
 
 __all__ = [
@@ -38,16 +45,25 @@ __all__ = [
     "Streak",
     "Summary",
     "UnitCompletion",
+    "Waiting",
+    "WeekTotals",
+    "catch_up_queue",
     "compute_streak",
     "is_rest_day",
+    "last_counted_day",
     "latest_unfinished",
     "learned_for",
     "learned_unit_ids",
+    "learned_unit_ids_between",
     "learning_summary",
     "mark_learned",
     "positions_for",
     "save_position",
+    "shift_schedule",
     "streak_for",
+    "sunday_of",
     "undo_learned",
     "week_of",
+    "week_starting",
+    "week_totals",
 ]

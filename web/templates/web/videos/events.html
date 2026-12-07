@@ -1,0 +1,15 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="container video-library">
+  <h2>Events and siyumim</h2>
+  <p>The 17 Tamuz learning days, siyumim and guest speakers, newest first. <a href="/videos/">All videos →</a></p>
+  {% for group in groups %}
+  <section class="video-group">
+    <h2>{{ group.title }} <span class="video-group-count">{{ group.videos|length }} video{{ group.videos|length|pluralize }}</span></h2>
+    {% include "web/partials/watch_tab.html" with cards=group.videos %}
+  </section>
+  {% empty %}
+  <p>No event videos are on the site yet; they appear here once a person has confirmed them.</p>
+  {% endfor %}
+</div>
+{% endblock %}

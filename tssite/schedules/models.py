@@ -28,6 +28,13 @@ class Calendar(models.TextChoices):
     ISRAEL = "israel", "Israel"
 
 
+class MediaPref(models.TextChoices):
+    """What a learner would rather do with a lesson: hear it or watch it."""
+
+    LISTEN = "listen", "Listen"
+    WATCH = "watch", "Watch"
+
+
 class Schedule(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     name = models.CharField(max_length=256)
@@ -63,6 +70,17 @@ class Schedule(models.Model):
     is_featured = models.BooleanField(default=False, db_default=False)
     # A readable address (/schedules/<slug>/); unique when not empty
     slug = models.SlugField(max_length=64, blank=True, default="", db_default="")
+
+    # Release 3. Listen or watch first on the Today page and in messages
+    media_pref = models.CharField(
+        max_length=8,
+        choices=MediaPref.choices,
+        default=MediaPref.LISTEN,
+        db_default=MediaPref.LISTEN,
+    )
+    # The secret in this schedule's private calendar (ICS) and podcast feeds;
+    # empty until the owner turns the feed on, and replaced to revoke it
+    feed_token = models.UUIDField(null=True, blank=True, unique=True, default=None)
 
     objects = ScheduleQuerySet.as_manager()
 

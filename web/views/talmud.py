@@ -6,6 +6,7 @@ from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import TalmudLesson, catalog, talmud
 from tssite.core.files import cdn_url, file_url
+from tssite.media.api import videos_for_perek
 from tssite.people.api import player_name
 from tssite.schedules.api import local_today
 
@@ -105,6 +106,7 @@ def daf(request: HttpRequest, seder: str, masechet: str, daf: str) -> HttpRespon
             "previous_url": previous_url,
             "next_url": next_url,
             "players": players,
+            "watch_cards": videos_for_perek(("talmud",), masechet, str(number)),
             "sefaria_url": talmud.sefaria_link(masechet, number),
         },
         program=PROGRAM,
@@ -144,6 +146,7 @@ def today(request: HttpRequest) -> HttpResponse:
             "label": talmud.daf_label(masechet, number),
             "hebrew": talmud.daf_label_he(masechet, number),
             "players": _players(records),
+            "watch_cards": videos_for_perek(("talmud",), masechet.slug, str(number)),
             "has_salem": any(r.series == talmud.SALEM_SERIES for r in records),
             "after_archive": after_archive,
             "salem_show": talmud.SALEM_SHOW,

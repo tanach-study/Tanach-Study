@@ -16,7 +16,7 @@ from tssite.library.models import (
     Sponsor,
     Unit,
 )
-from tssite.media.models import Recording, TeamimReading
+from tssite.media.models import Recording, TeamimReading, Video, VideoLink
 from tssite.people.models import Teacher
 from tssite.progress.models import (
     LearnerSettings,
@@ -24,6 +24,7 @@ from tssite.progress.models import (
     RecordingPosition,
     UnitCompletion,
 )
+from tssite.reminders.models import InboundMessage, OutboundMessage
 from tssite.retired import (
     get_class_audio_location,
     get_talmud_audio_location,
@@ -36,8 +37,10 @@ __all__ = [
     "BookGroup",
     "Corpus",
     "DailyPost",
+    "InboundMessage",
     "LearnerSettings",
     "LearningDay",
+    "OutboundMessage",
     "Part",
     "PerekSummary",
     "Recording",
@@ -51,6 +54,8 @@ __all__ = [
     "TeamimReading",
     "Unit",
     "UnitCompletion",
+    "Video",
+    "VideoLink",
     "get_class_audio_location",
     "get_talmud_audio_location",
     "get_teamim_audio_location",

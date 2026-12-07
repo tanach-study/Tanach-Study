@@ -16,7 +16,12 @@ from .views import (
     private,
     progress,
     reminders,
+    schedule_tools,
     today,
+    whatsapp,
+)
+from .views import (
+    print as print_views,
 )
 
 urlpatterns = [
@@ -38,9 +43,41 @@ urlpatterns = [
         reminders.unsubscribe,
         name="reminders_unsubscribe",
     ),
+    # The week's printable packet for the schedules the learner keeps (spec 23)
+    path("print/week/", print_views.my_week, name="my_print_week"),
+    # WhatsApp: link a number with a code, set the time, switch off (spec 22)
+    path("reminders/whatsapp/", whatsapp.start, name="whatsapp_start"),
+    path("reminders/whatsapp/verify/", whatsapp.verify, name="whatsapp_verify"),
+    path("reminders/whatsapp/settings/", whatsapp.update, name="whatsapp_settings"),
     # The learner's own schedule
     path("schedule/", my_schedule.schedule_home, name="my_schedule"),
     path("schedule/new/", my_schedule.schedule_new, name="my_schedule_new"),
+    path(
+        "schedule/<uuid:schedule_id>/media/",
+        my_schedule.schedule_media,
+        name="my_schedule_media",
+    ),
+    # Pause it, add it to a calendar, catch up (spec 24)
+    path(
+        "schedule/<uuid:schedule_id>/pauses/",
+        schedule_tools.pause_add,
+        name="schedule_pause_add",
+    ),
+    path(
+        "schedule/<uuid:schedule_id>/pauses/<uuid:pause_id>/delete/",
+        schedule_tools.pause_delete,
+        name="schedule_pause_delete",
+    ),
+    path(
+        "schedule/<uuid:schedule_id>/calendar/",
+        schedule_tools.calendar_feed,
+        name="schedule_calendar",
+    ),
+    path(
+        "schedule/<uuid:schedule_id>/catch-up/shift/",
+        schedule_tools.catch_up_shift,
+        name="schedule_catch_up_shift",
+    ),
     path("schedule/preview/", my_schedule.schedule_preview, name="my_schedule_preview"),
     # Following a featured schedule (web/static/web/js/follow.js)
     path("schedules/following/", follows.following, name="schedules_following"),

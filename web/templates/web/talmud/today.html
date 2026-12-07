@@ -28,6 +28,7 @@
     {% endif %}
   </div>
   {% endif %}
+  {% if watch_cards %}<section class="video-group" id="watch"><h3>Watch</h3>{% include "web/partials/watch_tab.html" with cards=watch_cards %}</section>{% endif %}
   <p class="tt-links">
     <a class="btn" href="{{ sefaria_url }}" target="_blank" rel="noopener">Read {{ label }} on Sefaria</a>
     {% if daf_url %}<a href="{{ daf_url }}">The daf's page →</a>{% endif %}

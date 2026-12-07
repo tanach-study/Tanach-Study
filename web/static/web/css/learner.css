@@ -205,3 +205,17 @@
 .panel.hero.followed { background: linear-gradient(160deg, var(--program, var(--ts-teal)) 0%, color-mix(in srgb, var(--program, var(--ts-teal)) 70%, #000) 100%); }
 .panel.hero + .panel.hero { margin-top: 1rem; }
 .button.light.ghost { background: transparent; border: 2px solid #fff; }
+
+.media-pref form { display: flex; gap: .6rem; }
+.media-pref .button { background: #fff; color: #00748d; border: 2px solid #00748d; }
+.media-pref .button.is-on { background: #00748d; color: #fff; }
+
+/* Schedule tools: pauses, the calendar link, catch up (spec 24) */
+.pause-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.pause-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line, #e3e7e9); }
+.pause-list form { margin: 0; }
+.pause-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.pause-form label { display: grid; gap: 4px; font-size: 0.9rem; }
+.feed-url { width: 100%; font-family: ui-monospace, monospace; font-size: 0.8rem; }
+.inline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.button.small { padding: 4px 12px; font-size: 0.85rem; }

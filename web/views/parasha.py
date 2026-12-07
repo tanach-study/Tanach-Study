@@ -6,6 +6,7 @@ from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import catalog, lessons_by_id, parasha_plus, torah
 from tssite.core.files import file_url
+from tssite.media.api import videos_for_perek
 from tssite.people.api import player_name
 from tssite.schedules.api import (
     Week,
@@ -135,6 +136,7 @@ def parasha_page(request: HttpRequest, sefer: str, parasha: str) -> HttpResponse
             "next_url": torah.parasha_path(sefer, following) if following else None,
             "part_items": part_items,
             "players": players,
+            "watch_cards": videos_for_perek(("torah", "parasha"), sefer, parasha),
             "tabs": tabs,
             "chapters": chapters,
             "program_rgb": get_program(PROGRAM)["main_rgb"],

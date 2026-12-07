@@ -173,6 +173,21 @@ def latest_unfinished(user: User) -> RecordingPosition | None:
     return None
 
 
+def learned_unit_ids_between(
+    user: User,
+    unit_ids: list[int],
+    start: datetime.datetime,
+    end: datetime.datetime,
+) -> set[int]:
+    """Which of these units the learner marked learned from `start` up to `end`
+    (a local day's bounds)."""
+    return set(
+        UnitCompletion.objects.filter(
+            user=user, unit__in=unit_ids, completed_at__gte=start, completed_at__lt=end
+        ).values_list("unit", flat=True)
+    )
+
+
 def learned_unit_ids(user: User, unit_ids: list[int]) -> set[int]:
     """Which of these units (perakim) the learner has ever marked learned."""
     return set(
