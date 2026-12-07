@@ -132,6 +132,13 @@ class AdminTests(TestCase):
         self.assertContains(response, "Gideon hides")
         self.assertContains(response, "Flagged for a rav (1)")
 
+    def test_on_a_phone_a_wide_picture_cannot_stretch_the_card(self) -> None:
+        # found in the visual QA pass: a one-column grid track is minmax(auto, 1fr),
+        # so a picture with a wide width attribute made the page scroll sideways
+        self.login(self.admin)
+        html = self.client.get(self.queue).content.decode()
+        self.assertIn("grid-template-columns: minmax(0, 1fr)", html)
+
     def test_the_flagged_tab_lists_only_flagged_pictures(self) -> None:
         self.login(self.admin)
         response = self.client.get(self.queue, {"show": "flagged"})

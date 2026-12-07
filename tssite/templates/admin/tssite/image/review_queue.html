@@ -20,7 +20,7 @@
     .rq-actions form { display: contents; }
     .rq-actions input[type=text] { flex: 1 1 200px; min-width: 160px; }
     .rq-note { font-size: .85rem; color: var(--body-quiet-color, #666); }
-    @media (max-width: 720px) { .rq-card { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .rq-card { grid-template-columns: minmax(0, 1fr); } }
   </style>
 {% endblock %}
 
