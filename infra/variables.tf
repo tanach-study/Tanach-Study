@@ -71,7 +71,7 @@ variable "hsts_max_age_seconds" {
 }
 
 variable "db_instance_class" {
-  description = "Instance class of the new database (studydata-new). Graviton burstable; the old database is db.t3.micro"
+  description = "Instance class of the production database. Graviton burstable; the retired original was db.t3.micro"
   type        = string
   default     = "db.t4g.micro"
 }

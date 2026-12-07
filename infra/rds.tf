@@ -1,6 +1,7 @@
-# The production database and its security group. Both predate Terraform and
-# were imported (applied 2026-12-06); every value here mirrors what was in the
-# account at the time.
+# The production database `studydata` (an encrypted gp3 Postgres 18 instance,
+# `aws_db_instance.production`), the retired original it replaced
+# (`studydata_old`, to be deleted) and the security group. The security group and
+# the original predate Terraform and were imported (applied 2026-12-06).
 
 # The group's one ingress rule (Postgres from the app server) is its own
 # resource, `rds_from_app` in ec2.tf. Do not add inline ingress or egress blocks
@@ -20,8 +21,11 @@ resource "aws_security_group" "data" {
   }
 }
 
-resource "aws_db_instance" "studydata" {
-  identifier = "studydata"
+# The original production database, retired on 2026-12-07: the data was copied to
+# `production` below and the two were swapped by renaming. Kept for a few days as
+# the way back, then to be deleted (turn off deletion_protection first).
+resource "aws_db_instance" "studydata_old" {
+  identifier = "studydata-old"
 
   engine         = "postgres"
   engine_version = "16.13"
@@ -31,9 +35,8 @@ resource "aws_db_instance" "studydata" {
   allocated_storage = 21
   storage_type      = "gp2"
 
-  # Not encrypted, and RDS cannot encrypt an existing instance in place. Moving
-  # to an encrypted instance means a snapshot copy and a restore; do that as its
-  # own change.
+  # Not encrypted, and RDS cannot encrypt an existing instance in place; that is
+  # why `production` exists.
   storage_encrypted = false
 
   db_name  = "tsprod"
@@ -82,33 +85,41 @@ resource "aws_db_instance" "studydata" {
 }
 
 # ---------------------------------------------------------------------------
-# studydata-new: the replacement for `studydata`, which is not encrypted, sits on
-# gp2 and has 21 GB for about 30 MB of data. RDS can neither encrypt nor shrink
-# a database in place, so this is a second instance that the data is copied into
-# (pg_dump / pg_restore, run by a workflow, not from here), then swapped in. It
-# is also Postgres 18, the newest major on RDS (standard support to 2031; 16,
-# the old one's, ends in 2029): a dump from 16 restores into 18, so the move
-# costs nothing extra.
-# Both run side by side until the swap, so expect about $12 a month extra until
-# the old one is deleted.
+# The production database since 2026-12-07: encrypted, gp3 and 20 GB where the
+# original was unencrypted, gp2 and 21 GB for about 30 MB of data (RDS can
+# neither encrypt nor shrink an instance in place), on Postgres 18, the newest
+# major on RDS (standard support to 2031; 16, the old one's, ends in 2029).
 #
-# It is created empty and idle: nothing points at it yet. The swap keeps the
-# name `studydata` (and so the host name in DB_HOST) by renaming the two
-# instances with the RDS API, which Terraform cannot do in place (changing
-# `identifier` replaces the instance), so it is done outside Terraform and the
-# state is repointed afterwards. That comes in later changes.
+# It was created as `studydata-new`, the data was copied in with pg_dump and
+# pg_restore, and then the instances were renamed with the RDS API (Terraform
+# cannot rename in place: changing `identifier` replaces the instance) so that
+# this one took the name `studydata` and with it the host name in DB_HOST. The
+# `moved` blocks below repoint the state to match.
 # ---------------------------------------------------------------------------
 
-# The master password is a throwaway. It is ephemeral (never in state, plan or
-# any file) and write-only, so nobody ever knows it: the migration sets a real
-# one, taken from Parameter Store, before it connects.
-ephemeral "random_password" "studydata_new" {
+# Once this has been applied the moved blocks have done their job and can be
+# deleted.
+moved {
+  from = aws_db_instance.studydata
+  to   = aws_db_instance.studydata_old
+}
+
+moved {
+  from = aws_db_instance.studydata_new
+  to   = aws_db_instance.production
+}
+
+# The master password given at creation was a throwaway. It is ephemeral (never
+# in state, plan or any file) and write-only, so nobody ever knew it; the
+# migration then set the real one (the app's, from Parameter Store). Changing
+# it later is done by RDS or by bumping password_wo_version, not here.
+ephemeral "random_password" "production" {
   length  = 40
   special = false
 }
 
-resource "aws_db_instance" "studydata_new" {
-  identifier = "studydata-new"
+resource "aws_db_instance" "production" {
+  identifier = "studydata"
 
   engine         = "postgres"
   engine_version = "18.7"
@@ -121,7 +132,7 @@ resource "aws_db_instance" "studydata_new" {
 
   db_name             = "tsprod"
   username            = "samson"
-  password_wo         = ephemeral.random_password.studydata_new.result
+  password_wo         = ephemeral.random_password.production.result
   password_wo_version = 1
 
   port                   = 5432
@@ -152,7 +163,7 @@ resource "aws_db_instance" "studydata_new" {
   final_snapshot_identifier = "studydata-new-final"
 
   tags = {
-    Name = "studydata-new"
+    Name = "studydata"
   }
 
   lifecycle {
