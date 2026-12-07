@@ -5,8 +5,9 @@ are rendered into the page by the server. The files are identical to the ones
 on the CDN.
 """
 
+from .books import BY_KEY
 from .gematriya import gematriya
-from .schemas import BookText, TeamimBook, book_texts, teamim_texts
+from .schemas import BookText, TeamimBook, book_texts, section_starts, teamim_texts
 
 VerseRow = dict[str, str | int]
 
@@ -19,6 +20,25 @@ def load_text_file(group: str, name: str) -> dict[str, BookText]:
 def load_teamim_file(name: str) -> dict[str, TeamimBook]:
     """The text with טעמים of a file's books (torah, neviim_rishonim...)."""
     return teamim_texts(name)
+
+
+def teamim_chapter(
+    sefer: str, perek: str | int | None
+) -> tuple[list[str], list[str]] | None:
+    """(verses with טעמים, paragraph marks) of one perek, or None if there is none."""
+    book = BY_KEY.get(sefer)
+    index = chapter_index(perek)
+    if book is None or index is None:
+        return None
+    found = teamim_texts(book.file).get(sefer)
+    if found is None or index >= len(found.hebrew):
+        return None
+    return found.hebrew[index], list(found.marks[index])
+
+
+def section_titles(sefer: str, perek: str | int) -> dict[int, tuple[str, str]]:
+    """The titled sections of a perek by the verse each begins at: (English, Hebrew)."""
+    return {s.verse: (s.en, s.he) for s in section_starts().get(f"{sefer}/{perek}", [])}
 
 
 def chapter_index(perek: str | int | None) -> int | None:

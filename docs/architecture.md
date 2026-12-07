@@ -826,6 +826,32 @@ the audio when the sleep timer's "end of recording" fires, so the next perek doe
 not start. `/tanach-study/teamim/coverage/` is the map of what is recorded,
 counted from the database.
 
+### Spec 36: reading the text
+
+The Nach perek page shows the Hebrew of **Miqra according to the Masorah**
+(`tanach_teamim`, spec 34) with its paragraph marks; the English is still
+`data/tanach` (the two have the same verse count in every perek). The HTML is the
+same for every visitor and carries the **טעמים**; `web/static/web/js/text-prefs.js`
+takes the marks off (`U+0591–U+05AF`, and the vowels `U+05B0–U+05BD`, `U+05BF`,
+`U+05C1`, `U+05C2`, `U+05C4`, `U+05C5`, `U+05C7` when vowels are off) unless the
+learner switched them on, so the default is vowels without טעמים. Until the
+script has run the Hebrew is hidden for under a second (`text.css`) so the marks
+never flash; with no script it appears after 0.8 s with the טעמים: that is the
+trade-off of one cached page. `tssite/library/mam.py` has the Python mirrors
+(`strip_teamim`, `strip_nikud`); a test checks the two character classes agree.
+
+The toolbar (`partials/text_toolbar.html`) has טעמים, vowels, Sections, Whole
+perek, Stacked (the parallel layout one above the other), High contrast and four
+sizes (S/M/L/XL by `--text-scale`). A petucha or setuma is a visual break and a
+small פ or ס. "Sections" shows each section's number and, from
+`tssite/library/data/sections.json` (`{"<sefer>/<perek>": [{"verse", "en", "he"}]}`,
+empty until someone writes titles), its title. "Whole perek" is the Hebrew as
+paragraphs with Hebrew-letter verse numbers, English beside or below. The choices
+are in `localStorage` (`ts.text`) and, signed in, in `LearnerSettings.text_prefs`
+through `GET/POST /accounts/preferences/` (private; the saved ones win). Print
+(`/print/…`) and search keep reading `data/tanach`. The torah (parasha) pages are
+not changed yet; spec 37's tikkun view is the Torah reading view.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

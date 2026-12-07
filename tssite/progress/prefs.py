@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 Size = Literal["s", "m", "l", "xl"]
 Layout = Literal["side", "stacked", "hebrew", "english"]
+View = Literal["verse", "perek"]
 
 
 class TextPrefs(BaseModel):
@@ -16,8 +17,18 @@ class TextPrefs(BaseModel):
     teamim: bool = False
     nikud: bool = True
     size: Size = "m"
-    layout: Layout = "side"
+    layout: Layout = "hebrew"
     high_contrast: bool = False
+    # Spec 36: section breaks made visible, and the whole perek as one block
+    sections: bool = False
+    view: View = "verse"
+
+
+class PostedTextPrefs(TextPrefs):
+    """What a client may save: every value exactly the right type, no extra keys
+    (reading is lenient so old data never breaks a page; saving is not)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
 
 def read_prefs(raw: object) -> TextPrefs:

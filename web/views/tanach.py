@@ -20,6 +20,7 @@ from tssite.core.files import file_url
 from tssite.core.paths import perek_path
 from tssite.library.api import (
     BookText,
+    gematriya,
     hebrew_book_name,
     perek_name,
     sefaria_url,
@@ -148,15 +149,49 @@ def _print_url(sefer: str, perek: str) -> str:
     return f"/print/perek/{sefer}/{perek}/" if settings.PRINT_CENTER_ENABLED else ""
 
 
-def _text_context(book_text: BookText | None, perek: str) -> Context:
+MARK_LETTERS = {"petucha": "פ", "setuma": "ס"}
+
+
+def _text_context(book_text: BookText | None, perek: str, sefer: str) -> Context:
+    """The perek's text for the page. The Hebrew is the text with טעמים and the
+    paragraph marks (Miqra according to the Masorah) when the perek has it, with
+    the verse count of the English; the page's script takes the טעמים or the
+    vowels off when the learner asks (spec 36), so the HTML is the same for all."""
     index = texts.chapter_index(perek)
     hebrew = texts.chapter_lines(book_text, index)
     english = texts.english_chapter_lines(book_text, index)
+    marks = ["none"] * len(hebrew)
+    found = texts.teamim_chapter(sefer, perek)
+    if found is not None and len(found[0]) == len(hebrew):
+        hebrew, marks = found
     hebrew_verses, english_verses, parallel_verses = texts.verse_rows(hebrew, english)
+    titles = texts.section_titles(sefer, perek)
+    verses: list[dict[str, object]] = []
+    section = 0
+    for i, line in enumerate(hebrew):
+        starts = i == 0 or marks[i - 1] != "none" or (i + 1) in titles
+        section += 1 if starts else 0
+        title_en, title_he = titles.get(i + 1, ("", ""))
+        verses.append(
+            {
+                "number": i + 1,
+                "hebrew_number": gematriya(i + 1),
+                "hebrew": line,
+                "english": english[i] if i < len(english) else "",
+                "mark": marks[i],
+                "mark_letter": MARK_LETTERS.get(marks[i], ""),
+                "section_start": starts,
+                "section": section,
+                "title_en": title_en,
+                "title_he": title_he,
+            }
+        )
     return {
         "hebrew": hebrew_verses,
         "english": english_verses,
         "parallel": parallel_verses,
+        "verses": verses,
+        "has_titles": bool(titles),
     }
 
 
@@ -197,7 +232,7 @@ def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpRespon
             "outside_teachers": _outside_teachers(sefer, str(number)),
             "sefaria_url": sefaria_url(sefer, str(number)),
             "print_url": _print_url(sefer, str(number)),
-            "text": _text_context(book_text, str(number)),
+            "text": _text_context(book_text, str(number), sefer),
         },
         program=DEFAULT_PROGRAM,
     )
@@ -259,7 +294,7 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
         if p["video_url"] and youtube_id_of(str(p["video_url"])) not in shown
     ]
 
-    text = _text_context(nach_book_text(sefer, selected.division), perek)
+    text = _text_context(nach_book_text(sefer, selected.division), perek, sefer)
 
     previous_url, next_url = catalog.perek_links(sefer, perek)
     further = _further(sefer, perek)

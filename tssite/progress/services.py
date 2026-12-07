@@ -15,10 +15,12 @@ from django.db.models import Count, F, Max
 from tssite.media.api import Recording, TeamimReading
 from tssite.progress.models import (
     ContinuousPlayback,
+    LearnerSettings,
     LearningDay,
     RecordingPosition,
     UnitCompletion,
 )
+from tssite.progress.prefs import TextPrefs, read_prefs
 
 # A save may add at most this much listening (the page saves every 15 seconds,
 # so more than this is a stale tab or a bad client, not listening).
@@ -237,3 +239,18 @@ def save_continuous(
         },
     )
     return ContinuousState(reading_id, position, scope)
+
+
+def saved_text_prefs(user: User) -> TextPrefs | None:
+    """How the learner likes the text of a perek, or None if they have not saved any."""
+    row = LearnerSettings.objects.filter(user=user).first()
+    if row is None or not row.text_prefs:
+        return None
+    return read_prefs(row.text_prefs)
+
+
+def save_text_prefs(user: User, prefs: TextPrefs) -> TextPrefs:
+    row, _ = LearnerSettings.objects.get_or_create(user=user)
+    row.text_prefs = prefs.model_dump()
+    row.save(update_fields=["text_prefs"])
+    return prefs

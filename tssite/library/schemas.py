@@ -54,3 +54,22 @@ def teamim_texts(name: str) -> dict[str, TeamimBook]:
     return _TEAMIM.validate_json(
         (DATA_DIR / "tanach_teamim" / f"{name}.json").read_bytes()
     )
+
+
+class SectionStart(BaseModel):
+    """Where a titled section of a perek begins (content, filled in by hand)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    verse: int = Field(ge=1)
+    en: str
+    he: str = ""
+
+
+_SECTIONS = TypeAdapter(dict[str, list[SectionStart]])
+
+
+@lru_cache(maxsize=1)
+def section_starts() -> dict[str, list[SectionStart]]:
+    """tssite/library/data/sections.json: "<sefer>/<perek>" to its sections."""
+    return _SECTIONS.validate_json((DATA_DIR / "sections.json").read_bytes())

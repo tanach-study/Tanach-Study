@@ -5,7 +5,7 @@ so never cached; see web/views/private.py."""
 import datetime
 
 from django.contrib.auth.models import User
-from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.http import HttpRequest, HttpResponse, HttpResponseNotAllowed, JsonResponse
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 from pydantic import BaseModel, ConfigDict, Field
@@ -14,10 +14,13 @@ from tssite.progress.api import (
     MAX_RECORDINGS_PER_REQUEST,
     Learned,
     Position,
+    PostedTextPrefs,
     learned_for,
     mark_learned,
     positions_for,
     save_position,
+    save_text_prefs,
+    saved_text_prefs,
     undo_learned,
 )
 
@@ -131,3 +134,24 @@ def learned_undo(request: HttpRequest, user: User) -> HttpResponse:
     if result is None:
         return JsonResponse({"error": "no such recording"}, status=404)
     return JsonResponse(_learned_json(result))
+
+
+class PreferencesBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: PostedTextPrefs
+
+
+@json_login_required
+def preferences(request: HttpRequest, user: User) -> HttpResponse:
+    """GET /accounts/preferences/ -> {"text": {...} or null}; POST {"text": {...}}
+    saves how the learner likes the text of a perek (spec 36)."""
+    if request.method == "GET":
+        saved = saved_text_prefs(user)
+        return JsonResponse({"text": saved.model_dump() if saved else None})
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["GET", "POST"])
+    body = parse_body(request, PreferencesBody)
+    if body is None:
+        return bad_request()
+    return JsonResponse({"text": save_text_prefs(user, body.text).model_dump()})

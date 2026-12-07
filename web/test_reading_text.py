@@ -223,7 +223,7 @@ class TextPrefsTests(SimpleTestCase):
         prefs = read_prefs({})
         self.assertFalse(prefs.teamim)
         self.assertTrue(prefs.nikud)
-        self.assertEqual((prefs.size, prefs.layout), ("m", "side"))
+        self.assertEqual((prefs.size, prefs.layout), ("m", "hebrew"))
         self.assertFalse(prefs.high_contrast)
 
     def test_good_values_are_kept_and_bad_ones_fall_back(self) -> None:

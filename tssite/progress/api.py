@@ -8,7 +8,7 @@ from tssite.progress.models import (
     RecordingPosition,
     UnitCompletion,
 )
-from tssite.progress.prefs import TextPrefs, read_prefs
+from tssite.progress.prefs import PostedTextPrefs, TextPrefs, read_prefs
 from tssite.progress.services import (
     MAX_RECORDINGS_PER_REQUEST,
     ContinuousState,
@@ -23,6 +23,8 @@ from tssite.progress.services import (
     positions_for,
     save_continuous,
     save_position,
+    save_text_prefs,
+    saved_text_prefs,
     undo_learned,
 )
 from tssite.progress.streaks import (
@@ -48,6 +50,7 @@ __all__ = [
     "LearnerSettings",
     "LearningDay",
     "Position",
+    "PostedTextPrefs",
     "RecordingPosition",
     "Streak",
     "Summary",
@@ -70,6 +73,8 @@ __all__ = [
     "read_prefs",
     "save_continuous",
     "save_position",
+    "save_text_prefs",
+    "saved_text_prefs",
     "shift_schedule",
     "streak_for",
     "sunday_of",

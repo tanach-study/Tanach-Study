@@ -109,3 +109,20 @@ def strip_teamim(text: str) -> str:
     """The same text without the cantillation marks U+0591 to U+05AF (the
     vowels, meteg and maqaf stay). The page does the same in the browser."""
     return "".join(c for c in text if not TEAMIM_FIRST <= c <= TEAMIM_LAST)
+
+
+# Vowel points, shin and sin dots, qamats qatan and the meteg-like points; not the
+# maqaf (U+05BE), paseq (U+05C0), sof pasuq (U+05C3) or nun hafukha (U+05C6),
+# which are punctuation and stay.
+_NIKUD = frozenset(
+    [chr(c) for c in range(0x05B0, 0x05BE)]
+    + ["\u05bf", "\u05c1", "\u05c2", "\u05c4", "\u05c5", "\u05c7"]
+)
+
+
+def strip_nikud(text: str) -> str:
+    """The same text without vowels and cantillation (what "vowels off" shows;
+    the page does the same in the browser)."""
+    return "".join(
+        c for c in text if c not in _NIKUD and not TEAMIM_FIRST <= c <= TEAMIM_LAST
+    )
