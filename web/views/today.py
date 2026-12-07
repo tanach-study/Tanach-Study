@@ -122,6 +122,8 @@ def _step_cards(user: User, steps: list[StepView]) -> list[Context]:
 
 
 def _headline(plan: DayPlan, schedule: Schedule, track_name: str) -> Context:
+    if plan.kind == DayKind.REVIEW:
+        return {"title": "Review the week", "hebrew": "שבת שלום", "note": plan.note}
     if plan.kind == DayKind.REST and plan.reason:
         english, hebrew = plan.reason
         wish = (
@@ -143,11 +145,16 @@ def _headline(plan: DayPlan, schedule: Schedule, track_name: str) -> Context:
             "note": f"You have reached the end of {track_name}.",
         }
     count = len(plan.steps)
-    return {
-        "title": "Today's perek" if count == 1 else f"Today's {count} perakim",
-        "hebrew": "",
-        "note": "",
-    }
+    track = track_of(schedule.track)
+    if track.unit_kind == "parasha-part":
+        title = "Today's part" if count == 1 else f"Today's {count} parts"
+    elif track.unit_kind == "mishna":
+        title = "Today's mishna" if count == 1 else f"Today's {count} mishnayot"
+    elif track.unit_kind == "daf":
+        title = "Today's daf"
+    else:
+        title = "Today's perek" if count == 1 else f"Today's {count} perakim"
+    return {"title": title, "hebrew": "", "note": plan.note}
 
 
 def _now() -> datetime.datetime:

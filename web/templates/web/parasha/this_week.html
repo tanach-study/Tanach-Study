@@ -1,0 +1,68 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/this_week.css' %}">{% endblock %}
+{% block content %}
+<div class="container this-week">
+  <div class="section">
+    <p class="tw-eyebrow">This week · Shabbat {{ shabbat }} · <span lang="he" dir="rtl">{{ hebrew_shabbat }}</span></p>
+    {% if week.is_holiday %}
+    <h2>{{ week.holiday_en }} <span class="tw-he" lang="he" dir="rtl">{{ week.holiday_he }}</span></h2>
+    <p>No weekly parasha this Shabbat: it is a holiday reading. The daily parasha rests this week and starts again after the chag.</p>
+    {% else %}
+    <h2>Parashat {{ week.name_en }} <span class="tw-he" lang="he" dir="rtl">פרשת {{ week.name_he }}</span></h2>
+    {% if week.is_double %}<p class="tw-note">Double parasha: each day has a part of both.</p>{% endif %}
+    <p>{% for p in parasha_urls %}<a href="{{ p.url }}">All of Parashat {{ p.label }} →</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+    {% endif %}
+    <p class="tw-calendar">Reading for:
+      {% if calendar == "israel" %}<a href="/parasha-study/this-week/">Outside Israel</a> · <b>Israel</b>{% else %}<b>Outside Israel</b> · <a href="/parasha-study/this-week/?calendar=israel">Israel</a>{% endif %}
+    </p>
+  </div>
+
+  {% if week.haftarot %}
+  <div class="section tw-haftara">
+    <h4>Haftara</h4>
+    <ul>
+      {% for custom, haftara in week.haftarot %}<li>{% if custom %}<b>{{ custom }}:</b> {% endif %}{{ haftara }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if days %}
+  <div class="section">
+    <h4>The daily parasha in six parts</h4>
+    <p>One part a day, Sunday to Friday; Shabbat is for review. <a href="/schedules/daily-parasha/">Follow the daily parasha</a> to have it on your Today page.</p>
+    <ol class="tw-bar" aria-label="The six days">
+      {% for d in days %}
+      <li class="tw-day{% if d.number == today_number %} is-today{% elif d.number < today_number %} is-past{% endif %}">
+        <span class="tw-dayname">{{ d.name }}</span>
+        {% for item in d.items %}<a href="{{ item.url }}">{{ item.label }}</a>{% empty %}<span class="small">Aliyot: {{ d.aliyot }}</span>{% endfor %}
+      </li>
+      {% endfor %}
+      <li class="tw-day tw-shabbat{% if is_shabbat %} is-today{% endif %}"><span class="tw-dayname">Shabbat</span><span>Review</span></li>
+    </ol>
+    {% for d in days %}{% if d.number == today_number %}
+    <div class="tw-today">
+      <h5>Today: {% for item in d.items %}{{ item.label }}{% if not forloop.last %} and {% endif %}{% empty %}the aliyot ({{ d.aliyot }}){% endfor %}</h5>
+      {% for item in d.items %}
+      <div class="tw-player">
+        <p>{{ item.label }}</p>
+        <audio controls preload="none" src="{{ item.audio }}" data-recording-id="{{ item.recording_id }}"></audio>
+        {% include "web/partials/player_controls.html" %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}{% endfor %}
+  </div>
+  {% endif %}
+
+  {% if plus %}
+  <div class="section">
+    <h4>Parasha Plus: the parshanim on this parasha</h4>
+    <ul class="tw-plus">
+      {% for p in plus %}<li><a href="{{ p.url }}">{{ p.track }}: {{ p.label }}</a></li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  <p class="small grey-text">{{ credit }}.</p>
+</div>
+{% endblock %}

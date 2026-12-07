@@ -15,6 +15,7 @@ class DayKind(StrEnum):
     REST = "rest"  # Shabbat, a holiday or a pause
     NOT_STARTED = "not_started"
     FINISHED = "finished"
+    REVIEW = "review"  # Shabbat of the daily parasha: the week's parts again
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,8 @@ class DayPlan:
     reason: tuple[str, str] | None = None
     # The next learning day (REST, NOT_STARTED)
     next_day: datetime.date | None = None
+    # A line for the day: "Double parasha: two parts today"
+    note: str = ""
 
     @property
     def percent(self) -> int:

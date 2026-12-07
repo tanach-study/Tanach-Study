@@ -23,6 +23,16 @@ from tssite.schedules.models import (
     ScheduleFollow,
     SchedulePause,
 )
+from tssite.schedules.parasha import (
+    PARASHA_DAILY,
+    PARASHOT,
+    Week,
+    daily_plan,
+    day_number,
+    shabbat_of,
+    week_for,
+    weeks_file,
+)
 from tssite.schedules.plan import (
     finish_date,
     learning_dates,
@@ -50,6 +60,8 @@ from tssite.schedules.tracks import (
 
 __all__ = [
     "ENDORSEMENT",
+    "PARASHA_DAILY",
+    "PARASHOT",
     "PROGRAMS",
     "TRACKS",
     "Calendar",
@@ -61,9 +73,12 @@ __all__ = [
     "ScheduleFollow",
     "SchedulePause",
     "Track",
+    "Week",
     "active_schedules_for",
     "all_tracks",
     "compute_skip_days",
+    "daily_plan",
+    "day_number",
     "featured_by_slug",
     "featured_schedules",
     "finish_date",
@@ -81,9 +96,12 @@ __all__ = [
     "register",
     "schedule_day",
     "sefarim",
+    "shabbat_of",
     "track_of",
     "unfollow",
     "unregister",
     "upcoming_days",
     "valid_timezone",
+    "week_for",
+    "weeks_file",
 ]

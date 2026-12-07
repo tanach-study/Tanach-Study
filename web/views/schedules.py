@@ -99,6 +99,8 @@ def _featured_plan(schedule: Schedule, day: datetime.date) -> DayPlan:
 def _plan_text(plan: DayPlan, steps: list[StepView]) -> str:
     if plan.kind == DayKind.LEARN and steps:
         return " · ".join(step.label for step in steps)
+    if plan.kind == DayKind.REVIEW:
+        return plan.note or "Review the week"
     if plan.kind == DayKind.REST and plan.reason:
         return f"No class today: {plan.reason[0]}"
     if plan.kind == DayKind.NOT_STARTED and plan.next_day:

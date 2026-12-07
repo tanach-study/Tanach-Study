@@ -3,7 +3,7 @@
   <h2>{{ block.headline.title }}{% if block.headline.hebrew %} <span class="he" lang="he" dir="rtl">{{ block.headline.hebrew }}</span>{% endif %}</h2>
   {% if block.headline.note %}<p>{{ block.headline.note }}</p>{% endif %}
 
-  {% if block.kind == "learn" %}
+  {% if block.kind == "learn" or block.kind == "review" %}
     {% for card in block.cards %}
     <article class="step">
       <div class="step-title">

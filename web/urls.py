@@ -77,6 +77,7 @@ urlpatterns = [
     path("yerushalmi/", static_page(pages.yerushalmi)),
     path("tanach-study/sefarim/<str:sefer>/", db_page(tanach.sefer)),
     path("tanach-study/perakim/<str:sefer>/<str:perek>/", db_page(tanach.perek)),
+    path("parasha-study/this-week/", db_page(parasha.this_week)),
     path("parasha-study/sefarim/<str:sefer>/", db_page(parasha.sefer_page)),
     path(
         "parasha-study/perakim/<str:sefer>/<str:parasha>/",

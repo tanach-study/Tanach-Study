@@ -488,6 +488,31 @@ D-11; `--shnayim-start` overrides it).
   followed schedule's day is the follower's: their time zone and their
   calendar.
 
+### This week's parasha and the daily parasha (week 2, spec 14)
+
+`tssite/schedules/data/parasha_weeks.json` holds every Shabbat from 2020 to
+2036, outside Israel and in Israel: the parasha(s) read (as the site's
+`(sefer, slug)`, from Hebcal's `parshaNum`), the names, the haftara for
+Sephardim and for Ashkenazim, the seven aliyot, or the holiday read instead.
+`manage.py generate_parasha_weeks` writes it from Hebcal's leyning API (CC BY
+4.0; credited on the page; a polite one request a second, six months a
+request). The site never calls Hebcal; a test fails a year before the file runs
+out.
+
+`tssite/schedules/parasha.py` registers the calendar-driven track
+`parasha-daily`: Sunday (day 1) to Friday (day 6) plays Part k of the six-part
+Parasha Study recording of that Shabbat's parasha (both parashot of a double);
+a parasha without a recorded part k says to read the aliyot (1+2, 3, 4, 5, 6,
+7); Shabbat is `DayKind.REVIEW` with the week's parts; a week whose Shabbat is
+yom tov or chol hamoed rests; a weekday yom tov rests ("Catch up on Shabbat").
+Each follower gets their own calendar's parasha. Marking a part learned writes
+the same `UnitCompletion` and `LearningDay` as Nach, so streaks count it.
+
+`/parasha-study/this-week/` (`?calendar=israel`) shows the parasha, the
+haftara (Sephardim first when the customs differ), the six days with today's
+part and player (today in New York, like the other public pages), and the
+week's Parasha Plus classes.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

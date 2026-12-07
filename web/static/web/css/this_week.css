@@ -1,0 +1,21 @@
+/* This week's parasha (/parasha-study/this-week/) */
+.this-week .tw-eyebrow { margin: 1.5rem 0 0; color: #2e6b4f; font-weight: 700; letter-spacing: 0.02em; }
+.this-week h2 { margin: 0.4rem 0 0.8rem; font-size: 2.4rem; }
+.this-week .tw-he { display: inline-block; margin-inline-start: 0.6rem; color: #2e6b4f; }
+.this-week .tw-note { color: #2e6b4f; font-weight: 600; }
+.this-week .tw-haftara ul { margin: 0; }
+.tw-bar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 1rem 0; padding: 0; list-style: none; }
+.tw-day { display: flex; flex-direction: column; gap: 0.3rem; min-height: 86px; padding: 0.6rem; background: #e4f0e5; font-size: 0.9rem; }
+.tw-day a { color: #1d4a35; }
+.tw-day.is-past { opacity: 0.65; }
+.tw-day.is-today { background: #2e6b4f; color: #fff; }
+.tw-day.is-today a { color: #fff; font-weight: 600; }
+.tw-shabbat { background: #f3f6f4; }
+.tw-dayname { font-weight: 700; }
+.tw-today { padding: 1rem; border: 2px solid #2e6b4f; }
+.tw-player audio { width: 100%; }
+@media (max-width: 700px) {
+  .tw-bar { grid-template-columns: 1fr; }
+  .tw-day { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: baseline; }
+  .tw-dayname { width: 4.5rem; }
+}
