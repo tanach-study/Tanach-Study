@@ -55,6 +55,10 @@ class RSSTalmudFeed(Feed[TalmudLesson, None]):
     def item_enclosure_url(self, item: TalmudLesson) -> str:
         return f"https://cdn.tanachstudy.com/{item.audio}"
 
+    def item_enclosure_length(self, item: TalmudLesson) -> int:
+        # The size the last `check_media` found; 0 until then.
+        return item.audio_bytes or 0
+
     item_enclosure_mime_type = "audio/mpeg"
 
 

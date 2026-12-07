@@ -24,7 +24,10 @@ def at(
 @override_settings(**GOOGLE_ON, **CDN_STORAGE)
 class TodayTests(TestCase):
     def setUp(self) -> None:
-        self.recordings = [make_recording(unit=str(n)) for n in range(1, 21)]
+        self.recordings = [
+            make_recording(unit=str(n), audio=f"archives/yehoshua-{n}.mp3")
+            for n in range(1, 21)
+        ]
         self.learner = make_learner()
         self.client.force_login(self.learner)
 

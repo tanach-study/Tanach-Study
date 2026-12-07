@@ -10,7 +10,7 @@
       <div class="card2">
         <span class="small muted">TODAY · {{ today|date:"D M j"|upper }}</span>
         <div class="tp">{{ headline }}</div>
-        {% if today_audio %}<audio controls preload="none" src="{{ today_audio }}"></audio>{% endif %}
+        {% if today_audio %}<audio controls preload="none" src="{{ today_audio }}"></audio>{% elif today_state %}{% include "web/partials/media_notice.html" with state=today_state %}{% endif %}
         {% if today_link %}<p><a class="btn block" href="{{ today_link }}">Open perek →</a></p>{% endif %}
       </div>
       <div class="stat">

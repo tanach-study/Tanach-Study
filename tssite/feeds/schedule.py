@@ -98,4 +98,8 @@ class ScheduleFeed(Feed[ScheduleItem, Schedule]):
     def item_enclosure_url(self, item: ScheduleItem) -> str:
         return f"https://cdn.tanachstudy.com/{item[1].audio}"
 
+    def item_enclosure_length(self, item: ScheduleItem) -> int:
+        # The size the last `check_media` found; 0 until then.
+        return item[1].audio_bytes or 0
+
     item_enclosure_mime_type = "audio/mpeg"

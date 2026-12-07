@@ -268,7 +268,7 @@ class SignedInHintTests(TestCase):
 @override_settings(**GOOGLE_ON, **CDN_STORAGE)
 class PerekPageTests(TestCase):
     def test_players_carry_their_recording_and_the_page_has_the_pill(self) -> None:
-        recording = make_recording()
+        recording = make_recording(audio="archives/yehoshua-1.mp3")
         response = self.client.get("/tanach-study/perakim/yehoshua/1/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, f'data-recording-id="{recording.pk}"', count=2)

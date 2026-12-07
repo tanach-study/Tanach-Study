@@ -18,7 +18,6 @@ from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 
 from tssite.catalog.api import Lesson, schedule_lesson_count
-from tssite.core.files import cdn_url, file_url
 from tssite.core.paths import perek_path
 from tssite.schedules.api import (
     ENDORSEMENT,
@@ -71,7 +70,8 @@ def _month_end(year: int, month: int) -> datetime.date:
 
 
 def _audio(record: Lesson) -> str:
-    return file_url(record.audio) or cdn_url(record.audio_url)
+    """The address to play today, or "" when it is not recorded or being restored."""
+    return record.audio_src if record.audio_state == "ready" else ""
 
 
 def _next_up(schedule: Schedule, today: datetime.date) -> tuple[Lesson | None, str]:
@@ -331,6 +331,7 @@ def schedule_detail(request: HttpRequest, schedule_id: uuid.UUID) -> HttpRespons
             "headline": headline,
             "today_link": perek_path(record.section, record.unit) if record else None,
             "today_audio": _audio(record) if record else "",
+            "today_state": record.audio_state if record else "",
             "months": months,
             "rows": rows,
             "window": f"{_day(window_start)} – {_day(window_end)}",

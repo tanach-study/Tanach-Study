@@ -20,7 +20,6 @@ from tssite.catalog.api import (
     lesson_path,
     lessons_by_id,
 )
-from tssite.core.files import cdn_url, file_url
 from tssite.library.api import perek_name
 from tssite.people.api import display_name
 from tssite.progress.api import LearnerSettings
@@ -46,6 +45,7 @@ class Listen:
 
     recording_id: int
     audio: str
+    state: str
     teacher: str
     part: str
 
@@ -63,10 +63,6 @@ class StepView:
     @property
     def first_recording_id(self) -> int | None:
         return self.listens[0].recording_id if self.listens else None
-
-
-def _audio(lesson: Lesson) -> str:
-    return file_url(lesson.audio) or cdn_url(lesson.audio_url) or ""
 
 
 def _teacher(lesson: Lesson) -> str:
@@ -96,7 +92,8 @@ def step_views(units: Sequence[TrackUnit]) -> list[StepView]:
                 listens=tuple(
                     Listen(
                         recording_id=lesson.id,
-                        audio=_audio(lesson),
+                        audio=lesson.audio_src,
+                        state=lesson.audio_state,
                         teacher=_teacher(lesson),
                         part=(lesson.part or "").upper(),
                     )

@@ -27,8 +27,12 @@
       {% for listen in card.step.listens %}
       <div class="listen">
         <p class="small listen-by">{% if listen.part %}Part {{ listen.part }} · {% endif %}{{ listen.teacher }}</p>
+        {% if listen.state == "missing" or listen.state == "restoring" %}
+        {% include "web/partials/media_notice.html" with state=listen.state %}
+        {% else %}
         <audio controls preload="none" src="{{ listen.audio }}" data-recording-id="{{ listen.recording_id }}"></audio>
         {% include "web/partials/player_controls.html" %}
+        {% endif %}
       </div>
       {% endfor %}
       <div class="step-actions">

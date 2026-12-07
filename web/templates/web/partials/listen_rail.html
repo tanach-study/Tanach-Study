@@ -11,8 +11,12 @@
           <p class="rail-label">{% if part.label %}{{ part.label }}{% else %}Perek {{ part.title|default:"" }}{% endif %}{% if part.video_url %} · <a href="{{ part.video_url }}" target="_blank" rel="noopener">Watch</a>{% endif %}</p>
         </div>
       </div>
+      {% if part.audio_state == "missing" or part.audio_state == "restoring" %}
+      {% include "web/partials/media_notice.html" with state=part.audio_state %}
+      {% else %}
       <audio src="{{ part.audio }}"{% if part.recording_id %} data-recording-id="{{ part.recording_id }}"{% endif %} controls preload="none"></audio>
       {% include "web/partials/player_controls.html" %}
+      {% endif %}
     </li>
     {% endfor %}
   </ol>
@@ -22,8 +26,12 @@
     {% for item in part.teamim %}
     <li class="rail-item">
       <p class="rail-teacher">Read by {{ item.name }}</p>
+      {% if item.state == "missing" or item.state == "restoring" %}
+      {% include "web/partials/media_notice.html" with state=item.state %}
+      {% else %}
       <audio {% if item.src %}src="{{ item.src }}" {% endif %}controls preload="none"></audio>
       {% include "web/partials/player_controls.html" %}
+      {% endif %}
     </li>
     {% endfor %}
   </ol>

@@ -6,6 +6,7 @@ from tssite.catalog.api import (
     talmud_lessons,
     talmud_recordings,
     with_nodes,
+    without_placeholders,
 )
 from tssite.media.api import Recording
 
@@ -19,11 +20,11 @@ def all(request: HttpRequest) -> JsonResponse:
     values: list[dict[str, object]] = []
 
     # (the Talmud is listed after the rest, below)
-    records = (
-        with_nodes(Recording.objects.all())
-        .exclude(part__unit__book__group__corpus__key="talmud")
-        .order_by(*LISTING_ORDERING)
-    )
+    records = without_placeholders(
+        with_nodes(Recording.objects.all()).exclude(
+            part__unit__book__group__corpus__key="talmud"
+        )
+    ).order_by(*LISTING_ORDERING)
     for c in lessons(records, teamim=True):
         teamim: list[dict[str, object]] = []
         for t in c.teamim:

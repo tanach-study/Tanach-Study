@@ -219,3 +219,7 @@
 .feed-url { width: 100%; font-family: ui-monospace, monospace; font-size: 0.8rem; }
 .inline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .button.small { padding: 4px 12px; font-size: 0.85rem; }
+
+/* A player that cannot play: not recorded yet, or the file is being restored */
+.media-notice { margin: 0; padding: 0.75rem 1rem; border-radius: 10px; background: #f6f3ec; color: #444; border-left: 4px solid #9aa3ad; font-size: 0.95rem; }
+.media-notice.media-restoring { border-left-color: var(--ts-gold, #c8902e); }

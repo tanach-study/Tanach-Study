@@ -8,7 +8,7 @@ import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
-from django.db.models import Prefetch, QuerySet
+from django.db.models import Prefetch, Q, QuerySet
 
 from tssite.catalog.lessons import (
     Lesson,
@@ -92,6 +92,19 @@ def recordings() -> QuerySet[Recording]:
         .exclude(teacher__lname="Testing")
         .order_by(*RECORD_ORDERING)
     )
+
+
+def without_placeholders(queryset: QuerySet[Recording]) -> QuerySet[Recording]:
+    """Leave out the empty placeholder rows: a "Test Testing" teacher and no
+    audio, no audio address and no video (the library audit found 2,302, all in
+    the Mishna). The pages already skip every test class (`recordings()`); the
+    listings that do not (`/all`, the all-classes feed) use this."""
+    nothing = (
+        (Q(audio__isnull=True) | Q(audio=""))
+        & (Q(audio_url__isnull=True) | Q(audio_url=""))
+        & (Q(video_url__isnull=True) | Q(video_url=""))
+    )
+    return queryset.exclude(Q(teacher__lname="Testing") & nothing)
 
 
 def where(

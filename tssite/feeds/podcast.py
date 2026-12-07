@@ -15,7 +15,7 @@ from django.db.models import QuerySet
 from tssite.catalog.api import Lesson, catalog, lessons
 from tssite.core.files import cdn_url
 from tssite.feeds.itunes import iTunesFeed
-from tssite.media.api import Recording
+from tssite.media.api import MediaStatus, Recording
 
 SITE = "https://www.tanachstudy.com"
 
@@ -68,6 +68,8 @@ class PodcastFeed(Feed[Lesson, None]):
             catalog.where(catalog.recordings(), division=self.division)
             .exclude(audio__isnull=True)
             .exclude(audio="")
+            # a file the link check found gone would be a dead episode
+            .exclude(media_status=MediaStatus.BROKEN)
             # A podcast item needs a pubDate, and many older recordings have no date.
             .exclude(date__isnull=True)
             .order_by("-date", "-id")
@@ -110,9 +112,9 @@ class PodcastFeed(Feed[Lesson, None]):
         return cdn_url(item.audio.name)
 
     def item_enclosure_length(self, item: Lesson) -> int:
-        # The database does not know the file size; players read it themselves
-        # (the Blogger feeds said 0 as well).
-        return 0
+        # The size `check_media` read from the CDN (Content-Length); 0 only for
+        # a recording that has not been checked yet.
+        return item.audio_bytes or 0
 
     item_enclosure_mime_type = "audio/mpeg"
 

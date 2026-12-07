@@ -102,3 +102,7 @@ table.list tr.rest td, table.list tr.not_started td { color: var(--muted); }
 @media (max-width: 760px) {
   .featured-grid { grid-template-columns: 1fr; }
 }
+
+/* A player that cannot play: not recorded yet, or the file is being restored */
+.media-notice { margin: 0; padding: 0.6rem 0.8rem; border-radius: 10px; background: #f6f3ec; color: #444; border-left: 4px solid #9aa3ad; font-size: 0.9rem; }
+.media-notice.media-restoring { border-left-color: #c8902e; }

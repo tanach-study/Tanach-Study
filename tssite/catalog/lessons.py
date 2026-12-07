@@ -15,7 +15,8 @@ from dataclasses import dataclass
 
 from django.db.models.fields.files import FieldFile
 
-from tssite.media.api import Recording, TeamimReading
+from tssite.core.files import playable_url
+from tssite.media.api import AudioState, Recording, TeamimReading, audio_state
 from tssite.people.api import Teacher
 
 
@@ -26,6 +27,15 @@ class TeamimItem:
     id: int
     reader: Teacher | None
     audio: FieldFile
+    media_status: str = "unchecked"
+
+    @property
+    def audio_src(self) -> str:
+        return playable_url(self.audio)
+
+    @property
+    def audio_state(self) -> AudioState:
+        return audio_state(self.audio_src, self.media_status)
 
 
 @dataclass(frozen=True)
@@ -71,6 +81,18 @@ class Lesson:
     date: datetime.datetime | None
     teacher: Teacher | None
     teamim: tuple[TeamimItem, ...] = ()
+    media_status: str = "unchecked"
+    audio_bytes: int | None = None
+
+    @property
+    def audio_src(self) -> str:
+        """The address of the audio, or "" if nothing was recorded."""
+        return playable_url(self.audio, self.audio_url)
+
+    @property
+    def audio_state(self) -> AudioState:
+        """ "ready", "missing" (not yet recorded) or "restoring" (file gone)."""
+        return audio_state(self.audio_src, self.media_status)
 
     def get_location(self) -> str:
         toreturn = ""
@@ -145,6 +167,16 @@ class TalmudLesson:
     # An imported recording (R. Joseph Salem's archive) plays from audio_url
     audio_url: str | None = None
     series: str = ""
+    media_status: str = "unchecked"
+    audio_bytes: int | None = None
+
+    @property
+    def audio_src(self) -> str:
+        return playable_url(self.audio, self.audio_url)
+
+    @property
+    def audio_state(self) -> AudioState:
+        return audio_state(self.audio_src, self.media_status)
 
     def __str__(self) -> str:
         return f"Masechet {self.masechet.title()} Daf {self.daf} with {self.teacher}"
@@ -163,7 +195,12 @@ def teamim_items(recording: Recording) -> tuple[TeamimItem, ...]:
     """The readings of a recording (fetch them with `prefetch_related` first)."""
     readings: list[TeamimReading] = list(recording.teamim_readings.all())
     return tuple(
-        TeamimItem(id=r.pk, reader=r.reader, audio=r.audio)
+        TeamimItem(
+            id=r.pk,
+            reader=r.reader,
+            audio=r.audio,
+            media_status=r.media_status,
+        )
         for r in sorted(readings, key=lambda r: r.pk)
     )
 
@@ -218,6 +255,8 @@ def lesson_of(recording: Recording, teamim: bool = False) -> Lesson:
         date=recording.date,
         teacher=recording.teacher,
         teamim=teamim_items(recording) if teamim else (),
+        media_status=recording.media_status,
+        audio_bytes=recording.audio_bytes,
     )
 
 
@@ -242,4 +281,6 @@ def talmud_lesson_of(recording: Recording) -> TalmudLesson:
         date=recording.date,
         audio_url=recording.audio_url,
         series=recording.series.slug,
+        media_status=recording.media_status,
+        audio_bytes=recording.audio_bytes,
     )
