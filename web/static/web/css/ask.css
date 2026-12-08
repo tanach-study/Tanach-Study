@@ -1,0 +1,20 @@
+/* Ask (spec 52) */
+.ask-page { padding-top: 1rem; padding-bottom: 3rem; max-width: 52rem; }
+.ask-intro { color: #333; }
+.ask-status { min-height: 1.5em; color: #555; }
+.ask-label { font-size: .9rem; color: #00748d; font-weight: 700; margin: 1.5rem 0 .3rem; }
+.ask-body { font-size: 1.2rem; line-height: 1.6; }
+.ask-listen { list-style: none; margin: 0; padding: 0; }
+.ask-listen li { border-top: 1px solid #ddd; padding: .7rem 0; }
+.ask-listen a { font-weight: 700; }
+.ask-listen .ask-at { display: inline-block; margin-inline-start: .5rem; padding: 0 .4rem; border-radius: 4px; background: #e6f3f6; color: #00566a; font-variant-numeric: tabular-nums; }
+.ask-listen q { display: block; color: #444; margin-top: .25rem; }
+.ask-verses blockquote { margin: 1rem 0; padding: .6rem 1rem; border-inline-start: 4px solid #00748d; background: #f7fbfc; }
+.ask-verses .he { font-size: 1.3rem; line-height: 1.8; text-align: right; }
+.ask-tools { margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+.ask-none, .ask-teacher { margin-top: 2rem; }
+.ask-captcha { margin: .8rem 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.ask-page h1 { font-size: 2.4rem; margin: .5rem 0 1rem; }
+.ask-page h2, .ask-page h3 { font-size: 1.3rem; font-weight: 700; margin: 1.5rem 0 .5rem; }
+.connector-url { display: inline-block; padding: .4rem .7rem; background: #f3f6f7; border: 1px solid #d6e2e6; border-radius: 6px; font-size: 1.05rem; user-select: all; }

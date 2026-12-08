@@ -49,8 +49,8 @@ def sefer_records(sefer: str) -> list[Lesson]:
     return lessons(where(torah_classes(), section=sefer))
 
 
-def parasha_records(sefer: str, parasha: str) -> list[Lesson]:
-    return lessons(where(torah_classes(), section=sefer, unit=parasha))
+def parasha_records(sefer: str, parasha: str, teamim: bool = False) -> list[Lesson]:
+    return lessons(where(torah_classes(), section=sefer, unit=parasha), teamim=teamim)
 
 
 def parasha_order(sefer: str) -> list[str]:

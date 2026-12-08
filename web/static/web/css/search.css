@@ -22,3 +22,11 @@
 .search-classes .by { color: #555; margin-left: .4rem; }
 .search-classes p { margin: .2rem 0 0; color: #333; }
 .search-scopes { margin: .2rem 0 .8rem; }
+
+/* Search inside the classes (Track B, N3) */
+.search-said { list-style: none; padding: 0; }
+.search-said > li { margin: 0 0 1.25rem; }
+.said-moments { list-style: none; margin: .4rem 0 0; padding: 0; }
+.said-moments li { margin: .3rem 0; line-height: 1.5; }
+.said-time { display: inline-block; min-width: 3.5em; font-variant-numeric: tabular-nums; font-weight: 600; }
+.said-draft { display: inline-block; margin-inline-start: .5rem; padding: 0 .4rem; border-radius: 3px; background: #fff3cd; color: #5c4400; font-size: .85em; }

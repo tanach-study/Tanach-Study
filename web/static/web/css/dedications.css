@@ -1,0 +1,15 @@
+/* Dedications (spec 59) */
+.dedication-lines { margin: 0.5rem 0 1rem; }
+.dedication-line { font-style: italic; color: #4a5560; margin: 0.25rem 0; }
+.dedication-note { font-style: normal; font-size: 0.85em; }
+.dedication-page fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
+.dedication-choice { display: block; margin: 0.25rem 0; color: inherit; font-size: 1rem; }
+.dedication-preview { margin: 1rem 0; }
+.dedication-bar { height: 8px; background: #e6ecef; border-radius: 4px; overflow: hidden; margin: 0.5rem 0 1rem; }
+.dedication-bar span { display: block; height: 100%; background: #00748d; }
+.dedication-perakim { list-style: none; padding: 0; }
+.dedication-perakim li { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #e6ecef; }
+.dedication-perakim li.is-done span { color: #1b7f3b; font-weight: 700; }
+.dedication-take { display: flex; gap: 0.5rem; align-items: center; }
+.dedication-take input { width: 9rem; margin: 0; }
+.dedication-link { width: 100%; }

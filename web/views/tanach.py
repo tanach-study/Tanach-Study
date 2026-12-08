@@ -15,10 +15,15 @@ from tssite.catalog.api import catalog
 from tssite.content.api import (
     FurtherLink,
     OutsideLink,
+    PerekPrompts,
+    PerekRecap,
     book_links,
     for_perek,
     intro_for,
     outside_teachers_for_perek,
+    prompts_for_perek,
+    quiz_for_perek,
+    recap_for_perek,
     summaries_for_perek,
 )
 from tssite.core.paths import perek_path
@@ -35,12 +40,20 @@ from tssite.library.api import (
     texts,
     topics_for,
 )
-from tssite.media.api import topic_hebrew, videos_for_perek, youtube_id_of
+from tssite.media.api import (
+    published_dubs,
+    topic_hebrew,
+    videos_for_perek,
+    youtube_id_of,
+)
 from tssite.people.api import Teacher, player_name, reader_name, teacher_slug
 from web.i18n import book_name_in_language, perek_heading, sefer_heading
 from web.programs import DEFAULT_PROGRAM
 
+from . import share
 from .common import Context, render_page
+from .dedications import perek_lines
+from .go_deeper import go_deeper_context
 from .private import signed_in_user
 
 
@@ -144,6 +157,7 @@ def _tabs(
     has_audio: bool,
     videos: Sequence[object],
     further: Sequence[object] = (),
+    discuss: bool = False,
 ) -> list[Tab]:
     """The hub's tabs, only those with something in them. Later specs add See it
     and Go deeper by appending here and including their panel in perek.html."""
@@ -154,9 +168,37 @@ def _tabs(
         tabs.append(Tab("listen", gettext("Listen")))
     if videos:
         tabs.append(Tab("watch", gettext("Watch")))
+    if discuss:
+        tabs.append(Tab("discuss", gettext("Discuss")))
     if further:
         tabs.append(Tab("further", gettext("Go further")))
     return tabs
+
+
+def _discussion(sefer: str, perek: str) -> PerekPrompts | None:
+    """The perek's published discussion and שבת-table questions (spec 64), or
+    None while DISCUSSION_ENABLED is off or there are none."""
+    if not settings.DISCUSSION_ENABLED:
+        return None
+    found = prompts_for_perek(sefer, perek)
+    return found or None
+
+
+def _recap(sefer: str, perek: str) -> PerekRecap | None:
+    """The perek's published 'What did I learn' recap and cards (spec 62),
+    shown once the learner marks it learned; None while REVIEW_ENABLED is off.
+    The same HTML for everyone: flashcards.js reveals it after the mark."""
+    if not settings.REVIEW_ENABLED:
+        return None
+    return recap_for_perek(sefer, perek) or None
+
+
+def _quiz_url(sefer: str, perek: str) -> str:
+    """The perek's published quiz (spec 63), or "" while QUIZZES_ENABLED is off."""
+    if not settings.QUIZZES_ENABLED:
+        return ""
+    found = quiz_for_perek(sefer, perek)
+    return found.url if found is not None else ""
 
 
 def _print_url(sefer: str, perek: str) -> str:
@@ -215,6 +257,10 @@ def _text_context(book_text: BookText | None, perek: str, sefer: str) -> Context
         # Tap a word (spec 39): the browser asks Sefaria's lexicon, given this book
         "words_enabled": settings.WORD_MEANINGS_ENABLED,
         "lexicon_book": sefaria_book(sefer) or "",
+        # Notes and highlights (spec 56): notes.js paints the learner's own after
+        # the page loads; the HTML is the same for everyone
+        "notes_enabled": settings.NOTES_ENABLED,
+        "sefer": sefer,
     }
 
 
@@ -247,6 +293,7 @@ def _text_only_perek(
     watch_cards = videos_for_perek(NACH_CORPORA, sefer, str(index + 1))
     number = index + 1
     further = _further(sefer, str(number))
+    discussion = _discussion(sefer, str(number))
     return render_page(
         request,
         "web/tanach/perek.html",
@@ -260,9 +307,15 @@ def _text_only_perek(
             "parts": [],
             "text_only": True,
             "tabs": _tabs(
-                has_text=True, has_audio=False, videos=watch_cards, further=further
+                has_text=True,
+                has_audio=False,
+                videos=watch_cards,
+                further=further,
+                discuss=discussion is not None,
             ),
             "further": further,
+            "discussion": discussion,
+            "quiz_url": _quiz_url(sefer, str(number)),
             "people_places": topics_for(sefer, str(number)),
             "watch_cards": watch_cards,
             "videos": [],
@@ -271,11 +324,23 @@ def _text_only_perek(
             "sefaria_url": sefaria_url(sefer, str(number)),
             "print_url": _print_url(sefer, str(number)),
             "text": _text_context(book_text, str(number), sefer),
+            **_share_context(sefer, number),
+            "dedications": perek_lines(sefer, str(number)),
+            **go_deeper_context(sefer, str(number)),
             **see_it,
             **_maps_context(sefer, perek),
         },
         program=DEFAULT_PROGRAM,
     )
+
+
+def _share_context(sefer: str, perek: str | int) -> Context:
+    """Share a pasuk or a class from a minute (spec 57): the share prefix the
+    page script uses, or "" while SHARE_CARDS is off."""
+    index = texts.chapter_index(perek)
+    if index is None:
+        return {"share_base": ""}
+    return {"share_base": share.share_base(sefer, index + 1)}
 
 
 def _see_it_context(
@@ -376,6 +441,8 @@ def _perek_page(
     section_label = sefer_heading(sefer, title)
 
     many = len(records) > 1
+    # AI-dubbed versions (spec 79; only published ones, only while DUBBING_ENABLED)
+    dubs = published_dubs([r.id for r in records]) if settings.DUBBING_ENABLED else {}
     parts = []
     for i, record in enumerate(records):
         image, teacher, bio = _teacher_fields(record.teacher)
@@ -389,6 +456,7 @@ def _perek_page(
                 ),
                 "src": item.audio_src,
                 "state": item.audio_state,
+                "id": item.id,
             }
             for item in record.teamim
             if item.reader is not None
@@ -415,6 +483,7 @@ def _perek_page(
                 "recording_id": record.id,
                 "video_url": record.video_url or "",
                 "teamim": teamim,
+                "dubs": dubs.get(record.id, []),
             }
         )
 
@@ -430,12 +499,15 @@ def _perek_page(
 
     previous_url, next_url = catalog.perek_links(sefer, perek)
     further = _further(sefer, perek)
+    discussion = _discussion(sefer, perek)
+    recap = _recap(sefer, perek) if parts else None
     return render_page(
         request,
         "web/tanach/perek.html",
         {
             "page_title": perek_heading(sefer, title, perek),
             "hebrew_title": perek_name(sefer, perek),
+            **_share_context(sefer, perek),
             "section_label": section_label,
             "sefer_url": catalog.sefer_path(sefer),
             "previous_url": previous_url,
@@ -446,8 +518,12 @@ def _perek_page(
                 has_audio=bool(parts),
                 videos=[*watch_cards, *links],
                 further=further,
+                discuss=discussion is not None,
             ),
             "further": further,
+            "discussion": discussion,
+            "recap": recap,
+            "quiz_url": _quiz_url(sefer, perek),
             "people_places": topics_for(sefer, perek),
             # Confirmed videos play in the page (a lite embed); a recording's own
             # YouTube link that is not among them stays a plain link
@@ -461,6 +537,8 @@ def _perek_page(
             "sefaria_url": sefaria_url(sefer, perek),
             "print_url": _print_url(sefer, perek),
             # Keep listening with טעמים from here (spec 35)
+            "dedications": perek_lines(sefer, perek),
+            **go_deeper_context(sefer, perek),
             "continuous_url": (
                 f"/tanach-study/teamim/?scope=all&start={sefer}/{perek}"
                 if any(p["teamim"] for p in parts)

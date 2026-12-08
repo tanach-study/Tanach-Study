@@ -1,0 +1,25 @@
+{% comment %}Other places in Tanach (spec 66): from the committed parallels file only (no outside call). Shared words are marked in both verses. Then where Chazal quote each pasuk, when Dicta's counts are in the file (D-24).{% endcomment %}
+<div class="other-places" id="other-places">
+  <h5>Other places in Tanach</h5>
+  {% if other_places.places %}
+  <ul class="parallel-list">
+    {% for row in other_places_rows %}{% with p=row.p %}
+    <li class="parallel parallel-{{ p.source }}">
+      <p class="parallel-head"><span class="parallel-here">{{ p.verse }}</span> → <a href="{{ row.url }}">{{ p.there_label }}</a> <bdi lang="he" dir="rtl">{{ p.there_hebrew }}</bdi>{% if p.note and p.source == "curated" %} · <span class="parallel-note">{{ p.note }}</span>{% endif %}</p>
+      <p class="parallel-text" lang="he" dir="rtl">{{ p.here_html }}</p>
+      <p class="parallel-text there" lang="he" dir="rtl">{{ p.there_html }}</p>
+    </li>
+    {% endwith %}{% endfor %}
+  </ul>
+  {% endif %}
+  {% if other_places.chazal %}
+  <h5>Where Chazal quote these פסוקים</h5>
+  <ul class="chazal-list">
+    {% for c in other_places.chazal %}
+    <li><span class="parallel-here">{{ c.verse }}</span> Quoted {{ c.count }} time{{ c.count|pluralize }} in Chazal{% if c.top %}: {% for s in c.top %}{% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.ref }}</a>{% else %}{{ s.ref }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  <p class="muted small">Counts from Dicta's parallels service.</p>
+  {% endif %}
+  {% if alhatorah_lab_url %}<p class="small"><a href="{{ alhatorah_lab_url }}" target="_blank" rel="noopener">Explore more connections in AlHaTorah's Tanakh Lab</a></p>{% endif %}
+</div>

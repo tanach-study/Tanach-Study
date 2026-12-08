@@ -83,6 +83,10 @@ INSTALLED_APPS = [
     "allauth.account",
     "allauth.socialaccount",
     "allauth.socialaccount.providers.google",
+    # OAuth for the connector's personal tools (spec 76; spec 73 adopts it). Its
+    # tables come from its own migrations; every endpoint is a 404 while
+    # CONNECTOR_OAUTH_ENABLED is off (D-23).
+    "oauth2_provider",
 ]
 
 MIDDLEWARE = [
@@ -119,6 +123,7 @@ TEMPLATES = [
                 "web.context_processors.site_chrome",
                 "web.context_processors.sefaria_linker",
                 "web.context_processors.interface_language",
+                "web.context_processors.stats_beacon",
             ],
         },
     },
@@ -247,7 +252,8 @@ CONTENT_SECURITY_POLICY_REPORT_ONLY = "; ".join(
         "img-src 'self' data: https://cdn.tanachstudy.com https://lh3.googleusercontent.com https://i.ytimg.com",
         f"media-src 'self' {_MEDIA_HOSTS}",
         "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://donorbox.org https://www.hatanakh.com https://sketchfab.com",
-        "connect-src 'self' https://donorbox.org https://www.sefaria.org",
+        # cdn.tanachstudy.com: offline downloads fetch the MP3 (spec 70, O-13)
+        "connect-src 'self' https://donorbox.org https://www.sefaria.org https://cdn.tanachstudy.com",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self' https://accounts.google.com",
@@ -283,6 +289,41 @@ THREE_D_ENABLED = _env_flag("THREE_D_ENABLED")
 # person (a reviewer, for an AI picture) approves it. No AI service is ever called by
 # default (see docs/architecture.md and decision D-27).
 PICTURE_SUGGESTIONS_ENABLED = _env_flag("PICTURE_SUGGESTIONS_ENABLED")
+# Release 7 (Track B): transcripts of the classes and the timings that tie audio
+# to the text. Everything is off by default; see docs/transcripts.md.
+# Search inside the classes (GAP-CHECK G2): "In the classes" on /search/, with
+# links to the moment in the audio. Searches published transcripts only.
+TRANSCRIPT_SEARCH_ENABLED = _env_flag("TRANSCRIPT_SEARCH_ENABLED")
+# Also search the unreviewed machine drafts, marked as such (decision C-3: may the
+# public see a machine transcript before a person has checked it?).
+TRANSCRIPT_SEARCH_DRAFTS_ENABLED = _env_flag("TRANSCRIPT_SEARCH_DRAFTS_ENABLED")
+# The live transcript player (spec 48): a Transcript button on every player whose
+# recording has a published transcript, and /transcripts/<id>.json and .vtt.
+TRANSCRIPT_PLAYER_ENABLED = _env_flag("TRANSCRIPT_PLAYER_ENABLED")
+# The transcript review screen for staff (spec 47, second half): Admin > Transcripts
+# > Review. Correcting a machine draft is open to staff; publishing needs the
+# "Transcript reviewers" group or a superuser (decision C-3: who reviews).
+TRANSCRIPT_REVIEW_ENABLED = _env_flag("TRANSCRIPT_REVIEW_ENABLED")
+# Follow the pasuk (spec 49, J12): while a class plays, the perek page highlights the
+# pasuk the teacher is on, from the confirmed pasuk markers (/transcripts/<id>/markers.json).
+PASUK_FOLLOW_ENABLED = _env_flag("PASUK_FOLLOW_ENABLED")
+# Chapters and note sheets (spec 49, J38d): /transcripts/<id>/chapters.json and, in the
+# podcast feeds, podcast:transcript, podcast:chapters and the note in the description.
+# Published items only; a feed with none is unchanged.
+PODCAST_CHAPTERS_ENABLED = _env_flag("PODCAST_CHAPTERS_ENABLED")
+# Word by word with the טעמים (spec 50, J11a/J31b): while a טעמים reading plays, each
+# word lights up in the perek text and in the תיקון, from checked word timings only
+# (/teamim/<reading>/timings.json). The timings stay empty until an alignment job
+# runs (decisions D-33 and O-9; `manage.py align_teamim`).
+TEAMIM_WORD_FOLLOW_ENABLED = _env_flag("TEAMIM_WORD_FOLLOW_ENABLED")
+# The transcription job (spec 47, `manage.py transcribe`; docs/transcripts.md). Runs
+# on a job host, never in the web container. faster-whisper (ivrit.ai or OpenAI
+# Whisper) needs a model folder already on disk; it never downloads one.
+TRANSCRIBE_WHISPER_MODEL_DIR = os.getenv("TRANSCRIBE_WHISPER_MODEL_DIR", "").strip()
+TRANSCRIBE_THREADS = int(os.getenv("TRANSCRIBE_THREADS") or 4)
+# Sofer.ai: a key (D-4) AND Jesse's yes on their data-use terms (D-5), or it refuses.
+SOFER_API_KEY = os.getenv("SOFER_API_KEY", "").strip()
+SOFER_DATA_TERMS_APPROVED = _env_flag("SOFER_DATA_TERMS_APPROVED")
 # How long a CDN may cache the public pages (s-maxage), in seconds; 0 means do
 # not cache. Pages built only from JSON files get the longer time, pages that
 # read the database the shorter one. Browsers keep a page BROWSER_CACHE_SECONDS.
@@ -418,6 +459,15 @@ WHATSAPP_DAILY_CAP = int(os.getenv("WHATSAPP_DAILY_CAP") or 500)
 # How long inbound message bodies are kept
 MESSAGE_RETENTION_DAYS = int(os.getenv("MESSAGE_RETENTION_DAYS") or 90)
 
+# The optional Friday-morning email of the week's printable packet (N2, J4a): a
+# learner opts in at /accounts/reminders/, and it goes out from FRIDAY_PACKET_HOUR
+# (local time) on Friday, or the last day before it that is not a yom tov; never on
+# Shabbat. OFF, and it needs the print center (PRINT_CENTER_ENABLED, D-17: the
+# rav approves the שמות הקודש table, which the email's text goes through) and the
+# daily email's sender (REMINDERS_ENABLED, SES).
+FRIDAY_PACKET_ENABLED = os.getenv("FRIDAY_PACKET_ENABLED", "") == "1"
+FRIDAY_PACKET_HOUR = int(os.getenv("FRIDAY_PACKET_HOUR") or 8)
+
 # The print center (spec 23): /print/perek/…, /print/week/ and /accounts/print/week/.
 # OFF until a rav approves the שמות הקודש substitution table (decision D-17); while
 # off these addresses are 404s and no page links to them.
@@ -447,3 +497,342 @@ WORD_MEANINGS_ENABLED = os.getenv("WORD_MEANINGS_ENABLED", "") == "1"
 # (tssite/library/data/linear/<book>.json); with no file for a book it is not offered.
 LINEAR_ENGLISH_ENABLED = os.getenv("LINEAR_ENGLISH_ENABLED", "") == "1"
 LINEAR_ENGLISH_DIR = os.getenv("LINEAR_ENGLISH_DIR", "")
+
+# Ask (Release 8, specs 51 and 52): a short answer built only from our classes'
+# reviewed transcripts, with the real class at the minute. OFF until Jesse
+# decides which Ask tool to model it on (D-24) and the AI provider and monthly
+# budget (D-18). While off, /ask/ is a 404 and nothing calls a model.
+ASK_ENABLED = _env_flag("ASK_ENABLED")
+# "fake" (no network; tests and development) or "openai" (any OpenAI-compatible
+# chat-completions endpoint; runs only with ASK_API_KEY set and a budget below)
+ASK_PROVIDER = os.getenv("ASK_PROVIDER", "fake").strip().lower()
+ASK_API_KEY = os.getenv("ASK_API_KEY", "").strip()
+ASK_API_BASE = os.getenv("ASK_API_BASE", "https://api.openai.com/v1")
+ASK_MODEL = os.getenv("ASK_MODEL", "")
+# Price per 1,000 tokens in hundredths of a cent, for the budget cap
+ASK_INPUT_CENTICENTS_PER_1K = int(os.getenv("ASK_INPUT_CENTICENTS_PER_1K") or 0)
+ASK_OUTPUT_CENTICENTS_PER_1K = int(os.getenv("ASK_OUTPUT_CENTICENTS_PER_1K") or 0)
+# Daily spending cap in cents; 0 means no paid model is called at all (only the
+# Listen links are shown). Set with D-18.
+ASK_DAILY_BUDGET_CENTS = int(os.getenv("ASK_DAILY_BUDGET_CENTS") or 0)
+# Questions one visitor may ask per hour
+ASK_RATE_LIMIT_PER_HOUR = int(os.getenv("ASK_RATE_LIMIT_PER_HOUR") or 20)
+# How many passages the model sees, and how good one must be (0 to 1)
+ASK_MAX_PASSAGES = int(os.getenv("ASK_MAX_PASSAGES") or 6)
+ASK_MIN_SCORE = float(os.getenv("ASK_MIN_SCORE") or 0.5)
+# The same question within this many days gets the same (unreported) answer
+ASK_CACHE_DAYS = int(os.getenv("ASK_CACHE_DAYS") or 7)
+# Ask a teacher (S24): when a teacher's answer is linked, the learner is emailed
+# by `manage.py send_teacher_answers` (never on שבת or יום טוב), from this address.
+ASK_FROM_EMAIL = os.getenv("ASK_FROM_EMAIL", REMINDER_FROM_EMAIL)
+# Which request header holds the visitor's address for the rate limit. Behind
+# CloudFront that is "HTTP_CLOUDFRONT_VIEWER_ADDRESS" (it needs the header in the
+# origin request policy); empty means REMOTE_ADDR.
+CLIENT_ADDRESS_HEADER = os.getenv("CLIENT_ADDRESS_HEADER", "")
+# A captcha for the public forms (O-5): Cloudflare Turnstile. Off (no widget, no
+# check) until both keys are set; then the Ask a teacher form needs it, and the
+# Ask box too when ASK_QUERY_CAPTCHA is on.
+TURNSTILE_SITE_KEY = os.getenv("TURNSTILE_SITE_KEY", "").strip()
+TURNSTILE_SECRET_KEY = os.getenv("TURNSTILE_SECRET_KEY", "").strip()
+ASK_QUERY_CAPTCHA = _env_flag("ASK_QUERY_CAPTCHA")
+if TURNSTILE_SITE_KEY:
+    CONTENT_SECURITY_POLICY_REPORT_ONLY = CONTENT_SECURITY_POLICY_REPORT_ONLY.replace(
+        "script-src 'self'", "script-src 'self' https://challenges.cloudflare.com"
+    ).replace("frame-src ", "frame-src https://challenges.cloudflare.com ")
+
+# Playlists, a learner's own podcast (spec 58, J8): /accounts/playlists/ and the
+# private feed /feeds/podcast/playlist/<token>. OFF until Joey adds the no-cache
+# behaviour for /feeds/podcast/playlist/* (D-13).
+PLAYLISTS_ENABLED = _env_flag("PLAYLISTS_ENABLED")
+
+# Share a pasuk as a card or link, and a class from a minute (spec 57): /p/...
+# pages, their SVG card, and the share buttons on the perek page. OFF until the
+# שמות הקודש substitution the cards use is confirmed (D-17).
+SHARE_CARDS = _env_flag("SHARE_CARDS")
+
+# The Tanach Study connector (specs 53, 54): an MCP server at /mcp for ChatGPT,
+# Claude and other AI tools, read-only, no sign-in. OFF (404) until Jesse decides
+# to publish it (D-23); nothing is submitted to any directory by the code.
+CONNECTOR_ENABLED = _env_flag("CONNECTOR_ENABLED")
+# Links in the results point here
+CONNECTOR_SITE_URL = os.getenv(
+    "CONNECTOR_SITE_URL", "https://www.tanachstudy.com"
+).rstrip("/")
+# Browser origins allowed to call /mcp besides our own (comma-separated), e.g. a
+# hosted MCP inspector. Server-to-server calls (ChatGPT, Claude) send no Origin.
+CONNECTOR_ALLOWED_ORIGINS = [
+    o.strip()
+    for o in os.getenv("CONNECTOR_ALLOWED_ORIGINS", "").split(",")
+    if o.strip()
+]
+CONNECTOR_RATE_LIMIT_PER_HOUR = int(os.getenv("CONNECTOR_RATE_LIMIT_PER_HOUR") or 600)
+
+# The connector's personal tools (spec 76): a learner connects their account to
+# ChatGPT or Claude with OAuth 2.1 (authorization code + PKCE, dynamic client
+# registration) and the connector at /mcp/me gains my_today, my_progress,
+# my_resume_point, mark_done and set_reminder. OFF until Jesse allows sign-in
+# from AI tools (D-23): /o/*, /accounts/oauth/*, /accounts/connections/, the
+# .well-known documents and /mcp/me are 404s, and Bearer tokens are ignored.
+CONNECTOR_OAUTH_ENABLED = _env_flag("CONNECTOR_OAUTH_ENABLED")
+# New client registrations per visitor per hour (RFC 7591 is open by design)
+CONNECTOR_REGISTER_PER_HOUR = int(os.getenv("CONNECTOR_REGISTER_PER_HOUR") or 10)
+CONNECTOR_SCOPES = {
+    "read:progress": "See your schedule, what you have learned, your streak and where you stopped",
+    "write:progress": "Mark a perek learned for you",
+    "write:reminders": "Turn your daily email on or off and change its time",
+}
+OAUTH2_PROVIDER = {
+    "SCOPES": CONNECTOR_SCOPES,
+    "DEFAULT_SCOPES": ["read:progress"],
+    "PKCE_REQUIRED": True,
+    "ACCESS_TOKEN_EXPIRE_SECONDS": 60 * 60,
+    "REFRESH_TOKEN_EXPIRE_SECONDS": 60 * 60 * 24 * 90,
+    "AUTHORIZATION_CODE_EXPIRE_SECONDS": 60,
+    "ROTATE_REFRESH_TOKEN": True,
+    "REFRESH_TOKEN_REUSE_PROTECTION": True,
+    "ALLOWED_REDIRECT_URI_SCHEMES": ["https"] + (["http"] if DEBUG else []),
+    # RFC 9700 (OAuth security BCP): S256 only, tokens stored as checksums,
+    # exact redirect URIs, no implicit or password grants, `iss` on the redirect
+    "COMPLIANT_BCP_RFC9700_IMPLICIT_GRANT": True,
+    "COMPLIANT_BCP_RFC9700_PASSWORD_GRANT": True,
+    "COMPLIANT_BCP_RFC9700_PKCE_METHOD": True,
+    "COMPLIANT_BCP_RFC9700_ACCESS_TOKEN_TRANSPORT": True,
+    "COMPLIANT_BCP_RFC9700_AUTHZ_RESPONSE_ISS": True,
+    "COMPLIANT_BCP_RFC9700_TOKEN_STORAGE": True,
+    "COMPLIANT_BCP_RFC9700_REFRESH_TOKEN": True,
+    "COMPLIANT_BCP_RFC9700_REDIRECT_URI_MATCHING": True,
+    "COMPLIANT_BCP_RFC9700_PKCE_REQUIRED": True,
+    "DCR_ENABLED": True,
+    "DCR_REGISTRATION_PERMISSION_CLASSES": (
+        "oauth2_provider.dcr.AllowAllDCRPermission",
+    ),
+    "OAUTH2_RESPONSE_TYPES_SUPPORTED": ["code"],
+    "OAUTH2_GRANT_TYPES_SUPPORTED": ["authorization_code", "refresh_token"],
+    "OAUTH2_TOKEN_ENDPOINT_AUTH_METHODS_SUPPORTED": [
+        "none",
+        "client_secret_post",
+        "client_secret_basic",
+    ],
+    "OAUTH2_PROTECTED_RESOURCE_AUTHORIZATION_SERVERS": [CONNECTOR_SITE_URL],
+    "OAUTH2_PROTECTED_RESOURCE_NAME": "Tanach Study",
+    "OAUTH2_PROTECTED_RESOURCE_DOCUMENTATION": f"{CONNECTOR_SITE_URL}/connector/",
+    "OAUTH2_PROTECTED_RESOURCE_POLICY_URI": f"{CONNECTOR_SITE_URL}/privacy/",
+    "OAUTH2_PROTECTED_RESOURCE_TOS_URI": f"{CONNECTOR_SITE_URL}/terms/",
+}
+# Track D (spec 56): personal notes and highlights on the perek text, saved to the
+# learner's account. OFF until Jesse has tried it on staging: while off the perek
+# page loads no notes script and /accounts/notes/* are 404s. Printing them also
+# needs PRINT_CENTER_ENABLED, which waits on the rav's שמות הקודש table (D-17).
+NOTES_ENABLED = _env_flag("NOTES_ENABLED")
+
+# Track D (spec 64): further-discussion and modern-relevance questions on a perek,
+# family שבת-table questions in the Friday email and the week's printout. OFF until
+# Jesse has seen reviewed questions (C-15): only published ones ever show, and with
+# this off none do. The Friday email never goes out on שבת or a chag.
+DISCUSSION_ENABLED = _env_flag("DISCUSSION_ENABLED")
+# AI drafting of study content (prompts, recaps, flashcards, quiz items) goes
+# through tssite/content/drafting.py. No provider or budget is chosen yet (D-18):
+# "" means none (the drafting commands refuse to run), "fake" is the offline stand-in
+# used in tests and on staging. Drafts are always drafts; a person publishes.
+AI_DRAFTING_PROVIDER = os.getenv("AI_DRAFTING_PROVIDER", "").strip().lower()
+# The most drafts one command run may ask a provider for (a cost guard for D-18)
+AI_DRAFTING_MAX_PER_RUN = int(os.getenv("AI_DRAFTING_MAX_PER_RUN") or 50)
+
+# Track D (spec 62): the "What did I learn" recap after marking a perek learned,
+# flashcards, and review a week and a month later (a card on Today, at most 5 a
+# day, never on שבת or a chag). OFF until D-18 says who writes the cards; only
+# published recaps and cards ever show.
+REVIEW_ENABLED = _env_flag("REVIEW_ENABLED")
+
+# Track D (spec 63): quizzes on a perek, a sefer or a parasha at /quizzes/, with
+# a link from the perek page. OFF until D-26 says who writes the questions (the
+# team, reviewed AI drafts, or R. Nathan Dweck's material with permission); only
+# published quizzes ever show. Nothing prompts for a quiz, on שבת or any day.
+QUIZZES_ENABLED = _env_flag("QUIZZES_ENABLED")
+
+# Track D (spec 77): games built on published quiz questions at /games/ (who
+# said it, put in order, a two-minute speed round), scores kept on the device.
+# OFF until D-26 (who writes the questions). Nothing prompts on שבת.
+GAMES_ENABLED = _env_flag("GAMES_ENABLED")
+# Track D (spec 77): the Chidon HaTanach 2027 prep tracks (middle and high
+# school) from tssite/schedules/data/chidon_2027.json, which is marked unverified
+# until a person checks it against the official syllabus. OFF (D-26: whether to
+# partner with R. Nathan Dweck). The track skips שבת and יום טוב like every track.
+CHIDON_TRACK_ENABLED = _env_flag("CHIDON_TRACK_ENABLED")
+
+# Dedications (spec 59, Track E). OFF until Jesse settles the prices and the paid
+# flow (decision D-28). While off, /accounts/dedications/* and /d/<id>/ are 404s and
+# no page shows a dedication line. No payment is ever taken by the site: the paid
+# flow goes through a payment provider interface (tssite/content/payments.py). The
+# default "fake" provider takes no money and only records a pending request for
+# staff; "donorbox" sends the sponsor to DONORBOX_DEDICATION_URL with a reference,
+# and staff still approve the text in the admin before it shows.
+DEDICATIONS_ENABLED = _env_flag("DEDICATIONS_ENABLED")
+DEDICATION_PAYMENT_PROVIDER = os.getenv("DEDICATION_PAYMENT_PROVIDER", "fake").strip()
+DONORBOX_DEDICATION_URL = os.getenv("DONORBOX_DEDICATION_URL", "").strip()
+# Prices in whole US dollars per scope, e.g. "day=180,perek=360,sefer=1800" (D-28).
+# Empty means "price to be confirmed": the request is recorded, nothing is charged.
+DEDICATION_PRICES = {
+    key.strip(): int(value)
+    for key, _, value in (
+        item.partition("=")
+        for item in os.getenv("DEDICATION_PRICES", "").split(",")
+        if "=" in item
+    )
+    if value.strip().isdecimal()
+}
+
+# Insights for Jesse (spec 60, Track E). STATS_BEACON_ENABLED (decision D-36)
+# loads web/static/web/js/stats-beacon.js on the public pages and opens POST
+# /stats/play/, which counts anonymous plays and completions per recording per
+# day (no user, no IP, no cookie is stored). It needs a CloudFront behaviour for
+# /stats/* that forwards POST and never caches (D-13). INSIGHTS_DASHBOARD_ENABLED
+# opens the staff page /admin/insights/ (aggregates only; staff only either way).
+STATS_BEACON_ENABLED = _env_flag("STATS_BEACON_ENABLED")
+INSIGHTS_DASHBOARD_ENABLED = _env_flag("INSIGHTS_DASHBOARD_ENABLED")
+
+# Quick insights per perek and the teachers' anthology on the פסוקים (spec 65,
+# Track E). OFF until the teacher permissions are settled (decisions D-10 and D-30):
+# while off, no insight shows. Even when on, only published rows show, and an outside
+# teacher's text never shows beyond what its recorded permission allows.
+INSIGHTS_ANTHOLOGY_ENABLED = _env_flag("INSIGHTS_ANTHOLOGY_ENABLED")
+
+# 'Other places in Tanach' and where Chazal quote a pasuk (spec 66, Track E). OFF
+# until Jesse settles Dicta access (decision D-24). The page reads only the committed
+# files in tssite/library/data/parallels/; it never calls Sefaria or Dicta.
+# PARALLELS_FETCH_ENABLED lets the staff command `generate_parallels --fetch-sefaria`
+# ask Sefaria's links API; DICTA_PARALLELS_URL and DICTA_NAKDAN_URL let
+# `generate_parallels --chazal` and `nakdan` use Dicta, only once Dicta agree (D-24).
+# ALHATORAH_LAB_URL: AlHaTorah's Tanakh Lab, linked from the panel once the address is
+# checked; "" shows no link.
+PARALLELS_ENABLED = _env_flag("PARALLELS_ENABLED")
+PARALLELS_FETCH_ENABLED = _env_flag("PARALLELS_FETCH_ENABLED")
+DICTA_PARALLELS_URL = os.getenv("DICTA_PARALLELS_URL", "").strip()
+DICTA_NAKDAN_URL = os.getenv("DICTA_NAKDAN_URL", "").strip()
+ALHATORAH_LAB_URL = os.getenv("ALHATORAH_LAB_URL", "").strip()
+
+# Structure overlays (spec 67, Track E): switch on a literary structure of a perek
+# (units, chiastic pairs, parallels) over the text. OFF until the writers and sources
+# are settled (decision D-38, with D-30 for Har Etzion, Herzog and Bar-Ilan content).
+STRUCTURE_OVERLAYS_ENABLED = _env_flag("STRUCTURE_OVERLAYS_ENABLED")
+
+# The weekly Shabbat reader by email (spec 68, Track E): writers and topics a
+# learner picks, one email on Thursday at 18:00 their time (Wednesday when Thursday
+# is a yom tov; never on Shabbat or yom tov), only after staff approve the week.
+# OFF until decision D-38 (which writers and topics; who to ask for full PDFs).
+SHABBAT_READER_ENABLED = _env_flag("SHABBAT_READER_ENABLED")
+# Read writers' RSS feeds in `collect_reader_items`; off = pieces are entered by hand
+READER_FETCH_ENABLED = _env_flag("READER_FETCH_ENABLED")
+READER_SEND_HOUR = int(os.environ.get("READER_SEND_HOUR", "18"))
+READER_DEFAULT_TIMEZONE = os.environ.get("READER_DEFAULT_TIMEZONE", "America/New_York")
+
+# Later ideas (spec 80, Track E). Each is OFF until its decision.
+# S28: 'Your year in Tanach', /accounts/year/<hebrew year>/ and its share card.
+YEAR_IN_TANACH_ENABLED = _env_flag("YEAR_IN_TANACH_ENABLED")
+# J27d: 'This pasuk is discussed in …' in Go deeper (link only), and whether
+# `import_pasuk_references` may read Sefaria's links API (D-10 for outside works).
+PASUK_REFERENCES_ENABLED = _env_flag("PASUK_REFERENCES_ENABLED")
+PASUK_REFERENCES_FETCH_ENABLED = _env_flag("PASUK_REFERENCES_FETCH_ENABLED")
+# J11b: the linear English gloss under the word the טעמים playback highlights.
+# Needs licensed linear English (D-14) and word timings (spec 50, J11a).
+LINEAR_FOLLOW_ENABLED = _env_flag("LINEAR_FOLLOW_ENABLED")
+# J19g: Ask also searches outside teachers who gave permission (D-10). Keys of
+# teachers whose transcripts may be indexed, comma-separated; empty = none.
+ASK_OUTSIDE_TEACHERS = [
+    key.strip()
+    for key in os.environ.get("ASK_OUTSIDE_TEACHERS", "").split(",")
+    if key.strip()
+]
+# Release 11 (specs 69 and 71): a siyum certificate when a learner finishes a ספר,
+# and an optional weekly goal next to the streak. Both OFF until Jesse decides how
+# much of learning together to show (decision D-21); while off, nothing is created
+# or shown and /accounts/siyum/ and /accounts/goals/ are 404s.
+SIYUM_ENABLED = _env_flag("SIYUM_ENABLED")
+WEEKLY_GOALS_ENABLED = _env_flag("WEEKLY_GOALS_ENABLED")
+
+# The app and push reminders (spec 70). OFF until Jesse decides on the app and its
+# store and Firebase accounts (decision D-19): while off /accounts/devices/ is a
+# 404, no page offers notifications and `send_daily_push` refuses to run.
+PUSH_ENABLED = _env_flag("PUSH_ENABLED")
+# Firebase Cloud Messaging (the iOS and Android app): the service account JSON
+FCM_SERVICE_ACCOUNT_JSON = os.getenv("FCM_SERVICE_ACCOUNT_JSON", "")
+# Web Push (the browser): a P-256 private key in PEM, and a contact for the
+# push services (mailto: or https:)
+WEB_PUSH_VAPID_PRIVATE_KEY = os.getenv("WEB_PUSH_VAPID_PRIVATE_KEY", "").replace(
+    "\\n", "\n"
+)
+WEB_PUSH_SUBJECT = os.getenv("WEB_PUSH_SUBJECT", "mailto:info@tanachstudy.com")
+# Cost and safety guard: the most pushes one run may send
+PUSH_DAILY_CAP = int(os.getenv("PUSH_DAILY_CAP") or 5000)
+
+# Offline downloads (spec 70): a "Download" button under each class, kept on the
+# device and played from it, and the /downloads/ page. OFF until the app question
+# is settled (D-19) and, for browsers, the audio CDN sends CORS headers for the
+# site (infra O-13, Joey). While off no page loads offline.js and /downloads/ is a 404.
+OFFLINE_DOWNLOADS_ENABLED = _env_flag("OFFLINE_DOWNLOADS_ENABLED")
+
+# Learning together (spec 72): groups with an invite link (/g/<token>/), members'
+# progress with a hide option, and a group goal. OFF until Jesse decides D-21;
+# while off /g/ and /accounts/groups/ are 404s and no page links to them.
+GROUPS_ENABLED = _env_flag("GROUPS_ENABLED")
+# Spec 72, the parts D-21 is really about. Leaderboards: shown only in a group whose
+# owner opted in, and only among members who did not hide their progress. Family
+# mode: a parent adds children by name and marks their learning (no child accounts).
+GROUP_LEADERBOARDS_ENABLED = _env_flag("GROUP_LEADERBOARDS_ENABLED")
+FAMILY_MODE_ENABLED = _env_flag("FAMILY_MODE_ENABLED")
+
+# SMS (spec 75): a daily text and reply DONE. OFF until Jesse picks the provider and
+# the per-message budget (D-37) and US 10DLC registration is done (O-10). While off
+# the settings section, the webhook (/hooks/sms/) and sending are all off.
+SMS_ENABLED = _env_flag("SMS_ENABLED")
+TWILIO_ACCOUNT_SID = os.getenv("TWILIO_ACCOUNT_SID", "")
+TWILIO_AUTH_TOKEN = os.getenv("TWILIO_AUTH_TOKEN", "")
+SMS_FROM_NUMBER = os.getenv("SMS_FROM_NUMBER", "")
+# The public address Twilio calls (the signature covers the exact URL)
+SMS_WEBHOOK_URL = os.getenv("SMS_WEBHOOK_URL", "https://www.tanachstudy.com/hooks/sms/")
+# Cost guard: the most daily texts one run may send (each is billed)
+SMS_DAILY_CAP = int(os.getenv("SMS_DAILY_CAP") or 200)
+# Cost guard for the Telegram daily message (free, but a guard all the same; spec 75)
+TELEGRAM_DAILY_CAP = int(os.getenv("TELEGRAM_DAILY_CAP") or 5000)
+
+# --- Track F: Telegram daily message (spec 75; off until D-40) ---
+# The reminders-page link, /hooks/telegram/ and the daily message
+TELEGRAM_ENABLED = _env_flag("TELEGRAM_ENABLED")
+# From @BotFather (Parameter Store); never committed
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+# The secret_token given to setWebhook; Telegram echoes it in a header
+TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
+# The bot's username, for the t.me link (D-40)
+TELEGRAM_BOT_NAME = os.getenv("TELEGRAM_BOT_NAME", "TanachStudyBot")
+
+# --- Track F: reading practice and the challenge (spec 74; off until D-20) ---
+# /accounts/practice/ and the challenge
+READING_PRACTICE_ENABLED = _env_flag("READING_PRACTICE_ENABLED")
+# "own" (needs the spec 47 aligner) or "roborebbe" (only if D-20 is yes)
+PRACTICE_SCORER = os.getenv("PRACTICE_SCORER", "own")
+# The private bucket for practice recordings (O-14); empty = score, then discard
+PRACTICE_AUDIO_BUCKET = os.getenv("PRACTICE_AUDIO_BUCKET", "")
+# Recordings are deleted after this many days (prune_practice_audio)
+PRACTICE_AUDIO_DAYS = int(os.getenv("PRACTICE_AUDIO_DAYS") or 30)
+# The largest upload accepted (a pasuk or two is well under 1 MB of Opus)
+PRACTICE_MAX_UPLOAD_BYTES = int(os.getenv("PRACTICE_MAX_UPLOAD_BYTES") or 5_000_000)
+# Attempts one learner may make in a day (a guard on scoring cost)
+PRACTICE_DAILY_LIMIT = int(os.getenv("PRACTICE_DAILY_LIMIT") or 60)
+# 'Take the challenge': levels, badges and group challenges (spec 74, D-20)
+CHALLENGE_ENABLED = _env_flag("CHALLENGE_ENABLED")
+
+# --- Track F: car and smart speakers (spec 78; off until D-19) ---
+# The app's car browse tree (/accounts/car/browse/) for CarPlay and Android Auto
+CAR_ENABLED = _env_flag("CAR_ENABLED")
+# The Alexa skill's endpoint (/hooks/alexa/)
+ALEXA_ENABLED = _env_flag("ALEXA_ENABLED")
+# The skill's applicationId; requests for any other skill are refused
+ALEXA_SKILL_ID = os.getenv("ALEXA_SKILL_ID", "")
+# What an unlinked speaker plays: a featured schedule's slug (שניים ליום)
+VOICE_PUBLIC_SCHEDULE = os.getenv("VOICE_PUBLIC_SCHEDULE", "shnayim-leyom")
+
+# --- Track F: AI-dubbed shiurim (spec 79; off until D-22 and D-18) ---
+# The dub_recording command, the admin actions and the Listen rail's language choice
+DUBBING_ENABLED = _env_flag("DUBBING_ENABLED")
+# The languages offered, in order (Spanish first; D-22)
+DUB_LANGUAGES = os.getenv("DUB_LANGUAGES", "es,he")

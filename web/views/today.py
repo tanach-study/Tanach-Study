@@ -28,6 +28,7 @@ from tssite.progress.api import (
     catch_up_queue,
     latest_unfinished,
     learned_for,
+    review_card,
     streak_for,
 )
 from tssite.schedules.api import (
@@ -45,6 +46,7 @@ from tssite.schedules.api import (
 )
 
 from .common import Context
+from .dedications import today_lines
 from .learner import (
     StepView,
     active_schedule,
@@ -197,6 +199,12 @@ def _block(
             plan, schedule, schedule.name if followed else track.name
         ),
         "post": post_for(schedule.id, day),
+        # Approved sponsorships for this day, perek or sefer (spec 59, D-28)
+        "dedications": today_lines(
+            schedule, day, [step.unit_id for step in plan.steps], calendar
+        )
+        if plan.kind == DayKind.LEARN
+        else [],
         "cards": _step_cards(
             user, steps, watch=schedule.media_pref == MediaPref.WATCH and not followed
         ),
@@ -217,6 +225,18 @@ def _block(
             }
         )
     return block, {listen.recording_id for s in steps for listen in s.listens}
+
+
+def _review_card(user: User, day: datetime.date) -> Context | None:
+    """'Quick review: 3 cards from Shofetim 6' (spec 62), at most five cards;
+    None on שבת and יום טוב (no prompt) or while REVIEW_ENABLED is off."""
+    due = review_card(user, day)
+    if not due:
+        return None
+    return {
+        "cards": sum(len(r.cards) for r in due),
+        "where": " and ".join(r.title for r in due),
+    }
 
 
 @login_required
@@ -241,6 +261,7 @@ def today(request: HttpRequest) -> HttpResponse:
         "hebrew_date": hebrew_date(day),
         "schedule": schedule,
         "has_schedules": bool(kept),
+        "review": _review_card(user, day),
     }
     if not kept:
         context["continue"] = _continue_card(user, set())

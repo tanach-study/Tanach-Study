@@ -14,7 +14,13 @@ Today's {% if perakim|length == 1 %}perek{% else %}perakim{% endif %} in {{ trac
 {% if watching %}Listen instead{% else %}Listen now{% endif %}: {{ today_url }}
 
 Perek {{ number }} of {{ total }}{% if streak %} · {{ streak }}-day streak{% endif %}
-
+{% if table %}
+For the Shabbat table:
+{% for q in table %}  {{ forloop.counter }}. {% if q.text_en %}{{ q.text_en }}{% endif %}{% if q.text_he %}{% if q.text_en %} / {% endif %}{{ q.text_he }}{% endif %}
+{% endfor %}{% for q in table %}{% if q.has_answer %}{% if forloop.first %}
+Answers (no peeking):
+{% endif %}  {{ forloop.counter }}. {{ q.answer_en }}{% if q.answer_he %}{% if q.answer_en %} / {% endif %}{{ q.answer_he }}{% endif %}
+{% endif %}{% endfor %}{% endif %}
 --
 You get this email because you turned on daily reminders at Tanach Study.
 Change the time or turn them off: {{ settings_url }}

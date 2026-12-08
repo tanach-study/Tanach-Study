@@ -1,0 +1,39 @@
+{% extends "learner/base.html" %}
+{% block learner %}
+<header class="learner-head">
+  <p class="eyebrow">Shabbat reader</p>
+  <h1>One Thursday email with the writers you follow</h1>
+  <p class="muted">This week's parasha pieces from the writers you pick, each with a short synopsis and a link. It comes Thursday at {{ send_hour }}:00 your time (Wednesday when Thursday is a yom tov), never on Shabbat or yom tov.</p>
+</header>
+
+{% if saved %}<p class="panel quiet" role="status">Saved.</p>{% endif %}
+{% if not can_email %}<p class="panel quiet">We can only email an address Google has verified, and {{ email|default:"your account" }} isn't one yet.</p>{% endif %}
+
+<form method="post" class="schedule-form" data-reader-form>
+  {% csrf_token %}
+  <fieldset>
+    <label class="switch"><input type="checkbox" name="enabled"{% if subscription.enabled %} checked{% endif %}> Send me the Shabbat reader{% if email %} at <strong>{{ email }}</strong>{% endif %}</label>
+  </fieldset>
+  <fieldset>
+    <legend>Writers</legend>
+    {% for row in sources %}
+    <label class="check"><input type="checkbox" name="sources" value="{{ row.source.id }}"{% if row.picked %} checked{% endif %}> {{ row.source.name }}{% if row.source.hebrew_name %} <span lang="he" dir="rtl">{{ row.source.hebrew_name }}</span>{% endif %}{% if row.sephardic %} <span class="muted small">Sephardic</span>{% endif %}</label>
+    {% empty %}
+    <p class="muted">The list of writers is being prepared.</p>
+    {% endfor %}
+  </fieldset>
+  <fieldset>
+    <legend>Topics</legend>
+    <p class="muted small">Leave all unticked for everything.</p>
+    {% for t in topics %}<label class="check"><input type="checkbox" name="topics" value="{{ t.key }}"{% if t.picked %} checked{% endif %}> {{ t.label }}</label>{% endfor %}
+  </fieldset>
+  <fieldset>
+    <legend><label for="id_language">Language</label></legend>
+    <select name="language" id="id_language">
+      {% for value, label in languages %}<option value="{{ value }}"{% if value == subscription.language %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </fieldset>
+  <p class="muted small">We share links, a short excerpt and our own synopsis. Full pieces only where the writer has given permission.</p>
+  <p class="actions"><button class="button" type="submit">Save</button></p>
+</form>
+{% endblock %}

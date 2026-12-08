@@ -790,6 +790,11 @@ Template text for Meta to approve (utility category):
 - **Settings.** A checkbox on `/accounts/reminders/`. The weekly email's unsubscribe link carries `?list=weekly` and stops only the weekly email (the daily link only the daily one).
 - **Not done.** No Motzaei Shabbat timing (the spec leaves it out). The scheduler entry for `send_weekly_email` is an infra step for Joey.
 
+## Print extras (Track A, N2)
+
+- **QR codes.** Each perek page of the sefer packet (`/print/sefer/<book>/`) ends with a QR code that opens that perek's page, plus the address in words. `web/qr.py` draws it with `segno` (pure Python, pinned in `pyproject.toml`) as inline black-on-white SVG, so it prints crisp and needs no file or network.
+- **Friday packet email (off).** `reminders.send_due_friday_packets(now)` (`manage.py send_friday_packet`, every 15 minutes next to the other two senders) emails opted-in learners the week's perakim and summaries on Friday morning. Needs `FRIDAY_PACKET_ENABLED` and `PRINT_CENTER_ENABLED` (D-17) and, to actually send, `REMINDERS_ENABLED` and SES. It never sends on Shabbat or a yom tov (a Friday yom tov moves it to the day before) and runs every Name of God through `print_safe`. Opt-in is `LearnerSettings.friday_packet_enabled` (migration `0047_friday_packet`); its unsubscribe link carries `?list=friday`. The scheduler entry is an infra step for Joey.
+
 ### Release 4 tables (week 4, spec 26)
 
 One migration for the whole week, `0044_release_4_library_and_links`; every new column has a `db_default` (or is null), so the previous container keeps inserting while Deploy migrates. Specs 27 to 33 add none.
@@ -1149,6 +1154,13 @@ prompt that mentions the Mikdash and its vessels or a prophet or forefather for 
 (`rav_flag_type` "ai-policy") as a safety net while D-27 is undecided; it is not the
 policy. The upload reads PNG/JPEG sizes from the header (no image library is installed).
 
+## Release 7: transcripts (Track B)
+
+Specs 46 to 50, built in launch week as stacked draft PRs, all off by default.
+The tables, the pilot import, search inside the classes and every flag are in
+[docs/transcripts.md](transcripts.md). One migration, `0050_release_7_transcripts`
+(Track B's range is 0050 to 0059).
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic
@@ -1184,10 +1196,13 @@ split into packages so people can work in parallel; `web` holds the pages.
 ```
 tssite.urls
 web | tssite.views | tssite.feeds          presentation: pages, /all, RSS/Atom/podcast
+tssite.connector                           the MCP connector for AI tools (specs 53, 76)
+tssite.ask                                 Ask (release 8): transcript passages, questions, answers, teacher questions
 tssite.reminders                           the daily email reminder
 tssite.progress                            each learner's positions, perakim learned, learning days, settings
 tssite.schedules                           Schedule, SchedulePause, ScheduleFollow, tracks, holiday skip days
 tssite.catalog | tssite.content            what the pages ask (Lesson objects) | perek summaries and daily posts
+tssite.transcripts                         transcripts of the classes, word timings, pasuk markers, chapters, note sheets (docs/transcripts.md)
 tssite.media | tssite.images               Recording, TeamimReading, the transcoder, media status and the link checks | the image library: Image, ImageUse, review rules, credit lines, the importer
 tssite.library                             the structure: Corpus, BookGroup, Book, Unit, Part, Series, Sponsor; texts
 tssite.people                              Teacher and how names are written

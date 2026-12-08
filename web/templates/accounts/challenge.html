@@ -1,0 +1,50 @@
+{% extends "learner/base.html" %}
+{# Spec 74: 'Take the challenge' (CHALLENGE_ENABLED, D-20). #}
+{% block learner %}
+<header class="learner-head">
+  <p class="eyebrow">Take the challenge</p>
+  <h1>Levels and badges</h1>
+  <p class="muted">Practise reading with the טעמים to climb the levels. Torah first, then Haftara and Tehillim.</p>
+</header>
+
+<section class="panel" aria-labelledby="levels-title">
+  <h2 id="levels-title" class="section-title">Levels</h2>
+  {% if levels %}
+  <ol class="challenge-levels">
+    {% for level in levels %}
+    <li class="{% if level.passed %}is-passed{% endif %}">
+      <strong>{{ level.title }}</strong>{% if level.title_he %} <bdi lang="he" dir="rtl">{{ level.title_he }}</bdi>{% endif %}
+      <span class="muted small">{{ level.done }} of {{ level.needed }}{% if level.min_score %} tries scoring {{ level.min_score }}+{% else %} tries{% endif %}{% if level.section == "torah" %} in the Torah{% elif level.section == "haftara" %} in a Haftara (Neviim){% elif level.section == "tehillim" %} in Tehillim{% endif %}</span>
+      <progress max="100" value="{{ level.percent }}" aria-label="{{ level.title }}">{{ level.percent }}%</progress>
+      {% if level.passed %}<span class="small">Passed!</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="muted">The levels are coming soon.</p>
+  {% endif %}
+</section>
+
+<section class="panel" aria-labelledby="badges-title">
+  <h2 id="badges-title" class="section-title">Your badges</h2>
+  {% if earned %}
+  <ul class="challenge-badges">{% for b in earned %}<li>{{ b.title }} <span class="muted small">{{ b.earned_at|date:"M j" }}</span></li>{% endfor %}</ul>
+  {% else %}
+  <p class="muted">No badges yet: your first try earns one.</p>
+  {% endif %}
+  {% if to_earn %}
+  <p class="small">Still to earn:</p>
+  <ul class="muted small">{% for r in to_earn %}<li>{{ r.title }}: {{ r.why }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+{% for c in groups %}
+<section class="panel" aria-label="{{ c.group.name }}">
+  <h2 class="section-title">{{ c.group.name }}: practice this week</h2>
+  <ul>
+    {% for r in c.rows %}<li>{% if c.ranked and r.rank %}<strong>{{ r.rank }}.</strong> {% endif %}<bdi>{{ r.name }}</bdi>{% if r.is_me %} (you){% endif %}: {{ r.tries }} {% if r.tries == 1 %}try{% else %}tries{% endif %} · {{ r.badges }} badge{{ r.badges|pluralize }}</li>{% endfor %}
+  </ul>
+  {% if c.hidden %}<p class="muted small">{{ c.hidden }} member{{ c.hidden|pluralize }} keep{{ c.hidden|pluralize:"s," }} their progress private.</p>{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

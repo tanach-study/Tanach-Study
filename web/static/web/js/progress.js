@@ -173,6 +173,25 @@
     window.setTimeout(function () { box.remove(); }, 8000);
   }
 
+  // Spec 71: the last perek of a ספר was just marked (only when SIYUM_ENABLED)
+  function celebrate(siyum) {
+    var box = document.createElement('div');
+    box.className = 'siyum-toast';
+    box.setAttribute('role', 'status');
+    var title = document.createElement('strong');
+    title.setAttribute('lang', 'he');
+    title.textContent = 'מזל טוב! ';
+    box.appendChild(title);
+    box.appendChild(document.createTextNode(
+      'You finished ' + (siyum.title || 'the sefer') + '. '));
+    var link = document.createElement('a');
+    link.href = siyum.url;
+    link.textContent = 'Your certificate';
+    box.appendChild(link);
+    document.body.appendChild(box);
+    window.setTimeout(function () { box.remove(); }, 20000);
+  }
+
   function setUpLearned(pill, learned) {
     var id = Number(pill.getAttribute('data-recording-id'));
     var button = pill.querySelector('[data-learned-button]');
@@ -187,6 +206,11 @@
           }
           pill.classList.remove('learned-nudge');
           showLearned(pill, result);
+          // Spec 62: the perek's recap and cards (flashcards.js) show now
+          document.dispatchEvent(new CustomEvent('ts:learned', { detail: { recording: id } }));
+          if (result.siyum) {
+            celebrate(result.siyum);
+          }
           toast(pill, function () {
             api.post('/accounts/progress/learned/undo/', { recording: id })
               .then(function (after) {

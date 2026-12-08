@@ -3,6 +3,7 @@
 # Edit this file, then run `python manage.py compile_po` (the image has no gettext) and commit both.
 # A native reader should review these before the interface goes live (D-32).
 # Additions of Dec 7 2026 (See it, library, Today, map, family, 3D, perek titles) are DRAFT.
+# Additions of Dec 8 2026 (the front door: top bar, Today block on the home page, Privacy and Terms) are DRAFT.
 msgid ""
 msgstr ""
 "Project-Id-Version: tanach-study\n"
@@ -29,7 +30,7 @@ msgstr "אודות"
 msgid "Sign Up"
 msgstr "הרשמה"
 
-msgid "Sign In"
+msgid "Sign in"
 msgstr "כניסה"
 
 msgid "Library"
@@ -383,9 +384,6 @@ msgstr "הלמידה שלי"
 msgid "Newest first"
 msgstr "מהחדש לישן"
 
-msgid "Next"
-msgstr "הבא"
-
 msgid "Next page"
 msgstr "העמוד הבא"
 
@@ -656,3 +654,240 @@ msgstr "ההקלטה הזו משוחזרת כעת."
 
 msgid "Please check back soon."
 msgstr "אנא חזרו בקרוב."
+
+msgid "Schedules"
+msgstr "לוחות לימוד"
+
+msgid "Videos"
+msgstr "סרטונים"
+
+msgid "Teachers"
+msgstr "מורים"
+
+msgid "Privacy"
+msgstr "פרטיות"
+
+msgid "Terms"
+msgstr "תנאי שימוש"
+
+msgid "Learn"
+msgstr "לימוד"
+
+msgid "Two perakim a day"
+msgstr "שני פרקים ביום"
+
+msgid "This week"
+msgstr "השבוע"
+
+msgid "This week's parasha"
+msgstr "פרשת השבוע"
+
+msgid "Haftara"
+msgstr "הפטרה"
+
+msgid "Sephardim"
+msgstr "ספרדים"
+
+msgid "Ashkenazim"
+msgstr "אשכנזים"
+
+msgid "Keep going"
+msgstr "להמשיך הלאה"
+
+msgid "The daily parasha"
+msgstr "הפרשה היומית"
+
+msgid "Today's daf"
+msgstr "דף היום"
+
+msgid "Your own Today page"
+msgstr "דף ההיום שלך"
+
+msgid "No class today: %(why)s"
+msgstr "אין שיעור היום: %(why)s"
+
+msgid "Starts %(day)s"
+msgstr "מתחיל ב־%(day)s"
+
+msgid "No class today"
+msgstr "אין שיעור היום"
+# Track B (Dec 8 2026), the live transcript panel (spec 48). DRAFT: needs the
+# native reader (L-12).
+msgid "Transcript"
+msgstr "תמלול"
+
+msgid "Loading the transcript…"
+msgstr "טוען את התמלול…"
+
+msgid "Couldn't load the transcript. Try again in a moment."
+msgstr "לא הצלחנו לטעון את התמלול. נסו שוב בעוד רגע."
+
+msgid "Playing from"
+msgstr "מנגן מ־"
+
+msgid "Full screen"
+msgstr "מסך מלא"
+
+msgid "Close the transcript"
+msgstr "סגירת התמלול"
+
+msgid "Checked by a person. Tap a line to hear it."
+msgstr "נבדק בידי אדם. הקישו על שורה כדי לשמוע אותה."
+
+msgid "Back to now"
+msgstr "חזרה לרגע הזה"
+
+# Track B (Dec 8 2026), follow the pasuk (spec 49). DRAFT: needs the native
+# reader (L-12).
+msgid "Follow the pasuk"
+msgstr "מעקב אחרי הפסוק"
+# Track C: Ask (spec 52). DRAFT Hebrew, for the native reader to check (L-12).
+msgid "Ask"
+msgstr "שאלו"
+
+msgid "Ask a question about Tanach. You get a short summary from our own classes, and the class that answers it, at the minute, so you can listen to the teacher."
+msgstr "שאלו שאלה על התנ״ך. תקבלו סיכום קצר מהשיעורים שלנו, ואת השיעור שעונה עליה, בדקה המדויקת, כדי שתוכלו להקשיב למורה."
+
+msgid "Your question"
+msgstr "השאלה שלכם"
+
+msgid "Why was Gideon threshing in a winepress?"
+msgstr "למה חבט גדעון חיטים בגת?"
+
+msgid "Answer"
+msgstr "תשובה"
+
+msgid "Listen to the teacher"
+msgstr "הקשיבו למורה"
+
+msgid "Report this answer"
+msgstr "דווחו על התשובה הזו"
+
+msgid "Not what you asked? Ask a teacher"
+msgstr "לא מה ששאלתם? שאלו מורה"
+
+msgid "No class answers this yet"
+msgstr "עדיין אין שיעור שעונה על זה"
+
+msgid "You can send your question to our teachers. When one of them answers it in a class, we email you the class at the minute."
+msgstr "אפשר לשלוח את השאלה למורים שלנו. כשאחד מהם יענה עליה בשיעור, נשלח לכם במייל את השיעור בדקה המדויקת."
+
+msgid "Ask a teacher"
+msgstr "שאלו מורה"
+
+msgid "Sign in so we can email you the answer."
+msgstr "התחברו כדי שנוכל לשלוח לכם את התשובה במייל."
+
+msgid "Send to the teachers"
+msgstr "שלחו למורים"
+
+# Share cards (spec 57). DRAFT translations for Jesse's review.
+msgid "Share this pasuk"
+msgstr "שתפו את הפסוק"
+
+msgid "Share this class"
+msgstr "שתפו את השיעור"
+
+msgid "Share from {time}"
+msgstr "שתפו מ־{time}"
+
+msgid "Link copied"
+msgstr "הקישור הועתק"
+msgid "Discuss"
+msgstr "לדיון"
+
+msgid "For further discussion"
+msgstr "לדיון נוסף"
+
+msgid "At the שבת table"
+msgstr "סביב שולחן השבת"
+
+msgid "Show answer"
+msgstr "הצג תשובה"
+
+msgid "Tap to turn over"
+msgstr "הקישו כדי להפוך"
+
+msgid "What did I learn"
+msgstr "מה למדתי"
+
+msgid "These cards come back for a quick review in a week and in a month."
+msgstr "הכרטיסים האלה יחזרו לחזרה קצרה בעוד שבוע ובעוד חודש."
+
+msgid "Quick review: %(n)s cards from %(where)s"
+msgstr "חזרה קצרה: %(n)s כרטיסים מ%(where)s"
+
+msgid "A minute or two, no score."
+msgstr "דקה או שתיים, בלי ציון."
+
+msgid "Quizzes"
+msgstr "חידונים"
+
+msgid "Short quizzes on a perek, a sefer or the parasha. Every answer leads back to the class that explains it."
+msgstr "חידונים קצרים על פרק, ספר או פרשה. כל תשובה מובילה לשיעור שמסביר אותה."
+
+msgid "No quizzes yet."
+msgstr "עדיין אין חידונים."
+
+msgid "Perakim"
+msgstr "פרקים"
+
+msgid "Sefarim"
+msgstr "ספרים"
+
+msgid "Parashot"
+msgstr "פרשות"
+
+msgid "Who said it?"
+msgstr "מי אמר?"
+
+msgid "Put these in order"
+msgstr "סדרו לפי הסדר"
+
+msgid "Move up"
+msgstr "הזזה למעלה"
+
+msgid "Move down"
+msgstr "הזזה למטה"
+
+msgid "Check the order"
+msgstr "בדיקת הסדר"
+
+msgid "Choices"
+msgstr "אפשרויות"
+
+msgid "Answer:"
+msgstr "תשובה:"
+
+msgid "Ashkenazim:"
+msgstr "אשכנזים:"
+
+msgid "Hear it explained: %(who)s"
+msgstr "השמעת ההסבר: %(who)s"
+
+msgid "Back to the perek"
+msgstr "חזרה לפרק"
+
+msgid "Take the quiz on this perek"
+msgstr "לחידון על הפרק"
+
+msgid "Questions: %(n)s"
+msgstr "שאלות: %(n)s"
+
+msgid "Follows the USA Chidon HaTanach syllabus (chidonusa.com)."
+msgstr "לפי תוכנית הלימודים של חידון התנ״ך בארה״ב (chidonusa.com)."
+
+msgid "Games"
+msgstr "משחקים"
+
+msgid "No questions for this game yet."
+msgstr "עדיין אין שאלות למשחק הזה."
+
+msgid "Quick games from our quizzes. Your scores stay on this device."
+msgstr "משחקים קצרים מתוך החידונים שלנו. הניקוד נשמר במכשיר הזה בלבד."
+
+msgid "Start"
+msgstr "התחלה"
+
+msgid "Next"
+msgstr "הבא"

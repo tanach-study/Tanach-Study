@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "book": "shofetim",
+    "section": "shofetim",
+    "perek": 6,
+    "part": "",
+    "teacher": "Rabbi Joey M. Mizrachi",
+    "url": "https://cdn.tanachstudy.com/archives/Neviim%20Rishonim/Shofetim/shofetim-6.mp3",
+    "model": "ivrit-ai/whisper-large-v3-turbo-ct2",
+    "audio_seconds": 95.5
+  },
+  "segments": [
+    {"start": 0.98, "end": 6.2, "text": "Shofetim perek vav. Gideon is threshing wheat in the winepress.", "snaps": []},
+    {"start": 6.2, "end": 12.04, "text": "וגדעון בנו חבט חטים בגת להניס מפני מדין", "snaps": [{"ref": "6:11", "score": 91.0}]},
+    {"start": 12.04, "end": 19.5, "text": "The angel says ה׳ עמך גבור החיל, Hashem is with you.", "snaps": []},
+    {"start": 19.5, "end": 25.0, "text": "   ", "snaps": []},
+    {"start": 25.0, "end": 31.25, "text": "Then the fleece, the גזת הצמר, wet and then dry.", "snaps": []}
+  ]
+}

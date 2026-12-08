@@ -24,16 +24,26 @@ from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
+from django.utils.safestring import SafeString
 
 from tssite.catalog.api import catalog, lessons_by_id
-from tssite.content.api import intro_for, summaries_for_perek
+from tssite.content.api import intro_for, summaries_for_perek, table_questions
 from tssite.library.api import (
     gematriya,
     hebrew_book_name,
+    mam,
     perek_name,
     print_safe,
     print_safe_english,
     texts,
+)
+from tssite.progress.api import (
+    HighlightView,
+    book_for,
+    by_verse,
+    highlights_for,
+    marked_words,
+    notes_for,
 )
 from tssite.schedules.api import (
     DayKind,
@@ -46,6 +56,7 @@ from tssite.schedules.api import (
     track_of,
     week_for,
 )
+from web.qr import qr_svg
 
 from .common import Context
 from .learner import active_schedule, learner_settings, long_day
@@ -227,18 +238,20 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
 
 @dataclass(frozen=True)
 class SeferPage:
-    """One perek's page in the sefer packet: its summaries, and where to hear it."""
+    """One perek's page in the sefer packet: its summaries, and where to hear it
+    (the address, and a QR code of it for the printed page)."""
 
     perek: int
     hebrew: str
     address: str
+    qr: SafeString
     summaries: list[Context]
 
 
 def sefer(request: HttpRequest, sefer: str) -> HttpResponse:
     """A whole sefer's summaries as one packet: a cover, the introduction, then a
-    page for each perek (its summaries, and its address, since the QR codes wait
-    on a library decision). Browser Print makes the PDF."""
+    page for each perek (its summaries, its address and a QR code of it that
+    opens the perek's page). Browser Print makes the PDF."""
     _enabled()
     book_text = nach_book_text(sefer)
     if book_text is None or not book_text.hebrew:
@@ -270,11 +283,13 @@ def sefer(request: HttpRequest, sefer: str) -> HttpResponse:
                     "credit_line": summary.credit_line,
                 }
             )
+        address = f"{host}/tanach-study/perakim/{sefer}/{number}/"
         pages.append(
             SeferPage(
                 perek=number,
                 hebrew=perek_name(sefer, str(number)),
-                address=f"{host}/tanach-study/perakim/{sefer}/{number}/",
+                address=address,
+                qr=qr_svg(address, f"QR code: {title} {number}"),
                 summaries=summaries,
             )
         )
@@ -336,6 +351,7 @@ def _packet(
     sheets: list[Context] = []
     skipped: list[str] = []
     seen: set[tuple[str, str]] = set()
+    unit_ids: list[int] = []
     calendar = schedules[0][1] if schedules else "diaspora"
     for offset in range(6):
         day = first_day + datetime.timedelta(days=offset)
@@ -356,6 +372,7 @@ def _packet(
                 s.recording_ids[0] for s in plan.steps if s.recording_ids
             )
             for step in plan.steps:
+                unit_ids.append(step.unit_id)
                 lesson = (
                     by_id.get(step.recording_ids[0]) if step.recording_ids else None
                 )
@@ -401,9 +418,27 @@ def _packet(
         "days": days,
         "sheets": sheets,
         "skipped": skipped,
+        "table": _table_page(reading.parashot if reading else [], unit_ids),
         "footer_en": FOOTER_EN,
         "footer_he": FOOTER_HE,
     }
+
+
+def _table_page(parashot: list[tuple[str, str]], unit_ids: list[int]) -> list[Context]:
+    """The last page of the week's packet: published family questions for the
+    שבת table (spec 64), each answer printed upside down at the foot of the
+    page. Empty while DISCUSSION_ENABLED is off. Names go through print_safe."""
+    if not settings.DISCUSSION_ENABLED:
+        return []
+    return [
+        {
+            "text_en": print_safe_english(q.text_en),
+            "text_he": print_safe(q.text_he),
+            "answer_en": print_safe_english(q.answer_en),
+            "answer_he": print_safe(q.answer_he),
+        }
+        for q in table_questions([slug for _sefer, slug in parashot], unit_ids)
+    ]
 
 
 def featured_week(request: HttpRequest) -> HttpResponse:
@@ -464,3 +499,80 @@ def my_week(request: HttpRequest) -> HttpResponse:
         }
     )
     return render(request, "web/print/week.html", context)
+
+
+@dataclass(frozen=True)
+class NotedVerse:
+    number: int
+    hebrew_number: str
+    words: list[tuple[str, str]]
+    english: str
+    notes: list[str]
+    highlighted: bool
+
+
+@login_required
+def my_notes(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
+    """/accounts/print/notes/<sefer>/<perek>/: the perek with the learner's own
+    highlights and notes in the margin (spec 56). The Tanach text goes through
+    `print_safe` like every print page; the learner's note text prints as they
+    wrote it. Needs NOTES_ENABLED and the print center (D-17)."""
+    _enabled()
+    if not settings.NOTES_ENABLED:
+        raise Http404
+    user = signed_in_user(request)
+    if user is None:
+        raise PermissionDenied
+    book = book_for(sefer)
+    sheet = build_sheet(sefer, perek) if perek.isdecimal() else None
+    if book is None or sheet is None:
+        raise Http404
+    chapter = int(perek)
+    screen = _screen_hebrew(sefer, perek, len(sheet.verses))
+    notes = by_verse(notes_for(user, book, chapter))
+    marks: dict[int, list[HighlightView]] = {}
+    for mark in highlights_for(user, book, chapter):
+        marks.setdefault(mark.verse, []).append(mark)
+    verses = [
+        NotedVerse(
+            number=v.number,
+            hebrew_number=v.hebrew_number,
+            words=marked_words(
+                screen[v.number - 1] if screen else v.hebrew, marks.get(v.number, [])
+            ),
+            english=v.english,
+            notes=[
+                f"{_range(n.verse_start, n.verse_end)} {n.body}".strip()
+                for n in notes.get(v.number, [])
+                if n.body.strip()
+            ],
+            highlighted=v.number in marks,
+        )
+        for v in sheet.verses
+    ]
+    context: Context = {
+        "page_title": f"Print my notes: {sheet.title}",
+        "sheet": sheet,
+        "verses": verses,
+        "note_count": sum(len(v.notes) for v in verses),
+        "footer_en": FOOTER_EN,
+        "footer_he": FOOTER_HE,
+        "back_url": "/accounts/notes/all/",
+        "modes": [],
+    }
+    return render(request, "web/print/my_notes.html", context)
+
+
+def _screen_hebrew(sefer: str, perek: str, count: int) -> list[str]:
+    """The perek's Hebrew as the perek page shows it (Miqra according to the
+    Masorah, with the טעמים taken off, the Names changed), so the word indexes
+    notes.js saved mark the same words here. Empty if the page uses the plain
+    text too."""
+    found = texts.teamim_chapter(sefer, perek)
+    if found is None or len(found[0]) != count:
+        return []
+    return [print_safe(mam.strip_teamim(line)) for line in found[0]]
+
+
+def _range(start: int, end: int) -> str:
+    return f"{start}–{end}:" if start != end else f"{start}:"

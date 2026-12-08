@@ -301,6 +301,7 @@
    {"type": "program", "brand_logo": "web/brand/logo-horizontal.svg", "image": "assets/marketing/ee718a68-Tanach-Study-Logo-CLEAN.png", "alt": "Tanach Study תנ״ך"},
    {"type": "text", "html": "<h2>Fusing Modern Technologies<br>With Ancient Texts.</h2>"},
    {"type": "button", "label": "Sign Up", "href": "/signup/"},
+   {"type": "today"},
    {"type": "rule"},
    {"type": "program", "brand_logo": "web/brand/divisions/parasha.svg", "alt": "Parasha Study", "image": "assets/marketing/21a36788-ParashaStudy.png", "links": ["https://podcasts.apple.com/us/podcast/parasha-study/id1459797702", "https://open.spotify.com/show/7uFuDQ3Zkyc8JNsjlNYQCo", "https://playmusic.app.goo.gl/?apn=com.google.android.music&ibi=com.google.PlayMusic&isi=691797987&ius=googleplaymusic&link=https%3A%2F%2Fplay.google.com%2Fmusic%2Fm%2FIzdngdzxalqvc5uqizk4gnezj6m%3Ft%3DParasha_Study%26pcampaignid%3DMKT-na-all-co-pr-mu-pod-16"], "button": {"label": "Learn Parasha", "href": "/parasha-study/"}},
    {"type": "rule"},

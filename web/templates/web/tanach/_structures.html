@@ -1,0 +1,10 @@
+{% comment %}Structure overlays (spec 67): off by default (J26a). structures.js lays the chosen one over the verses (coloured borders per unit, a label and pair letter in the outer margin) and takes it off again; the credit shows while one is on. Without script, the structures are listed.{% endcomment %}
+<div class="structures" data-structures>
+  <p class="structures-bar"><span class="structures-label">Structure:</span>
+    <button type="button" class="structure-toggle" data-structure-off aria-pressed="true">Off</button>
+    {% for o in structures %}<button type="button" class="structure-toggle" data-structure-id="{{ o.id }}" aria-pressed="false">{{ o.title }} ({{ o.source_name }})</button>{% endfor %}
+  </p>
+  <p class="structure-credit" data-structure-credit hidden></p>
+  <noscript><ul>{% for o in structures %}<li>{{ o.title }} ({% if o.source_url %}<a href="{{ o.source_url }}">{{ o.source_name }}</a>{% else %}{{ o.source_name }}{% endif %}): {% for s in o.segments %}{{ s.letter }} {{ s.start }}–{{ s.end }}{% if s.label %} {{ s.label }}{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}</li>{% endfor %}</ul></noscript>
+  {{ structures_data|json_script:"structures-data" }}
+</div>

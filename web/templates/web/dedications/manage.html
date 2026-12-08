@@ -1,0 +1,22 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/dedications.css' %}">{% endblock %}
+{% block content %}
+<div class="container dedication-page">
+  {% if is_new %}<section class="panel quiet" role="status"><p>Your dedication is ready. Send this link to family and friends:</p><p><input class="dedication-link" readonly value="{{ share_url }}" aria-label="Link to share"></p></section>{% endif %}
+  {% if note == "taken" %}<p class="panel quiet" role="status">It's yours. Mark it learned on the perek page when you finish.</p>{% elif note == "gone" %}<p class="panel quiet" role="status">Someone took that perek a moment ago. Please choose another.</p>{% endif %}
+  <p class="eyebrow">{{ dedication.book }}</p>
+  <h3 class="dedication-title"><bdi lang="he" dir="rtl">{{ dedication.get_kind_display }}</bdi>{% if dedication.honoree_name %} {{ dedication.honoree_name }}{% endif %}{% if dedication.honoree_hebrew_name %} <bdi lang="he" dir="rtl">{{ dedication.honoree_hebrew_name }}{% if dedication.honorific %} {{ dedication.honorific }}{% endif %}</bdi>{% endif %}</h3>
+  {% include "web/dedications/_split.html" %}
+  <ul class="dedication-perakim">
+    {% for row in rows %}
+    <li class="{% if row.done %}is-done{% elif row.taken %}is-taken{% endif %}">
+      <a href="{{ row.url }}">Perek {{ row.perek }}{% if row.hebrew %} <bdi lang="he" dir="rtl">{{ row.hebrew }}</bdi>{% endif %}</a>
+      {% if row.taken %}<span>{{ row.taker }}{% if row.unit_id in mine %} (you){% endif %}{% if row.done %} ✓{% endif %}</span>
+      {% else %}<form method="post" action="take/" class="dedication-take">{% csrf_token %}<input type="hidden" name="unit" value="{{ row.unit_id }}"><input name="name" value="{{ first_name }}" maxlength="64" aria-label="Your first name, as it shows"><button class="button secondary" type="submit">Take it</button></form>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="muted small"><a href="/d/{{ dedication.public_id }}/">The page everyone sees</a></p>
+</div>
+{% endblock %}

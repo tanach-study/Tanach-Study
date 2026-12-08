@@ -1,0 +1,15 @@
+<fieldset>
+  <legend>Dedicated</legend>
+  {% for value, label in kinds %}<label class="dedication-choice"><input type="radio" name="kind" value="{{ value }}"{% if form.kind.value == value or not form.kind.value and forloop.first %} checked{% endif %}> <bdi lang="he" dir="auto">{{ label }}</bdi></label>{% endfor %}
+</fieldset>
+<fieldset>
+  <legend><label for="id_honoree_hebrew_name">Hebrew name</label></legend>
+  <input id="id_honoree_hebrew_name" name="honoree_hebrew_name" lang="he" dir="rtl" placeholder="פלוני בן פלונית" value="{{ form.honoree_hebrew_name.value|default:'' }}">
+  <p class="muted small">For לעילוי נשמת, the name and the mother's name (בן / בת).</p>
+  <label for="id_honorific">Honorific</label>
+  <select id="id_honorific" name="honorific">{% for value, label in honorifics %}<option value="{{ value }}"{% if form.honorific.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <label for="id_honoree_name">English name (optional)</label>
+  <input id="id_honoree_name" name="honoree_name" value="{{ form.honoree_name.value|default:'' }}">
+  <label for="id_dedicated_by">Dedicated by (optional, as it should show)</label>
+  <input id="id_dedicated_by" name="dedicated_by" placeholder="the family" value="{{ form.dedicated_by.value|default:'' }}">
+</fieldset>

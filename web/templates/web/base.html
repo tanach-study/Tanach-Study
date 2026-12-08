@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="{% static 'web/css/icons.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/site.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/player.css' %}">
+  <link rel="stylesheet" href="{% static 'web/css/front-door.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/a11y.css' %}">
   {% if ui_dir == "rtl" %}<link rel="stylesheet" href="{% static 'web/css/rtl.css' %}">{% endif %}
   {% include "web/partials/alternates.html" %}
@@ -22,16 +23,24 @@
 </head>
 <body>
 <a class="skip-link" href="#main">{% translate "Skip to the content" %}</a>
+{% include "web/partials/front_door.html" %}
 {% include "web/partials/nav.html" %}
 <div class="body"><main id="main" tabindex="-1">{% block content %}{% endblock %}</main></div>
 {% include "web/partials/footer.html" %}
 {% include "web/partials/js_i18n.html" %}
 <script src="{% static 'web/js/i18n.js' %}" defer></script>
+<script src="{% static 'web/js/front-door.js' %}" defer></script>
 <script src="{% static 'web/js/site.js' %}" defer></script>
 <script src="{% static 'web/js/player.js' %}" defer></script>
 <script src="{% static 'web/js/private.js' %}" defer></script>
 <script src="{% static 'web/js/progress.js' %}" defer></script>
 <script src="{% static 'web/js/pwa.js' %}" defer></script>
+{% if transcript_seek_enabled %}<script src="{% static 'web/js/seek.js' %}" defer></script>{% endif %}
+{% if transcript_player_enabled %}{% include "web/partials/transcript_panel.html" %}{% endif %}
+{% if teamim_word_follow_enabled %}<script src="{% static 'web/js/word-follow.js' %}" defer></script>{% endif %}
+{% if pasuk_follow_enabled %}<script src="{% static 'web/js/pasuk-follow.js' %}" defer data-pasuk-follow data-t-follow="{% translate 'Follow the pasuk' %}"></script>{% endif %}
+{% if stats_beacon_enabled %}
+<script src="{% static 'web/js/stats-beacon.js' %}" defer></script>{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

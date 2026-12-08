@@ -1,0 +1,89 @@
+{% extends "learner/base.html" %}
+{% load static %}
+{% block learner %}
+<header class="learner-head">
+  <p class="eyebrow"><a href="{% url 'playlists' %}">Playlists</a></p>
+  <h1 dir="auto">{{ playlist.title }}</h1>
+  {% if playlist.description %}<p class="muted" dir="auto">{{ playlist.description }}</p>{% endif %}
+  <p class="muted small">{{ rows|length }} class{{ rows|length|pluralize:"es" }}{% if playlist.pace_per_day %} · {{ playlist.pace_per_day }} a learning day from {{ playlist.start_date|date:"M j, Y" }} · {{ released }} in your feed so far{% if next_release %} · next on {{ next_release|date:"l, M j" }}{% endif %}{% endif %}</p>
+</header>
+{% if note %}<p class="panel quiet" role="status">{{ note }}</p>{% endif %}
+
+<section id="items" aria-labelledby="items-title">
+  <h2 id="items-title">In order</h2>
+  {% if rows %}
+  <ol class="playlist-items" data-playlist-items data-reorder-url="{% url 'playlist_reorder' playlist.id %}">
+    {% for row in rows %}
+    <li class="panel playlist-item{% if not row.released %} is-waiting{% endif %}" draggable="true" data-item-id="{{ row.item.id }}">
+      <span class="drag" aria-hidden="true">⋮⋮</span>
+      <span class="playlist-label"><a href="{{ row.url }}">{{ row.label }}</a>{% if row.teacher %} <span class="muted small">· {{ row.teacher }}</span>{% endif %}{% if not row.released %} <span class="muted small">· not in the feed yet</span>{% endif %}</span>
+      <form method="post" class="playlist-actions">
+        {% csrf_token %}<input type="hidden" name="item" value="{{ row.item.id }}">
+        <button class="button light small" type="submit" name="action" value="up"{% if forloop.first %} disabled{% endif %} aria-label="Move {{ row.label }} up">↑</button>
+        <button class="button light small" type="submit" name="action" value="down"{% if forloop.last %} disabled{% endif %} aria-label="Move {{ row.label }} down">↓</button>
+        <button class="button light small" type="submit" name="action" value="remove" aria-label="Remove {{ row.label }}">✕</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="panel quiet">Nothing here yet. Find a class below and add it.</p>
+  {% endif %}
+</section>
+
+<section aria-labelledby="add-title">
+  <h2 id="add-title">Add a class</h2>
+  <form method="get" class="schedule-form" role="search">
+    <label for="id_q" class="visually-hidden">Find a class</label>
+    <input id="id_q" name="q" value="{{ query }}" dir="auto" placeholder="Shofetim 6, a teacher, a topic">
+    <button class="button secondary" type="submit">Find</button>
+  </form>
+  {% if query %}
+  <ul class="playlist-results">
+    {% for result in results %}
+    <li>
+      <form method="post">
+        {% csrf_token %}<input type="hidden" name="action" value="add"><input type="hidden" name="recording" value="{{ result.id }}">
+        {{ result.label }}{% if result.teacher %} <span class="muted small">· {{ result.teacher }}</span>{% endif %}
+        {% if result.added %}<span class="muted small">· added</span>{% else %}<button class="button light small" type="submit">Add</button>{% endif %}
+      </form>
+    </li>
+    {% empty %}
+    <li class="muted">No classes found.</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<section aria-labelledby="feed-title">
+  <h2 id="feed-title">Listen in a podcast app</h2>
+  <p>Subscribe with this private link (Apple Podcasts: Library → Follow a Show by URL). Anyone with it can hear this playlist, so keep it to yourself.</p>
+  <p><code class="feed-url" data-feed-url>{{ feed_url }}</code></p>
+  <form method="post"><input type="hidden" name="action" value="token">{% csrf_token %}<button class="button light small" type="submit">Make a new link</button></form>
+</section>
+
+<section aria-labelledby="settings-title">
+  <h2 id="settings-title">Settings</h2>
+  <form method="post" class="schedule-form">
+    {% csrf_token %}<input type="hidden" name="action" value="settings">
+    <label for="id_title">Name</label>
+    <input id="id_title" name="title" maxlength="120" dir="auto" value="{{ playlist.title }}" required>
+    <label for="id_description">About</label>
+    <textarea id="id_description" name="description" dir="auto" rows="2">{{ playlist.description }}</textarea>
+    <fieldset>
+      <label class="switch"><input type="checkbox" name="paced"{% if playlist.pace_per_day %} checked{% endif %}> Release them a few at a time</label>
+      <label for="id_pace">Classes a learning day</label>
+      <select id="id_pace" name="pace">{% for n in paces %}<option value="{{ n }}"{% if n == playlist.pace_per_day %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+      <label for="id_start">Starting</label>
+      <input id="id_start" type="date" name="start" value="{% if playlist.start_date %}{{ playlist.start_date|date:'Y-m-d' }}{% else %}{{ today }}{% endif %}">
+      <p class="muted small">Nothing new comes out on Shabbat or yom tov. "Today" is in your time zone.</p>
+    </fieldset>
+    <p class="actions"><button class="button" type="submit">Save</button></p>
+  </form>
+  <form method="post" class="playlist-delete">
+    {% csrf_token %}<input type="hidden" name="action" value="delete">
+    <button class="button secondary" type="submit" data-confirm="Delete this playlist? Its feed stops working.">Delete playlist</button>
+  </form>
+</section>
+{% endblock %}
+{% block learner_scripts %}<script src="{% static 'web/js/playlist.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "learner/base.html" %}
+{% block learner %}
+<header class="learner-head">
+  <p class="eyebrow">My learning</p>
+  <h1>Your siyumim</h1>
+</header>
+{% if siyumim %}
+<ul class="siyum-list">
+  {% for s in siyumim %}<li><a href="{{ s.url }}">{{ s.english }}{% if s.hebrew %} <bdi lang="he" dir="rtl">{{ s.hebrew }}</bdi>{% endif %}</a> <span class="muted small"><span lang="he" dir="rtl">{{ s.hebrew_date }}</span> · {{ s.date }}</span></li>{% endfor %}
+</ul>
+{% else %}
+<p class="muted">When you finish a ספר, its certificate shows up here.</p>
+{% endif %}
+{% endblock %}

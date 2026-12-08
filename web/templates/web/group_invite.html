@@ -1,0 +1,11 @@
+{% extends "marketing/base.html" %}
+{# Spec 72: the public invite landing (noindex; never reads request.user). #}
+{% block head_extra %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<div class="offline group-invite">
+  <p class="eyebrow">{{ group_kind }} · Tanach Study</p>
+  <h1>You're invited to learn with <bdi>{{ group_name }}</bdi></h1>
+  <p>Learn Tanach together, a perek a day, and see how the group is doing.</p>
+  <p><a class="button" href="{{ join_url }}" rel="nofollow">Sign in and join</a></p>
+</div>
+{% endblock %}

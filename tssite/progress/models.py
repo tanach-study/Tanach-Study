@@ -10,8 +10,11 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.db.models.functions import Now
+from django.utils import timezone
 
-from tssite.library.api import Unit
+from tssite.content.api import QuizQuestion
+from tssite.library.api import Book, Unit
 from tssite.media.api import Recording, TeamimReading
 from tssite.schedules.api import Calendar
 
@@ -154,6 +157,10 @@ class LearnerSettings(models.Model):
     last_whatsapp_on = models.DateField(null=True, blank=True)
     weekly_email_enabled = models.BooleanField(default=False, db_default=False)
     last_weekly_email_on = models.DateField(null=True, blank=True)
+    # N2: the Friday-morning email of the week's printable packet (opt-in; also
+    # needs settings.FRIDAY_PACKET_ENABLED)
+    friday_packet_enabled = models.BooleanField(default=False, db_default=False)
+    last_friday_packet_on = models.DateField(null=True, blank=True)
 
     # Release 5: the language of the interface (the page's own /he/ address wins
     # for public pages; this is for the learner's own pages) and how they like
@@ -165,6 +172,24 @@ class LearnerSettings(models.Model):
         db_default="en",
     )
     text_prefs = models.JSONField(default=dict, blank=True, db_default={})
+
+    # Release 12 (spec 75): a daily text by SMS (D-37) or Telegram (D-40), both off
+    # until the learner links them. The number is E.164, verified by a code.
+    sms_number = models.CharField(max_length=20, blank=True, default="", db_default="")
+    sms_opt_in_at = models.DateTimeField(null=True, blank=True)
+    sms_enabled = models.BooleanField(default=False, db_default=False)
+    sms_time = models.TimeField(
+        default=datetime.time(7, 30), db_default=datetime.time(7, 30)
+    )
+    last_sms_on = models.DateField(null=True, blank=True)
+    telegram_chat_id = models.CharField(
+        max_length=32, blank=True, default="", db_default=""
+    )
+    telegram_enabled = models.BooleanField(default=False, db_default=False)
+    telegram_time = models.TimeField(
+        default=datetime.time(7, 30), db_default=datetime.time(7, 30)
+    )
+    last_telegram_on = models.DateField(null=True, blank=True)
 
     class Meta:
         verbose_name_plural = "learner settings"
@@ -199,3 +224,198 @@ class ContinuousPlayback(models.Model):
         return (
             f"{self.user_id} at {self.position_seconds}s of reading {self.reading_id}"
         )
+
+
+def _new_feed_token() -> uuid.UUID:
+    return uuid.uuid4()
+
+
+class Playlist(models.Model):
+    """A learner's own podcast (spec 55's model, built with spec 58): recordings
+    in the order they choose, optionally paced N a learning day from a date, in
+    any podcast app through a private feed (/feeds/podcast/playlist/<token>)."""
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="playlists", on_delete=models.CASCADE
+    )
+    title = models.CharField(max_length=120)
+    description = models.TextField(blank=True, default="")
+    # The private feed's secret; replaceable
+    feed_token = models.UUIDField(default=_new_feed_token, unique=True)
+    # None: every item at once; N: N items a learning day from start_date
+    pace_per_day = models.PositiveSmallIntegerField(null=True, blank=True)
+    start_date = models.DateField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class PlaylistItem(models.Model):
+    """One recording in a playlist, at its place (`sort`, from 0)."""
+
+    id = models.BigAutoField(primary_key=True)
+    playlist = models.ForeignKey(
+        Playlist, related_name="items", on_delete=models.CASCADE
+    )
+    recording = models.ForeignKey(
+        Recording, related_name="playlist_items", on_delete=models.CASCADE
+    )
+    sort = models.IntegerField()
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["sort"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["playlist", "sort"], name="one_item_per_playlist_place"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.playlist_id}#{self.sort}"
+
+
+class HighlightColour(models.TextChoices):
+    YELLOW = "yellow", "Yellow"
+    GREEN = "green", "Green"
+    BLUE = "blue", "Blue"
+    PINK = "pink", "Pink"
+
+
+class Note(models.Model):
+    """A learner's own note on a passage of a perek (spec 56).
+
+    The passage is `verse_start`..`verse_end` of `chapter`, optionally narrowed
+    to words (0-based word indexes of the first and last verse). A note may also
+    pin a moment in a class (`recording`, `at_ms`). An empty body is a bookmark
+    (S6). Private: shown only under /accounts/ and deleted with the user.
+    """
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="notes", on_delete=models.CASCADE
+    )
+    book = models.ForeignKey(Book, related_name="+", on_delete=models.CASCADE)
+    chapter = models.PositiveSmallIntegerField()
+    verse_start = models.PositiveSmallIntegerField()
+    verse_end = models.PositiveSmallIntegerField()
+    word_start = models.PositiveSmallIntegerField(null=True, blank=True)
+    word_end = models.PositiveSmallIntegerField(null=True, blank=True)
+    recording = models.ForeignKey(
+        Recording,
+        related_name="+",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    at_ms = models.PositiveIntegerField(null=True, blank=True)
+    body = models.TextField(blank=True, default="", db_default="")
+    created_at = models.DateTimeField(default=timezone.now, db_default=Now())
+    updated_at = models.DateTimeField(default=timezone.now, db_default=Now())
+
+    class Meta:
+        ordering = ["book_id", "chapter", "verse_start", "word_start", "id"]
+        indexes = [
+            models.Index(fields=["user", "book", "chapter"], name="note_user_perek")
+        ]
+
+    def __str__(self) -> str:
+        return f"Note {self.pk} of {self.user_id} on {self.book_id} {self.chapter}"
+
+
+class Highlight(models.Model):
+    """A learner's highlight of one verse, or of words in it (spec 56). A
+    selection across verses is saved as one row per verse. Private."""
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="highlights", on_delete=models.CASCADE
+    )
+    book = models.ForeignKey(Book, related_name="+", on_delete=models.CASCADE)
+    chapter = models.PositiveSmallIntegerField()
+    verse = models.PositiveSmallIntegerField()
+    # 0-based word indexes in the verse; both null is the whole verse
+    word_start = models.PositiveSmallIntegerField(null=True, blank=True)
+    word_end = models.PositiveSmallIntegerField(null=True, blank=True)
+    colour = models.CharField(
+        max_length=8,
+        choices=HighlightColour.choices,
+        default=HighlightColour.YELLOW,
+        db_default=HighlightColour.YELLOW,
+    )
+    created_at = models.DateTimeField(default=timezone.now, db_default=Now())
+
+    class Meta:
+        ordering = ["book_id", "chapter", "verse", "word_start", "id"]
+        indexes = [
+            models.Index(
+                fields=["user", "book", "chapter"], name="highlight_user_perek"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"Highlight {self.pk} of {self.user_id} on {self.book_id} {self.chapter}:{self.verse}"
+
+
+class ReviewResult(models.TextChoices):
+    GOOD = "good", "Got it"
+    AGAIN = "again", "Again"
+
+
+class ReviewItem(models.Model):
+    """When a learner next reviews a perek they learned (S27, spec 62).
+
+    Marking a perek learned on `learned_on` (the learner's local date) makes it
+    due a week later, then a month after learning; "again" brings it back in
+    two days. `due_on` null means the reviews are done. Dates that fall on שבת
+    or יום טוב move to the next learning day. Private, deleted with the user.
+    """
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="review_items", on_delete=models.CASCADE
+    )
+    unit = models.ForeignKey(Unit, related_name="+", on_delete=models.CASCADE)
+    learned_on = models.DateField(null=True, blank=True)
+    due_on = models.DateField(null=True, blank=True)
+    interval_days = models.PositiveSmallIntegerField(default=7, db_default=7)
+    reps = models.PositiveSmallIntegerField(default=0, db_default=0)
+    last_result = models.CharField(
+        max_length=8, choices=ReviewResult.choices, null=True, blank=True
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "unit"], name="review_one_per_unit")
+        ]
+        indexes = [models.Index(fields=["user", "due_on"], name="review_user_due")]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} reviews {self.unit_id} on {self.due_on}"
+
+
+class QuizAttempt(models.Model):
+    """A signed-in learner's answer to one quiz question (spec 63), graded on
+    the server. Private, deleted with the user; never shown as a score to
+    anyone else (no leaderboard)."""
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="quiz_attempts", on_delete=models.CASCADE
+    )
+    question = models.ForeignKey(
+        QuizQuestion, related_name="+", on_delete=models.CASCADE
+    )
+    correct = models.BooleanField(default=False, db_default=False)
+    at = models.DateTimeField(default=timezone.now, db_default=Now())
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "at"], name="quizattempt_user_at")]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} on {self.question_id}: {self.correct}"

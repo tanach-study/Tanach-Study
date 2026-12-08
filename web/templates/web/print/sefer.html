@@ -32,7 +32,7 @@
   {% empty %}
   <p class="no-summary">No summary of this perek yet.</p>
   {% endfor %}
-  <p class="perek-address">Listen: {{ page.address }}</p>
+  <div class="perek-listen"><span class="perek-qr">{{ page.qr }}</span><p class="perek-address">Scan to listen, or go to<br>{{ page.address }}</p></div>
   <footer class="sheet-foot"><span>{{ footer_en }}</span><span lang="he" dir="rtl">{{ footer_he }}</span></footer>
 </section>
 {% endfor %}

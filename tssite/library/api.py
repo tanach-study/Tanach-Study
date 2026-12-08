@@ -1,6 +1,6 @@
 """The public surface of `tssite.library`: the structure of what is studied, and its text."""
 
-from tssite.library import linear, mam, texts
+from tssite.library import dicta, linear, mam, parallels, texts
 from tssite.library import topics as topics_file
 from tssite.library.books import BOOKS, BY_KEY, BookInfo
 from tssite.library.family import FamilyChart, family_chart, validate_chart
@@ -68,6 +68,7 @@ __all__ = [
     "books_named",
     "chapter_count",
     "cut_at_marks",
+    "dicta",
     "family_chart",
     "gematriya",
     "hebrew_book_name",
@@ -75,6 +76,7 @@ __all__ = [
     "hint_for",
     "linear",
     "mam",
+    "parallels",
     "parse_reference",
     "perek_name",
     "phrase_search",

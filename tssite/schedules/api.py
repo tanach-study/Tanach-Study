@@ -1,6 +1,17 @@
 """The public surface of `tssite.schedules`: schedules, the days they skip, and
 the tracks a learner's own schedule walks through."""
 
+from tssite.schedules.chidon import (
+    CHIDON_HIGH,
+    CHIDON_MIDDLE,
+    CHIDON_YEAR,
+    ChidonDivision,
+    ChidonSyllabus,
+    chidon_enabled,
+    chidon_units,
+    division,
+    syllabus,
+)
 from tssite.schedules.daf import DAF_YOMI, daf_yomi_day
 from tssite.schedules.days import DayKind, DayPlan
 from tssite.schedules.follows import (
@@ -27,6 +38,7 @@ from tssite.schedules.mishna_plan import (
     plan_for,
     range_label,
     range_label_he,
+    rosh_hashana,
     year_day,
     year_learning_days,
     year_plan_day,
@@ -88,6 +100,9 @@ from tssite.schedules.tracks import (
 )
 
 __all__ = [
+    "CHIDON_HIGH",
+    "CHIDON_MIDDLE",
+    "CHIDON_YEAR",
     "DAF_YOMI",
     "ENDORSEMENT",
     "MAX_PAUSE_DAYS",
@@ -99,6 +114,8 @@ __all__ = [
     "PROGRAMS",
     "TRACKS",
     "Calendar",
+    "ChidonDivision",
+    "ChidonSyllabus",
     "DayKind",
     "DayPlan",
     "KeptSchedule",
@@ -114,11 +131,14 @@ __all__ = [
     "active_schedules_for",
     "add_pause",
     "all_tracks",
+    "chidon_enabled",
+    "chidon_units",
     "clear_feed_token",
     "compute_skip_days",
     "daf_yomi_day",
     "daily_plan",
     "day_number",
+    "division",
     "featured_by_slug",
     "featured_schedules",
     "finish_date",
@@ -140,11 +160,13 @@ __all__ = [
     "range_label_he",
     "register",
     "remove_pause",
+    "rosh_hashana",
     "schedule_day",
     "schedule_for_feed_token",
     "sefarim",
     "set_feed_token",
     "shabbat_of",
+    "syllabus",
     "talmud_own_tracks",
     "track_of",
     "unfollow",

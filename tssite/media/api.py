@@ -2,6 +2,28 @@
 check report (`links`, read-only) and the media status (what a player shows, and
 the `check_media` crawl that keeps it honest)."""
 
+from tssite.media.dubbing import (
+    Dub,
+    DubLanguage,
+    TeacherDubConsent,
+)
+from tssite.media.dubbing_service import (
+    DubError,
+    DubProvider,
+    DubResult,
+    DubView,
+    FakeDubProvider,
+    default_dub_provider,
+    dub_glossary,
+    dub_languages,
+    dub_recording,
+    has_dub_consent,
+    mark_dub_reviewed,
+    publish_dub,
+    published_dubs,
+    revoke_dub_consent,
+    withdraw_dub,
+)
 from tssite.media.links import (
     Fetcher,
     LinkCheck,
@@ -18,14 +40,27 @@ from tssite.media.links import (
     summary_line,
 )
 from tssite.media.models import (
+    DailyStat,
     MediaStatus,
     Recording,
     TeamimReading,
     Video,
     VideoLink,
 )
-from tssite.media.playlists import PLAYLISTS, Playlist
-from tssite.media.schemas import KnownBroken, known_broken
+from tssite.media.playlists import (
+    PLAYLISTS,
+    Playlist,
+)
+from tssite.media.schemas import (
+    KnownBroken,
+    known_broken,
+)
+from tssite.media.stats import (
+    STATS_ZONE,
+    count_event,
+    looks_like_a_bot,
+    stats_day,
+)
 from tssite.media.status import (
     AudioState,
     MediaCheck,
@@ -41,8 +76,14 @@ from tssite.media.status import (
     mark_known_broken,
     tally,
 )
-from tssite.media.topics import TOPIC_HEBREW, normalize_topics, topic_hebrew
-from tssite.media.transcoder import create_transcoder_job
+from tssite.media.topics import (
+    TOPIC_HEBREW,
+    normalize_topics,
+    topic_hebrew,
+)
+from tssite.media.transcoder import (
+    create_transcoder_job,
+)
 from tssite.media.video_mapping import (
     MapReport,
     Suggester,
@@ -75,10 +116,19 @@ from tssite.media.youtube import (
 
 __all__ = [
     "PLAYLISTS",
+    "STATS_ZONE",
     "TOPIC_HEBREW",
     "ApiSource",
     "AudioState",
+    "DailyStat",
+    "Dub",
+    "DubError",
+    "DubLanguage",
+    "DubProvider",
+    "DubResult",
+    "DubView",
     "ExportSource",
+    "FakeDubProvider",
     "Fetcher",
     "KnownBroken",
     "LinkCheck",
@@ -99,8 +149,7 @@ __all__ = [
     "SyncReport",
     "Tally",
     "Target",
-    "Target",
-    "TeamimReading",
+    "TeacherDubConsent",
     "TeamimReading",
     "TitleSuggester",
     "Video",
@@ -117,20 +166,31 @@ __all__ = [
     "check_targets",
     "collect_targets",
     "confirmed_videos",
+    "count_event",
     "create_transcoder_job",
-    "create_transcoder_job",
+    "default_dub_provider",
+    "dub_glossary",
+    "dub_languages",
+    "dub_recording",
     "estimate_quota",
     "event_groups",
+    "has_dub_consent",
     "http_fetch",
     "known_broken",
     "library_groups",
     "link_known_recordings",
+    "looks_like_a_bot",
     "map_videos",
+    "mark_dub_reviewed",
     "mark_known_broken",
     "normalize_topics",
     "parse_title",
     "parts_json_targets",
+    "publish_dub",
+    "published_dubs",
     "recording_targets",
+    "revoke_dub_consent",
+    "stats_day",
     "suggest_links",
     "summarize",
     "summary_line",
@@ -140,5 +200,6 @@ __all__ = [
     "videos_for_perek",
     "videos_for_unit",
     "videos_for_units",
+    "withdraw_dub",
     "youtube_id_of",
 ]

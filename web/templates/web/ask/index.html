@@ -1,0 +1,57 @@
+{% extends "web/base.html" %}
+{% load static i18n %}
+{% block head %}
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="{% static 'web/css/search.css' %}">
+<link rel="stylesheet" href="{% static 'web/css/ask.css' %}">
+<title>{% translate "Ask" %} · Tanach Study</title>
+{% endblock %}
+{% block content %}
+{# The same page for everyone (it is cached); ask.js does the asking. #}
+<div class="container ask-page" data-ask{% if turnstile_site_key %} data-turnstile="{{ turnstile_site_key }}"{% endif %}{% if query_captcha %} data-query-captcha{% endif %}>
+  <h1>{% translate "Ask" %}</h1>
+  <p class="ask-intro">{% translate "Ask a question about Tanach. You get a short summary from our own classes, and the class that answers it, at the minute, so you can listen to the teacher." %}</p>
+  <form class="search-big ask-form" data-ask-form>
+    <label for="ask-q">{% translate "Your question" %}</label>
+    <div class="search-row">
+      <input id="ask-q" name="q" type="search" dir="auto" maxlength="500" required autocomplete="off"
+             placeholder="{% translate "Why was Gideon threshing in a winepress?" %}">
+      <button type="submit" class="btn">{% translate "Ask" %}</button>
+    </div>
+    {% if query_captcha %}<div class="ask-captcha" data-captcha-slot="query"></div>{% endif %}
+  </form>
+  <p class="ask-status" data-ask-status role="status" aria-live="polite"></p>
+
+  <section class="ask-answer" data-ask-answer hidden aria-labelledby="ask-answer-h">
+    <h2 id="ask-answer-h" class="visually-hidden">{% translate "Answer" %}</h2>
+    <p class="ask-label" data-ask-label></p>
+    <p class="ask-body" data-ask-body dir="auto"></p>
+    <h3 data-ask-listen-h>{% translate "Listen to the teacher" %}</h3>
+    <ul class="ask-listen" data-ask-listen></ul>
+    <div class="ask-verses" data-ask-verses></div>
+    <p class="ask-tools">
+      <button type="button" class="btn-flat" data-ask-report>{% translate "Report this answer" %}</button>
+      <button type="button" class="btn-flat" data-ask-teacher-open>{% translate "Not what you asked? Ask a teacher" %}</button>
+    </p>
+  </section>
+
+  <section class="ask-none" data-ask-none hidden>
+    <h2>{% translate "No class answers this yet" %}</h2>
+    <p>{% translate "You can send your question to our teachers. When one of them answers it in a class, we email you the class at the minute." %}</p>
+    <button type="button" class="btn" data-ask-teacher-open>{% translate "Ask a teacher" %}</button>
+  </section>
+
+  <section class="ask-teacher" data-ask-teacher hidden>
+    <h2>{% translate "Ask a teacher" %}</h2>
+    <p data-ask-teacher-signin hidden>{% translate "Sign in so we can email you the answer." %} <a href="/accounts/login/?next=/ask/">{% translate "Sign in" %}</a></p>
+    <form data-ask-teacher-form hidden>
+      <div class="ask-captcha" data-captcha-slot="teacher"></div>
+      <button type="submit" class="btn">{% translate "Send to the teachers" %}</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if turnstile_site_key %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>{% endif %}
+<script src="{% static 'web/js/ask.js' %}" defer></script>
+{% endblock %}

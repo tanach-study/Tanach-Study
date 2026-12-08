@@ -27,7 +27,7 @@ from allauth.socialaccount.models import SocialAccount
 from django.conf import settings
 from django.contrib.auth.models import User
 
-from tssite.content.api import post_for
+from tssite.content.api import PromptView, post_for, table_questions
 from tssite.progress.api import LearnerSettings, is_rest_day, streak_for
 from tssite.reminders.compose import reminder_email
 from tssite.reminders.senders import EmailSender, default_sender
@@ -38,6 +38,7 @@ from tssite.schedules.api import (
     schedule_day,
     track_of,
     valid_timezone,
+    week_for,
 )
 
 logger = logging.getLogger(__name__)
@@ -121,6 +122,22 @@ def _release(learner: LearnerSettings, previous: datetime.date | None) -> None:
     LearnerSettings.objects.filter(pk=learner.pk).update(last_reminder_on=previous)
 
 
+def shabbat_table(
+    learner: LearnerSettings, day: datetime.date, unit_ids: list[int]
+) -> list[PromptView]:
+    """The family questions for the שבת table (spec 64), in the email of the day
+    before Shabbat or a yom tov only, so they never arrive on the day itself:
+    the coming parasha's, then today's perakim's. Published ones only, and none
+    while DISCUSSION_ENABLED is off."""
+    if not settings.DISCUSSION_ENABLED or not is_rest_day(
+        day + datetime.timedelta(days=1)
+    ):
+        return []
+    week = week_for(day + datetime.timedelta(days=1), learner.calendar)
+    slugs = [slug for _sefer, slug in week.parashot] if week else []
+    return table_questions(slugs, unit_ids)
+
+
 def send_due_reminders(
     now: datetime.datetime,
     sender: EmailSender | None = None,
@@ -167,6 +184,7 @@ def send_due_reminders(
             day,
             post_for(schedule.id, day),
             media_pref=schedule.media_pref,
+            table=shabbat_table(learner, day, [s.unit_id for s in plan.steps]),
         )
         if message is None:
             report.skip("nothing to send")

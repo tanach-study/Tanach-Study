@@ -3,6 +3,7 @@ from django.http import HttpRequest
 from django.utils import translation
 
 from .i18n import english_path, hebrew_path, is_hebrew_path
+from .views.front_door import door_context
 from .views.marketing import chrome
 
 
@@ -12,7 +13,21 @@ def site_chrome(request: HttpRequest) -> dict[str, object]:
     That includes allauth's pages, which no view of ours renders. It must never
     read request.user: the pages built on this layout are cached and shared.
     """
-    return {**chrome(request), "see_it_enabled": settings.SEE_IT_ENABLED}
+    return {
+        **chrome(request),
+        **door_context(),
+        "see_it_enabled": settings.SEE_IT_ENABLED,
+        # A link to a moment in a class (#t=..&r=..) seeks its player (seek.js)
+        "transcript_seek_enabled": settings.TRANSCRIPT_SEARCH_ENABLED
+        or settings.TRANSCRIPT_PLAYER_ENABLED,
+        # The live transcript panel (spec 48): its script and styles
+        "transcript_player_enabled": settings.TRANSCRIPT_PLAYER_ENABLED,
+        # Follow the pasuk while a class plays (spec 49)
+        "pasuk_follow_enabled": settings.PASUK_FOLLOW_ENABLED,
+        # Word by word with the טעמים (spec 50)
+        "teamim_word_follow_enabled": settings.TEAMIM_WORD_FOLLOW_ENABLED,
+        "offline_downloads_enabled": settings.OFFLINE_DOWNLOADS_ENABLED,
+    }
 
 
 def sefaria_linker(request: HttpRequest) -> dict[str, object]:
@@ -56,3 +71,8 @@ def interface_language(request: HttpRequest) -> dict[str, object]:
         ("x-default", request.build_absolute_uri(english)),
     ]
     return context
+
+
+def stats_beacon(request: HttpRequest) -> dict[str, object]:
+    """Whether pages load the anonymous play counter (spec 60, D-36)."""
+    return {"stats_beacon_enabled": settings.STATS_BEACON_ENABLED}

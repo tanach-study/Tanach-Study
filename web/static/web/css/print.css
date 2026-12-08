@@ -42,6 +42,13 @@ body.print-page { margin: 0; background: #e9ecee; color: #111; font: 11pt/1.3 "J
 .cover .days .he { font-family: "Frank Ruhl Libre", serif; }
 .cover .note { font-size: 9pt; color: #444; }
 
+/* The שבת-table page (spec 64): questions on top, answers upside down below */
+.table-questions { font-size: 13pt; line-height: 1.45; }
+.table-questions li { margin-bottom: 12pt; }
+.table-questions .he { font-family: "Frank Ruhl Libre", serif; font-size: 14pt; }
+.upside-down { position: absolute; left: 0.5in; right: 0.5in; bottom: 0.65in; transform: rotate(180deg); font-size: 9.5pt; color: #333; border-top: 0.75pt dashed #999; padding-top: 4pt; }
+.upside-down .answers-head { margin: 0 0 2pt; font-weight: 500; }
+
 @page { margin: 0.4in 0.45in; }
 @media print {
   .no-print { display: none; }
@@ -68,5 +75,7 @@ body.print-page { margin: 0; background: #e9ecee; color: #111; font: 11pt/1.3 "J
 .cover-sheet .cover-summary { font-size: 12pt; max-width: 5in; margin: 20pt auto 0; line-height: 1.5; }
 .sefer-table { border-collapse: collapse; margin: 3pt 0 8pt; font-size: 10.5pt; }
 .sefer-table th { text-align: start; padding: 1pt 10pt 1pt 0; white-space: nowrap; vertical-align: top; }
-.perek-address { margin: 14pt 0 0; font-size: 9.5pt; word-break: break-all; }
+.perek-listen { display: flex; align-items: center; gap: 10pt; margin: 14pt 0 0; break-inside: avoid; }
+.perek-qr svg { display: block; width: 2.6cm; height: 2.6cm; }
+.perek-address { margin: 0; font-size: 9.5pt; word-break: break-all; }
 .no-summary { font-style: italic; margin: 12pt 0; }

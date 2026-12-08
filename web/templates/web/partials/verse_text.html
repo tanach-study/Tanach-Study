@@ -5,7 +5,7 @@
 <div class="right-align rtl" id="hebText" data-language-variant="heb">
   {% for verse in text.verses %}
   {% if verse.section_start %}<div class="section-head" data-section-head><span class="section-no">Section {{ verse.section }}</span>{% if verse.title_en %} <span class="section-title">{{ verse.title_en }}</span>{% endif %}{% if verse.title_he %} <span class="section-title" lang="he" dir="rtl">{{ verse.title_he }}</span>{% endif %}</div>{% endif %}
-  <p class="verse" data-verse="{{ verse.number }}"{% if verse.mark != "none" %} data-mark="{{ verse.mark }}"{% endif %}>{% include "web/partials/see_it_eye.html" %}<b>{{ verse.hebrew_number }}. </b><span class="he-text" lang="he">{{ verse.hebrew }}</span>{% if verse.mark_letter %}<span class="pmark" aria-hidden="true" title="{% if verse.mark == 'petucha' %}Petucha (open paragraph){% else %}Setuma (closed paragraph){% endif %}">{{ verse.mark_letter }}</span>{% endif %}</p>
+  <p class="verse" data-verse="{{ verse.number }}"{% if text.notes_enabled %} id="v{{ verse.number }}"{% endif %}{% if verse.mark != "none" %} data-mark="{{ verse.mark }}"{% endif %}>{% include "web/partials/see_it_eye.html" %}<b>{{ verse.hebrew_number }}. </b><span class="he-text" lang="he">{{ verse.hebrew }}</span>{% if verse.mark_letter %}<span class="pmark" aria-hidden="true" title="{% if verse.mark == 'petucha' %}Petucha (open paragraph){% else %}Setuma (closed paragraph){% endif %}">{{ verse.mark_letter }}</span>{% endif %}</p>
   {% endfor %}
 </div>
 <div id="parText" data-language-variant="par" hidden>

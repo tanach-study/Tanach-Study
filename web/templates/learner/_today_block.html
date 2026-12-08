@@ -3,6 +3,7 @@
   <p class="eyebrow light">{% if block.followed %}{{ block.schedule.name }} · {% translate "following" %}{% else %}{{ block.track.name }}{% endif %}{% if block.track.hebrew %} · <span class="he" lang="he" dir="rtl">{{ block.track.hebrew }}</span>{% endif %}</p>
   <h2>{{ block.headline.title }}{% if block.headline.hebrew %} <span class="he" lang="he" dir="rtl">{{ block.headline.hebrew }}</span>{% endif %}</h2>
   {% if block.headline.note %}<p>{{ block.headline.note }}</p>{% endif %}
+  {% include "web/partials/dedication_line.html" with dedications=block.dedications %}
 
   {% if block.post %}
   <div class="daily-post" data-daily-post>

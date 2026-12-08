@@ -1,0 +1,32 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/dedications.css' %}">{% endblock %}
+{% block content %}
+<div class="container dedication-page">
+  <h3>Dedicate the learning</h3>
+  {% if sent %}
+  <section class="panel quiet" role="status"><p>Thank you. We have your request (reference <strong>{{ sent }}</strong>). Our team will be in touch about the gift and will check the wording; it shows on the site once approved.</p></section>
+  {% else %}
+  <p>Sponsor a day of learning, a perek or a whole sefer. The dedication shows on the perek page and on everyone's Today page on that day. Our team checks the wording before it shows.</p>
+  <form method="post" class="schedule-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+    <fieldset>
+      <legend>What to dedicate</legend>
+      {% for value, label in scopes %}<label class="dedication-choice"><input type="radio" name="scope" value="{{ value }}"{% if form.scope.value == value or not form.scope.value and forloop.first %} checked{% endif %}> {{ label }}{% for key, price in prices.items %}{% if key == value %} (${{ price }}){% endif %}{% endfor %}</label>{% endfor %}
+      <label for="id_day">Day</label>
+      <input type="date" id="id_day" name="day" value="{{ form.day.value|default:'' }}">
+      <p class="muted small">There is no learning on <bdi lang="he">שבת</bdi> or yom tov: a dedication for one shows on the learning day before it.</p>
+      <label for="id_book">Sefer</label>
+      <select id="id_book" name="book"><option value="">—</option>{% for book in books %}<option value="{{ book.id }}"{% if form.book.value|stringformat:"s" == book.id|stringformat:"s" %} selected{% endif %}>{{ book }}</option>{% endfor %}</select>
+      <label for="id_perek">Perek</label>
+      <input id="id_perek" name="perek" inputmode="numeric" value="{{ form.perek.value|default:'' }}">
+    </fieldset>
+    {% include "web/dedications/_form_fields.html" %}
+    {% include "web/dedications/_preview.html" %}
+    <p class="actions"><button class="button secondary" type="submit" name="action" value="preview">Preview</button>{% if preview %} <button class="button" type="submit" name="action" value="save">Send the request</button>{% endif %}</p>
+    {% if not prices %}<p class="muted small">Suggested amounts are coming soon; we'll be in touch about the gift.</p>{% endif %}
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

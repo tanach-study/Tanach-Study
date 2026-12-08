@@ -1,0 +1,30 @@
+{% extends "web/base.html" %}
+{% load static i18n %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'web/css/ask.css' %}">
+<title>Tanach Study in ChatGPT and Claude · Tanach Study</title>
+<meta name="description" content="Search Tanach Study's free classes on all of Tanach, Mishna and Daf Yomi from ChatGPT, Claude and other AI tools.">
+{% endblock %}
+{% block content %}
+<div class="container ask-page connector-page">
+  <img src="{% static 'web/brand/android-chrome-192x192.png' %}" alt="" width="72" height="72">
+  <h1>Tanach Study in ChatGPT and Claude</h1>
+  <p class="ask-intro">Search Tanach Study's free classes on all of Tanach, Mishna and Daf Yomi, and get today's learning, from the AI tool you already use. Every answer links back to the class, with the teacher's name.</p>
+
+  <h2>Add it</h2>
+  <p>In ChatGPT, Claude or any tool that supports MCP connectors, add a custom connector with this address. No account or sign-in is needed.</p>
+  <p><code class="connector-url">{{ mcp_url }}</code></p>
+  <p>Then ask, for example: <em>"What is today's Tanach Study perek, and who teaches it?"</em> or <em>"Find a Tanach Study class on why Gideon threshed wheat in a winepress."</em></p>
+
+  <h2>What it can do</h2>
+  <ul class="browser-default">
+    <li>Search the classes by sefer, perek, teacher or topic, and what the teacher said (with the minute).</li>
+    <li>Show a perek: its classes, audio and YouTube links, and its summary.</li>
+    <li>Today's learning: <span lang="he" dir="rtl">שניים ליום</span>, the daily parasha, Mishna and Daf Yomi. On <span lang="he" dir="rtl">שבת</span> and <span lang="he" dir="rtl">יום טוב</span> it says it is a rest day.</li>
+    <li>Find a pasuk from a few Hebrew words.</li>
+  </ul>
+
+  <h2>Privacy</h2>
+  <p>The connector is read-only and needs no sign-in. It does not know who you are and keeps nothing about you: our server logs only which tool was used and how long it took. What you type in ChatGPT or Claude is governed by their own privacy policies.</p>
+</div>
+{% endblock %}

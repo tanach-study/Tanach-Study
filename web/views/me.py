@@ -3,6 +3,7 @@ perek of Nach the learner has learned."""
 
 import datetime
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse
@@ -10,11 +11,15 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET
 
 from tssite.catalog.api import nach_units_by_sefer, talmud
+from tssite.connector.api import oauth_enabled
 from tssite.core.paths import perek_path
 from tssite.library.api import SEFER_NAMES, gematriya
 from tssite.progress.api import (
     Streak,
+    goal_progress,
     learning_summary,
+    note_count,
+    siyumim_for,
     streak_for,
     sunday_of,
     week_of,
@@ -100,6 +105,9 @@ def me(request: HttpRequest) -> HttpResponse:
         ],
         "this_week": week_totals(user, sunday_of(today)),
         "sefarim": sefarim,
+        # My notes (spec 56), while NOTES_ENABLED is on
+        "notes_enabled": settings.NOTES_ENABLED,
+        "note_count": note_count(user) if settings.NOTES_ENABLED else 0,
         "shas": [
             {
                 "title": masechet.title,
@@ -117,5 +125,24 @@ def me(request: HttpRequest) -> HttpResponse:
             }
             for masechet, dapim in talmud.learned_dapim(set(learned))
         ],
+        # Links to Playlists (spec 58) and Connected apps (spec 76), when on
+        "playlists_enabled": settings.PLAYLISTS_ENABLED,
+        "connections_enabled": oauth_enabled(),
     }
+    # Spec 72 (off until D-21): a link to the learner's groups
+    context["groups_on"] = settings.GROUPS_ENABLED
+    # Spec 71 (off until D-21): the weekly goal next to the streak, and siyumim
+    if settings.WEEKLY_GOALS_ENABLED:
+        context["goals_on"] = True
+        context["goal"] = goal_progress(user, today)
+        context["goal_invalid"] = request.GET.get("goal") == "invalid"
+    if settings.SIYUM_ENABLED:
+        context["siyumim"] = [
+            {
+                "url": f"/accounts/siyum/{s.pk}/",
+                "title": s.book.title if s.book else "",
+                "hebrew": SEFER_NAMES.get(s.book.slug, "") if s.book else "",
+            }
+            for s in siyumim_for(user)[:6]
+        ]
     return render_learner(request, "learner/me.html", context, "me")

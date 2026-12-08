@@ -1,0 +1,8 @@
+{% if preview %}
+<section class="panel quiet dedication-preview" aria-live="polite">
+  <p class="eyebrow">Preview</p>
+  <p class="dedication-line"><bdi lang="he" dir="rtl">{{ preview.kind_label }}</bdi>{% if preview.honoree_name %} {{ preview.honoree_name }}{% endif %}{% if preview.honoree_hebrew_name %} <bdi lang="he" dir="rtl">{{ preview.honoree_hebrew_name }}{% if preview.honorific %} {{ preview.honorific }}{% endif %}</bdi>{% endif %}{% if preview.dedicated_by %}, by {{ preview.dedicated_by }}{% endif %}</p>
+  {% if preview.book %}<p class="muted small">{{ preview.book }}{% if preview.unit %}, perek {{ preview.unit.slug }}{% endif %}</p>{% endif %}
+  {% if preview.day %}<p class="muted small">{{ preview.day|date:"l j F Y" }}{% if preview.rest_day %}: there is no learning on <bdi lang="he">שבת</bdi> or yom tov, so this shows on the learning day before it.{% endif %}</p>{% endif %}
+</section>
+{% endif %}

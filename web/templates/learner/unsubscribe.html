@@ -9,17 +9,17 @@
   <p>This unsubscribe link doesn't match an account. If you still get the daily email, use the newest one's link, or sign in and turn it off on the Daily email page.</p>
   {% elif done %}
   <h1>You're unsubscribed</h1>
-  <p>No more {% if weekly %}weekly{% else %}daily{% endif %} emails. You can turn {% if weekly %}it{% else %}them{% endif %} back on any time from the Daily email page after signing in.</p>
+  <p>No more {{ list_name }} emails. You can turn {% if weekly or friday %}it{% else %}them{% endif %} back on any time from the Daily email page after signing in.</p>
   <p><a class="button" href="/">Back to Tanach Study</a></p>
   {% else %}
-  <h1>Stop the {% if weekly %}weekly{% else %}daily{% endif %} email?</h1>
+  <h1>Stop the {{ list_name }} email?</h1>
   {% if enabled %}
-  <p>{{ email }} will stop getting the {% if weekly %}weekly{% else %}daily{% endif %} Tanach Study email.</p>
+  <p>{{ email }} will stop getting the {{ list_name }} Tanach Study email.</p>
   <form method="post">
     <button class="button" type="submit">Unsubscribe</button>
   </form>
   {% else %}
-  <p>The {% if weekly %}weekly{% else %}daily{% endif %} email is already off for {{ email }}.</p>
+  <p>The {{ list_name }} email is already off for {{ email }}.</p>
   {% endif %}
   {% endif %}
 </div>

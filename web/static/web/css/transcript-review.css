@@ -1,0 +1,36 @@
+/* The transcript review screen (staff only, under /admin/). */
+.trv-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+.trv-meta { margin: 0; }
+.trv-decide form { display: inline; }
+.trv-note { color: var(--body-quiet-color, #666); }
+.trv-player { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 10px 0; background: var(--body-bg, #fff); border-bottom: 1px solid var(--hairline-color, #ddd); }
+.trv-player audio { width: min(520px, 100%); }
+.trv-spacer { flex: 1; }
+.trv-state { min-width: 12ch; }
+.trv-state.is-bad { color: #b3261e; font-weight: 600; }
+.trv-keys { margin: 8px 0; }
+.trv-keys ul { margin: 4px 0 0 18px; }
+.trv-lines { list-style: none; margin: 8px 0 0; padding: 0; }
+.trv-line { display: grid; grid-template-columns: 2.2rem 7.5rem minmax(0, 1fr) 11rem auto; gap: 8px; align-items: start; padding: 6px 4px; border-bottom: 1px solid var(--hairline-color, #eee); }
+.trv-line.is-now { background: color-mix(in srgb, var(--primary, #417690) 12%, transparent); }
+.trv-play { width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid var(--border-color, #ccc); background: none; cursor: pointer; }
+.trv-times, .trv-extra { display: grid; gap: 4px; }
+.trv-times input { width: 100%; font-variant-numeric: tabular-nums; }
+.trv-extra input { width: 100%; }
+.trv-text { width: 100%; box-sizing: border-box; font-size: 1rem; line-height: 1.5; resize: vertical; }
+.trv-text:dir(rtl) { font-size: 1.1rem; }
+.trv-tools { display: grid; gap: 4px; }
+.trv-tools button { font-size: .75rem; padding: 2px 8px; }
+@media (max-width: 900px) {
+  .trv-line { grid-template-columns: 2.2rem minmax(0, 1fr); }
+  .trv-times, .trv-extra, .trv-tools { grid-column: 2; display: flex; flex-wrap: wrap; }
+  .trv-text { grid-column: 1 / -1; }
+}
+.trv-sheet { margin: 8px 0; border: 1px solid var(--hairline-color, #ddd); border-radius: 6px; padding: 4px 12px; }
+.trv-sheet summary { cursor: pointer; }
+.trv-sheet summary h2 { display: inline; font-size: 1rem; margin: 0; }
+.trv-inline { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 12px 6px 0; }
+.trv-table { margin: 6px 0; }
+.trv-table td, .trv-table th { padding: 4px 8px; vertical-align: middle; }
+.trv-seek { font-variant-numeric: tabular-nums; background: none; border: 1px solid var(--border-color, #ccc); border-radius: 12px; padding: 1px 8px; cursor: pointer; }
+.trv-lines-head { font-size: 1rem; margin: 16px 0 0; }

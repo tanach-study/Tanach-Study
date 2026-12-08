@@ -1,0 +1,17 @@
+{# Spec 75: the daily message on Telegram (only while TELEGRAM_ENABLED). #}
+<section class="whatsapp" id="telegram" aria-labelledby="telegram-title">
+  <h2 id="telegram-title" class="section-title">Telegram</h2>
+  {% if telegram_note %}<p class="panel quiet" role="status">{{ telegram_note }}</p>{% endif %}
+  <p class="muted small">Today's perek in Telegram on learning days (never on Shabbat or yom tov). Reply done to mark it learned, stop to end.</p>
+  {% if telegram_linked %}
+  <form method="post" action="{% url 'telegram_settings' %}" class="schedule-form">
+    {% csrf_token %}
+    <label class="choice"><input type="checkbox" name="enabled"{% if telegram_on %} checked{% endif %}> Send me the daily message</label>
+    <label>At <select name="time">{% for value, label in telegram_times %}<option value="{{ value }}"{% if value == telegram_selected_time %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <p class="actions"><button class="button" type="submit">Save</button> <button class="button button-quiet" type="submit" name="action" value="remove">Disconnect</button></p>
+  </form>
+  {% else %}
+  <p class="actions"><a class="button" href="{{ telegram_link }}" rel="noopener" target="_blank">Connect Telegram</a></p>
+  <p class="muted small">Opens our bot in Telegram; tap Start. The link works for two days.</p>
+  {% endif %}
+</section>

@@ -1,0 +1,27 @@
+{% autoescape off %}Your Shabbat reader{% if parasha_en %}: {{ parasha_en }}{% endif %} (Shabbat {{ shabbat }})
+
+Hello {{ name }},
+
+This week's pieces from the writers you follow.
+{% for p in english %}
+{{ p.title }} ({{ p.source }})
+{% if p.synopsis %}{{ p.synopsis }}
+{% endif %}{% if p.excerpt %}"{{ p.excerpt }}"
+{% endif %}Read it: {{ p.url }}{% if p.pdf_url %}
+PDF: {{ p.pdf_url }}{% endif %}
+{% endfor %}{% if hebrew %}
+{% if parasha_he %}{{ parasha_he }}{% else %}בעברית{% endif %}
+{% for p in hebrew %}
+{{ p.title }} ({{ p.source }})
+{% if p.synopsis %}{{ p.synopsis }}
+{% endif %}{% if p.excerpt %}"{{ p.excerpt }}"
+{% endif %}{{ p.url }}{% if p.pdf_url %}
+PDF: {{ p.pdf_url }}{% endif %}
+{% endfor %}{% endif %}
+Shabbat shalom.
+
+--
+You get this because you turned on the Shabbat reader at Tanach Study.
+Choose writers and topics: {{ settings_url }}
+Unsubscribe from the Shabbat reader: {{ unsubscribe_url }}
+{% endautoescape %}

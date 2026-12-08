@@ -1,0 +1,29 @@
+/* The live transcript (spec 48): a side panel on a wide screen, a bottom sheet
+   on a phone that opens to full screen. */
+.transcript-open { margin: .25rem 0; padding: 0 .5rem; color: #1565c0; text-transform: none; }
+.transcript-panel { position: fixed; z-index: 1001; background: #fff; box-shadow: 0 0 18px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+.transcript-panel[hidden] { display: none; }
+.transcript-head { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; border-bottom: 1px solid #e0e0e0; }
+.transcript-head h4 { flex: 1; margin: 0; font-size: 1.25rem; }
+.transcript-close, .transcript-full { background: none; border: 0; cursor: pointer; font-size: 1rem; padding: .25rem .5rem; color: #333; }
+.transcript-close { font-size: 1.6rem; line-height: 1; }
+.transcript-note { margin: .25rem .75rem; font-size: .85rem; color: #555; }
+.transcript-lines { list-style: none; margin: 0; padding: .25rem .5rem 3rem; overflow-y: auto; flex: 1; }
+.transcript-line { padding: .35rem .5rem; border-radius: 4px; cursor: pointer; line-height: 1.55; }
+.transcript-line:hover, .transcript-line:focus { background: #f1f5fb; outline: none; }
+.transcript-line:focus-visible { outline: 2px solid #1565c0; }
+.transcript-line.is-now { background: #fff3cd; }
+.transcript-time { display: inline-block; min-width: 3.2em; color: #666; font-size: .85em; font-variant-numeric: tabular-nums; unicode-bidi: isolate; }
+.transcript-text[lang="he"] { font-size: 1.1em; }
+.transcript-message { color: #555; padding: 1rem .5rem; }
+.transcript-now { position: absolute; bottom: .75rem; left: 50%; transform: translateX(-50%); border: 0; border-radius: 16px; padding: .35rem .9rem; background: #1565c0; color: #fff; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.transcript-now[hidden] { display: none; }
+@media (min-width: 993px) {
+  .transcript-panel { top: 0; right: 0; bottom: 0; width: 380px; }
+  .transcript-panel.is-full { width: min(760px, 100vw); }
+  body.has-transcript main, body.has-transcript .perek-hub { margin-right: 380px; }
+}
+@media (max-width: 992px) {
+  .transcript-panel { left: 0; right: 0; bottom: 0; height: 45vh; border-radius: 12px 12px 0 0; }
+  .transcript-panel.is-full { top: 0; height: auto; border-radius: 0; }
+}

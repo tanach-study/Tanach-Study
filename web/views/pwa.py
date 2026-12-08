@@ -15,7 +15,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib.staticfiles import finders
-from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.templatetags.static import static
 
@@ -110,10 +110,14 @@ def worker_version() -> str:
 
 
 def service_worker(request: HttpRequest) -> HttpResponse:
+    precache = [static(name) for name in PRECACHE_STATIC]
+    if settings.OFFLINE_DOWNLOADS_ENABLED:
+        precache += ["/downloads/", static("web/js/offline.js")]
     context: Context = {
         "version": worker_version(),
-        "precache": [static(name) for name in PRECACHE_STATIC],
+        "precache": precache,
         "never": NEVER_CACHE_PREFIXES,
+        "push_icon": static("web/brand/android-chrome-192x192.png"),
     }
     response = render(
         request, "web/pwa/sw.js", context, content_type="application/javascript"
@@ -129,3 +133,12 @@ def offline(request: HttpRequest) -> HttpResponse:
     was never opened before."""
     context = base_context(request, "You're offline", "/offline/")
     return render(request, "web/pwa/offline.html", context)
+
+
+def downloads(request: HttpRequest) -> HttpResponse:
+    """The classes downloaded on this device (spec 70). The list lives on the device
+    (offline.js), so the page is the same for everyone and works offline."""
+    if not settings.OFFLINE_DOWNLOADS_ENABLED:
+        raise Http404
+    context = base_context(request, "Downloads", "/downloads/")
+    return render(request, "web/pwa/downloads.html", context)

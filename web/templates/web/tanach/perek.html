@@ -1,11 +1,12 @@
 {% extends "web/base.html" %}
 {% load static i18n web_tags %}
-{% block head %}<link rel="stylesheet" href="{% static 'web/css/summary.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek.css' %}"><link rel="stylesheet" href="{% static 'web/css/further.css' %}"><link rel="stylesheet" href="{% static 'web/css/text.css' %}">{% if see_it or see_it_staff %}<link rel="stylesheet" href="{% static 'web/css/see-it.css' %}">{% endif %}{% if perek_places or family_chart %}<link rel="stylesheet" href="{% static 'web/css/map.css' %}">{% endif %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/summary.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek.css' %}"><link rel="stylesheet" href="{% static 'web/css/further.css' %}"><link rel="stylesheet" href="{% static 'web/css/text.css' %}">{% if see_it or see_it_staff %}<link rel="stylesheet" href="{% static 'web/css/see-it.css' %}">{% endif %}{% if share_base %}<link rel="stylesheet" href="{% static 'web/css/share.css' %}">{% endif %}{% if perek_places or family_chart %}<link rel="stylesheet" href="{% static 'web/css/map.css' %}">{% endif %}{% if discussion %}<link rel="stylesheet" href="{% static 'web/css/discussion.css' %}">{% endif %}{% if text.notes_enabled %}<link rel="stylesheet" href="{% static 'web/css/notes.css' %}">{% endif %}{% if recap %}<link rel="stylesheet" href="{% static 'web/css/flashcards.css' %}">{% endif %}{% if dedications %}<link rel="stylesheet" href="{% static 'web/css/dedications.css' %}">{% endif %}{% if go_deeper or structures %}<link rel="stylesheet" href="{% static 'web/css/go-deeper.css' %}">{% endif %}{% endblock %}
 {% block content %}
 <div class="container perek-hub">
   <h3>{{ page_title }}</h3>
   {% get_current_language as LANGUAGE_CODE %}
   {% if hebrew_title and LANGUAGE_CODE != "he" %}<h4 class="perek-hebrew rtl" lang="he" dir="rtl">{{ hebrew_title }}</h4>{% endif %}
+  {% include "web/partials/dedication_line.html" %}
   {# Filled in by progress.js for a signed-in learner; the same (hidden) for everyone else #}
   {% if parts %}<div class="learned" data-learned data-recording-id="{{ parts.0.recording_id }}" hidden>
     <button type="button" class="learned-button" data-learned-button>{% translate "Mark learned" %}</button>
@@ -37,8 +38,10 @@
       {% include "web/tanach/_see_it.html" %}
       {% if perek_places %}{% include "web/tanach/_map.html" %}{% endif %}
       {% if family_chart %}{% include "web/tanach/_family_chart.html" %}{% endif %}
+      {% if structures %}{% include "web/tanach/_structures.html" %}{% endif %}
+      {% if linear_follow_enabled and text.linear %}<p class="linear-follow" data-linear-follow hidden aria-live="polite"></p>{% endif %}
       {% block text %}
-      <section id="read" class="hub-panel text-viewer" data-hub-panel data-text-viewer data-text-prefs data-view="verse" data-size="m" data-layout="hebrew"{% if text.words_enabled %} data-words-enabled data-lexicon-book="{{ text.lexicon_book }}" data-perek="{{ text.perek }}" data-t-root="{% translate "Dictionary form" %}" data-t-meaning="{% translate "Meaning" %}" data-t-loading="{% translate "Looking it up…" %}" data-t-error="{% translate "Couldn't reach the dictionary. Try again in a moment." %}" data-t-none="{% translate "No meaning found for this word." %}" data-t-close="{% translate "Close" %}" data-t-source="{% translate "Dictionary: BDB, via Sefaria" %}" data-t-more="{% translate "More on Sefaria" %}"{% endif %}{% if text.linear %} data-linear{% endif %}>
+      <section id="read" class="hub-panel text-viewer" data-hub-panel data-text-viewer data-text-prefs data-view="verse" data-size="m" data-layout="hebrew"{% if text.words_enabled %} data-words-enabled data-lexicon-book="{{ text.lexicon_book }}" data-perek="{{ text.perek }}" data-t-root="{% translate "Dictionary form" %}" data-t-meaning="{% translate "Meaning" %}" data-t-loading="{% translate "Looking it up…" %}" data-t-error="{% translate "Couldn't reach the dictionary. Try again in a moment." %}" data-t-none="{% translate "No meaning found for this word." %}" data-t-close="{% translate "Close" %}" data-t-source="{% translate "Dictionary: BDB, via Sefaria" %}" data-t-more="{% translate "More on Sefaria" %}"{% endif %}{% if text.linear %} data-linear{% endif %}{% if text.notes_enabled and text.hebrew %} data-notes data-notes-sefer="{{ text.sefer }}" data-notes-chapter="{{ text.perek }}"{% endif %}>
         {% include "web/partials/language_selector.html" with button_class=program.background_class %}
         {% if text.hebrew %}{% include "web/partials/text_toolbar.html" %}{% endif %}
         <div class="row">
@@ -58,10 +61,14 @@
         <ul>{% for video in videos %}<li><a href="{{ video.video_url }}" target="_blank" rel="noopener">{{ video.teacher }}{% if video.label %}, {{ video.label }}{% endif %} {% translate "on YouTube" %}</a></li>{% endfor %}</ul>
       </section>
       {% endif %}
+      {% if discussion %}{% include "web/tanach/_discussion.html" %}{% endif %}
       {% if further %}{% include "web/partials/go_further.html" with links=further tab=True %}{% endif %}
     </div>
     {% block listen %}{% if parts %}{% include "web/partials/listen_rail.html" %}{% endif %}{% endblock %}
   </div>
+  {% if recap and parts %}{% include "web/tanach/_recap.html" %}{% endif %}
+  {% if quiz_url %}<p class="quiz-link"><a class="button light" href="{{ quiz_url }}">{% translate "Take the quiz on this perek" %}</a></p>{% endif %}
+  {% if go_deeper %}{% include "web/tanach/_go_deeper.html" %}{% endif %}
   {% include "web/tanach/_people_places.html" with topics=people_places %}
   {% if outside_teachers %}
   <section class="outside-teachers" aria-labelledby="outside-teachers-title">
@@ -76,9 +83,12 @@
 </div>
 {% include "web/partials/sefaria_linker.html" %}
 <script src="{% static 'web/js/perek.js' %}" defer></script>
+{% if share_base %}<div hidden data-share-base="{{ share_base }}" data-share-title="{{ page_title }}"></div><script src="{% static 'web/js/share.js' %}" defer></script>{% endif %}
 <script src="{% static 'web/js/text-prefs.js' %}" defer></script>
 {% if text.words_enabled %}<script src="{% static 'web/js/lexicon.js' %}" defer></script>
 <script src="{% static 'web/js/word-popup.js' %}" defer></script>{% endif %}
 <script src="{% static 'web/js/phrase-select.js' %}" defer></script>
+{% if text.notes_enabled and text.hebrew %}<script src="{% static 'web/js/notes.js' %}" defer></script>{% endif %}
+{% if recap %}<script src="{% static 'web/js/flashcards.js' %}" defer></script>{% endif %}
 {% endblock %}
-{% block scripts %}{% if see_it %}<script src="{% static 'web/js/see-it.js' %}" defer></script>{% endif %}{% endblock %}
+{% block scripts %}{% if see_it %}<script src="{% static 'web/js/see-it.js' %}" defer></script>{% endif %}{% if insights.anthology %}<script src="{% static 'web/js/anthology.js' %}" defer></script>{% endif %}{% if structures %}<script src="{% static 'web/js/structures.js' %}" defer></script>{% endif %}{% if linear_follow_enabled and text.linear %}<script src="{% static 'web/js/linear-follow.js' %}" defer></script>{% endif %}{% endblock %}

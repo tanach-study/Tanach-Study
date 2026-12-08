@@ -223,3 +223,43 @@
 /* A player that cannot play: not recorded yet, or the file is being restored */
 .media-notice { margin: 0; padding: 0.75rem 1rem; border-radius: 10px; background: #f6f3ec; color: #444; border-left: 4px solid #9aa3ad; font-size: 0.95rem; }
 .media-notice.media-restoring { border-left-color: var(--ts-gold, #c8902e); }
+
+/* Playlists (spec 58) */
+.playlist-items { list-style: none; padding: 0; }
+.playlist-item { display: flex; align-items: center; gap: .6rem; }
+.playlist-item .drag { cursor: grab; color: #999; }
+.playlist-item .playlist-label { flex: 1; }
+.playlist-item.is-waiting { opacity: .7; }
+.playlist-item.is-dragging { outline: 2px dashed #00748d; }
+.playlist-actions { display: flex; gap: .25rem; margin: 0; }
+.playlist-results li { margin: .35rem 0; }
+.feed-url { display: inline-block; word-break: break-all; padding: .35rem .6rem; background: #f3f6f7; border-radius: 6px; user-select: all; }
+/* Dedication line on Today (spec 59) */
+.dedication-line { font-style: italic; margin: 0.25rem 0; }
+.dedication-note { font-style: normal; font-size: 0.85em; }
+/* Spec 72: learning together */
+.group-list { list-style: none; padding: 0; }
+.group-list li { padding: .5rem 0; border-bottom: 1px solid #eee; }
+.group-table { width: 100%; border-collapse: collapse; margin: .75rem 0; }
+.group-table th, .group-table td { text-align: start; padding: .35rem .25rem; border-bottom: 1px solid #eee; }
+.group-table tr.me td { font-weight: 600; }
+.invite input { width: min(100%, 28rem); }
+.goal-bar { height: 8px; border-radius: 4px; background: #eee; overflow: hidden; margin: .25rem 0 .5rem; }
+.goal-bar span { display: block; height: 100%; background: #2e7d32; }
+.leaderboard { padding-inline-start: 0; list-style: none; }
+.leaderboard li { padding: .3rem 0; }
+.leaderboard li.me { font-weight: 600; }
+.leaderboard .rank { display: inline-block; min-width: 1.5rem; }
+.family .child { padding: .5rem 0; border-bottom: 1px solid #eee; }
+.inline-form { display: inline-flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin: .25rem .5rem .25rem 0; }
+
+/* Reading practice (spec 74) */
+.practice-text { font-family: var(--font-hebrew, "SBL Hebrew", "Taamey Frank CLM", serif); font-size: 1.4rem; line-height: 2.1; padding-inline-start: 2rem; }
+.practice-text li::marker { font-size: 0.8rem; color: var(--muted, #666); }
+.practice audio { display: block; width: 100%; max-width: 28rem; margin: 0.25rem 0 0.75rem; }
+.practice-words { font-family: var(--font-hebrew, "SBL Hebrew", serif); font-size: 1.5rem; }
+.practice-result [data-headline] { font-size: 1.6rem; }
+.challenge-levels li { margin-bottom: 0.75rem; }
+.challenge-levels progress { display: block; width: 100%; max-width: 24rem; }
+.challenge-levels .is-passed strong::after { content: " ✓"; }
+.practice-badge { font-weight: 600; }

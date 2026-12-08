@@ -17,6 +17,16 @@
 </a>
 {% endif %}
 
+{% if review %}
+<a class="panel continue review-card" href="{% url 'review' %}">
+  <span class="continue-play" aria-hidden="true">↺</span>
+  <span>
+    <span class="continue-label">{% blocktranslate with n=review.cards where=review.where %}Quick review: {{ n }} cards from {{ where }}{% endblocktranslate %}</span>
+    <span class="muted small">{% translate "A minute or two, no score." %}</span>
+  </span>
+</a>
+{% endif %}
+
 {% if not has_schedules %}
 <section class="panel hero">
   <p class="eyebrow light">{% translate "Get started" %}</p>
