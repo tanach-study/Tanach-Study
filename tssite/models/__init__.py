@@ -9,6 +9,7 @@ working. Application code does not import from here: use the packages' `api`.
 from tssite.content.models import (
     BookIntro,
     DailyPost,
+    DiscussionPrompt,
     ExternalLink,
     ExternalResource,
     PerekSummary,
@@ -54,6 +55,7 @@ __all__ = [
     "BookIntro",
     "Corpus",
     "DailyPost",
+    "DiscussionPrompt",
     "ExternalLink",
     "ExternalResource",
     "Highlight",

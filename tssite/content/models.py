@@ -7,6 +7,8 @@ it (`created_by` becomes null).
 
 from django.conf import settings
 from django.db import models
+from django.db.models.functions import Now
+from django.utils import timezone
 
 from tssite.library.api import Book, Unit
 
@@ -231,3 +233,98 @@ class ExternalLink(models.Model):
 
     def __str__(self) -> str:
         return self.title or self.url
+
+
+class ReviewedContent(models.Model):
+    """What every study-content row shares (Track D: discussion prompts, recaps,
+    flashcards, quizzes). Nothing is shown on a page, an email or a printout
+    until a person has reviewed and published it (C-15); a row drafted by an AI
+    provider (D-18) says so in `ai_drafted` and `source_note`."""
+
+    status = models.CharField(
+        max_length=16,
+        choices=Status.choices,
+        default=Status.DRAFT,
+        db_default=Status.DRAFT,
+    )
+    published_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="+",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="+",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    ai_drafted = models.BooleanField(default=False, db_default=False)
+    # Where it came from: "Drafted by fake from the published summary", a book...
+    source_note = models.CharField(
+        max_length=512, blank=True, default="", db_default=""
+    )
+    created_at = models.DateTimeField(default=timezone.now, db_default=Now())
+
+    class Meta:
+        abstract = True
+
+
+class DiscussionPrompt(ReviewedContent):
+    """A question for further discussion on a perek or a parasha (J6), or a
+    family question for the שבת table with a short answer (J38j)."""
+
+    class Audience(models.TextChoices):
+        FAMILY = "family", "Family"
+        ADULT = "adult", "Adults"
+
+    class Kind(models.TextChoices):
+        DISCUSSION = "discussion", "Further discussion"
+        MODERN = "modern", "Modern relevance"
+        SHABBAT_TABLE = "shabbat_table", "Shabbat table"
+
+    id = models.BigAutoField(primary_key=True)
+    unit = models.ForeignKey(
+        Unit,
+        related_name="discussion_prompts",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
+    # A parasha by its slug ("vayeshev"), for questions on the week's reading
+    parasha_slug = models.CharField(
+        max_length=64, blank=True, default="", db_default=""
+    )
+    audience = models.CharField(
+        max_length=8,
+        choices=Audience.choices,
+        default=Audience.ADULT,
+        db_default=Audience.ADULT,
+    )
+    kind = models.CharField(
+        max_length=16,
+        choices=Kind.choices,
+        default=Kind.DISCUSSION,
+        db_default=Kind.DISCUSSION,
+    )
+    text_en = models.TextField(blank=True, default="", db_default="")
+    text_he = models.TextField(blank=True, default="", db_default="")
+    answer_en = models.TextField(blank=True, default="", db_default="")
+    answer_he = models.TextField(blank=True, default="", db_default="")
+    credit = models.CharField(max_length=256, blank=True, default="", db_default="")
+    sort = models.PositiveSmallIntegerField(default=0, db_default=0)
+
+    class Meta:
+        ordering = ["sort", "id"]
+        indexes = [
+            models.Index(fields=["unit", "status"], name="prompt_unit_status"),
+            models.Index(fields=["parasha_slug", "status"], name="prompt_parasha"),
+        ]
+
+    def __str__(self) -> str:
+        where = self.parasha_slug or str(self.unit_id)
+        return f"{self.get_kind_display()} on {where}: {(self.text_en or self.text_he)[:60]}"

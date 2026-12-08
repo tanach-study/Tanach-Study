@@ -26,7 +26,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from tssite.catalog.api import catalog, lessons_by_id
-from tssite.content.api import intro_for, summaries_for_perek
+from tssite.content.api import intro_for, summaries_for_perek, table_questions
 from tssite.library.api import (
     gematriya,
     hebrew_book_name,
@@ -345,6 +345,7 @@ def _packet(
     sheets: list[Context] = []
     skipped: list[str] = []
     seen: set[tuple[str, str]] = set()
+    unit_ids: list[int] = []
     calendar = schedules[0][1] if schedules else "diaspora"
     for offset in range(6):
         day = first_day + datetime.timedelta(days=offset)
@@ -365,6 +366,7 @@ def _packet(
                 s.recording_ids[0] for s in plan.steps if s.recording_ids
             )
             for step in plan.steps:
+                unit_ids.append(step.unit_id)
                 lesson = (
                     by_id.get(step.recording_ids[0]) if step.recording_ids else None
                 )
@@ -410,9 +412,27 @@ def _packet(
         "days": days,
         "sheets": sheets,
         "skipped": skipped,
+        "table": _table_page(reading.parashot if reading else [], unit_ids),
         "footer_en": FOOTER_EN,
         "footer_he": FOOTER_HE,
     }
+
+
+def _table_page(parashot: list[tuple[str, str]], unit_ids: list[int]) -> list[Context]:
+    """The last page of the week's packet: published family questions for the
+    שבת table (spec 64), each answer printed upside down at the foot of the
+    page. Empty while DISCUSSION_ENABLED is off. Names go through print_safe."""
+    if not settings.DISCUSSION_ENABLED:
+        return []
+    return [
+        {
+            "text_en": print_safe_english(q.text_en),
+            "text_he": print_safe(q.text_he),
+            "answer_en": print_safe_english(q.answer_en),
+            "answer_he": print_safe(q.answer_he),
+        }
+        for q in table_questions([slug for _sefer, slug in parashot], unit_ids)
+    ]
 
 
 def featured_week(request: HttpRequest) -> HttpResponse:

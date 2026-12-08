@@ -453,3 +453,16 @@ LINEAR_ENGLISH_DIR = os.getenv("LINEAR_ENGLISH_DIR", "")
 # page loads no notes script and /accounts/notes/* are 404s. Printing them also
 # needs PRINT_CENTER_ENABLED, which waits on the rav's שמות הקודש table (D-17).
 NOTES_ENABLED = _env_flag("NOTES_ENABLED")
+
+# Track D (spec 64): further-discussion and modern-relevance questions on a perek,
+# family שבת-table questions in the Friday email and the week's printout. OFF until
+# Jesse has seen reviewed questions (C-15): only published ones ever show, and with
+# this off none do. The Friday email never goes out on שבת or a chag.
+DISCUSSION_ENABLED = _env_flag("DISCUSSION_ENABLED")
+# AI drafting of study content (prompts, recaps, flashcards, quiz items) goes
+# through tssite/content/drafting.py. No provider or budget is chosen yet (D-18):
+# "" means none (the drafting commands refuse to run), "fake" is the offline stand-in
+# used in tests and on staging. Drafts are always drafts; a person publishes.
+AI_DRAFTING_PROVIDER = os.getenv("AI_DRAFTING_PROVIDER", "").strip().lower()
+# The most drafts one command run may ask a provider for (a cost guard for D-18)
+AI_DRAFTING_MAX_PER_RUN = int(os.getenv("AI_DRAFTING_MAX_PER_RUN") or 50)

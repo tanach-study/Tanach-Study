@@ -656,3 +656,15 @@ msgstr "ההקלטה הזו משוחזרת כעת."
 
 msgid "Please check back soon."
 msgstr "אנא חזרו בקרוב."
+
+msgid "Discuss"
+msgstr "לדיון"
+
+msgid "For further discussion"
+msgstr "לדיון נוסף"
+
+msgid "At the שבת table"
+msgstr "סביב שולחן השבת"
+
+msgid "Show answer"
+msgstr "הצג תשובה"
