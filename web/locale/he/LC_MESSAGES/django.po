@@ -383,9 +383,6 @@ msgstr "הלמידה שלי"
 msgid "Newest first"
 msgstr "מהחדש לישן"
 
-msgid "Next"
-msgstr "הבא"
-
 msgid "Next page"
 msgstr "העמוד הבא"
 
@@ -734,3 +731,24 @@ msgstr "חזרה לפרק"
 
 msgid "Take the quiz on this perek"
 msgstr "לחידון על הפרק"
+
+msgid "Questions: %(n)s"
+msgstr "שאלות: %(n)s"
+
+msgid "Follows the USA Chidon HaTanach syllabus (chidonusa.com)."
+msgstr "לפי תוכנית הלימודים של חידון התנ״ך בארה״ב (chidonusa.com)."
+
+msgid "Games"
+msgstr "משחקים"
+
+msgid "No questions for this game yet."
+msgstr "עדיין אין שאלות למשחק הזה."
+
+msgid "Quick games from our quizzes. Your scores stay on this device."
+msgstr "משחקים קצרים מתוך החידונים שלנו. הניקוד נשמר במכשיר הזה בלבד."
+
+msgid "Start"
+msgstr "התחלה"
+
+msgid "Next"
+msgstr "הבא"

@@ -27,3 +27,12 @@
 .quiz-custom { font-size: 0.9rem; color: #6b6257; }
 .quiz-done { font-weight: 600; font-size: 1.1rem; }
 .quiz-link { margin: 12px 0; }
+/* Games (spec 77) */
+.game-card { margin: 0 0 18px; padding: 14px 16px; border: 1px solid #e3ddd2; border-radius: 12px; background: #fff; }
+.game-card h2 { font-size: 1.3rem; margin: 0 0 4px; }
+.game-scopes { padding-inline-start: 1.2em; line-height: 1.9; }
+.game-count { color: #6b6257; font-size: 0.9rem; }
+.game-page .quiz-q { max-width: 40rem; }
+.game-status { display: flex; gap: 14px; font-weight: 600; color: #6b6257; }
+.game-timer { color: #b5543a; }
+.game-start { margin: 12px 0; }

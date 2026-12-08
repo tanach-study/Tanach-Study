@@ -116,7 +116,7 @@ def _answer(question: QuizQuestion, choices: list[str]) -> tuple[int, ...]:
     return tuple(int(v) for v in raw if isinstance(v, int))[:1]
 
 
-def _question_view(question: QuizQuestion) -> QuestionView:
+def question_view(question: QuizQuestion) -> QuestionView:
     choices = (
         [str(c) for c in question.choices] if isinstance(question.choices, list) else []
     )
@@ -160,7 +160,7 @@ def _quiz_view(quiz: Quiz, questions: Iterable[QuizQuestion] = ()) -> QuizView:
         perek=quiz.unit.slug if quiz.unit else "",
         parasha_slug=quiz.parasha_slug,
         questions=tuple(
-            _question_view(q) for q in questions if q.kind != QuizQuestion.Kind.MAP
+            question_view(q) for q in questions if q.kind != QuizQuestion.Kind.MAP
         ),
     )
 
@@ -231,7 +231,7 @@ def grade(question_id: int, given: list[int]) -> bool | None:
     )
     if question is None:
         return None
-    view = _question_view(question)
+    view = question_view(question)
     return tuple(given) == view.answer and bool(view.answer)
 
 

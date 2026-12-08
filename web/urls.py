@@ -11,6 +11,7 @@ from django.views.generic import RedirectView, TemplateView
 from web.schemas import marketing_pages
 
 from .views import (
+    games,
     images,
     intros,
     library,
@@ -82,6 +83,9 @@ localized_patterns = [
     # Quizzes (spec 63; QUIZZES_ENABLED, waiting on D-26)
     path("quizzes/", db_page(quizzes.quizzes), name="quizzes"),
     path("quizzes/<int:quiz_id>/", db_page(quizzes.quiz), name="quiz"),
+    # Games and Chidon prep (spec 77; GAMES_ENABLED, waiting on D-26)
+    path("games/", db_page(games.games), name="games"),
+    path("games/<slug:kind>/<slug:scope>/", db_page(games.game), name="game"),
     path("tanach-study/sefarim/<str:sefer>/", db_page(tanach.sefer)),
     path("tanach-study/perakim/<str:sefer>/<str:perek>/", db_page(tanach.perek)),
     path(
