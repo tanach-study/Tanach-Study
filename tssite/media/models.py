@@ -251,3 +251,32 @@ class VideoLink(models.Model):
 
     def __str__(self) -> str:
         return f"{self.video_id} -> {self.kind} ({self.status})"
+
+
+class DailyStat(models.Model):
+    """Anonymous counts for one recording on one day (spec 60; decision D-36).
+
+    Aggregates only: no user, no IP, no cookie, nothing that says who listened.
+    `day` is the America/New_York date. Rows are only written while
+    STATS_BEACON_ENABLED is on.
+    """
+
+    id = models.BigAutoField(primary_key=True)
+    day = models.DateField()
+    recording = models.ForeignKey(
+        Recording, related_name="daily_stats", on_delete=models.CASCADE
+    )
+    plays = models.PositiveIntegerField(default=0, db_default=0)
+    completions = models.PositiveIntegerField(default=0, db_default=0)
+    minutes = models.PositiveIntegerField(default=0, db_default=0)
+
+    class Meta:
+        ordering = ["-day", "recording"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["day", "recording"], name="one_stat_per_day_recording"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.day} {self.recording_id}: {self.plays} plays"

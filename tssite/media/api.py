@@ -18,6 +18,7 @@ from tssite.media.links import (
     summary_line,
 )
 from tssite.media.models import (
+    DailyStat,
     MediaStatus,
     Recording,
     TeamimReading,
@@ -26,6 +27,12 @@ from tssite.media.models import (
 )
 from tssite.media.playlists import PLAYLISTS, Playlist
 from tssite.media.schemas import KnownBroken, known_broken
+from tssite.media.stats import (
+    STATS_ZONE,
+    count_event,
+    looks_like_a_bot,
+    stats_day,
+)
 from tssite.media.status import (
     AudioState,
     MediaCheck,
@@ -75,9 +82,11 @@ from tssite.media.youtube import (
 
 __all__ = [
     "PLAYLISTS",
+    "STATS_ZONE",
     "TOPIC_HEBREW",
     "ApiSource",
     "AudioState",
+    "DailyStat",
     "ExportSource",
     "Fetcher",
     "KnownBroken",
@@ -117,6 +126,7 @@ __all__ = [
     "check_targets",
     "collect_targets",
     "confirmed_videos",
+    "count_event",
     "create_transcoder_job",
     "create_transcoder_job",
     "estimate_quota",
@@ -125,12 +135,14 @@ __all__ = [
     "known_broken",
     "library_groups",
     "link_known_recordings",
+    "looks_like_a_bot",
     "map_videos",
     "mark_known_broken",
     "normalize_topics",
     "parse_title",
     "parts_json_targets",
     "recording_targets",
+    "stats_day",
     "suggest_links",
     "summarize",
     "summary_line",

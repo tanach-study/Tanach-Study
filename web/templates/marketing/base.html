@@ -48,7 +48,8 @@
   </div>
 </footer>
 <script src="{% static 'web/js/marketing.js' %}" defer></script>
-<script src="{% static 'web/js/pwa.js' %}" defer></script>
+<script src="{% static 'web/js/pwa.js' %}" defer></script>{% if stats_beacon_enabled %}
+<script src="{% static 'web/js/stats-beacon.js' %}" defer></script>{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

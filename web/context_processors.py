@@ -56,3 +56,8 @@ def interface_language(request: HttpRequest) -> dict[str, object]:
         ("x-default", request.build_absolute_uri(english)),
     ]
     return context
+
+
+def stats_beacon(request: HttpRequest) -> dict[str, object]:
+    """Whether pages load the anonymous play counter (spec 60, D-36)."""
+    return {"stats_beacon_enabled": settings.STATS_BEACON_ENABLED}

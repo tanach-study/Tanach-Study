@@ -26,6 +26,7 @@ from tssite.library.models import (
     Unit,
 )
 from tssite.media.models import (
+    DailyStat,
     MediaStatus,
     Recording,
     TeamimReading,
@@ -54,6 +55,7 @@ __all__ = [
     "BookIntro",
     "Corpus",
     "DailyPost",
+    "DailyStat",
     "Dedication",
     "ExternalLink",
     "ExternalResource",
