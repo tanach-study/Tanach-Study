@@ -22,6 +22,12 @@ from tssite.transcripts.models import (
     TranscriptStatus,
     WordTiming,
 )
+from tssite.transcripts.published import (
+    has_published_transcript,
+    published_segments,
+    published_transcript,
+    vtt,
+)
 from tssite.transcripts.search import (
     Moment,
     TranscriptHit,
@@ -55,12 +61,16 @@ __all__ = [
     "WordTiming",
     "clock",
     "find_recording",
+    "has_published_transcript",
     "import_transcripts",
     "language_of",
+    "published_segments",
+    "published_transcript",
     "query_words",
     "read_files",
     "search_form",
     "search_transcripts",
     "verse_words",
+    "vtt",
     "vtt_time",
 ]

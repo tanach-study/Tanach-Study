@@ -1,4 +1,4 @@
-{% load i18n web_tags %}{% comment %}The Listen rail: every recording of the perek, one after the other (Tanach Study's own first, as the catalog orders them), and the teamim readings as their own group. Playing one pauses the others (perek.js). {% endcomment %}
+{% load i18n web_tags transcript_tags %}{% comment %}The Listen rail: every recording of the perek, one after the other (Tanach Study's own first, as the catalog orders them), and the teamim readings as their own group. Playing one pauses the others (perek.js). {% endcomment %}
 <aside class="listen-rail" id="listen" aria-label="{% translate 'Listen' %}" data-listen-rail>
   <h4 class="rail-title">{% translate "Listen" %}</h4>
   <ol class="rail-list">
@@ -16,7 +16,7 @@
       {% if part.audio_state == "missing" or part.audio_state == "restoring" %}
       {% include "web/partials/media_notice.html" with state=part.audio_state %}
       {% else %}
-      <audio src="{{ part.audio }}"{% if part.recording_id %} data-recording-id="{{ part.recording_id }}"{% endif %} controls preload="none"></audio>
+      <audio src="{{ part.audio }}"{% if part.recording_id %} data-recording-id="{{ part.recording_id }}"{% endif %}{% transcript_attr part.recording_id %} controls preload="none"></audio>
       {% include "web/partials/player_controls.html" %}
       {% endif %}
     </li>

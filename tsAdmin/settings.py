@@ -291,6 +291,9 @@ TRANSCRIPT_SEARCH_ENABLED = _env_flag("TRANSCRIPT_SEARCH_ENABLED")
 # Also search the unreviewed machine drafts, marked as such (decision C-3: may the
 # public see a machine transcript before a person has checked it?).
 TRANSCRIPT_SEARCH_DRAFTS_ENABLED = _env_flag("TRANSCRIPT_SEARCH_DRAFTS_ENABLED")
+# The live transcript player (spec 48): a Transcript button on every player whose
+# recording has a published transcript, and /transcripts/<id>.json and .vtt.
+TRANSCRIPT_PLAYER_ENABLED = _env_flag("TRANSCRIPT_PLAYER_ENABLED")
 # How long a CDN may cache the public pages (s-maxage), in seconds; 0 means do
 # not cache. Pages built only from JSON files get the longer time, pages that
 # read the database the shorter one. Browsers keep a page BROWSER_CACHE_SECONDS.
