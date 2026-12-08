@@ -7,6 +7,7 @@ from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import catalog, mishna
+from tssite.content.api import FurtherLink, for_mishna
 from tssite.library.api import gematriya
 from tssite.media.api import videos_for_perek
 from tssite.people.api import player_name
@@ -61,6 +62,16 @@ def masechet(request: HttpRequest, seder: str, masechet: str) -> HttpResponse:
         },
         program=PROGRAM,
     )
+
+
+def _further(seder: str, masechet: str, perek: str) -> list[FurtherLink]:
+    """Go further for a perek of Mishna (not for HaRambam's introduction)."""
+    if seder == "introduction":
+        return []
+    english = next(
+        (name for name, slug in mishna.ENGLISH_NAMES.items() if slug == masechet), ""
+    )
+    return for_mishna(masechet, english, perek)
 
 
 def perek(request: HttpRequest, seder: str, masechet: str, perek: str) -> HttpResponse:
@@ -134,6 +145,7 @@ def perek(request: HttpRequest, seder: str, masechet: str, perek: str) -> HttpRe
             if following is not None
             else None,
             "mishnayot": items,
+            "further": _further(seder, masechet, perek),
             "watch_cards": videos_for_perek((mishna.MISHNA_DIVISION,), masechet, perek),
             "text": {
                 "chapter": chapter,

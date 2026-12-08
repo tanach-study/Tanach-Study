@@ -1,0 +1,27 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/sefer.css' %}"><title>Introductions to the books of Nach · Tanach Study</title>{% endblock %}
+{% block content %}
+<div class="container intros-page">
+  <h1>Introductions to the books of Nach</h1>
+  <p class="intros-lede">What each sefer is about, before you open it.</p>
+  {% for group in groups %}
+  <section class="intros-group" aria-labelledby="g-{{ forloop.counter }}">
+    <h2 id="g-{{ forloop.counter }}">{{ group.name }} <span lang="he" dir="rtl">{{ group.hebrew }}</span></h2>
+    {% for book in group.books %}
+    <article class="intro-card" id="{{ book.slug }}">
+      <h3>{% if book.url %}<a href="{{ book.url }}">{{ book.title }}</a>{% else %}{{ book.title }}{% endif %} <span lang="he" dir="rtl">{{ book.hebrew }}</span></h3>
+      {% if book.intro %}
+      <div class="intro-body" dir="{{ book.intro.direction }}">
+        {% if book.intro.summary %}<p class="intro-summary">{{ book.intro.summary }}</p>{% endif %}
+        {% for paragraph in book.intro.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+      </div>
+      {% else %}
+      <p class="intro-soon">Introduction coming soon.</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

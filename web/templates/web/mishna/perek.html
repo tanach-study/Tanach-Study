@@ -1,4 +1,6 @@
 {% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/further.css' %}">{% endblock %}
 {% block content %}
 <div class="container">
   {% if division_sponsor %}<h2 class="center">{{ division_sponsor }}</h2>{% endif %}
@@ -27,5 +29,6 @@
       </div>
     </div>
   </section>
+  {% if further %}{% include "web/partials/go_further.html" with links=further what="perek of Mishna" %}{% endif %}
 </div>
 {% endblock %}

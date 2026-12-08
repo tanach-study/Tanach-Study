@@ -5,6 +5,11 @@ from urllib.parse import quote
 
 # By the slugs the library uses (tssite/library/data/tanach/*.json)
 SEFARIA_BOOKS: dict[str, str] = {
+    "bereshit": "Genesis",
+    "shemot": "Exodus",
+    "vayikra": "Leviticus",
+    "bemidbar": "Numbers",
+    "devarim": "Deuteronomy",
     "yehoshua": "Joshua",
     "shofetim": "Judges",
     "shemuel1": "I Samuel",
@@ -51,3 +56,9 @@ def sefaria_url(sefer: str, perek: str) -> str | None:
     return (
         f"https://www.sefaria.org/{quote(book.replace(' ', '_'))}.{int(perek)}?lang=bi"
     )
+
+
+def sefaria_book(sefer: str) -> str | None:
+    """Sefaria's name for a book, spelled for a link ("I_Samuel"), or None."""
+    book = SEFARIA_BOOKS.get(sefer)
+    return quote(book.replace(" ", "_")) if book else None

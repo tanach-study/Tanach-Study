@@ -16,6 +16,7 @@ from tssite.catalog.lessons import (
     lesson_of,
     talmud_lesson_of,
 )
+from tssite.catalog.programs import tradition_rank
 from tssite.core.paths import perek_path
 from tssite.library.api import Book
 from tssite.media.api import Recording, TeamimReading
@@ -387,10 +388,13 @@ def nach_sefer_records(sefer: str) -> list[Lesson]:
 
 
 def nach_perek_records(sefer: str, perek: str) -> list[Lesson]:
-    return lessons(
+    """The classes of a perek: Sephardic teachers first, then the rest, each in
+    the catalog's order (a stable sort, so nothing moves until a tradition is set)."""
+    found = lessons(
         where(recordings(), divisions=NACH_DIVISIONS, section=sefer, unit=perek),
         teamim=True,
     )
+    return sorted(found, key=lambda lesson: tradition_rank(lesson.teacher))
 
 
 def nach_perek_order(sefer: str) -> list[str]:

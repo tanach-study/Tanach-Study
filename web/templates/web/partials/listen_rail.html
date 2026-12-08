@@ -7,10 +7,12 @@
       <div class="rail-head">
         {% if part.image %}<img class="rail-teacher-img" src="{{ part.image }}" alt="" loading="lazy">{% endif %}
         <div>
-          <p class="rail-teacher">{{ part.teacher }}</p>
+          <p class="rail-teacher">{% if part.teacher_url %}<a href="{{ part.teacher_url }}">{{ part.teacher }}</a>{% else %}{{ part.teacher }}{% endif %}</p>
           <p class="rail-label">{% if part.label %}{{ part.label }}{% else %}Perek {{ part.title|default:"" }}{% endif %}{% if part.video_url %} · <a href="{{ part.video_url }}" target="_blank" rel="noopener">Watch</a>{% endif %}</p>
         </div>
       </div>
+      {% if part.description %}<p class="rail-about" dir="auto">{{ part.description }}</p>{% endif %}
+      {% if part.topics %}<ul class="topic-tags">{% for tag, hebrew in part.topics %}<li>{{ tag }}{% if hebrew %} <span lang="he" dir="rtl">{{ hebrew }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
       {% if part.audio_state == "missing" or part.audio_state == "restoring" %}
       {% include "web/partials/media_notice.html" with state=part.audio_state %}
       {% else %}

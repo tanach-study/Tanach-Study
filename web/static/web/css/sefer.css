@@ -1,0 +1,21 @@
+/* The sefer page and the page of intros (spec 31) */
+.sefer-he { font-weight: 400; color: #555; margin-left: .6rem; }
+.sefer-intro { margin: 1rem 0 2rem; padding: 1rem 1.2rem; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; }
+.sefer-intro h2 { font-size: 1.4rem; margin: 0 0 .5rem; }
+.sefer-intro h3 { font-size: 1.1rem; margin: 1rem 0 .3rem; }
+.intro-summary { font-weight: 700; }
+.intro-body p { margin: .4rem 0; line-height: 1.55; }
+.intro-table table { border-collapse: collapse; width: 100%; max-width: 40rem; }
+.intro-table th { text-align: start; padding: .25rem .8rem .25rem 0; white-space: nowrap; font-weight: 700; vertical-align: top; }
+.intro-table td { padding: .25rem 0; }
+.intro-links ul { list-style: none; margin: 0; padding: 0; }
+.intro-links li { margin-bottom: .6rem; }
+.intro-links p { margin: .1rem 0 0; color: #333; }
+.outside-credit { color: #666; font-size: .85rem; margin-left: .4rem; }
+.perek-link.is-learned .card { border-left: 4px solid #2e7d32; }
+.perek-mark { color: #2e7d32; font-size: .85rem; margin-left: .4rem; }
+.intros-page .intros-group { margin-top: 2rem; }
+.intros-page h2 { font-size: 1.4rem; border-bottom: 1px solid #ddd; padding-bottom: .3rem; }
+.intro-card { margin: 1rem 0; scroll-margin-top: 1rem; }
+.intro-card h3 { font-size: 1.15rem; margin: 0 0 .3rem; }
+.intro-soon { color: #777; font-style: italic; margin: 0; }

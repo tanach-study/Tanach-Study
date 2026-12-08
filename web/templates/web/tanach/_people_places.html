@@ -1,0 +1,12 @@
+{% comment %}People and places of the perek, each linked to its Sefaria Topics page (from the generated tssite/library/data/topics.json; no request to Sefaria is made here).{% endcomment %}
+{% if topics %}
+<section class="people-places" aria-labelledby="people-places-title">
+  <h4 id="people-places-title">People and places in this perek</h4>
+  <ul class="topic-list">
+    {% for topic in topics %}
+    <li><a href="{{ topic.url }}" target="_blank" rel="noopener">{{ topic.english }}{% if topic.hebrew %} <span lang="he" dir="rtl">{{ topic.hebrew }}</span>{% endif %}</a> <span class="topic-kind">{% if topic.kind == "person" %}person{% else %}place{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="topic-credit">Topics pages by <a href="https://www.sefaria.org/topics" target="_blank" rel="noopener">Sefaria</a>.</p>
+</section>
+{% endif %}

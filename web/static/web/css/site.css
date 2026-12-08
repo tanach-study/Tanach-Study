@@ -224,6 +224,18 @@ h1, h2, h3, h4, h5 {
   }
 }
 
+/* The little box in the top bar, and the "Find in Tanach" button over a selection */
+.nav-search { display: flex; align-items: center; margin: 0 .5rem; }
+.nav-search input[type=search] {
+  width: 9rem; height: 2rem; margin: 0; padding: 0 .6rem; box-sizing: border-box;
+  border: 1px solid #aaa; border-radius: 16px; font-size: .95rem;
+}
+.phrase-find {
+  position: absolute; z-index: 20; padding: .4rem .8rem; border: 0; border-radius: 6px;
+  background: #00748d; color: #fff; font: inherit; font-size: .95rem; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,.3);
+}
+
 /* Footer (Footer.module.css) */
 footer {
   padding: 1%;
@@ -426,3 +438,4 @@ footer {
 /* A player that cannot play: not recorded yet, or the file is being restored */
 .media-notice { margin: 0; padding: 0.75rem 1rem; border-radius: 10px; background: #f6f3ec; color: #444; border-left: 4px solid #9aa3ad; font-size: 0.95rem; }
 .media-notice.media-restoring { border-left-color: var(--ts-gold, #c8902e); }
+.linker-credit { margin: 1rem 0 0; font-size: .8rem; color: #6b6257; }

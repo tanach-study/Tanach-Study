@@ -8,7 +8,7 @@ it (`created_by` becomes null).
 from django.conf import settings
 from django.db import models
 
-from tssite.library.api import Unit
+from tssite.library.api import Book, Unit
 
 
 class Language(models.TextChoices):
@@ -101,3 +101,133 @@ class DailyPost(models.Model):
 
     def __str__(self) -> str:
         return f"{self.day}: {self.title or self.schedule_id}"
+
+
+class BookIntro(models.Model):
+    """The introduction to a sefer, in one language: a short summary for the
+    sefer page, the longer text for the page of intros, a timeline and the key
+    people (one entry per line, "year or name | what"), and a map."""
+
+    id = models.BigAutoField(primary_key=True)
+    book = models.ForeignKey(Book, related_name="intros", on_delete=models.CASCADE)
+    language = models.CharField(
+        max_length=2, choices=Language.choices, default=Language.ENGLISH
+    )
+    summary = models.TextField(blank=True, default="", db_default="")
+    body = models.TextField(blank=True, default="", db_default="")
+    timeline = models.TextField(blank=True, default="", db_default="")
+    key_people = models.TextField(blank=True, default="", db_default="")
+    map_url = models.URLField(max_length=512, blank=True, default="", db_default="")
+    status = models.CharField(
+        max_length=16,
+        choices=Status.choices,
+        default=Status.DRAFT,
+        db_default=Status.DRAFT,
+    )
+    published_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["book", "language"], name="one_intro_per_book_language"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.book} ({self.language})"
+
+
+class ExternalResource(models.Model):
+    """A site or tool we link to (Sefaria, AlHaTorah, Har Etzion...), with what
+    we may do with it: nothing, link to it, quote an excerpt, embed it or
+    republish it in full. `link-only` until a person records permission."""
+
+    class Kind(models.TextChoices):
+        AUDIO = "audio", "Audio"
+        VIDEO = "video", "Video"
+        TEXT = "text", "Text"
+        MAP = "map", "Map"
+        TOOL = "tool", "Tool"
+        TEACHER = (
+            "teacher",
+            "An outside teacher (shown as another teacher on the perek)",
+        )
+
+    class Permission(models.TextChoices):
+        NONE = "none", "None (do not link)"
+        LINK_ONLY = "link-only", "Link only"
+        EXCERPT = "excerpt", "Excerpt and link"
+        EMBED = "embed", "Embed"
+        FULL = "full", "Full text"
+
+    id = models.BigAutoField(primary_key=True)
+    key = models.SlugField(max_length=64, unique=True)
+    name = models.CharField(max_length=128)
+    site = models.URLField(max_length=512, blank=True, default="", db_default="")
+    kind = models.CharField(
+        max_length=16, choices=Kind.choices, default=Kind.TEXT, db_default=Kind.TEXT
+    )
+    credit = models.CharField(max_length=256, blank=True, default="", db_default="")
+    permission = models.CharField(
+        max_length=16,
+        choices=Permission.choices,
+        default=Permission.LINK_ONLY,
+        db_default=Permission.LINK_ONLY,
+    )
+    permission_note = models.TextField(blank=True, default="", db_default="")
+    # A link pattern with {sefer} and {perek} placeholders, when the site has one
+    url_template = models.CharField(
+        max_length=512, blank=True, default="", db_default=""
+    )
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class ExternalLink(models.Model):
+    """One page of an outside resource about a sefer, a perek (`unit`), a mishna
+    or a daf, with a one or two line synopsis of what it asks or presents. Only
+    `published` links with a synopsis are shown."""
+
+    id = models.BigAutoField(primary_key=True)
+    resource = models.ForeignKey(
+        ExternalResource, related_name="links", on_delete=models.CASCADE
+    )
+    book = models.ForeignKey(
+        Book,
+        related_name="external_links",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
+    unit = models.ForeignKey(
+        Unit,
+        related_name="external_links",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
+    mishna_ref = models.CharField(max_length=64, blank=True, default="", db_default="")
+    daf_ref = models.CharField(max_length=64, blank=True, default="", db_default="")
+    url = models.URLField(max_length=1024)
+    title = models.CharField(max_length=256, blank=True, default="", db_default="")
+    synopsis = models.TextField(blank=True, default="", db_default="")
+    language = models.CharField(max_length=2, blank=True, default="", db_default="")
+    status = models.CharField(
+        max_length=16,
+        choices=Status.choices,
+        default=Status.DRAFT,
+        db_default=Status.DRAFT,
+    )
+    sort = models.PositiveIntegerField(default=0, db_default=0)
+    checked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["sort", "id"]
+        indexes = [models.Index(fields=["unit", "status"], name="extlink_unit_status")]
+
+    def __str__(self) -> str:
+        return self.title or self.url
