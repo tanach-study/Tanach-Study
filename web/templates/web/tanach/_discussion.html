@@ -1,0 +1,31 @@
+{% comment %}Discuss (spec 64): published questions for further discussion and modern relevance, then family questions for the שבת table with their answer behind "Show answer". `discussion` is a PerekPrompts. Nothing here reads the visitor, so the page stays cached and the same for all.{% endcomment %}
+{% load i18n %}
+<section id="discuss" class="hub-panel discussion" data-hub-panel aria-labelledby="discuss-title">
+  <h4 id="discuss-title">{% translate "Discuss" %}</h4>
+  {% if discussion.discussion %}
+  <h5>{% translate "For further discussion" %}</h5>
+  <ol class="prompt-list">
+    {% for prompt in discussion.discussion %}
+    <li class="prompt{% if prompt.is_modern %} prompt-modern{% endif %}">
+      {% if prompt.is_modern %}<span class="prompt-tag">{% translate "Today" %}</span>{% endif %}
+      {% if prompt.text_en %}<p dir="auto">{{ prompt.text_en }}</p>{% endif %}
+      {% if prompt.text_he %}<p lang="he" dir="rtl">{{ prompt.text_he }}</p>{% endif %}
+      {% if prompt.credit %}<p class="prompt-credit">{{ prompt.credit }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+  {% if discussion.family %}
+  <h5>{% translate "At the שבת table" %}</h5>
+  <ol class="prompt-list family">
+    {% for prompt in discussion.family %}
+    <li class="prompt">
+      {% if prompt.text_en %}<p dir="auto">{{ prompt.text_en }}</p>{% endif %}
+      {% if prompt.text_he %}<p lang="he" dir="rtl">{{ prompt.text_he }}</p>{% endif %}
+      {% if prompt.has_answer %}<details class="prompt-answer"><summary>{% translate "Show answer" %}</summary>{% if prompt.answer_en %}<p dir="auto">{{ prompt.answer_en }}</p>{% endif %}{% if prompt.answer_he %}<p lang="he" dir="rtl">{{ prompt.answer_he }}</p>{% endif %}</details>{% endif %}
+      {% if prompt.credit %}<p class="prompt-credit">{{ prompt.credit }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+</section>

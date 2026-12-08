@@ -1,6 +1,14 @@
 """The public surface of `tssite.content`: perek summaries, daily posts, sefer
 intros and links to outside resources."""
 
+from tssite.content.drafting import (
+    DraftingProvider,
+    DraftItem,
+    DraftRequest,
+    FakeProvider,
+    provider,
+    source_note,
+)
 from tssite.content.external_import import LinkReport, import_links
 from tssite.content.further import (
     FurtherLink,
@@ -21,11 +29,22 @@ from tssite.content.links import OutsideLink, outside_teachers_for_perek
 from tssite.content.models import (
     BookIntro,
     DailyPost,
+    DiscussionPrompt,
     ExternalLink,
     ExternalResource,
     Language,
     PerekSummary,
     Status,
+)
+from tssite.content.prompts import (
+    TABLE_QUESTIONS,
+    DraftReport,
+    PerekPrompts,
+    PromptView,
+    draft_prompts,
+    own_summary_text,
+    prompts_for_perek,
+    table_questions,
 )
 from tssite.content.views import (
     HAR_ETZION,
@@ -41,10 +60,17 @@ from tssite.content.whatsapp import compose as whatsapp_text
 
 __all__ = [
     "HAR_ETZION",
+    "TABLE_QUESTIONS",
     "BookIntro",
     "DailyPost",
+    "DiscussionPrompt",
+    "DraftItem",
+    "DraftReport",
+    "DraftRequest",
+    "DraftingProvider",
     "ExternalLink",
     "ExternalResource",
+    "FakeProvider",
     "FurtherLink",
     "ImportReport",
     "IntroImportReport",
@@ -52,12 +78,15 @@ __all__ = [
     "Language",
     "LinkReport",
     "OutsideLink",
+    "PerekPrompts",
     "PerekSummary",
     "PostView",
+    "PromptView",
     "Status",
     "SummaryView",
     "book_links",
     "chapter_number_929",
+    "draft_prompts",
     "excerpt",
     "for_daf",
     "for_mishna",
@@ -69,12 +98,17 @@ __all__ = [
     "intro_for",
     "intros_by_sefer",
     "outside_teachers_for_perek",
+    "own_summary_text",
     "paragraphs",
     "perek_links",
     "post_for",
+    "prompts_for_perek",
+    "provider",
+    "source_note",
     "standard_order",
     "summaries_for_perek",
     "summaries_for_units",
+    "table_questions",
     "three_d_links",
     "three_d_parasha_links",
     "whatsapp_text",

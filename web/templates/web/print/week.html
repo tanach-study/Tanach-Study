@@ -18,5 +18,17 @@
   <footer class="sheet-foot"><span>{{ footer_en }}</span><span lang="he" dir="rtl">{{ footer_he }}</span></footer>
 </section>
 {% for item in sheets %}{% with sheet=item.sheet pt=item.pt pages=item.pages %}{% include "web/print/_sheet.html" %}{% endwith %}{% endfor %}
+{% if table %}
+{# Spec 64: questions for the שבת table; the answers print upside down at the foot #}
+<section class="sheet table-sheet">
+  <header class="sheet-head"><h1>For the Shabbat table</h1><p class="he" lang="he" dir="rtl">לשולחן שבת</p></header>
+  <ol class="table-questions">{% for q in table %}<li>{% if q.text_en %}<p>{{ q.text_en }}</p>{% endif %}{% if q.text_he %}<p class="he" lang="he" dir="rtl">{{ q.text_he }}</p>{% endif %}</li>{% endfor %}</ol>
+  <div class="upside-down" aria-label="Answers">
+    <p class="answers-head">Answers</p>
+    <ol>{% for q in table %}<li>{{ q.answer_en }}{% if q.answer_he %} <span lang="he" dir="rtl">{{ q.answer_he }}</span>{% endif %}</li>{% endfor %}</ol>
+  </div>
+  <footer class="sheet-foot"><span>{{ footer_en }}</span><span lang="he" dir="rtl">{{ footer_he }}</span></footer>
+</section>
+{% endif %}
 {% endif %}
 {% endblock %}
