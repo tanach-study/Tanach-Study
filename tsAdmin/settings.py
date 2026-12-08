@@ -472,3 +472,9 @@ AI_DRAFTING_MAX_PER_RUN = int(os.getenv("AI_DRAFTING_MAX_PER_RUN") or 50)
 # day, never on שבת or a chag). OFF until D-18 says who writes the cards; only
 # published recaps and cards ever show.
 REVIEW_ENABLED = _env_flag("REVIEW_ENABLED")
+
+# Track D (spec 63): quizzes on a perek, a sefer or a parasha at /quizzes/, with
+# a link from the perek page. OFF until D-26 says who writes the questions (the
+# team, reviewed AI drafts, or R. Nathan Dweck's material with permission); only
+# published quizzes ever show. Nothing prompts for a quiz, on שבת or any day.
+QUIZZES_ENABLED = _env_flag("QUIZZES_ENABLED")

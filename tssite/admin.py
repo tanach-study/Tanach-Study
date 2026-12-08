@@ -35,6 +35,8 @@ from tssite.models import (
     OutboundMessage,
     Part,
     PerekSummary,
+    Quiz,
+    QuizQuestion,
     Recap,
     Recording,
     RecordingPosition,
@@ -799,3 +801,33 @@ class FlashcardAdmin(_ReviewActions[Flashcard]):
     search_fields = ["front", "back"]
     raw_id_fields = ["unit", "recording", "created_by"]
     form = FlashcardForm
+
+
+class QuizQuestionForm(ModelForm[QuizQuestion]):
+    class Meta:
+        model = QuizQuestion
+        fields = "__all__"
+        widgets = {
+            "prompt": _auto_direction(),
+            "explanation": _auto_direction(),
+            "ashkenazi_note": _auto_direction(),
+        }
+
+
+class QuizQuestionInline(admin.StackedInline[QuizQuestion, Quiz]):
+    """`choices` is a JSON list of strings; `answer` is [index of the right
+    choice], or [] for put-in-order (choices listed in the right order)."""
+
+    model = QuizQuestion
+    form = QuizQuestionForm
+    extra = 0
+    raw_id_fields = ["recording"]
+
+
+@admin.register(Quiz)
+class QuizAdmin(_ReviewActions[Quiz]):
+    list_display = ["__str__", "scope", "status", "ai_drafted", "reviewed_by"]
+    list_filter = ["status", "scope", "ai_drafted"]
+    search_fields = ["title", "title_he", "parasha_slug"]
+    raw_id_fields = ["unit", "book", "created_by"]
+    inlines = [QuizQuestionInline]

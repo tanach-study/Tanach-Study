@@ -1,0 +1,13 @@
+{% extends "web/base.html" %}
+{% load i18n static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/quiz.css' %}"><title>{% translate "Quizzes" %} · Tanach Study</title>{% endblock %}
+{% block content %}
+<div class="container quizzes-page">
+  <h1>{% translate "Quizzes" %}</h1>
+  <p class="quiz-lede">{% translate "Short quizzes on a perek, a sefer or the parasha. Every answer leads back to the class that explains it." %}</p>
+  {% if not groups %}<p>{% translate "No quizzes yet." %}</p>{% endif %}
+  {% if groups.perakim %}<section aria-labelledby="q-perakim"><h2 id="q-perakim">{% translate "Perakim" %}</h2><ul class="quiz-index">{% for quiz in groups.perakim %}<li><a href="{{ quiz.url }}">{{ quiz.title }}</a>{% if quiz.title_he %} <span lang="he" dir="rtl">{{ quiz.title_he }}</span>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+  {% if groups.sefarim %}<section aria-labelledby="q-sefarim"><h2 id="q-sefarim">{% translate "Sefarim" %}</h2><ul class="quiz-index">{% for quiz in groups.sefarim %}<li><a href="{{ quiz.url }}">{{ quiz.title }}</a>{% if quiz.title_he %} <span lang="he" dir="rtl">{{ quiz.title_he }}</span>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+  {% if groups.parashot %}<section aria-labelledby="q-parashot"><h2 id="q-parashot">{% translate "Parashot" %}</h2><ul class="quiz-index">{% for quiz in groups.parashot %}<li><a href="{{ quiz.url }}">{{ quiz.title }}</a>{% if quiz.title_he %} <span lang="he" dir="rtl">{{ quiz.title_he }}</span>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+</div>
+{% endblock %}

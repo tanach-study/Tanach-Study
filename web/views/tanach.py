@@ -22,6 +22,7 @@ from tssite.content.api import (
     intro_for,
     outside_teachers_for_perek,
     prompts_for_perek,
+    quiz_for_perek,
     recap_for_perek,
     summaries_for_perek,
 )
@@ -184,6 +185,14 @@ def _recap(sefer: str, perek: str) -> PerekRecap | None:
     return recap_for_perek(sefer, perek) or None
 
 
+def _quiz_url(sefer: str, perek: str) -> str:
+    """The perek's published quiz (spec 63), or "" while QUIZZES_ENABLED is off."""
+    if not settings.QUIZZES_ENABLED:
+        return ""
+    found = quiz_for_perek(sefer, perek)
+    return found.url if found is not None else ""
+
+
 def _print_url(sefer: str, perek: str) -> str:
     """The perek's printable page, once the print center is on (D-17)."""
     return f"/print/perek/{sefer}/{perek}/" if settings.PRINT_CENTER_ENABLED else ""
@@ -298,6 +307,7 @@ def _text_only_perek(
             ),
             "further": further,
             "discussion": discussion,
+            "quiz_url": _quiz_url(sefer, str(number)),
             "people_places": topics_for(sefer, str(number)),
             "watch_cards": watch_cards,
             "videos": [],
@@ -488,6 +498,7 @@ def _perek_page(
             "further": further,
             "discussion": discussion,
             "recap": recap,
+            "quiz_url": _quiz_url(sefer, perek),
             "people_places": topics_for(sefer, perek),
             # Confirmed videos play in the page (a lite embed); a recording's own
             # YouTube link that is not among them stays a plain link
