@@ -6,6 +6,8 @@ never from who is asking: the perek page stays the same for every visitor."""
 from django.conf import settings
 
 from tssite.content.api import PerekInsights, insights_for
+from tssite.core.paths import perek_path
+from tssite.library.api import parallels, sefaria_url
 
 from .common import Context
 
@@ -18,7 +20,28 @@ def go_deeper_context(sefer: str, perek: str) -> Context:
         if settings.INSIGHTS_ANTHOLOGY_ENABLED
         else PerekInsights()
     )
+    other_places = (
+        parallels.parallels_for(sefer, perek)
+        if settings.PARALLELS_ENABLED
+        else parallels.PerekParallels()
+    )
     return {
         "insights": insights,
-        "go_deeper": bool(insights),
+        "other_places": other_places,
+        "other_places_rows": [
+            {"p": place, "url": _place_url(place)} for place in other_places.places
+        ],
+        "alhatorah_lab_url": settings.ALHATORAH_LAB_URL,
+        "go_deeper": bool(insights or other_places),
     }
+
+
+TORAH = ("bereshit", "shemot", "vayikra", "bemidbar", "devarim")
+
+
+def _place_url(place: parallels.ParallelView) -> str:
+    """Where an other place opens: our perek page for Nach, Sefaria for the
+    Torah (whose perakim have no page of their own here)."""
+    if place.there_sefer in TORAH:
+        return sefaria_url(place.there_sefer, str(place.there_chapter)) or ""
+    return perek_path(place.there_sefer, str(place.there_chapter))

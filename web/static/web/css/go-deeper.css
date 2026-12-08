@@ -16,3 +16,12 @@
   .anthology-panel { inset-block: auto 0; inset-inline: 0; width: 100%; max-height: 70vh; border-radius: 12px 12px 0 0; }
 }
 .js-anthology .anthology { display: none; }
+/* Other places in Tanach (spec 66) */
+.parallel-list, .chazal-list { list-style: none; padding: 0; }
+.parallel { border-bottom: 1px solid #e6ecef; padding: 0.5rem 0; }
+.parallel-head { margin: 0; font-size: 0.9rem; }
+.parallel-here { display: inline-block; min-width: 1.75rem; font-weight: 700; color: #00748d; }
+.parallel-text { margin: 0.25rem 0; font-size: 1.05rem; }
+.parallel-text.there { color: #4a5560; }
+.parallel-text mark { background: #fff1b8; padding: 0 0.1em; }
+.parallel-note { color: #5b6770; }
