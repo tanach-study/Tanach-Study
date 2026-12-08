@@ -70,3 +70,28 @@ Settings (Parameter Store, `/tanach-study/prod/`):
 
 Infra for Joey: the scheduler entry for `send_daily_push`; `/accounts/*` is already
 never cached.
+
+## Offline downloads
+
+Behind **`OFFLINE_DOWNLOADS_ENABLED`** (off). With it on, every page loads
+`web/static/web/js/offline.js`, which puts a "Download" button under each class
+(`<audio data-recording-id>`), and `/downloads/` lists what is on the device.
+
+- **In the app:** the MP3 is saved with the Capacitor Filesystem plugin
+  (`downloadFile`, no CORS needed) and played from the phone.
+- **In a browser:** the MP3 is fetched with CORS and kept in Cache Storage (`ts-audio`)
+  under `/offline-audio/<id>`; the service worker answers that address, Range
+  requests included (206), so the player can seek in airplane mode. The store survives
+  new worker versions.
+- The list of downloads lives on the device (localStorage), never on our server.
+
+**Infra for Joey (O-13):** browsers can only download if `cdn.tanachstudy.com` sends
+CORS headers for the site: on the S3 bucket (or a CloudFront response-headers policy)
+allow `GET`/`HEAD` from `https://www.tanachstudy.com` (and `https://tanachstudy.com`),
+expose `Content-Length`, `Content-Range`, `Accept-Ranges`, and have CloudFront forward
+the `Origin` header (or use the CORS-S3Origin origin request policy). Until then the
+button says "Download not available yet" in a browser; the app works without it.
+The report-only CSP already lists the CDN in `connect-src`.
+
+Manual checks (not run from here): download a perek, switch to airplane mode, play and
+seek it, on iPhone Safari, Android Chrome and both app builds.
