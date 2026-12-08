@@ -1184,6 +1184,7 @@ split into packages so people can work in parallel; `web` holds the pages.
 ```
 tssite.urls
 web | tssite.views | tssite.feeds          presentation: pages, /all, RSS/Atom/podcast
+tssite.ask                                 Ask (release 8): transcript passages, questions, answers, teacher questions
 tssite.reminders                           the daily email reminder
 tssite.progress                            each learner's positions, perakim learned, learning days, settings
 tssite.schedules                           Schedule, SchedulePause, ScheduleFollow, tracks, holiday skip days
