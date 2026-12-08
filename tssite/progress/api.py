@@ -44,10 +44,19 @@ from tssite.progress.streaks import (
     week_starting,
     week_totals,
 )
+from tssite.progress.year import (
+    BookCount,
+    YearRecap,
+    recap_ready_on,
+    year_bounds,
+    year_label,
+    year_recap,
+)
 
 __all__ = [
     "INTERFACE_LANGUAGES",
     "MAX_RECORDINGS_PER_REQUEST",
+    "BookCount",
     "ContinuousPlayback",
     "ContinuousState",
     "Learned",
@@ -62,6 +71,7 @@ __all__ = [
     "UnitCompletion",
     "Waiting",
     "WeekTotals",
+    "YearRecap",
     "catch_up_queue",
     "compute_streak",
     "continuous_state",
@@ -76,6 +86,7 @@ __all__ = [
     "mark_learned",
     "positions_for",
     "read_prefs",
+    "recap_ready_on",
     "save_continuous",
     "save_interface_language",
     "save_position",
@@ -88,4 +99,7 @@ __all__ = [
     "week_of",
     "week_starting",
     "week_totals",
+    "year_bounds",
+    "year_label",
+    "year_recap",
 ]

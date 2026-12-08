@@ -15,6 +15,7 @@ from tssite.content.models import (
     Dedication,
     Insight,
     LearningShare,
+    PasukReference,
     ReaderItem,
     ReaderSource,
     ReaderWeek,
@@ -198,3 +199,23 @@ class ReaderWeekAdmin(admin.ModelAdmin[ReaderWeek]):
     @admin.action(description="Take back the approval")
     def unapprove(self, request: HttpRequest, queryset: QuerySet[ReaderWeek]) -> None:
         queryset.update(approved_at=None, approved_by=None)
+
+
+@admin.register(PasukReference)
+class PasukReferenceAdmin(admin.ModelAdmin[PasukReference]):
+    """'This pasuk is discussed in …' (spec 80, J27d), link only."""
+
+    list_display = ("__str__", "collection", "status")
+    list_filter = ("status", "collection")
+    raw_id_fields = ("unit",)
+    actions = ("publish", "unpublish")
+
+    @admin.action(description="Publish")
+    def publish(self, request: HttpRequest, queryset: QuerySet[PasukReference]) -> None:
+        queryset.update(status=Status.PUBLISHED)
+
+    @admin.action(description="Unpublish")
+    def unpublish(
+        self, request: HttpRequest, queryset: QuerySet[PasukReference]
+    ) -> None:
+        queryset.update(status=Status.DRAFT)

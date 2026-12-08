@@ -39,6 +39,7 @@
       {% if perek_places %}{% include "web/tanach/_map.html" %}{% endif %}
       {% if family_chart %}{% include "web/tanach/_family_chart.html" %}{% endif %}
       {% if structures %}{% include "web/tanach/_structures.html" %}{% endif %}
+      {% if linear_follow_enabled and text.linear %}<p class="linear-follow" data-linear-follow hidden aria-live="polite"></p>{% endif %}
       {% block text %}
       <section id="read" class="hub-panel text-viewer" data-hub-panel data-text-viewer data-text-prefs data-view="verse" data-size="m" data-layout="hebrew"{% if text.words_enabled %} data-words-enabled data-lexicon-book="{{ text.lexicon_book }}" data-perek="{{ text.perek }}" data-t-root="{% translate "Dictionary form" %}" data-t-meaning="{% translate "Meaning" %}" data-t-loading="{% translate "Looking it up…" %}" data-t-error="{% translate "Couldn't reach the dictionary. Try again in a moment." %}" data-t-none="{% translate "No meaning found for this word." %}" data-t-close="{% translate "Close" %}" data-t-source="{% translate "Dictionary: BDB, via Sefaria" %}" data-t-more="{% translate "More on Sefaria" %}"{% endif %}{% if text.linear %} data-linear{% endif %}>
         {% include "web/partials/language_selector.html" with button_class=program.background_class %}
@@ -84,4 +85,4 @@
 <script src="{% static 'web/js/word-popup.js' %}" defer></script>{% endif %}
 <script src="{% static 'web/js/phrase-select.js' %}" defer></script>
 {% endblock %}
-{% block scripts %}{% if see_it %}<script src="{% static 'web/js/see-it.js' %}" defer></script>{% endif %}{% if insights.anthology %}<script src="{% static 'web/js/anthology.js' %}" defer></script>{% endif %}{% if structures %}<script src="{% static 'web/js/structures.js' %}" defer></script>{% endif %}{% endblock %}
+{% block scripts %}{% if see_it %}<script src="{% static 'web/js/see-it.js' %}" defer></script>{% endif %}{% if insights.anthology %}<script src="{% static 'web/js/anthology.js' %}" defer></script>{% endif %}{% if structures %}<script src="{% static 'web/js/structures.js' %}" defer></script>{% endif %}{% if linear_follow_enabled and text.linear %}<script src="{% static 'web/js/linear-follow.js' %}" defer></script>{% endif %}{% endblock %}

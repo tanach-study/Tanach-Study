@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080" role="img" aria-label="Year in Tanach {{ recap.label }}">
+  <rect width="1080" height="1080" fill="#00748d"/>
+  <rect x="60" y="60" width="960" height="960" rx="48" fill="#ffffff"/>
+  <text x="540" y="200" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="44" fill="#b8893b" letter-spacing="4">MY YEAR IN TANACH</text>
+  <text x="540" y="310" text-anchor="middle" font-family="'Frank Ruehl CLM', 'David', serif" font-size="96" fill="#2b2118" direction="rtl">{{ recap.label }}</text>
+  <text x="540" y="480" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="140" font-weight="bold" fill="#00748d">{{ recap.different_perakim }}</text>
+  <text x="540" y="550" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="44" fill="#4a3f33">perakim learned</text>
+  <text x="540" y="660" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="48" fill="#2b2118">{{ hours }} hours of listening · {{ recap.days }} days</text>
+  {% for b in top %}<text x="540" y="{% if forloop.counter == 1 %}760{% elif forloop.counter == 2 %}820{% else %}880{% endif %}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="38" fill="#6b6257">{{ b.name|default:b.slug }}: {{ b.perakim }}</text>{% endfor %}
+  <text x="540" y="970" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="34" fill="#00748d">tanachstudy.com</text>
+</svg>

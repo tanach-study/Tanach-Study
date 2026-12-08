@@ -678,3 +678,37 @@ class ReaderItem(models.Model):
 
     def __str__(self) -> str:
         return self.title
+
+
+class PasukReference(models.Model):
+    """'This pasuk is discussed in …' (spec 80, J27d): a book-length or weekly
+    work indexed by pasuk, starting from the links Sefaria already has (R. Sacks's
+    Covenant and Conversation). Link only: no text of the work is kept."""
+
+    id = models.BigAutoField(primary_key=True)
+    unit = models.ForeignKey(Unit, related_name="references", on_delete=models.CASCADE)
+    verse = models.PositiveIntegerField()
+    verse_end = models.PositiveIntegerField(null=True, blank=True)
+    collection = models.CharField(max_length=160)
+    source_title = models.CharField(max_length=300)
+    source_url = models.URLField(max_length=1024)
+    author = models.CharField(max_length=160, blank=True, default="", db_default="")
+    note = models.CharField(max_length=300, blank=True, default="", db_default="")
+    provider = models.CharField(max_length=32, blank=True, default="", db_default="")
+    status = models.CharField(
+        max_length=16,
+        choices=Status.choices,
+        default=Status.DRAFT,
+        db_default=Status.DRAFT,
+    )
+
+    class Meta:
+        ordering = ["unit", "verse", "collection", "source_title"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["unit", "verse", "source_url"], name="pasuk_reference_once"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.unit} {self.verse}: {self.source_title}"

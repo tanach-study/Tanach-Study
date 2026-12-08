@@ -34,3 +34,6 @@
 .verse.structure-start { margin-top: 0.75rem; }
 /* The label sits on the outer side: left in the Hebrew (RTL) text */
 .structure-label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--structure-colour); direction: ltr; text-align: left; }
+/* J11b: gloss of the word being read (spec 80) */
+.linear-follow { position: sticky; bottom: 0.5rem; z-index: 5; margin: 0.5rem auto; width: fit-content; background: #00748d; color: #fff; border-radius: 999px; padding: 0.3rem 1rem; font-size: 1.1rem; }
+.pasuk-references ul { padding-inline-start: 1.2rem; }

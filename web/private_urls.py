@@ -22,6 +22,7 @@ from .views import (
     teamim,
     today,
     whatsapp,
+    year,
 )
 from .views import (
     print as print_views,
@@ -57,6 +58,9 @@ urlpatterns = [
         reader.unsubscribe,
         name="reader_unsubscribe",
     ),
+    # Your year in Tanach (spec 80, S28; off until switched on)
+    path("year/<int:year>/", year.year_page, name="year_in_tanach"),
+    path("year/<int:year>/card.svg", year.year_card, name="year_in_tanach_card"),
     # The week's printable packet for the schedules the learner keeps (spec 23)
     path("print/week/", print_views.my_week, name="my_print_week"),
     # WhatsApp: link a number with a code, set the time, switch off (spec 22)
