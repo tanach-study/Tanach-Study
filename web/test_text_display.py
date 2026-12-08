@@ -9,7 +9,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 
 from tssite.library.api import mam, texts
 from tssite.progress.api import LearnerSettings
-from tssite.testing import GOOGLE_ON, make_learner, make_recording
+from tssite.testing import CDN_STORAGE, GOOGLE_ON, make_learner, make_recording
 
 STATIC_JS = Path(__file__).parent / "static" / "web" / "js" / "text-prefs.js"
 
@@ -63,6 +63,7 @@ class StripTests(SimpleTestCase):
         self.assertIn("var TEAMIM = /[\\u0591-\\u05AF]/g;", source)
 
 
+@override_settings(**CDN_STORAGE)
 class PerekTextTests(TestCase):
     def get(self, path: str = "/tanach-study/perakim/shofetim/6/") -> str:
         make_recording(
