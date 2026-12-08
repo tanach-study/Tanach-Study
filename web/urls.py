@@ -23,6 +23,7 @@ from .views import (
     pwa,
     schedules,
     search,
+    stats,
     talmud,
     tanach,
     teachers,
@@ -137,6 +138,11 @@ localized_patterns = [
 # Not translated: data, the print pages, redirects and the files the browser asks for
 # by name, so one address each whatever the language
 urlpatterns = [
+    # Staff only and never cached: anonymous listening totals (spec 60); it sits
+    # before admin.site.urls in tsAdmin/urls.py
+    path("admin/insights/", stats.insights, name="insights"),
+    # The anonymous play counter (spec 60, D-36; never cached, 404 while off)
+    path("stats/play/", stats.play, name="stats_play"),
     # The WhatsApp Cloud API's callback (never cached; see web/views/webhooks.py)
     path("hooks/whatsapp/", webhooks.whatsapp, name="whatsapp_webhook"),
     # Printable pages: one perek, and the week's packet (404 until D-17)

@@ -119,6 +119,7 @@ TEMPLATES = [
                 "web.context_processors.site_chrome",
                 "web.context_processors.sefaria_linker",
                 "web.context_processors.interface_language",
+                "web.context_processors.stats_beacon",
             ],
         },
     },
@@ -470,3 +471,12 @@ DEDICATION_PRICES = {
     )
     if value.strip().isdecimal()
 }
+
+# Insights for Jesse (spec 60, Track E). STATS_BEACON_ENABLED (decision D-36)
+# loads web/static/web/js/stats-beacon.js on the public pages and opens POST
+# /stats/play/, which counts anonymous plays and completions per recording per
+# day (no user, no IP, no cookie is stored). It needs a CloudFront behaviour for
+# /stats/* that forwards POST and never caches (D-13). INSIGHTS_DASHBOARD_ENABLED
+# opens the staff page /admin/insights/ (aggregates only; staff only either way).
+STATS_BEACON_ENABLED = _env_flag("STATS_BEACON_ENABLED")
+INSIGHTS_DASHBOARD_ENABLED = _env_flag("INSIGHTS_DASHBOARD_ENABLED")

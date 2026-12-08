@@ -1,0 +1,46 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Insights | Tanach Study{% endblock %}
+{% block extrastyle %}{{ block.super }}<style>
+.ins-cards { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+.ins-card { border: 1px solid var(--hairline-color, #ddd); border-radius: 6px; padding: 0.75rem 1rem; min-width: 10rem; }
+.ins-card b { display: block; font-size: 1.6rem; }
+.ins-chart rect { fill: #00748d; }
+.ins-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1.5rem; }
+.ins-grid table { width: 100%; }
+</style>{% endblock %}
+{% block content %}
+<h1>Insights</h1>
+<p>{{ start|date:"j M Y" }} to {{ end|date:"j M Y" }} (days are New York dates). Counts are anonymous: nothing here says who listened.
+{% for p in periods %}{% if p == days %} <strong>{{ p }} days</strong>{% else %} <a href="?days={{ p }}">{{ p }} days</a>{% endif %}{% endfor %}
+· <a href="?days={{ days }}&amp;format=csv">Download CSV for sponsors</a></p>
+{% if not beacon_on %}<p class="errornote">Play counting is off (STATS_BEACON_ENABLED, decision D-36), so plays, completions and minutes stay at zero. Marked learned, learners and reminders come from the accounts data.</p>{% endif %}
+<div class="ins-cards">
+  <div class="ins-card"><b>{{ plays }}</b>plays</div>
+  <div class="ins-card"><b>{{ completions }}</b>completions (90% heard)</div>
+  <div class="ins-card"><b>{{ minutes }}</b>minutes listened</div>
+  <div class="ins-card"><b>{{ marked_learned }}</b>perakim marked learned</div>
+  <div class="ins-card"><b>{{ active_learners }}</b>active learners</div>
+</div>
+<h2>Plays a day</h2>
+<svg class="ins-chart" viewBox="0 0 {{ chart.width }} {{ chart.height }}" width="100%" role="img" aria-label="Plays per day, most {{ chart.top }}">
+  {% for bar in chart.bars %}<rect x="{{ bar.x }}" y="{{ bar.y }}" width="{{ bar.w }}" height="{{ bar.h }}"><title>{{ bar.day|date:"j M" }}: {{ bar.n }}</title></rect>{% endfor %}
+</svg>
+<div class="ins-grid">
+  <section><h2>Popular perakim</h2>
+    <table><thead><tr><th>Perek</th><th>Plays</th><th>Completions</th></tr></thead><tbody>
+    {% for row in perakim %}<tr><td>{{ row.title|default:row.sefer }} {{ row.perek }}{% if row.hebrew %} · <bdi lang="he" dir="rtl">{{ row.hebrew }}</bdi>{% endif %}</td><td>{{ row.plays }}</td><td>{{ row.completions }}</td></tr>{% empty %}<tr><td colspan="3">No plays counted yet.</td></tr>{% endfor %}
+    </tbody></table></section>
+  <section><h2>Popular teachers</h2>
+    <table><thead><tr><th>Teacher</th><th>Plays</th></tr></thead><tbody>
+    {% for row in teachers %}<tr><td>{{ row.name }}</td><td>{{ row.plays }}</td></tr>{% empty %}<tr><td colspan="2">No plays counted yet.</td></tr>{% endfor %}
+    </tbody></table></section>
+  <section><h2>Followers of the shared schedules</h2>
+    <table><tbody>{% for row in followers %}<tr><td dir="auto">{{ row.name }}</td><td>{{ row.n }}</td></tr>{% empty %}<tr><td>None yet.</td></tr>{% endfor %}</tbody></table>
+    <h2>Own schedules, by track</h2>
+    <table><tbody>{% for row in personal %}<tr><td>{{ row.track }}</td><td>{{ row.n }}</td></tr>{% empty %}<tr><td>None yet.</td></tr>{% endfor %}</tbody></table></section>
+  <section><h2>Reminders</h2>
+    <table><thead><tr><th>Channel</th><th>Status</th><th>Messages</th></tr></thead><tbody>
+    {% for row in reminders %}<tr><td>{{ row.channel }}</td><td>{{ row.status }}</td><td>{{ row.n }}</td></tr>{% empty %}<tr><td colspan="3">None in this period.</td></tr>{% endfor %}
+    </tbody></table></section>
+</div>
+{% endblock %}
