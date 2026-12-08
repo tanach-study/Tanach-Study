@@ -32,3 +32,14 @@ Only `FakeDubProvider` exists; wiring a real one (after D-18) is one class. Pilo
 with one teacher and one ספר.
 
 Settings: `DUBBING_ENABLED`, `DUB_LANGUAGES` (`es,he`).
+
+## On the perek page
+
+While `DUBBING_ENABLED` is on, a class with published dubs gets "Listen in another
+language: Español · עברית" under its player in the Listen rail (Spanish first,
+Hebrew right to left). Each dub is labelled "AI-dubbed (Spanish) · reviewed by …"
+and plays on its own; listening to a dub does not count toward progress.
+Drafts, unreviewed dubs and dubs whose teacher revoked consent are never shown.
+Classes without dubs, and every page while the setting is off, are unchanged.
+The perek page is cached by the CDN, so a newly published dub shows once the
+page's cache expires.

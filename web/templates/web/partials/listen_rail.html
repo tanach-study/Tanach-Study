@@ -18,7 +18,7 @@
       {% else %}
       <audio src="{{ part.audio }}"{% if part.recording_id %} data-recording-id="{{ part.recording_id }}"{% endif %} controls preload="none"></audio>
       {% include "web/partials/player_controls.html" %}
-      {% endif %}
+      {% endif %}{% if part.dubs %}{% include "web/partials/dub_choice.html" %}{% endif %}
     </li>
     {% endfor %}
   </ol>

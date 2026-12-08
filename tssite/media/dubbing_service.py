@@ -241,3 +241,51 @@ def revoke_dub_consent(teacher: Teacher, language: str, on: datetime.date) -> in
         .exclude(status=Dub.Status.WITHDRAWN)
         .update(status=Dub.Status.WITHDRAWN)
     )
+
+
+@dataclass(frozen=True)
+class DubView:
+    """A published dub as the Listen rail shows it."""
+
+    language: str
+    label: str  # in its own language: "Español", "עברית"
+    label_en: str  # "Spanish", "Hebrew"
+    reviewed_by: str
+    src: str
+
+    @property
+    def rtl(self) -> bool:
+        return self.language == DubLanguage.HEBREW
+
+
+ENGLISH_NAMES = {DubLanguage.SPANISH: "Spanish", DubLanguage.HEBREW: "Hebrew"}
+
+
+def published_dubs(recording_ids: list[int]) -> dict[int, list[DubView]]:
+    """The published dubs of these recordings, in DUB_LANGUAGES order (Spanish
+    first), only where the teacher's consent still stands."""
+    order = {code: i for i, code in enumerate(dub_languages())}
+    found: dict[int, list[DubView]] = {}
+    dubs = (
+        Dub.objects.filter(
+            source_id__in=recording_ids,
+            status=Dub.Status.PUBLISHED,
+            language__in=list(order),
+        )
+        .exclude(reviewed_by="")
+        .exclude(audio="")
+        .select_related("source__teacher")
+    )
+    for dub in sorted(dubs, key=lambda d: order[d.language]):
+        if not has_dub_consent(dub.source.teacher, dub.language):
+            continue
+        found.setdefault(dub.source_id, []).append(
+            DubView(
+                language=dub.language,
+                label=DubLanguage(dub.language).label,
+                label_en=ENGLISH_NAMES.get(DubLanguage(dub.language), dub.language),
+                reviewed_by=dub.reviewed_by,
+                src=dub.audio.url,
+            )
+        )
+    return found
