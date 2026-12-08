@@ -24,6 +24,7 @@ from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
+from django.utils.safestring import SafeString
 
 from tssite.catalog.api import catalog, lessons_by_id
 from tssite.content.api import intro_for, summaries_for_perek
@@ -46,6 +47,7 @@ from tssite.schedules.api import (
     track_of,
     week_for,
 )
+from web.qr import qr_svg
 
 from .common import Context
 from .learner import active_schedule, learner_settings, long_day
@@ -227,18 +229,20 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
 
 @dataclass(frozen=True)
 class SeferPage:
-    """One perek's page in the sefer packet: its summaries, and where to hear it."""
+    """One perek's page in the sefer packet: its summaries, and where to hear it
+    (the address, and a QR code of it for the printed page)."""
 
     perek: int
     hebrew: str
     address: str
+    qr: SafeString
     summaries: list[Context]
 
 
 def sefer(request: HttpRequest, sefer: str) -> HttpResponse:
     """A whole sefer's summaries as one packet: a cover, the introduction, then a
-    page for each perek (its summaries, and its address, since the QR codes wait
-    on a library decision). Browser Print makes the PDF."""
+    page for each perek (its summaries, its address and a QR code of it that
+    opens the perek's page). Browser Print makes the PDF."""
     _enabled()
     book_text = nach_book_text(sefer)
     if book_text is None or not book_text.hebrew:
@@ -270,11 +274,13 @@ def sefer(request: HttpRequest, sefer: str) -> HttpResponse:
                     "credit_line": summary.credit_line,
                 }
             )
+        address = f"{host}/tanach-study/perakim/{sefer}/{number}/"
         pages.append(
             SeferPage(
                 perek=number,
                 hebrew=perek_name(sefer, str(number)),
-                address=f"{host}/tanach-study/perakim/{sefer}/{number}/",
+                address=address,
+                qr=qr_svg(address, f"QR code: {title} {number}"),
                 summaries=summaries,
             )
         )

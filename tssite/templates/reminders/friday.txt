@@ -1,0 +1,22 @@
+{% autoescape off %}Your Shabbat packet, {{ from }} to {{ to }}
+
+Hello {{ name }},
+
+This week's learning, ready to print before Shabbat: {{ count }} {{ perek_word }}.
+{% for day in packet.days %}
+{{ day.label }} ({{ day.hebrew_date }}): {{ day.text }}{% endfor %}
+
+Print the whole packet (the text of each perek, one per sheet): {{ print_url }}
+{% for perek in packet.perakim %}{% if perek.summaries %}
+== {{ perek.label }}{% if perek.hebrew %} ({{ perek.hebrew }}){% endif %} ==
+{% for direction, paragraphs, credit in perek.summaries %}{% for paragraph in paragraphs %}{{ paragraph }}
+
+{% endfor %}{{ credit }}
+{% endfor %}{% endif %}{% endfor %}
+Contains words of Torah: please treat with respect.
+
+--
+You get this email because you asked for the Friday packet at Tanach Study. It never comes on Shabbat or yom tov.
+Change this or turn it off: {{ settings_url }}
+Unsubscribe from the Friday packet: {{ unsubscribe_url }}
+{% endautoescape %}

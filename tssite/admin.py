@@ -300,6 +300,7 @@ class LearnerSettingsAdmin(_ReadOnly[LearnerSettings]):
         "reminder_time",
         "whatsapp_enabled",
         "weekly_email_enabled",
+        "friday_packet_enabled",
     ]
     exclude = ["unsubscribe_token"]
     raw_id_fields = ["user"]

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your Shabbat packet</title></head>
+<body style="margin:0;padding:0;background:#f6efe0;font-family:Helvetica,Arial,sans-serif;color:#2b2118;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6efe0;">
+  <tr><td align="center" style="padding:24px 12px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;">
+      <tr><td style="background:#00748d;padding:22px 26px;color:#ffffff;">
+        <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#f4d58a;">{{ from }} to {{ to }}</div>
+        <div style="font-size:22px;margin-top:6px;">Your Shabbat packet</div>
+      </td></tr>
+      <tr><td style="padding:22px 26px;">
+        <p style="margin:0 0 14px;font-size:16px;">Hello {{ name }},</p>
+        <p style="margin:0 0 14px;font-size:16px;line-height:1.5;">This week's learning, ready to print before Shabbat: <strong>{{ count }} {{ perek_word }}</strong>.</p>
+        <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px;font-size:15px;">
+          {% for day in packet.days %}<tr><td style="padding:3px 12px 3px 0;color:#6b6257;white-space:nowrap;">{{ day.label }}</td><td style="padding:3px 0;">{{ day.text }}</td></tr>{% endfor %}
+        </table>
+        <div style="margin:18px 0 8px;">
+          <a href="{{ print_url }}" style="display:inline-block;background:#00748d;color:#ffffff;text-decoration:none;padding:12px 26px;border-radius:999px;font-weight:bold;">Print the packet</a>
+        </div>
+        {% for perek in packet.perakim %}{% if perek.summaries %}
+        <div style="margin:22px 0 4px;font-size:18px;font-weight:bold;">{{ perek.label }}{% if perek.hebrew %} <span dir="rtl" lang="he" style="color:#b8893b;">{{ perek.hebrew }}</span>{% endif %}</div>
+        {% for direction, paragraphs, credit in perek.summaries %}
+        <div dir="{{ direction }}" style="font-size:15px;line-height:1.5;color:#4a3f33;">{% for paragraph in paragraphs %}<p style="margin:0 0 10px;">{{ paragraph }}</p>{% endfor %}</div>
+        <div style="font-size:12px;color:#6b6257;margin:0 0 6px;">{{ credit }}</div>
+        {% endfor %}{% endif %}{% endfor %}
+        <p style="margin:22px 0 0;font-size:12px;color:#6b6257;">Contains words of Torah: please treat with respect.</p>
+      </td></tr>
+      <tr><td style="padding:16px 26px;border-top:1px solid #e6dcc8;font-size:12px;color:#6b6257;">
+        You get this email because you asked for the Friday packet at Tanach Study. It never comes on Shabbat or yom tov.
+        <a href="{{ settings_url }}" style="color:#00748d;">Change this</a> ·
+        <a href="{{ unsubscribe_url }}" style="color:#00748d;">Unsubscribe from the Friday packet</a>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>
