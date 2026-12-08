@@ -62,6 +62,24 @@
   </section>
   {% endif %}
 
+  {% if said %}
+  <section class="search-group" aria-labelledby="sg-said">
+    <h2 id="sg-said">What the teachers said</h2>
+    <p class="search-help">From the class transcripts. Each time opens the class at that moment.</p>
+    <ul class="search-said">
+      {% for hit in said %}
+      <li>
+        <a href="{{ hit.url }}"><strong>{{ hit.label }}</strong></a>{% if hit.teacher %} <span class="by">{{ hit.teacher }}</span>{% endif %}{% if hit.count > hit.moments|length %} <small>({{ hit.count }} places)</small>{% endif %}
+        {% if not hit.reviewed %}<span class="said-draft">Machine transcript, not yet checked by a person</span>{% endif %}
+        <ol class="said-moments">
+          {% for moment in hit.moments %}<li><a class="said-time" href="{{ moment.url }}" dir="ltr">{{ moment.clock }}</a> <span dir="{{ moment.dir }}">{{ moment.text }}</span></li>{% endfor %}
+        </ol>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
   {% if classes %}
   <section class="search-group" aria-labelledby="sg-classes">
     <h2 id="sg-classes">Classes</h2>
