@@ -3,6 +3,7 @@ perek of Nach the learner has learned."""
 
 import datetime
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse
@@ -14,7 +15,9 @@ from tssite.core.paths import perek_path
 from tssite.library.api import SEFER_NAMES, gematriya
 from tssite.progress.api import (
     Streak,
+    goal_progress,
     learning_summary,
+    siyumim_for,
     streak_for,
     sunday_of,
     week_of,
@@ -118,4 +121,18 @@ def me(request: HttpRequest) -> HttpResponse:
             for masechet, dapim in talmud.learned_dapim(set(learned))
         ],
     }
+    # Spec 71 (off until D-21): the weekly goal next to the streak, and siyumim
+    if settings.WEEKLY_GOALS_ENABLED:
+        context["goals_on"] = True
+        context["goal"] = goal_progress(user, today)
+        context["goal_invalid"] = request.GET.get("goal") == "invalid"
+    if settings.SIYUM_ENABLED:
+        context["siyumim"] = [
+            {
+                "url": f"/accounts/siyum/{s.pk}/",
+                "title": s.book.title if s.book else "",
+                "hebrew": SEFER_NAMES.get(s.book.slug, "") if s.book else "",
+            }
+            for s in siyumim_for(user)[:6]
+        ]
     return render_learner(request, "learner/me.html", context, "me")

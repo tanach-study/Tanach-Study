@@ -489,3 +489,18 @@ footer {
 .teachers .card-image .teacher-avatar-card {
   display: flex;
 }
+
+/* Spec 71: the siyum celebration after the last perek of a ספר (SIYUM_ENABLED) */
+.siyum-toast {
+  position: fixed;
+  inset-inline: 1rem;
+  bottom: 1rem;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+  border-radius: 10px;
+  background: #fffdf7;
+  border: 2px solid #8a6d3b;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .18);
+  z-index: 1000;
+}

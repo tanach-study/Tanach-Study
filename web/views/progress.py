@@ -5,6 +5,7 @@ so never cached; see web/views/private.py."""
 import datetime
 from typing import Literal
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.http import HttpRequest, HttpResponse, HttpResponseNotAllowed, JsonResponse
 from django.utils import timezone
@@ -16,6 +17,7 @@ from tssite.progress.api import (
     Learned,
     Position,
     PostedTextPrefs,
+    check_siyum_for_recording,
     interface_language,
     learned_for,
     mark_learned,
@@ -121,10 +123,20 @@ def learned(request: HttpRequest, user: User) -> HttpResponse:
     if body is None:
         return bad_request()
     now = timezone.now()
-    result = mark_learned(user, body.recording, local_day(body.day, now), now)
+    day = local_day(body.day, now)
+    result = mark_learned(user, body.recording, day, now)
     if result is None:
         return JsonResponse({"error": "no such recording"}, status=404)
-    return JsonResponse(_learned_json(result))
+    data = _learned_json(result)
+    # Spec 71: finishing a ספר is a siyum (off until SIYUM_ENABLED, D-21)
+    if settings.SIYUM_ENABLED:
+        siyum = check_siyum_for_recording(user, body.recording, day)
+        if siyum is not None:
+            data["siyum"] = {
+                "url": f"/accounts/siyum/{siyum.pk}/",
+                "title": siyum.book.title if siyum.book else "",
+            }
+    return JsonResponse(data)
 
 
 @require_POST

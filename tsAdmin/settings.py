@@ -447,3 +447,10 @@ WORD_MEANINGS_ENABLED = os.getenv("WORD_MEANINGS_ENABLED", "") == "1"
 # (tssite/library/data/linear/<book>.json); with no file for a book it is not offered.
 LINEAR_ENGLISH_ENABLED = os.getenv("LINEAR_ENGLISH_ENABLED", "") == "1"
 LINEAR_ENGLISH_DIR = os.getenv("LINEAR_ENGLISH_DIR", "")
+
+# Release 11 (specs 69 and 71): a siyum certificate when a learner finishes a ספר,
+# and an optional weekly goal next to the streak. Both OFF until Jesse decides how
+# much of learning together to show (decision D-21); while off, nothing is created
+# or shown and /accounts/siyum/ and /accounts/goals/ are 404s.
+SIYUM_ENABLED = _env_flag("SIYUM_ENABLED")
+WEEKLY_GOALS_ENABLED = _env_flag("WEEKLY_GOALS_ENABLED")
