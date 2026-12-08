@@ -489,3 +489,20 @@ if TURNSTILE_SITE_KEY:
     CONTENT_SECURITY_POLICY_REPORT_ONLY = CONTENT_SECURITY_POLICY_REPORT_ONLY.replace(
         "script-src 'self'", "script-src 'self' https://challenges.cloudflare.com"
     ).replace("frame-src ", "frame-src https://challenges.cloudflare.com ")
+
+# The Tanach Study connector (specs 53, 54): an MCP server at /mcp for ChatGPT,
+# Claude and other AI tools, read-only, no sign-in. OFF (404) until Jesse decides
+# to publish it (D-23); nothing is submitted to any directory by the code.
+CONNECTOR_ENABLED = _env_flag("CONNECTOR_ENABLED")
+# Links in the results point here
+CONNECTOR_SITE_URL = os.getenv(
+    "CONNECTOR_SITE_URL", "https://www.tanachstudy.com"
+).rstrip("/")
+# Browser origins allowed to call /mcp besides our own (comma-separated), e.g. a
+# hosted MCP inspector. Server-to-server calls (ChatGPT, Claude) send no Origin.
+CONNECTOR_ALLOWED_ORIGINS = [
+    o.strip()
+    for o in os.getenv("CONNECTOR_ALLOWED_ORIGINS", "").split(",")
+    if o.strip()
+]
+CONNECTOR_RATE_LIMIT_PER_HOUR = int(os.getenv("CONNECTOR_RATE_LIMIT_PER_HOUR") or 600)
