@@ -5,12 +5,20 @@ payment confirmed by hand (the site takes no payment itself; decision D-28).
 Personal dedications are listed read-only for support questions.
 """
 
+from django import forms
 from django.contrib import admin, messages
 from django.db.models import QuerySet
 from django.http import HttpRequest
 from django.utils import timezone
 
-from tssite.content.models import Dedication, Insight, LearningShare, Status
+from tssite.content.models import (
+    Dedication,
+    Insight,
+    LearningShare,
+    Status,
+    StructureOverlay,
+)
+from tssite.content.structures import parse_units
 
 
 class LearningShareInline(admin.TabularInline[LearningShare, Dedication]):
@@ -98,3 +106,30 @@ class InsightAdmin(admin.ModelAdmin[Insight]):
     def unpublish(self, request: HttpRequest, queryset: QuerySet[Insight]) -> None:
         count = queryset.update(status=Status.DRAFT)
         self.message_user(request, f"{count} back to draft.", messages.SUCCESS)
+
+
+class StructureOverlayForm(forms.ModelForm[StructureOverlay]):
+    class Meta:
+        model = StructureOverlay
+        fields = "__all__"
+
+    def clean_units(self) -> object:
+        units = self.cleaned_data["units"]
+        try:
+            parse_units(units)
+        except ValueError as error:
+            raise forms.ValidationError(str(error)) from error
+        return units
+
+
+@admin.register(StructureOverlay)
+class StructureOverlayAdmin(admin.ModelAdmin[StructureOverlay]):
+    """Structures of a perek (spec 67), entered by hand (C-15). `units` example:
+    [{"start_verse": 1, "end_verse": 6, "label": "Oppression"},
+     {"start_verse": 7, "end_verse": 10, "label": "The prophet"},
+     {"start_verse": 11, "end_verse": 24, "label": "The call", "pair_with": 0}]"""
+
+    form = StructureOverlayForm
+    list_display = ("__str__", "status", "sort")
+    list_filter = ("status", "source_name")
+    raw_id_fields = ("unit",)

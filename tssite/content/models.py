@@ -517,3 +517,37 @@ class Insight(models.Model):
     def __str__(self) -> str:
         where = f":{self.verse_start}" if self.verse_start else ""
         return f"{self.unit}{where} {self.teacher or self.outside_teacher_name}"
+
+
+class StructureOverlay(models.Model):
+    """A literary structure of a perek that a learner can switch on over the text
+    (spec 67; J34c): units with titles, chiastic pairs (A B C B' A'), parallels.
+    Entered by hand (C-15) from Har Etzion, Herzog or Bar-Ilan studies, always
+    shown with its credit. Only `published` ones are offered.
+
+    `units` is a list of {"start_verse", "end_verse", "label", "letter"} with an
+    optional "pair_with" (the index of the unit it mirrors); see
+    `tssite.content.structures` for the checks.
+    """
+
+    id = models.BigAutoField(primary_key=True)
+    unit = models.ForeignKey(Unit, related_name="structures", on_delete=models.CASCADE)
+    title = models.CharField(max_length=128)
+    source_name = models.CharField(max_length=128)
+    source_url = models.URLField(max_length=1024, blank=True, default="", db_default="")
+    credit = models.CharField(max_length=256, blank=True, default="", db_default="")
+    units = models.JSONField(default=list)
+    status = models.CharField(
+        max_length=16,
+        choices=Status.choices,
+        default=Status.DRAFT,
+        db_default=Status.DRAFT,
+    )
+    sort = models.PositiveIntegerField(default=0, db_default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["unit", "sort", "id"]
+
+    def __str__(self) -> str:
+        return f"{self.unit}: {self.title} ({self.source_name})"

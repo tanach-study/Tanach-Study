@@ -15,6 +15,7 @@ from tssite.content.models import (
     Insight,
     LearningShare,
     PerekSummary,
+    StructureOverlay,
 )
 from tssite.images.models import Image, ImageSuggestion, ImageUse, Place, PlaceMention
 from tssite.library.models import (
@@ -81,6 +82,7 @@ __all__ = [
     "SchedulePause",
     "Series",
     "Sponsor",
+    "StructureOverlay",
     "Teacher",
     "TeamimReading",
     "Unit",

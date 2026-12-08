@@ -25,3 +25,12 @@
 .parallel-text.there { color: #4a5560; }
 .parallel-text mark { background: #fff1b8; padding: 0 0.1em; }
 .parallel-note { color: #5b6770; }
+/* Structure overlays (spec 67) */
+.structures-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.5rem 0; }
+.structure-toggle { border: 1px solid #cfdde3; background: #fff; border-radius: 999px; padding: 0.2rem 0.75rem; cursor: pointer; }
+.structure-toggle[aria-pressed="true"] { background: #00748d; color: #fff; border-color: #00748d; }
+.structure-credit { font-size: 0.85rem; color: #5b6770; }
+.verse.structure-unit { border-inline-start: 4px solid var(--structure-colour); padding-inline-start: 0.5rem; }
+.verse.structure-start { margin-top: 0.75rem; }
+/* The label sits on the outer side: left in the Hebrew (RTL) text */
+.structure-label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--structure-colour); direction: ltr; text-align: left; }

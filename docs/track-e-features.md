@@ -91,3 +91,18 @@ nothing anyone sees.
   The Dicta request formats are to be confirmed with Dicta.
 - `ALHATORAH_LAB_URL` adds a link to AlHaTorah's Tanakh Lab once its address is
   checked.
+
+## Structure overlays (spec 67; J34c, touches J30f/J27b) — Track E 05
+
+- Flag: `STRUCTURE_OVERLAYS_ENABLED` (off). Gate: D-38 per the build brief; the spec
+  ties the content sources (Har Etzion VBM, Herzog, Bar-Ilan) to D-30.
+- Model `StructureOverlay` (migration 0083): perek, title, source name/URL, credit,
+  `units` = list of `{start_verse, end_verse, label, letter?, pair_with?}`, status.
+  Entered by hand in admin (C-15); the admin form refuses bad ranges and pairs.
+- Letters: entered ones are kept; otherwise A, B, C… and a unit with `pair_with`
+  gets its partner's letter with a prime (A B C B' A'). Pairs share a colour.
+- Page: a "Structure:" bar above the text, **Off by default** (J26a). `structures.js`
+  adds a coloured border per unit and a label (letter · title) on the outer side;
+  "Off" removes everything, so the text is exactly as drawn. The credit shows while
+  a structure is on. Without script, a plain list of the structures is shown.
+- Nothing is fetched from outside; no structure is seeded (content needs D-30).
