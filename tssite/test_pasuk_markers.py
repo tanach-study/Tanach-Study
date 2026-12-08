@@ -11,7 +11,7 @@ from django.urls import reverse
 
 from tssite.media.api import Recording
 from tssite.people.api import Teacher
-from tssite.testing import make_recording
+from tssite.testing import CDN_STORAGE, make_recording
 from tssite.transcripts import review
 from tssite.transcripts.api import (
     ChapterEdit,
@@ -210,6 +210,7 @@ class SheetTests(TestCase):
         self.assertEqual(ShiurNote.objects.get().status, DraftStatus.DRAFT)
 
 
+@override_settings(**CDN_STORAGE)
 class PublicTests(TestCase):
     def setUp(self) -> None:
         self.recording = class_recording(audio_bytes=1234)
@@ -293,7 +294,7 @@ class PublicTests(TestCase):
         self.assertNotIn("xmlns:podcast", xml)
 
 
-@override_settings(TRANSCRIPT_REVIEW_ENABLED=True)
+@override_settings(TRANSCRIPT_REVIEW_ENABLED=True, **CDN_STORAGE)
 class ReviewScreenTests(TestCase):
     def setUp(self) -> None:
         self.recording = class_recording()
