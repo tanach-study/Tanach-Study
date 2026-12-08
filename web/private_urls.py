@@ -16,6 +16,7 @@ from .views import (
     my_schedule,
     private,
     progress,
+    reader,
     reminders,
     schedule_tools,
     teamim,
@@ -48,6 +49,13 @@ urlpatterns = [
         "reminders/unsubscribe/<uuid:token>/",
         reminders.unsubscribe,
         name="reminders_unsubscribe",
+    ),
+    # The weekly Shabbat reader (spec 68; off until D-38)
+    path("reader/", reader.reader_settings, name="reader_settings"),
+    path(
+        "reader/unsubscribe/<uuid:token>/",
+        reader.unsubscribe,
+        name="reader_unsubscribe",
     ),
     # The week's printable packet for the schedules the learner keeps (spec 23)
     path("print/week/", print_views.my_week, name="my_print_week"),

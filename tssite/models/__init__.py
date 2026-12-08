@@ -15,6 +15,9 @@ from tssite.content.models import (
     Insight,
     LearningShare,
     PerekSummary,
+    ReaderItem,
+    ReaderSource,
+    ReaderWeek,
     StructureOverlay,
 )
 from tssite.images.models import Image, ImageSuggestion, ImageUse, Place, PlaceMention
@@ -43,7 +46,11 @@ from tssite.progress.models import (
     RecordingPosition,
     UnitCompletion,
 )
-from tssite.reminders.models import InboundMessage, OutboundMessage
+from tssite.reminders.models import (
+    InboundMessage,
+    OutboundMessage,
+    ReaderSubscription,
+)
 from tssite.retired import (
     get_class_audio_location,
     get_talmud_audio_location,
@@ -75,6 +82,10 @@ __all__ = [
     "PerekSummary",
     "Place",
     "PlaceMention",
+    "ReaderItem",
+    "ReaderSource",
+    "ReaderSubscription",
+    "ReaderWeek",
     "Recording",
     "RecordingPosition",
     "Schedule",

@@ -106,3 +106,29 @@ nothing anyone sees.
   "Off" removes everything, so the text is exactly as drawn. The credit shows while
   a structure is on. Without script, a plain list of the structures is shown.
 - Nothing is fetched from outside; no structure is seeded (content needs D-30).
+
+## The weekly Shabbat reader (spec 68; J35a, J35b, J36a; touches J37c, J38j) — Track E 06
+
+- Flags: `SHABBAT_READER_ENABLED` (off; decision D-38), `READER_FETCH_ENABLED` (off:
+  no feed is read), `READER_SEND_HOUR` (18), `READER_DEFAULT_TIMEZONE`
+  (America/New_York, for subscribers without a time zone).
+- Models (migration 0084): `ReaderSource` (tradition, language, site and feed,
+  `permission` link | excerpt | full with a note recording any permission, topics,
+  status), `ReaderWeek` (one per Shabbat, `approved_at/by`), `ReaderItem` (title,
+  link, language, topics, excerpt, our synopsis, PDF only for `full`) in content;
+  `ReaderSubscription` (writers, topics, language, enabled off, unsubscribe token,
+  last sent) in reminders.
+- Copyright (J35b): the email shows at most two sentences of a piece unless its
+  source is `full`; the PDF link only for `full`.
+- Staff: `seed_reader_sources` loads the starter ten (C-14, Sephardic first) as
+  **unpublished**. `collect_reader_items` reads published sources' feeds into the
+  week (only with `READER_FETCH_ENABLED`; RSS/Atom, DTDs refused); other pieces
+  are entered in admin. Write or check every synopsis, then **Approve this week**
+  (refused while a synopsis is missing). Pieces added after approval wait.
+- Sending: `send_shabbat_reader` every 15 minutes (like `send_weekly_email`).
+  Thursday 18:00 local; Wednesday when Thursday is a yom tov; never on Shabbat or
+  yom tov; one per week; uses the reminders email sender (Django or SES).
+  English pieces first, Hebrew in its own RTL section; Sephardic writers first.
+- Learner: `/accounts/reader/` (writers, topics, language, on/off) and the one-click
+  unsubscribe `/accounts/reader/unsubscribe/<token>/`; both 404 while the flag is off.
+- AI-drafted synopses (spec): not built; staff write them. No outside calls.
