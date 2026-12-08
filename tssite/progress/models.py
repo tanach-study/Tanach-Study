@@ -13,6 +13,7 @@ from django.db import models
 from django.db.models.functions import Now
 from django.utils import timezone
 
+from tssite.content.api import QuizQuestion
 from tssite.library.api import Book, Unit
 from tssite.media.api import Recording, TeamimReading
 from tssite.schedules.api import Calendar
@@ -320,3 +321,25 @@ class ReviewItem(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user_id} reviews {self.unit_id} on {self.due_on}"
+
+
+class QuizAttempt(models.Model):
+    """A signed-in learner's answer to one quiz question (spec 63), graded on
+    the server. Private, deleted with the user; never shown as a score to
+    anyone else (no leaderboard)."""
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="quiz_attempts", on_delete=models.CASCADE
+    )
+    question = models.ForeignKey(
+        QuizQuestion, related_name="+", on_delete=models.CASCADE
+    )
+    correct = models.BooleanField(default=False, db_default=False)
+    at = models.DateTimeField(default=timezone.now, db_default=Now())
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "at"], name="quizattempt_user_at")]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} on {self.question_id}: {self.correct}"

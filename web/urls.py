@@ -20,6 +20,7 @@ from .views import (
     parasha,
     parasha_plus,
     pwa,
+    quizzes,
     schedules,
     search,
     talmud,
@@ -78,6 +79,9 @@ localized_patterns = [
         name="teamim_coverage",
     ),
     path("tanach-study/intros/", db_page(intros.intros), name="intros"),
+    # Quizzes (spec 63; QUIZZES_ENABLED, waiting on D-26)
+    path("quizzes/", db_page(quizzes.quizzes), name="quizzes"),
+    path("quizzes/<int:quiz_id>/", db_page(quizzes.quiz), name="quiz"),
     path("tanach-study/sefarim/<str:sefer>/", db_page(tanach.sefer)),
     path("tanach-study/perakim/<str:sefer>/<str:perek>/", db_page(tanach.perek)),
     path(

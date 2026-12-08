@@ -683,3 +683,54 @@ msgstr "חזרה קצרה: %(n)s כרטיסים מ%(where)s"
 
 msgid "A minute or two, no score."
 msgstr "דקה או שתיים, בלי ציון."
+
+msgid "Quizzes"
+msgstr "חידונים"
+
+msgid "Short quizzes on a perek, a sefer or the parasha. Every answer leads back to the class that explains it."
+msgstr "חידונים קצרים על פרק, ספר או פרשה. כל תשובה מובילה לשיעור שמסביר אותה."
+
+msgid "No quizzes yet."
+msgstr "עדיין אין חידונים."
+
+msgid "Perakim"
+msgstr "פרקים"
+
+msgid "Sefarim"
+msgstr "ספרים"
+
+msgid "Parashot"
+msgstr "פרשות"
+
+msgid "Who said it?"
+msgstr "מי אמר?"
+
+msgid "Put these in order"
+msgstr "סדרו לפי הסדר"
+
+msgid "Move up"
+msgstr "הזזה למעלה"
+
+msgid "Move down"
+msgstr "הזזה למטה"
+
+msgid "Check the order"
+msgstr "בדיקת הסדר"
+
+msgid "Choices"
+msgstr "אפשרויות"
+
+msgid "Answer:"
+msgstr "תשובה:"
+
+msgid "Ashkenazim:"
+msgstr "אשכנזים:"
+
+msgid "Hear it explained: %(who)s"
+msgstr "השמעת ההסבר: %(who)s"
+
+msgid "Back to the perek"
+msgstr "חזרה לפרק"
+
+msgid "Take the quiz on this perek"
+msgstr "לחידון על הפרק"

@@ -14,6 +14,8 @@ from tssite.content.models import (
     ExternalResource,
     Flashcard,
     PerekSummary,
+    Quiz,
+    QuizQuestion,
     Recap,
 )
 from tssite.images.models import Image, ImageSuggestion, ImageUse, Place, PlaceMention
@@ -40,6 +42,7 @@ from tssite.progress.models import (
     LearnerSettings,
     LearningDay,
     Note,
+    QuizAttempt,
     RecordingPosition,
     ReviewItem,
     UnitCompletion,
@@ -76,6 +79,9 @@ __all__ = [
     "PerekSummary",
     "Place",
     "PlaceMention",
+    "Quiz",
+    "QuizAttempt",
+    "QuizQuestion",
     "Recap",
     "Recording",
     "RecordingPosition",

@@ -16,6 +16,7 @@ from .views import (
     notes,
     private,
     progress,
+    quizzes,
     reminders,
     review,
     schedule_tools,
@@ -70,6 +71,8 @@ urlpatterns = [
     # Review a week and a month after learning (spec 62; REVIEW_ENABLED)
     path("review/", review.review_page, name="review"),
     path("review/<int:unit_id>/", review.review_answer, name="review_answer"),
+    # A signed-in learner's quiz answers (spec 63; QUIZZES_ENABLED)
+    path("quizzes/attempt/", quizzes.attempt, name="quiz_attempt"),
     # WhatsApp: link a number with a code, set the time, switch off (spec 22)
     path("reminders/whatsapp/", whatsapp.start, name="whatsapp_start"),
     path("reminders/whatsapp/verify/", whatsapp.verify, name="whatsapp_verify"),

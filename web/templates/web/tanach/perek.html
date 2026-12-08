@@ -64,6 +64,7 @@
     {% block listen %}{% if parts %}{% include "web/partials/listen_rail.html" %}{% endif %}{% endblock %}
   </div>
   {% if recap and parts %}{% include "web/tanach/_recap.html" %}{% endif %}
+  {% if quiz_url %}<p class="quiz-link"><a class="button light" href="{{ quiz_url }}">{% translate "Take the quiz on this perek" %}</a></p>{% endif %}
   {% include "web/tanach/_people_places.html" with topics=people_places %}
   {% if outside_teachers %}
   <section class="outside-teachers" aria-labelledby="outside-teachers-title">

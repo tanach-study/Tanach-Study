@@ -1,0 +1,35 @@
+{% extends "web/base.html" %}
+{% load i18n static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/quiz.css' %}"><title>{{ quiz.title }} · {% translate "Quizzes" %} · Tanach Study</title>{% endblock %}
+{% block content %}{% comment %}One quiz (spec 63). The same for everyone (cached): quiz.js grades from #quiz-grading and, for a signed-in learner, also saves each answer under /accounts/. Without script every answer and explanation shows.{% endcomment %}
+<div class="container quiz-page" data-quiz="{{ quiz.id }}">
+  <p class="eyebrow"><a href="{% url 'quizzes' %}">{% translate "Quizzes" %}</a></p>
+  <h1>{{ quiz.title }}{% if quiz.title_he %} <span lang="he" dir="rtl">{{ quiz.title_he }}</span>{% endif %}</h1>
+  {% if quiz.credit %}<p class="quiz-credit">{{ quiz.credit }}</p>{% endif %}
+  <ol class="quiz-questions">
+    {% for q in quiz.questions %}
+    <li class="quiz-q{% if q.modern_relevance %} quiz-modern{% endif %}" data-question="{{ q.id }}" data-kind="{{ q.kind }}"{% if q.is_hebrew %} lang="he" dir="rtl"{% endif %}>
+      {% if q.modern_relevance %}<span class="quiz-tag">{% translate "Today" %}</span>{% endif %}
+      <p class="quiz-prompt" dir="auto">{% if q.kind == "who_said" %}<span class="quiz-kind">{% translate "Who said it?" %}</span> {% elif q.is_order %}<span class="quiz-kind">{% translate "Put these in order" %}</span> {% endif %}{{ q.prompt }}</p>
+      {% if q.is_order %}
+      <ol class="quiz-order" data-order>{% for c in q.shown %}<li data-index="{{ c.index }}"><span dir="auto">{{ c.text }}</span> <span class="quiz-move" data-move hidden><button type="button" data-up aria-label="{% translate 'Move up' %}">↑</button><button type="button" data-down aria-label="{% translate 'Move down' %}">↓</button></span></li>{% endfor %}</ol>
+      <button type="button" class="quiz-check" data-check hidden>{% translate "Check the order" %}</button>
+      {% else %}
+      <div class="quiz-choices" role="group" aria-label="{% translate 'Choices' %}">{% for c in q.shown %}<button type="button" data-choice="{{ c.index }}" dir="auto">{{ c.text }}</button>{% endfor %}</div>
+      {% endif %}
+      <div class="quiz-feedback" data-feedback>
+        <p class="quiz-result" data-result role="status"></p>
+        {% if not q.is_order %}<p class="quiz-answer" data-answer>{% translate "Answer:" %} {% for c in q.shown %}{% if c.index in q.answer %}{{ c.text }}{% endif %}{% endfor %}</p>{% endif %}
+        {% if q.explanation %}<p dir="auto">{{ q.explanation }}</p>{% endif %}
+        {% if q.ashkenazi_note %}<p class="quiz-custom" dir="auto">{% translate "Ashkenazim:" %} {{ q.ashkenazi_note }}</p>{% endif %}
+        {% if q.listen_url %}<p><a class="quiz-listen" href="{{ q.listen_url }}">&#9654; {% blocktranslate with who=q.listen_label %}Hear it explained: {{ who }}{% endblocktranslate %}</a></p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="quiz-done" data-done hidden role="status"></p>
+  {% if quiz.perek_url %}<p><a href="{{ quiz.perek_url }}">{% translate "Back to the perek" %}</a></p>{% endif %}
+</div>
+{{ grading|json_script:"quiz-grading" }}
+<script src="{% static 'web/js/quiz.js' %}" defer></script>
+{% endblock %}

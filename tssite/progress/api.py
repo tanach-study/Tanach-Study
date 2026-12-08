@@ -8,6 +8,7 @@ from tssite.progress.models import (
     LearnerSettings,
     LearningDay,
     Note,
+    QuizAttempt,
     RecordingPosition,
     ReviewItem,
     ReviewResult,
@@ -35,6 +36,7 @@ from tssite.progress.notes import (
     save_note,
 )
 from tssite.progress.prefs import PostedTextPrefs, TextPrefs, read_prefs
+from tssite.progress.quizzes import save_attempt
 from tssite.progress.review import (
     AGAIN_DAYS,
     CARDS_A_DAY,
@@ -106,6 +108,7 @@ __all__ = [
     "Passage",
     "Position",
     "PostedTextPrefs",
+    "QuizAttempt",
     "RecordingPosition",
     "ReviewItem",
     "ReviewResult",
@@ -145,6 +148,7 @@ __all__ = [
     "review_card",
     "review_dates",
     "review_enabled",
+    "save_attempt",
     "save_continuous",
     "save_highlight",
     "save_interface_language",

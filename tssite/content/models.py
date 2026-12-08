@@ -379,3 +379,82 @@ class Flashcard(ReviewedContent):
 
     def __str__(self) -> str:
         return f"Card on {self.unit_id}: {self.front[:60]}"
+
+
+class Quiz(ReviewedContent):
+    """A short quiz on a perek, a sefer or a parasha (J5a, spec 63). Shown on
+    /quizzes/ once a person has reviewed and published it (C-15, D-26)."""
+
+    class Scope(models.TextChoices):
+        PEREK = "perek", "Perek"
+        SEFER = "sefer", "Sefer"
+        PARASHA = "parasha", "Parasha"
+
+    id = models.BigAutoField(primary_key=True)
+    scope = models.CharField(
+        max_length=8, choices=Scope.choices, default=Scope.PEREK, db_default=Scope.PEREK
+    )
+    book = models.ForeignKey(
+        Book, related_name="+", on_delete=models.CASCADE, null=True, blank=True
+    )
+    unit = models.ForeignKey(
+        Unit, related_name="quizzes", on_delete=models.CASCADE, null=True, blank=True
+    )
+    parasha_slug = models.CharField(
+        max_length=64, blank=True, default="", db_default=""
+    )
+    title = models.CharField(max_length=256, blank=True, default="", db_default="")
+    title_he = models.CharField(max_length=256, blank=True, default="", db_default="")
+    # "Questions by R. Nathan Dweck, with permission" (J5d)
+    credit = models.CharField(max_length=256, blank=True, default="", db_default="")
+    sort = models.PositiveSmallIntegerField(default=0, db_default=0)
+
+    class Meta:
+        ordering = ["sort", "id"]
+        indexes = [models.Index(fields=["status", "scope"], name="quiz_status_scope")]
+
+    def __str__(self) -> str:
+        return self.title or f"Quiz {self.pk}"
+
+
+class QuizQuestion(models.Model):
+    """One question of a quiz. `choices` is a list of strings; `answer` is
+    `[i]`, the index of the right choice (multiple choice, who said it), or for
+    "order the events" the choices are stored in the right order and `answer`
+    is []. Map
+    questions wait for spec 44's places. A custom question gives the Sephardic
+    custom as the answer and notes the Ashkenazi one."""
+
+    class Kind(models.TextChoices):
+        MULTIPLE_CHOICE = "mc", "Multiple choice"
+        ORDER = "order", "Put in order"
+        WHO_SAID = "who_said", "Who said it"
+        MAP = "map", "Map (waits on spec 44)"
+
+    id = models.BigAutoField(primary_key=True)
+    quiz = models.ForeignKey(Quiz, related_name="questions", on_delete=models.CASCADE)
+    kind = models.CharField(
+        max_length=8,
+        choices=Kind.choices,
+        default=Kind.MULTIPLE_CHOICE,
+        db_default=Kind.MULTIPLE_CHOICE,
+    )
+    language = models.CharField(max_length=2, default="en", db_default="en")
+    prompt = models.TextField(blank=True, default="", db_default="")
+    choices = models.JSONField(default=list, blank=True, db_default=[])
+    answer = models.JSONField(default=list, blank=True, db_default=[])
+    explanation = models.TextField(blank=True, default="", db_default="")
+    ashkenazi_note = models.TextField(blank=True, default="", db_default="")
+    recording = models.ForeignKey(
+        Recording, related_name="+", on_delete=models.SET_NULL, null=True, blank=True
+    )
+    at_ms = models.PositiveIntegerField(null=True, blank=True)
+    modern_relevance = models.BooleanField(default=False, db_default=False)
+    author = models.CharField(max_length=256, blank=True, default="", db_default="")
+    sort = models.PositiveSmallIntegerField(default=0, db_default=0)
+
+    class Meta:
+        ordering = ["sort", "id"]
+
+    def __str__(self) -> str:
+        return f"{self.get_kind_display()}: {self.prompt[:60]}"
