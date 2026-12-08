@@ -10,6 +10,7 @@ from django.urls import path
 
 from .views import (
     accounts,
+    ask,
     follows,
     me,
     my_schedule,
@@ -27,6 +28,8 @@ from .views import (
 
 urlpatterns = [
     path("whoami/", private.whoami, name="whoami"),
+    # Ask a teacher (spec 52, S24): send my unanswered question to the teachers
+    path("ask/teacher/", ask.ask_teacher, name="ask_teacher"),
     path("delete/", accounts.delete_account, name="account_delete"),
     # Resume where you stopped, and mark learned (web/static/web/js/progress.js)
     path("progress/", progress.progress, name="progress"),

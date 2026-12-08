@@ -42,6 +42,14 @@ from tssite.ask.service import (
     spent_today,
     visitor_key,
 )
+from tssite.ask.teachers import (
+    CannotForward,
+    NotifyReport,
+    forward_to_teachers,
+    quiet_time,
+    send_teacher_answers,
+    whatsapp_reply,
+)
 
 __all__ = [
     "LABEL",
@@ -50,10 +58,12 @@ __all__ = [
     "AnswerModel",
     "AskDisabled",
     "AskResult",
+    "CannotForward",
     "FakeModel",
     "Hit",
     "IndexReport",
     "Listen",
+    "NotifyReport",
     "OpenAICompatibleModel",
     "Passage",
     "PasukText",
@@ -73,6 +83,7 @@ __all__ = [
     "default_model",
     "default_retriever",
     "flag_answer",
+    "forward_to_teachers",
     "import_pilot_file",
     "is_hebrew",
     "listen_links",
@@ -81,9 +92,12 @@ __all__ = [
     "publish_recording",
     "published_chunk_count",
     "question_hash",
+    "quiet_time",
     "replace_chunks",
     "search_text",
+    "send_teacher_answers",
     "spent_today",
     "verses_named",
     "visitor_key",
+    "whatsapp_reply",
 ]

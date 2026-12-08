@@ -11,6 +11,7 @@ from django.views.generic import RedirectView, TemplateView
 from web.schemas import marketing_pages
 
 from .views import (
+    ask,
     images,
     intros,
     library,
@@ -128,6 +129,8 @@ localized_patterns = [
     # Search (same results for everyone; never indexed)
     path("search/", db_page(search.results), name="search"),
     path("search/phrase/", db_page(search.phrase), name="search_phrase"),
+    # Ask (spec 52): the page is the same for everyone; 404 until ASK_ENABLED
+    path("ask/", static_page(ask.page), name="ask"),
     path("teachers/", db_page(teachers.teacher_list)),
     path("teachers/<str:slug>/", db_page(teachers.teacher_page)),
 ]
@@ -167,6 +170,9 @@ urlpatterns = [
     path("sw.js", pwa.service_worker),
     path("offline/", static_page(pwa.offline)),
     path("search/suggest/", db_page(search.suggest), name="search_suggest"),
+    # Ask's JSON endpoints: never cached (CloudFront no-cache for /ask/*, D-13)
+    path("ask/query/", ask.query, name="ask_query"),
+    path("ask/report/", ask.report, name="ask_report"),
     path(
         "tanach-study/teamim/text/<str:sefer>/<int:perek>/",
         db_page(teamim.text),

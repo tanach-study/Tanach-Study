@@ -472,3 +472,20 @@ ASK_MAX_PASSAGES = int(os.getenv("ASK_MAX_PASSAGES") or 6)
 ASK_MIN_SCORE = float(os.getenv("ASK_MIN_SCORE") or 0.5)
 # The same question within this many days gets the same (unreported) answer
 ASK_CACHE_DAYS = int(os.getenv("ASK_CACHE_DAYS") or 7)
+# Ask a teacher (S24): when a teacher's answer is linked, the learner is emailed
+# by `manage.py send_teacher_answers` (never on שבת or יום טוב), from this address.
+ASK_FROM_EMAIL = os.getenv("ASK_FROM_EMAIL", REMINDER_FROM_EMAIL)
+# Which request header holds the visitor's address for the rate limit. Behind
+# CloudFront that is "HTTP_CLOUDFRONT_VIEWER_ADDRESS" (it needs the header in the
+# origin request policy); empty means REMOTE_ADDR.
+CLIENT_ADDRESS_HEADER = os.getenv("CLIENT_ADDRESS_HEADER", "")
+# A captcha for the public forms (O-5): Cloudflare Turnstile. Off (no widget, no
+# check) until both keys are set; then the Ask a teacher form needs it, and the
+# Ask box too when ASK_QUERY_CAPTCHA is on.
+TURNSTILE_SITE_KEY = os.getenv("TURNSTILE_SITE_KEY", "").strip()
+TURNSTILE_SECRET_KEY = os.getenv("TURNSTILE_SECRET_KEY", "").strip()
+ASK_QUERY_CAPTCHA = _env_flag("ASK_QUERY_CAPTCHA")
+if TURNSTILE_SITE_KEY:
+    CONTENT_SECURITY_POLICY_REPORT_ONLY = CONTENT_SECURITY_POLICY_REPORT_ONLY.replace(
+        "script-src 'self'", "script-src 'self' https://challenges.cloudflare.com"
+    ).replace("frame-src ", "frame-src https://challenges.cloudflare.com ")
