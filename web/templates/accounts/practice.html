@@ -49,6 +49,7 @@
 
 <section class="panel practice-result" data-result hidden aria-live="polite">
   <h2 class="section-title" data-headline></h2>
+  <p class="practice-badge" data-badges hidden></p>
   <ul data-good></ul>
   <div data-work hidden>
     <p>Words to work on:</p>
@@ -62,5 +63,6 @@
   <ul>{% for a in attempts %}<li>Pesukim {{ a.verse_start }}{% if a.verse_end != a.verse_start %}–{{ a.verse_end }}{% endif %}: {% if a.score is not None %}{{ a.score }}{% else %}not scored{% endif %} <span class="muted small">{{ a.created_at|date:"M j" }}</span></li>{% endfor %}</ul>
 </section>
 {% endif %}
+{% if challenge_enabled %}<p class="small"><a href="{% url 'challenge' %}">Take the challenge: levels and badges</a></p>{% endif %}
 <script src="{% static 'web/js/recorder.js' %}" defer></script>
 {% endblock %}

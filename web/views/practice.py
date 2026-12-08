@@ -23,6 +23,7 @@ from tssite.progress.api import (
     ReadingAttempt,
     Scorer,
     ScorerUnavailable,
+    award_badges,
     default_practice_store,
     default_scorer,
     practice_attempts_today,
@@ -69,6 +70,7 @@ def page(request: HttpRequest, sefer: str, perek: int) -> HttpResponse:
         "verses": [{"number": n, "text": t} for n, t in enumerate(verses, start=1)],
         "readings": references(sefer, perek),
         "scorer_ready": ready,
+        "challenge_enabled": settings.CHALLENGE_ENABLED,
         "max_bytes": settings.PRACTICE_MAX_UPLOAD_BYTES,
         "keeps_audio": bool(settings.PRACTICE_AUDIO_BUCKET),
         "audio_days": settings.PRACTICE_AUDIO_DAYS,
@@ -128,4 +130,7 @@ def attempt(request: HttpRequest, user: User) -> HttpResponse:
         )
     except ValueError:
         return JsonResponse({"error": "which pesukim?"}, status=400)
-    return JsonResponse({"id": saved.pk, "score": result.score, **result.feedback()})
+    badges = award_badges(user) if settings.CHALLENGE_ENABLED else []
+    return JsonResponse(
+        {"id": saved.pk, "score": result.score, **result.feedback(), "badges": badges}
+    )
