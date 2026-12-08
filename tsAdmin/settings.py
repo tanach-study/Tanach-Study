@@ -447,3 +447,26 @@ WORD_MEANINGS_ENABLED = os.getenv("WORD_MEANINGS_ENABLED", "") == "1"
 # (tssite/library/data/linear/<book>.json); with no file for a book it is not offered.
 LINEAR_ENGLISH_ENABLED = os.getenv("LINEAR_ENGLISH_ENABLED", "") == "1"
 LINEAR_ENGLISH_DIR = os.getenv("LINEAR_ENGLISH_DIR", "")
+
+
+# Dedications (spec 59, Track E). OFF until Jesse settles the prices and the paid
+# flow (decision D-28). While off, /accounts/dedications/* and /d/<id>/ are 404s and
+# no page shows a dedication line. No payment is ever taken by the site: the paid
+# flow goes through a payment provider interface (tssite/content/payments.py). The
+# default "fake" provider takes no money and only records a pending request for
+# staff; "donorbox" sends the sponsor to DONORBOX_DEDICATION_URL with a reference,
+# and staff still approve the text in the admin before it shows.
+DEDICATIONS_ENABLED = _env_flag("DEDICATIONS_ENABLED")
+DEDICATION_PAYMENT_PROVIDER = os.getenv("DEDICATION_PAYMENT_PROVIDER", "fake").strip()
+DONORBOX_DEDICATION_URL = os.getenv("DONORBOX_DEDICATION_URL", "").strip()
+# Prices in whole US dollars per scope, e.g. "day=180,perek=360,sefer=1800" (D-28).
+# Empty means "price to be confirmed": the request is recorded, nothing is charged.
+DEDICATION_PRICES = {
+    key.strip(): int(value)
+    for key, _, value in (
+        item.partition("=")
+        for item in os.getenv("DEDICATION_PRICES", "").split(",")
+        if "=" in item
+    )
+    if value.strip().isdecimal()
+}

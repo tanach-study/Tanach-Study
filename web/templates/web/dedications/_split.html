@@ -1,0 +1,3 @@
+<p class="dedication-progress">{{ done }} of {{ total }} perakim learned · {{ taken }} taken</p>
+<div class="dedication-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ percent }}"><span style="width: {{ percent }}%"></span></div>
+{% if finished %}<p class="panel quiet">The whole sefer is learned. <bdi lang="he">סיום!</bdi></p>{% endif %}

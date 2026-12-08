@@ -1,0 +1,22 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/dedications.css' %}">{% endblock %}
+{% block content %}
+<div class="container dedication-page">
+  <h3>Learn <bdi lang="he">לעילוי נשמת</bdi></h3>
+  <p>Dedicate a sefer, then send the link to family and friends. Each person signs in and takes perakim, and the page shows who took which and how far you've come, until the <bdi lang="he">סיום</bdi>. For a yahrzeit or the <bdi lang="he">שלושים</bdi>.</p>
+  <form method="post" class="schedule-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+    {% if form.book.errors %}<div class="form-error">{{ form.book.errors.0 }}</div>{% endif %}
+    <fieldset>
+      <legend><label for="id_book">Sefer</label></legend>
+      <select id="id_book" name="book">{% for book in books %}<option value="{{ book.id }}"{% if form.book.value|stringformat:"s" == book.id|stringformat:"s" %} selected{% endif %}>{{ book }}</option>{% endfor %}</select>
+    </fieldset>
+    {% include "web/dedications/_form_fields.html" %}
+    {% include "web/dedications/_preview.html" %}
+    <p class="actions"><button class="button secondary" type="submit" name="action" value="preview">Preview</button>{% if preview %} <button class="button" type="submit" name="action" value="save">Create and get the link</button>{% endif %}</p>
+  </form>
+  <p class="muted small">Only the names you write here and the first names people type when they take a perek show on the page. Emails never do. The page isn't listed in search engines.</p>
+</div>
+{% endblock %}

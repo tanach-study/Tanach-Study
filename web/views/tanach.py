@@ -41,6 +41,7 @@ from web.i18n import book_name_in_language, perek_heading, sefer_heading
 from web.programs import DEFAULT_PROGRAM
 
 from .common import Context, render_page
+from .dedications import perek_lines
 from .private import signed_in_user
 
 
@@ -271,6 +272,7 @@ def _text_only_perek(
             "sefaria_url": sefaria_url(sefer, str(number)),
             "print_url": _print_url(sefer, str(number)),
             "text": _text_context(book_text, str(number), sefer),
+            "dedications": perek_lines(sefer, str(number)),
             **see_it,
             **_maps_context(sefer, perek),
         },
@@ -461,6 +463,7 @@ def _perek_page(
             "sefaria_url": sefaria_url(sefer, perek),
             "print_url": _print_url(sefer, perek),
             # Keep listening with טעמים from here (spec 35)
+            "dedications": perek_lines(sefer, perek),
             "continuous_url": (
                 f"/tanach-study/teamim/?scope=all&start={sefer}/{perek}"
                 if any(p["teamim"] for p in parts)

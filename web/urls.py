@@ -11,6 +11,7 @@ from django.views.generic import RedirectView, TemplateView
 from web.schemas import marketing_pages
 
 from .views import (
+    dedications,
     images,
     intros,
     library,
@@ -161,6 +162,13 @@ urlpatterns = [
     # The Squarespace site's address for the home page, with or without the slash
     # (without this, "/home" first gets APPEND_SLASH's redirect to "/home/")
     re_path(r"^home/?$", RedirectView.as_view(url="/", permanent=True)),
+    # A personal dedication's share page (spec 59): the same for everyone, never
+    # indexed; 404 until DEDICATIONS_ENABLED (D-28)
+    path(
+        "d/<uuid:public_id>/",
+        db_page(dedications.share),
+        name="dedication_share",
+    ),
     path("manifest.webmanifest", static_page(pwa.manifest)),
     # The service worker: from the root so it controls every page, and not
     # cached long (it sends no-cache itself) so a release reaches everyone
