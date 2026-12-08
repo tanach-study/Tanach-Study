@@ -1,5 +1,5 @@
 """The public surface of `tssite.content`: perek summaries, daily posts, sefer
-intros and links to outside resources."""
+intros, links to outside resources and dedications."""
 
 from tssite.content.drafting import (
     DraftingProvider,
@@ -8,6 +8,14 @@ from tssite.content.drafting import (
     FakeProvider,
     provider,
     source_note,
+)
+from tssite.content.dedications import (
+    HONORIFICS,
+    DedicationLine,
+    create_personal,
+    dedications_for,
+    take_share,
+    unit_and_book,
 )
 from tssite.content.external_import import LinkReport, import_links
 from tssite.content.further import (
@@ -32,6 +40,12 @@ from tssite.content.games import (
     scope_sefarim,
 )
 from tssite.content.importers import ImportReport, import_csv
+from tssite.content.insights import (
+    InsightView,
+    PerekInsights,
+    insights_for,
+    two_sentences,
+)
 from tssite.content.intro_import import IntroImportReport, import_book_intros
 from tssite.content.intros import IntroView, book_links, intro_for, intros_by_sefer
 from tssite.content.links import OutsideLink, outside_teachers_for_perek
@@ -42,12 +56,54 @@ from tssite.content.models import (
     ExternalLink,
     ExternalResource,
     Flashcard,
+    Dedication,
+    Insight,
     Language,
+    LearningShare,
+    PasukReference,
     PerekSummary,
     Quiz,
     QuizQuestion,
     Recap,
+    ReaderItem,
+    ReaderSource,
+    ReaderWeek,
     Status,
+    StructureOverlay,
+)
+from tssite.content.outside_teachers import (
+    EmptyIndex,
+    OutsideIndex,
+    OutsidePassage,
+    outside_passages,
+)
+from tssite.content.payments import Checkout, PaymentProvider, payment_provider
+from tssite.content.reader import (
+    TOPIC_KEYS,
+    TOPICS,
+    FakeFetcher,
+    FeedFetcher,
+    Piece,
+    allowed_excerpt,
+    approved_pieces,
+    collect_week,
+    default_fetcher,
+    parse_feed,
+    published_sources,
+    week_of,
+    week_ready,
+)
+from tssite.content.references import (
+    ReferenceView,
+    import_references,
+    references_for,
+)
+from tssite.content.structures import (
+    OverlayView,
+    Segment,
+    letters,
+    overlays_for,
+    parse_units,
 )
 from tssite.content.prompts import (
     TABLE_QUESTIONS,
@@ -116,18 +172,37 @@ __all__ = [
     "ExternalResource",
     "FakeProvider",
     "Flashcard",
+    "HONORIFICS",
+    "TOPICS",
+    "TOPIC_KEYS",
+    "Checkout",
+    "Dedication",
+    "DedicationLine",
+    "EmptyIndex",
+    "FakeFetcher",
+    "FeedFetcher",
     "FurtherLink",
     "Game",
     "GameQuestion",
     "ImportReport",
+    "Insight",
+    "InsightView",
     "IntroImportReport",
     "IntroView",
     "Language",
+    "LearningShare",
     "LinkReport",
+    "OutsideIndex",
     "OutsideLink",
     "PerekPrompts",
     "PerekRecap",
+    "OutsidePassage",
+    "OverlayView",
+    "PasukReference",
+    "PaymentProvider",
+    "PerekInsights",
     "PerekSummary",
+    "Piece",
     "PostView",
     "PromptView",
     "QuestionView",
@@ -139,13 +214,25 @@ __all__ = [
     "QuizView",
     "Recap",
     "RecapView",
+    "ReaderItem",
+    "ReaderSource",
+    "ReaderWeek",
+    "ReferenceView",
+    "Segment",
     "Status",
+    "StructureOverlay",
     "SummaryView",
+    "allowed_excerpt",
+    "approved_pieces",
     "book_links",
     "cards_for_units",
     "chapter_number_929",
     "draft_prompts",
     "draft_recap",
+    "collect_week",
+    "create_personal",
+    "dedications_for",
+    "default_fetcher",
     "excerpt",
     "for_daf",
     "for_mishna",
@@ -158,8 +245,12 @@ __all__ = [
     "import_csv",
     "import_links",
     "import_quizzes",
+    "import_references",
+    "insights_for",
     "intro_for",
     "intros_by_sefer",
+    "letters",
+    "outside_passages",
     "outside_teachers_for_perek",
     "own_summary_text",
     "paragraphs",
@@ -179,7 +270,18 @@ __all__ = [
     "summaries_for_perek",
     "summaries_for_units",
     "table_questions",
+    "overlays_for",
+    "parse_feed",
+    "parse_units",
+    "payment_provider",
+    "published_sources",
+    "references_for",
+    "take_share",
     "three_d_links",
     "three_d_parasha_links",
+    "two_sentences",
+    "unit_and_book",
+    "week_of",
+    "week_ready",
     "whatsapp_text",
 ]

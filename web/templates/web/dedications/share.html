@@ -1,0 +1,18 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/dedications.css' %}"><meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="container dedication-page">
+  <p class="eyebrow">{{ dedication.book }}</p>
+  <h3 class="dedication-title"><bdi lang="he" dir="rtl">{{ dedication.get_kind_display }}</bdi>{% if dedication.honoree_name %} {{ dedication.honoree_name }}{% endif %}{% if dedication.honoree_hebrew_name %} <bdi lang="he" dir="rtl">{{ dedication.honoree_hebrew_name }}{% if dedication.honorific %} {{ dedication.honorific }}{% endif %}</bdi>{% endif %}</h3>
+  {% if dedication.dedicated_by %}<p class="muted">Dedicated by {{ dedication.dedicated_by }}</p>{% endif %}
+  {% include "web/dedications/_split.html" %}
+  <ul class="dedication-perakim">
+    {% for row in rows %}
+    <li class="{% if row.done %}is-done{% elif row.taken %}is-taken{% endif %}"><a href="{{ row.url }}">Perek {{ row.perek }}{% if row.hebrew %} <bdi lang="he" dir="rtl">{{ row.hebrew }}</bdi>{% endif %}</a> <span>{% if row.taken %}{{ row.taker }}{% if row.done %} ✓{% endif %}{% else %}open{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="actions"><a class="button" href="{{ take_url }}">Take a perek</a></p>
+  <p class="muted small">You'll be asked to sign in. Only first names show here.</p>
+</div>
+{% endblock %}

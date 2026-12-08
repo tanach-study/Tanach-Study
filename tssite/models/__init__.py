@@ -19,6 +19,14 @@ from tssite.content.models import (
     Quiz,
     QuizQuestion,
     Recap,
+    Dedication,
+    Insight,
+    LearningShare,
+    PasukReference,
+    ReaderItem,
+    ReaderSource,
+    ReaderWeek,
+    StructureOverlay,
 )
 from tssite.images.models import Image, ImageSuggestion, ImageUse, Place, PlaceMention
 from tssite.library.models import (
@@ -31,6 +39,7 @@ from tssite.library.models import (
     Unit,
 )
 from tssite.media.models import (
+    DailyStat,
     MediaStatus,
     Recording,
     TeamimReading,
@@ -51,7 +60,11 @@ from tssite.progress.models import (
     ReviewItem,
     UnitCompletion,
 )
-from tssite.reminders.models import InboundMessage, OutboundMessage
+from tssite.reminders.models import (
+    InboundMessage,
+    OutboundMessage,
+    ReaderSubscription,
+)
 from tssite.retired import (
     get_class_audio_location,
     get_talmud_audio_location,
@@ -75,6 +88,8 @@ __all__ = [
     "Corpus",
     "DailyPost",
     "DiscussionPrompt",
+    "DailyStat",
+    "Dedication",
     "ExternalLink",
     "ExternalResource",
     "Flashcard",
@@ -83,8 +98,10 @@ __all__ = [
     "ImageSuggestion",
     "ImageUse",
     "InboundMessage",
+    "Insight",
     "LearnerSettings",
     "LearningDay",
+    "LearningShare",
     "MediaStatus",
     "Note",
     "OutboundMessage",
@@ -100,6 +117,11 @@ __all__ = [
     "QuizAttempt",
     "QuizQuestion",
     "Recap",
+    "PasukReference",
+    "ReaderItem",
+    "ReaderSource",
+    "ReaderSubscription",
+    "ReaderWeek",
     "Recording",
     "RecordingChapter",
     "RecordingPosition",
@@ -110,6 +132,7 @@ __all__ = [
     "Series",
     "ShiurNote",
     "Sponsor",
+    "StructureOverlay",
     "Teacher",
     "TeacherQuestion",
     "TeamimReading",

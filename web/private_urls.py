@@ -11,6 +11,7 @@ from django.urls import path
 from .views import (
     accounts,
     ask,
+    dedications,
     follows,
     me,
     my_schedule,
@@ -20,12 +21,14 @@ from .views import (
     private,
     progress,
     quizzes,
+    reader,
     reminders,
     review,
     schedule_tools,
     teamim,
     today,
     whatsapp,
+    year,
 )
 from .views import (
     print as print_views,
@@ -66,6 +69,16 @@ urlpatterns = [
         reminders.unsubscribe,
         name="reminders_unsubscribe",
     ),
+    # The weekly Shabbat reader (spec 68; off until D-38)
+    path("reader/", reader.reader_settings, name="reader_settings"),
+    path(
+        "reader/unsubscribe/<uuid:token>/",
+        reader.unsubscribe,
+        name="reader_unsubscribe",
+    ),
+    # Your year in Tanach (spec 80, S28; off until switched on)
+    path("year/<int:year>/", year.year_page, name="year_in_tanach"),
+    path("year/<int:year>/card.svg", year.year_card, name="year_in_tanach_card"),
     # The week's printable packet for the schedules the learner keeps (spec 23)
     path("print/week/", print_views.my_week, name="my_print_week"),
     # The learner's notes and highlights on the text (spec 56; NOTES_ENABLED)
@@ -133,5 +146,18 @@ urlpatterns = [
         "schedules/<uuid:schedule_id>/unfollow/",
         follows.unfollow_schedule,
         name="schedule_unfollow",
+    ),
+    # Dedications (spec 59; 404 until DEDICATIONS_ENABLED, D-28)
+    path("dedications/new/", dedications.new, name="dedication_new"),
+    path("dedications/sponsor/", dedications.sponsor, name="dedication_sponsor"),
+    path(
+        "dedications/<uuid:public_id>/",
+        dedications.manage,
+        name="dedication_manage",
+    ),
+    path(
+        "dedications/<uuid:public_id>/take/",
+        dedications.take,
+        name="dedication_take",
     ),
 ]

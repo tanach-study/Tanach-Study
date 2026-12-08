@@ -234,3 +234,6 @@
 .playlist-actions { display: flex; gap: .25rem; margin: 0; }
 .playlist-results li { margin: .35rem 0; }
 .feed-url { display: inline-block; word-break: break-all; padding: .35rem .6rem; background: #f3f6f7; border-radius: 6px; user-select: all; }
+/* Dedication line on Today (spec 59) */
+.dedication-line { font-style: italic; margin: 0.25rem 0; }
+.dedication-note { font-style: normal; font-size: 0.85em; }

@@ -1,0 +1,30 @@
+{% extends "learner/base.html" %}
+{% block learner %}
+<header class="learner-head">
+  <p class="eyebrow">Your year in Tanach</p>
+  <h1><span lang="he" dir="rtl">שנת {{ recap.label }}</span></h1>
+  <p class="muted">From Rosh Hashana, {{ recap.start|date:"F j, Y" }}, to {{ recap.end|date:"F j, Y" }}.{% if in_progress %} The year isn't over yet: these are the numbers so far.{% endif %}</p>
+</header>
+
+{% if recap.empty %}
+<p class="panel quiet">Nothing marked learned this year yet. Every perek counts: <a href="/accounts/today/">open Today</a>.</p>
+{% else %}
+<section class="year-recap" aria-label="Your year">
+  <ul class="year-numbers">
+    <li><strong>{{ recap.different_perakim }}</strong> perakim learned{% if recap.perakim != recap.different_perakim %} ({{ recap.perakim }} times in all){% endif %}</li>
+    <li><strong>{% if hours %}{{ hours }} h {% endif %}{{ rest_minutes }} m</strong> of listening</li>
+    <li><strong>{{ recap.days }}</strong> days of learning</li>
+    {% if recap.best_streak %}<li><strong>{{ recap.best_streak }}</strong>-day best streak <span class="muted small">(Shabbat and yom tov never break it)</span></li>{% endif %}
+  </ul>
+  {% if top_books %}
+  <h2>Where you learned</h2>
+  <ol class="year-books">
+    {% for b in top_books %}<li>{{ b.name|default:b.slug }}{% if b.hebrew %} <span lang="he" dir="rtl">{{ b.hebrew }}</span>{% endif %}: {{ b.perakim }} {% if b.perakim == 1 %}perek{% else %}perakim{% endif %}</li>{% endfor %}
+  </ol>
+  {% endif %}
+  <p class="actions"><a class="button secondary" href="card.svg" download>Download your share card</a></p>
+  <p class="muted small">The card shows your numbers only, not your name.</p>
+</section>
+{% endif %}
+<p class="muted small">{% if previous %}<a href="../{{ previous }}/">← {{ previous }}</a>{% endif %}{% if next %} · <a href="../{{ next }}/">{{ next }} →</a>{% endif %}</p>
+{% endblock %}

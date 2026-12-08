@@ -1,0 +1,8 @@
+{% comment %}Dedication lines (spec 59): approved sponsorships only, the same for every visitor. Hebrew names sit in <bdi> so they read right-to-left inside an English line; the honorific shows as entered.{% endcomment %}
+{% if dedications %}
+<aside class="dedication-lines" aria-label="Dedications">
+  {% for d in dedications %}
+  <p class="dedication-line">{% if d.text %}<bdi dir="auto">{{ d.text }}</bdi>{% else %}{% if d.scope == "perek" %}The learning of this perek is dedicated{% elif d.scope == "sefer" %}The learning of this sefer is dedicated{% else %}Today's learning is dedicated{% endif %} <bdi lang="he" dir="rtl">{{ d.kind_label }}</bdi>{% if d.honoree_name %} {{ d.honoree_name }}{% endif %}{% if d.honoree_hebrew_name %} <bdi lang="he" dir="rtl">{{ d.honoree_hebrew_name }}{% if d.honorific %} {{ d.honorific }}{% endif %}</bdi>{% endif %}{% if d.dedicated_by %}, by {{ d.dedicated_by }}{% endif %}{% endif %}{% if d.for_rest_day %} <span class="dedication-note">(for {% if d.for_rest_day.weekday == 5 %}<bdi lang="he">שבת</bdi>{% else %}yom tov{% endif %}, {{ d.for_rest_day|date:"j F" }}, shown on the learning day before)</span>{% endif %}</p>
+  {% endfor %}
+</aside>
+{% endif %}

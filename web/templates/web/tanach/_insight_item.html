@@ -1,0 +1,7 @@
+<li class="insight{% if item.own %} is-own{% endif %}" data-insight data-verse-start="{{ item.verse_start|default:'' }}" data-verse-end="{{ item.verse_end|default:'' }}">
+  {% if anthology and item.verse_start %}<span class="insight-verses">{{ item.verse_start }}{% if item.verse_end and item.verse_end != item.verse_start %}–{{ item.verse_end }}{% endif %}</span>{% endif %}
+  <p class="insight-text"{% if item.language == "he" %} lang="he" dir="rtl"{% else %} dir="auto"{% endif %}>{{ item.text }}{% if item.is_excerpt %}…{% endif %}</p>
+  <p class="insight-credit">{% if item.teacher_url %}<a href="{{ item.teacher_url }}"><bdi>{{ item.teacher }}</bdi></a>{% else %}<bdi>{{ item.teacher }}</bdi>{% endif %}{% if item.source_name %} · <bdi>{{ item.source_name }}</bdi>{% endif %}
+    {% if item.recording_id %} · <a href="#listen" class="insight-listen" data-insight-listen data-recording-id="{{ item.recording_id }}" data-at="{{ item.at_seconds|default:0 }}">Listen</a>{% endif %}
+    {% if item.source_url %} · <a href="{{ item.source_url }}" target="_blank" rel="noopener">Read more</a>{% endif %}</p>
+</li>

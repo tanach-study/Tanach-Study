@@ -104,6 +104,14 @@ from tssite.progress.streaks import (
     week_starting,
     week_totals,
 )
+from tssite.progress.year import (
+    BookCount,
+    YearRecap,
+    recap_ready_on,
+    year_bounds,
+    year_label,
+    year_recap,
+)
 
 __all__ = [
     "AGAIN_DAYS",
@@ -115,6 +123,7 @@ __all__ = [
     "MAX_RECORDINGS_PER_REQUEST",
     "WHOLE_VERSE_END",
     "BookNotes",
+    "BookCount",
     "ContinuousPlayback",
     "ContinuousState",
     "Due",
@@ -144,6 +153,7 @@ __all__ = [
     "Waiting",
     "WeekTotals",
     "add_recording",
+    "YearRecap",
     "catch_up_queue",
     "compute_streak",
     "continuous_state",
@@ -186,6 +196,7 @@ __all__ = [
     "review_dates",
     "review_enabled",
     "save_attempt",
+    "recap_ready_on",
     "save_continuous",
     "save_highlight",
     "save_interface_language",
@@ -202,4 +213,7 @@ __all__ = [
     "week_of",
     "week_starting",
     "week_totals",
+    "year_bounds",
+    "year_label",
+    "year_recap",
 ]

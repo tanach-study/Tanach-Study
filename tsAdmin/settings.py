@@ -123,6 +123,7 @@ TEMPLATES = [
                 "web.context_processors.site_chrome",
                 "web.context_processors.sefaria_linker",
                 "web.context_processors.interface_language",
+                "web.context_processors.stats_beacon",
             ],
         },
     },
@@ -657,3 +658,87 @@ GAMES_ENABLED = _env_flag("GAMES_ENABLED")
 # until a person checks it against the official syllabus. OFF (D-26: whether to
 # partner with R. Nathan Dweck). The track skips שבת and יום טוב like every track.
 CHIDON_TRACK_ENABLED = _env_flag("CHIDON_TRACK_ENABLED")
+
+# Dedications (spec 59, Track E). OFF until Jesse settles the prices and the paid
+# flow (decision D-28). While off, /accounts/dedications/* and /d/<id>/ are 404s and
+# no page shows a dedication line. No payment is ever taken by the site: the paid
+# flow goes through a payment provider interface (tssite/content/payments.py). The
+# default "fake" provider takes no money and only records a pending request for
+# staff; "donorbox" sends the sponsor to DONORBOX_DEDICATION_URL with a reference,
+# and staff still approve the text in the admin before it shows.
+DEDICATIONS_ENABLED = _env_flag("DEDICATIONS_ENABLED")
+DEDICATION_PAYMENT_PROVIDER = os.getenv("DEDICATION_PAYMENT_PROVIDER", "fake").strip()
+DONORBOX_DEDICATION_URL = os.getenv("DONORBOX_DEDICATION_URL", "").strip()
+# Prices in whole US dollars per scope, e.g. "day=180,perek=360,sefer=1800" (D-28).
+# Empty means "price to be confirmed": the request is recorded, nothing is charged.
+DEDICATION_PRICES = {
+    key.strip(): int(value)
+    for key, _, value in (
+        item.partition("=")
+        for item in os.getenv("DEDICATION_PRICES", "").split(",")
+        if "=" in item
+    )
+    if value.strip().isdecimal()
+}
+
+# Insights for Jesse (spec 60, Track E). STATS_BEACON_ENABLED (decision D-36)
+# loads web/static/web/js/stats-beacon.js on the public pages and opens POST
+# /stats/play/, which counts anonymous plays and completions per recording per
+# day (no user, no IP, no cookie is stored). It needs a CloudFront behaviour for
+# /stats/* that forwards POST and never caches (D-13). INSIGHTS_DASHBOARD_ENABLED
+# opens the staff page /admin/insights/ (aggregates only; staff only either way).
+STATS_BEACON_ENABLED = _env_flag("STATS_BEACON_ENABLED")
+INSIGHTS_DASHBOARD_ENABLED = _env_flag("INSIGHTS_DASHBOARD_ENABLED")
+
+# Quick insights per perek and the teachers' anthology on the פסוקים (spec 65,
+# Track E). OFF until the teacher permissions are settled (decisions D-10 and D-30):
+# while off, no insight shows. Even when on, only published rows show, and an outside
+# teacher's text never shows beyond what its recorded permission allows.
+INSIGHTS_ANTHOLOGY_ENABLED = _env_flag("INSIGHTS_ANTHOLOGY_ENABLED")
+
+# 'Other places in Tanach' and where Chazal quote a pasuk (spec 66, Track E). OFF
+# until Jesse settles Dicta access (decision D-24). The page reads only the committed
+# files in tssite/library/data/parallels/; it never calls Sefaria or Dicta.
+# PARALLELS_FETCH_ENABLED lets the staff command `generate_parallels --fetch-sefaria`
+# ask Sefaria's links API; DICTA_PARALLELS_URL and DICTA_NAKDAN_URL let
+# `generate_parallels --chazal` and `nakdan` use Dicta, only once Dicta agree (D-24).
+# ALHATORAH_LAB_URL: AlHaTorah's Tanakh Lab, linked from the panel once the address is
+# checked; "" shows no link.
+PARALLELS_ENABLED = _env_flag("PARALLELS_ENABLED")
+PARALLELS_FETCH_ENABLED = _env_flag("PARALLELS_FETCH_ENABLED")
+DICTA_PARALLELS_URL = os.getenv("DICTA_PARALLELS_URL", "").strip()
+DICTA_NAKDAN_URL = os.getenv("DICTA_NAKDAN_URL", "").strip()
+ALHATORAH_LAB_URL = os.getenv("ALHATORAH_LAB_URL", "").strip()
+
+# Structure overlays (spec 67, Track E): switch on a literary structure of a perek
+# (units, chiastic pairs, parallels) over the text. OFF until the writers and sources
+# are settled (decision D-38, with D-30 for Har Etzion, Herzog and Bar-Ilan content).
+STRUCTURE_OVERLAYS_ENABLED = _env_flag("STRUCTURE_OVERLAYS_ENABLED")
+
+# The weekly Shabbat reader by email (spec 68, Track E): writers and topics a
+# learner picks, one email on Thursday at 18:00 their time (Wednesday when Thursday
+# is a yom tov; never on Shabbat or yom tov), only after staff approve the week.
+# OFF until decision D-38 (which writers and topics; who to ask for full PDFs).
+SHABBAT_READER_ENABLED = _env_flag("SHABBAT_READER_ENABLED")
+# Read writers' RSS feeds in `collect_reader_items`; off = pieces are entered by hand
+READER_FETCH_ENABLED = _env_flag("READER_FETCH_ENABLED")
+READER_SEND_HOUR = int(os.environ.get("READER_SEND_HOUR", "18"))
+READER_DEFAULT_TIMEZONE = os.environ.get("READER_DEFAULT_TIMEZONE", "America/New_York")
+
+# Later ideas (spec 80, Track E). Each is OFF until its decision.
+# S28: 'Your year in Tanach', /accounts/year/<hebrew year>/ and its share card.
+YEAR_IN_TANACH_ENABLED = _env_flag("YEAR_IN_TANACH_ENABLED")
+# J27d: 'This pasuk is discussed in …' in Go deeper (link only), and whether
+# `import_pasuk_references` may read Sefaria's links API (D-10 for outside works).
+PASUK_REFERENCES_ENABLED = _env_flag("PASUK_REFERENCES_ENABLED")
+PASUK_REFERENCES_FETCH_ENABLED = _env_flag("PASUK_REFERENCES_FETCH_ENABLED")
+# J11b: the linear English gloss under the word the טעמים playback highlights.
+# Needs licensed linear English (D-14) and word timings (spec 50, J11a).
+LINEAR_FOLLOW_ENABLED = _env_flag("LINEAR_FOLLOW_ENABLED")
+# J19g: Ask also searches outside teachers who gave permission (D-10). Keys of
+# teachers whose transcripts may be indexed, comma-separated; empty = none.
+ASK_OUTSIDE_TEACHERS = [
+    key.strip()
+    for key in os.environ.get("ASK_OUTSIDE_TEACHERS", "").split(",")
+    if key.strip()
+]

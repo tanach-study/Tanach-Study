@@ -13,6 +13,7 @@ from web.schemas import TodayBlock, marketing_pages
 from .views import (
     ask,
     games,
+    dedications,
     images,
     intros,
     library,
@@ -27,6 +28,7 @@ from .views import (
     schedules,
     search,
     share,
+    stats,
     talmud,
     tanach,
     teachers,
@@ -152,6 +154,11 @@ localized_patterns = [
 # Not translated: data, the print pages, redirects and the files the browser asks for
 # by name, so one address each whatever the language
 urlpatterns = [
+    # Staff only and never cached: anonymous listening totals (spec 60); it sits
+    # before admin.site.urls in tsAdmin/urls.py
+    path("admin/insights/", stats.insights, name="insights"),
+    # The anonymous play counter (spec 60, D-36; never cached, 404 while off)
+    path("stats/play/", stats.play, name="stats_play"),
     # The WhatsApp Cloud API's callback (never cached; see web/views/webhooks.py)
     path("hooks/whatsapp/", webhooks.whatsapp, name="whatsapp_webhook"),
     # Printable pages: one perek, and the week's packet (404 until D-17)
@@ -177,6 +184,13 @@ urlpatterns = [
     # The Squarespace site's address for the home page, with or without the slash
     # (without this, "/home" first gets APPEND_SLASH's redirect to "/home/")
     re_path(r"^home/?$", RedirectView.as_view(url="/", permanent=True)),
+    # A personal dedication's share page (spec 59): the same for everyone, never
+    # indexed; 404 until DEDICATIONS_ENABLED (D-28)
+    path(
+        "d/<uuid:public_id>/",
+        db_page(dedications.share),
+        name="dedication_share",
+    ),
     path("manifest.webmanifest", static_page(pwa.manifest)),
     # The service worker: from the root so it controls every page, and not
     # cached long (it sends no-cache itself) so a release reaches everyone

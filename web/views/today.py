@@ -46,6 +46,7 @@ from tssite.schedules.api import (
 )
 
 from .common import Context
+from .dedications import today_lines
 from .learner import (
     StepView,
     active_schedule,
@@ -198,6 +199,12 @@ def _block(
             plan, schedule, schedule.name if followed else track.name
         ),
         "post": post_for(schedule.id, day),
+        # Approved sponsorships for this day, perek or sefer (spec 59, D-28)
+        "dedications": today_lines(
+            schedule, day, [step.unit_id for step in plan.steps], calendar
+        )
+        if plan.kind == DayKind.LEARN
+        else [],
         "cards": _step_cards(
             user, steps, watch=schedule.media_pref == MediaPref.WATCH and not followed
         ),
