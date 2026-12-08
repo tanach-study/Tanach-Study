@@ -22,6 +22,15 @@ from tssite.content.further import (
     three_d_links,
     three_d_parasha_links,
 )
+from tssite.content.games import (
+    GAMES,
+    MAX_QUESTIONS,
+    Game,
+    GameQuestion,
+    game_questions,
+    get_game,
+    scope_sefarim,
+)
 from tssite.content.importers import ImportReport, import_csv
 from tssite.content.intro_import import IntroImportReport, import_book_intros
 from tssite.content.intros import IntroView, book_links, intro_for, intros_by_sefer
@@ -89,8 +98,10 @@ from tssite.content.whatsapp import compose as whatsapp_text
 
 __all__ = [
     "CARDS_PER_PEREK",
+    "GAMES",
     "HAR_ETZION",
     "KINDS",
+    "MAX_QUESTIONS",
     "RECAP_LINES",
     "TABLE_QUESTIONS",
     "BookIntro",
@@ -106,6 +117,8 @@ __all__ = [
     "FakeProvider",
     "Flashcard",
     "FurtherLink",
+    "Game",
+    "GameQuestion",
     "ImportReport",
     "IntroImportReport",
     "IntroView",
@@ -137,6 +150,8 @@ __all__ = [
     "for_daf",
     "for_mishna",
     "for_perek",
+    "game_questions",
+    "get_game",
     "grade",
     "hatanakh_book_number",
     "import_book_intros",
@@ -158,6 +173,7 @@ __all__ = [
     "quiz_view",
     "recap_for_perek",
     "recaps_for_units",
+    "scope_sefarim",
     "source_note",
     "standard_order",
     "summaries_for_perek",

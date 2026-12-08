@@ -61,7 +61,9 @@ class AttemptBody(BaseModel):
 
 @require_POST
 def attempt(request: HttpRequest) -> HttpResponse:
-    _require_quizzes()
+    # Quizzes and the games (spec 77) both save answers here
+    if not (settings.QUIZZES_ENABLED or settings.GAMES_ENABLED):
+        raise Http404
     user = signed_in_user(request)
     if user is None:
         return JsonResponse({"error": "not signed in"}, status=401)

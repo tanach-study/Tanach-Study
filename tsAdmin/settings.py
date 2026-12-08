@@ -478,3 +478,13 @@ REVIEW_ENABLED = _env_flag("REVIEW_ENABLED")
 # team, reviewed AI drafts, or R. Nathan Dweck's material with permission); only
 # published quizzes ever show. Nothing prompts for a quiz, on שבת or any day.
 QUIZZES_ENABLED = _env_flag("QUIZZES_ENABLED")
+
+# Track D (spec 77): games built on published quiz questions at /games/ (who
+# said it, put in order, a two-minute speed round), scores kept on the device.
+# OFF until D-26 (who writes the questions). Nothing prompts on שבת.
+GAMES_ENABLED = _env_flag("GAMES_ENABLED")
+# Track D (spec 77): the Chidon HaTanach 2027 prep tracks (middle and high
+# school) from tssite/schedules/data/chidon_2027.json, which is marked unverified
+# until a person checks it against the official syllabus. OFF (D-26: whether to
+# partner with R. Nathan Dweck). The track skips שבת and יום טוב like every track.
+CHIDON_TRACK_ENABLED = _env_flag("CHIDON_TRACK_ENABLED")
