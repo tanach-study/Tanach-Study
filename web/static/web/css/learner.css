@@ -246,3 +246,7 @@
 .practice audio { display: block; width: 100%; max-width: 28rem; margin: 0.25rem 0 0.75rem; }
 .practice-words { font-family: var(--font-hebrew, "SBL Hebrew", serif); font-size: 1.5rem; }
 .practice-result [data-headline] { font-size: 1.6rem; }
+.challenge-levels li { margin-bottom: 0.75rem; }
+.challenge-levels progress { display: block; width: 100%; max-width: 24rem; }
+.challenge-levels .is-passed strong::after { content: " ✓"; }
+.practice-badge { font-weight: 600; }

@@ -39,5 +39,23 @@ Tests use `FakeScorer`.
 - O-14: the private bucket and the daily `prune_practice_audio` job, only if
   recordings are to be kept.
 
+## Take the challenge (J32b)
+
+Off until `CHALLENGE_ENABLED` (D-20). `/accounts/challenge/` shows:
+
+- Levels (`ChallengeLevel` rows; `manage.py seed_challenge_levels` creates the
+  defaults once): First steps, Torah reader, Haftara reader, Tehillim singer,
+  Ba'al koreh. A level needs N tries at or above a score in its section.
+- Badges (`tssite/progress/challenge.py`, `BADGES`): first reading, first aliyah
+  (three pesukim of Torah in one go), sweet voice (90+), five days of practice,
+  and one per level passed. Each is awarded once (unique per learner and slug);
+  a new badge is announced right after the score.
+- Family and class challenges: each of the learner's groups (spec 72) with its
+  members' tries this week. Ranked only if the group opted in to a leaderboard;
+  members who hide their progress are left out. Children in family mode have no
+  accounts, so they do not record.
+
+There are no practice reminders, so nothing is sent on Shabbat or yom tov.
+
 Not built yet: the forced aligner (spec 47) our scorer needs, and links into
 practice from the perek page.

@@ -104,6 +104,11 @@
         li.appendChild(tip);
       });
       result.querySelector('[data-work]').hidden = !(answer.work_on || []).length;
+      var badges = result.querySelector('[data-badges]');
+      if (badges) {
+        badges.textContent = (answer.badges || []).length ? 'New badge: ' + answer.badges.join(', ') + '!' : '';
+        badges.hidden = !(answer.badges || []).length;
+      }
       result.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }).catch(function () {
       sendBtn.disabled = false;

@@ -10,6 +10,7 @@ from django.urls import path
 
 from .views import (
     accounts,
+    challenge,
     devices,
     follows,
     groups,
@@ -105,6 +106,8 @@ urlpatterns = [
     path("reminders/telegram/", telegram.update, name="telegram_settings"),
     # Reading practice (spec 74; 404 until READING_PRACTICE_ENABLED, D-20)
     path("practice/attempt/", practice.attempt, name="practice_attempt"),
+    # 'Take the challenge' (spec 74; 404 until CHALLENGE_ENABLED, D-20)
+    path("challenge/", challenge.page, name="challenge"),
     path("practice/<slug:sefer>/<int:perek>/", practice.page, name="practice"),
     # The learner's own schedule
     path("schedule/", my_schedule.schedule_home, name="my_schedule"),
