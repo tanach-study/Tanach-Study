@@ -1,11 +1,13 @@
 """Where Django looks for the app's models.
 
 The models live in the domain packages (`tssite.people`, `tssite.library`,
-`tssite.media`, `tssite.images`, `tssite.transcripts`, `tssite.schedules`, `tssite.progress`, `tssite.content`); they are imported here so
+`tssite.media`, `tssite.images`, `tssite.transcripts`, `tssite.schedules`, `tssite.progress`, `tssite.content`,
+`tssite.ask`); they are imported here so
 Django registers them, and so the old paths the migrations name (`tssite.models.get_class_audio_location`...) keep
 working. Application code does not import from here: use the packages' `api`.
 """
 
+from tssite.ask.models import Answer, Question, TeacherQuestion, TranscriptChunk
 from tssite.content.models import (
     BookIntro,
     DailyPost,
@@ -35,6 +37,8 @@ from tssite.progress.models import (
     ContinuousPlayback,
     LearnerSettings,
     LearningDay,
+    Playlist,
+    PlaylistItem,
     RecordingPosition,
     UnitCompletion,
 )
@@ -55,6 +59,7 @@ from tssite.transcripts.models import (
 )
 
 __all__ = [
+    "Answer",
     "Book",
     "BookGroup",
     "BookIntro",
@@ -75,6 +80,9 @@ __all__ = [
     "PerekSummary",
     "Place",
     "PlaceMention",
+    "Playlist",
+    "PlaylistItem",
+    "Question",
     "Recording",
     "RecordingChapter",
     "RecordingPosition",
@@ -85,9 +93,11 @@ __all__ = [
     "ShiurNote",
     "Sponsor",
     "Teacher",
+    "TeacherQuestion",
     "TeamimReading",
     "Transcript",
     "TranscriptSegment",
+    "TranscriptChunk",
     "Unit",
     "UnitCompletion",
     "Video",

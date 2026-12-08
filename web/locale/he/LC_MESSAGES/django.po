@@ -744,3 +744,58 @@ msgstr "חזרה לרגע הזה"
 # reader (L-12).
 msgid "Follow the pasuk"
 msgstr "מעקב אחרי הפסוק"
+# Track C: Ask (spec 52). DRAFT Hebrew, for the native reader to check (L-12).
+msgid "Ask"
+msgstr "שאלו"
+
+msgid "Ask a question about Tanach. You get a short summary from our own classes, and the class that answers it, at the minute, so you can listen to the teacher."
+msgstr "שאלו שאלה על התנ״ך. תקבלו סיכום קצר מהשיעורים שלנו, ואת השיעור שעונה עליה, בדקה המדויקת, כדי שתוכלו להקשיב למורה."
+
+msgid "Your question"
+msgstr "השאלה שלכם"
+
+msgid "Why was Gideon threshing in a winepress?"
+msgstr "למה חבט גדעון חיטים בגת?"
+
+msgid "Answer"
+msgstr "תשובה"
+
+msgid "Listen to the teacher"
+msgstr "הקשיבו למורה"
+
+msgid "Report this answer"
+msgstr "דווחו על התשובה הזו"
+
+msgid "Not what you asked? Ask a teacher"
+msgstr "לא מה ששאלתם? שאלו מורה"
+
+msgid "No class answers this yet"
+msgstr "עדיין אין שיעור שעונה על זה"
+
+msgid "You can send your question to our teachers. When one of them answers it in a class, we email you the class at the minute."
+msgstr "אפשר לשלוח את השאלה למורים שלנו. כשאחד מהם יענה עליה בשיעור, נשלח לכם במייל את השיעור בדקה המדויקת."
+
+msgid "Ask a teacher"
+msgstr "שאלו מורה"
+
+msgid "Sign in so we can email you the answer."
+msgstr "התחברו כדי שנוכל לשלוח לכם את התשובה במייל."
+
+msgid "Send to the teachers"
+msgstr "שלחו למורים"
+
+msgid "Sign in"
+msgstr "התחברות"
+
+# Share cards (spec 57). DRAFT translations for Jesse's review.
+msgid "Share this pasuk"
+msgstr "שתפו את הפסוק"
+
+msgid "Share this class"
+msgstr "שתפו את השיעור"
+
+msgid "Share from {time}"
+msgstr "שתפו מ־{time}"
+
+msgid "Link copied"
+msgstr "הקישור הועתק"

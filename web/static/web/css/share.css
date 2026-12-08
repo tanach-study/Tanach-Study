@@ -1,0 +1,11 @@
+/* Share cards (spec 57) */
+.share-page { max-width: 760px; padding-bottom: 2rem; }
+.share-he { color: #00748d; margin-inline-start: .5rem; }
+.share-card { width: 100%; height: auto; border-radius: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, .12); margin: 1rem 0; }
+.share-hebrew { font-size: 1.5rem; line-height: 1.7; }
+.share-actions .btn { margin-inline-end: .75rem; }
+/* On the perek page */
+.verse b[data-share-verse] { cursor: pointer; border-bottom: 1px dotted currentColor; }
+.verse.is-shared { background: #fff6d8; border-radius: 6px; transition: background 2s; }
+.share-clip { margin: .25rem 0 .75rem; font-size: .9rem; background: none; border: 1px solid #00748d; color: #00748d; border-radius: 16px; padding: .15rem .8rem; cursor: pointer; }
+.share-toast { position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%); background: #0b3b45; color: #fff; padding: .5rem 1rem; border-radius: 18px; z-index: 1000; }

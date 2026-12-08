@@ -4,17 +4,19 @@ from collections.abc import Callable
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse, HttpResponsePermanentRedirect
 from django.shortcuts import redirect
-from django.urls import path, re_path
+from django.urls import include, path, re_path
 from django.views.decorators.cache import cache_control
 from django.views.generic import RedirectView, TemplateView
 
 from web.schemas import TodayBlock, marketing_pages
 
 from .views import (
+    ask,
     images,
     intros,
     library,
     marketing,
+    mcp,
     mishna,
     pages,
     parasha,
@@ -22,6 +24,7 @@ from .views import (
     pwa,
     schedules,
     search,
+    share,
     talmud,
     tanach,
     teachers,
@@ -129,6 +132,10 @@ localized_patterns = [
     # Search (same results for everyone; never indexed)
     path("search/", db_page(search.results), name="search"),
     path("search/phrase/", db_page(search.phrase), name="search_phrase"),
+    # Ask (spec 52): the page is the same for everyone; 404 until ASK_ENABLED
+    path("ask/", static_page(ask.page), name="ask"),
+    # How to add the connector to ChatGPT or Claude (spec 54); 404 until D-23
+    path("connector/", static_page(mcp.connector_page), name="connector"),
     path("teachers/", db_page(teachers.teacher_list)),
     path("teachers/<str:slug>/", db_page(teachers.teacher_page)),
 ]
@@ -196,6 +203,29 @@ urlpatterns = [
         db_page(teamim.timings),
         name="teamim_timings",
     ),
+    # Ask's JSON endpoints: never cached (CloudFront no-cache for /ask/*, D-13)
+    path("ask/query/", ask.query, name="ask_query"),
+    path("ask/report/", ask.report, name="ask_report"),
+    # The connector's MCP endpoint (spec 53): never cached, POST only. Both
+    # spellings, since a POST cannot follow APPEND_SLASH's redirect.
+    # Share a pasuk as a card (spec 57); 404s until SHARE_CARDS (D-17)
+    path(
+        "p/<str:sefer>/<int:perek>/<int:verse>/",
+        db_page(share.landing),
+        name="share_pasuk",
+    ),
+    path(
+        "p/<str:sefer>/<int:perek>/<int:verse>.svg",
+        db_page(share.card),
+        name="share_card",
+    ),
+    path("mcp", mcp.endpoint, name="mcp"),
+    path("mcp/", mcp.endpoint),
+    # The personal connector (spec 76): a learner's OAuth token required; 404
+    # until D-23 allows sign-in from AI tools
+    path("mcp/me", mcp.personal_endpoint, name="mcp_me"),
+    path("mcp/me/", mcp.personal_endpoint),
+    path("", include("web.oauth_urls")),
     path(
         "tanach-study/teamim/text/<str:sefer>/<int:perek>/",
         db_page(teamim.text),

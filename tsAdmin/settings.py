@@ -83,6 +83,10 @@ INSTALLED_APPS = [
     "allauth.account",
     "allauth.socialaccount",
     "allauth.socialaccount.providers.google",
+    # OAuth for the connector's personal tools (spec 76; spec 73 adopts it). Its
+    # tables come from its own migrations; every endpoint is a 404 while
+    # CONNECTOR_OAUTH_ENABLED is off (D-23).
+    "oauth2_provider",
 ]
 
 MIDDLEWARE = [
@@ -491,3 +495,125 @@ WORD_MEANINGS_ENABLED = os.getenv("WORD_MEANINGS_ENABLED", "") == "1"
 # (tssite/library/data/linear/<book>.json); with no file for a book it is not offered.
 LINEAR_ENGLISH_ENABLED = os.getenv("LINEAR_ENGLISH_ENABLED", "") == "1"
 LINEAR_ENGLISH_DIR = os.getenv("LINEAR_ENGLISH_DIR", "")
+
+# Ask (Release 8, specs 51 and 52): a short answer built only from our classes'
+# reviewed transcripts, with the real class at the minute. OFF until Jesse
+# decides which Ask tool to model it on (D-24) and the AI provider and monthly
+# budget (D-18). While off, /ask/ is a 404 and nothing calls a model.
+ASK_ENABLED = _env_flag("ASK_ENABLED")
+# "fake" (no network; tests and development) or "openai" (any OpenAI-compatible
+# chat-completions endpoint; runs only with ASK_API_KEY set and a budget below)
+ASK_PROVIDER = os.getenv("ASK_PROVIDER", "fake").strip().lower()
+ASK_API_KEY = os.getenv("ASK_API_KEY", "").strip()
+ASK_API_BASE = os.getenv("ASK_API_BASE", "https://api.openai.com/v1")
+ASK_MODEL = os.getenv("ASK_MODEL", "")
+# Price per 1,000 tokens in hundredths of a cent, for the budget cap
+ASK_INPUT_CENTICENTS_PER_1K = int(os.getenv("ASK_INPUT_CENTICENTS_PER_1K") or 0)
+ASK_OUTPUT_CENTICENTS_PER_1K = int(os.getenv("ASK_OUTPUT_CENTICENTS_PER_1K") or 0)
+# Daily spending cap in cents; 0 means no paid model is called at all (only the
+# Listen links are shown). Set with D-18.
+ASK_DAILY_BUDGET_CENTS = int(os.getenv("ASK_DAILY_BUDGET_CENTS") or 0)
+# Questions one visitor may ask per hour
+ASK_RATE_LIMIT_PER_HOUR = int(os.getenv("ASK_RATE_LIMIT_PER_HOUR") or 20)
+# How many passages the model sees, and how good one must be (0 to 1)
+ASK_MAX_PASSAGES = int(os.getenv("ASK_MAX_PASSAGES") or 6)
+ASK_MIN_SCORE = float(os.getenv("ASK_MIN_SCORE") or 0.5)
+# The same question within this many days gets the same (unreported) answer
+ASK_CACHE_DAYS = int(os.getenv("ASK_CACHE_DAYS") or 7)
+# Ask a teacher (S24): when a teacher's answer is linked, the learner is emailed
+# by `manage.py send_teacher_answers` (never on שבת or יום טוב), from this address.
+ASK_FROM_EMAIL = os.getenv("ASK_FROM_EMAIL", REMINDER_FROM_EMAIL)
+# Which request header holds the visitor's address for the rate limit. Behind
+# CloudFront that is "HTTP_CLOUDFRONT_VIEWER_ADDRESS" (it needs the header in the
+# origin request policy); empty means REMOTE_ADDR.
+CLIENT_ADDRESS_HEADER = os.getenv("CLIENT_ADDRESS_HEADER", "")
+# A captcha for the public forms (O-5): Cloudflare Turnstile. Off (no widget, no
+# check) until both keys are set; then the Ask a teacher form needs it, and the
+# Ask box too when ASK_QUERY_CAPTCHA is on.
+TURNSTILE_SITE_KEY = os.getenv("TURNSTILE_SITE_KEY", "").strip()
+TURNSTILE_SECRET_KEY = os.getenv("TURNSTILE_SECRET_KEY", "").strip()
+ASK_QUERY_CAPTCHA = _env_flag("ASK_QUERY_CAPTCHA")
+if TURNSTILE_SITE_KEY:
+    CONTENT_SECURITY_POLICY_REPORT_ONLY = CONTENT_SECURITY_POLICY_REPORT_ONLY.replace(
+        "script-src 'self'", "script-src 'self' https://challenges.cloudflare.com"
+    ).replace("frame-src ", "frame-src https://challenges.cloudflare.com ")
+
+# Playlists, a learner's own podcast (spec 58, J8): /accounts/playlists/ and the
+# private feed /feeds/podcast/playlist/<token>. OFF until Joey adds the no-cache
+# behaviour for /feeds/podcast/playlist/* (D-13).
+PLAYLISTS_ENABLED = _env_flag("PLAYLISTS_ENABLED")
+
+# Share a pasuk as a card or link, and a class from a minute (spec 57): /p/...
+# pages, their SVG card, and the share buttons on the perek page. OFF until the
+# שמות הקודש substitution the cards use is confirmed (D-17).
+SHARE_CARDS = _env_flag("SHARE_CARDS")
+
+# The Tanach Study connector (specs 53, 54): an MCP server at /mcp for ChatGPT,
+# Claude and other AI tools, read-only, no sign-in. OFF (404) until Jesse decides
+# to publish it (D-23); nothing is submitted to any directory by the code.
+CONNECTOR_ENABLED = _env_flag("CONNECTOR_ENABLED")
+# Links in the results point here
+CONNECTOR_SITE_URL = os.getenv(
+    "CONNECTOR_SITE_URL", "https://www.tanachstudy.com"
+).rstrip("/")
+# Browser origins allowed to call /mcp besides our own (comma-separated), e.g. a
+# hosted MCP inspector. Server-to-server calls (ChatGPT, Claude) send no Origin.
+CONNECTOR_ALLOWED_ORIGINS = [
+    o.strip()
+    for o in os.getenv("CONNECTOR_ALLOWED_ORIGINS", "").split(",")
+    if o.strip()
+]
+CONNECTOR_RATE_LIMIT_PER_HOUR = int(os.getenv("CONNECTOR_RATE_LIMIT_PER_HOUR") or 600)
+
+# The connector's personal tools (spec 76): a learner connects their account to
+# ChatGPT or Claude with OAuth 2.1 (authorization code + PKCE, dynamic client
+# registration) and the connector at /mcp/me gains my_today, my_progress,
+# my_resume_point, mark_done and set_reminder. OFF until Jesse allows sign-in
+# from AI tools (D-23): /o/*, /accounts/oauth/*, /accounts/connections/, the
+# .well-known documents and /mcp/me are 404s, and Bearer tokens are ignored.
+CONNECTOR_OAUTH_ENABLED = _env_flag("CONNECTOR_OAUTH_ENABLED")
+# New client registrations per visitor per hour (RFC 7591 is open by design)
+CONNECTOR_REGISTER_PER_HOUR = int(os.getenv("CONNECTOR_REGISTER_PER_HOUR") or 10)
+CONNECTOR_SCOPES = {
+    "read:progress": "See your schedule, what you have learned, your streak and where you stopped",
+    "write:progress": "Mark a perek learned for you",
+    "write:reminders": "Turn your daily email on or off and change its time",
+}
+OAUTH2_PROVIDER = {
+    "SCOPES": CONNECTOR_SCOPES,
+    "DEFAULT_SCOPES": ["read:progress"],
+    "PKCE_REQUIRED": True,
+    "ACCESS_TOKEN_EXPIRE_SECONDS": 60 * 60,
+    "REFRESH_TOKEN_EXPIRE_SECONDS": 60 * 60 * 24 * 90,
+    "AUTHORIZATION_CODE_EXPIRE_SECONDS": 60,
+    "ROTATE_REFRESH_TOKEN": True,
+    "REFRESH_TOKEN_REUSE_PROTECTION": True,
+    "ALLOWED_REDIRECT_URI_SCHEMES": ["https"] + (["http"] if DEBUG else []),
+    # RFC 9700 (OAuth security BCP): S256 only, tokens stored as checksums,
+    # exact redirect URIs, no implicit or password grants, `iss` on the redirect
+    "COMPLIANT_BCP_RFC9700_IMPLICIT_GRANT": True,
+    "COMPLIANT_BCP_RFC9700_PASSWORD_GRANT": True,
+    "COMPLIANT_BCP_RFC9700_PKCE_METHOD": True,
+    "COMPLIANT_BCP_RFC9700_ACCESS_TOKEN_TRANSPORT": True,
+    "COMPLIANT_BCP_RFC9700_AUTHZ_RESPONSE_ISS": True,
+    "COMPLIANT_BCP_RFC9700_TOKEN_STORAGE": True,
+    "COMPLIANT_BCP_RFC9700_REFRESH_TOKEN": True,
+    "COMPLIANT_BCP_RFC9700_REDIRECT_URI_MATCHING": True,
+    "COMPLIANT_BCP_RFC9700_PKCE_REQUIRED": True,
+    "DCR_ENABLED": True,
+    "DCR_REGISTRATION_PERMISSION_CLASSES": (
+        "oauth2_provider.dcr.AllowAllDCRPermission",
+    ),
+    "OAUTH2_RESPONSE_TYPES_SUPPORTED": ["code"],
+    "OAUTH2_GRANT_TYPES_SUPPORTED": ["authorization_code", "refresh_token"],
+    "OAUTH2_TOKEN_ENDPOINT_AUTH_METHODS_SUPPORTED": [
+        "none",
+        "client_secret_post",
+        "client_secret_basic",
+    ],
+    "OAUTH2_PROTECTED_RESOURCE_AUTHORIZATION_SERVERS": [CONNECTOR_SITE_URL],
+    "OAUTH2_PROTECTED_RESOURCE_NAME": "Tanach Study",
+    "OAUTH2_PROTECTED_RESOURCE_DOCUMENTATION": f"{CONNECTOR_SITE_URL}/connector/",
+    "OAUTH2_PROTECTED_RESOURCE_POLICY_URI": f"{CONNECTOR_SITE_URL}/privacy/",
+    "OAUTH2_PROTECTED_RESOURCE_TOS_URI": f"{CONNECTOR_SITE_URL}/terms/",
+}

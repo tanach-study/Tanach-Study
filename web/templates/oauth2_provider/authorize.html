@@ -1,0 +1,42 @@
+{% extends "marketing/base.html" %}
+{% load static %}
+{# The consent screen for the connector's personal tools (spec 76), shown by django-oauth-toolkit's AuthorizationView under /accounts/oauth/authorize/. #}
+{% block title %}Connect {{ application.name|default:"an AI app" }} — Tanach Study{% endblock %}
+{% block canonical %}{% endblock %}
+{% block head_extra %}
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="{% static 'web/css/learner.css' %}">
+{% endblock %}
+{% block content %}
+<div class="learner">
+<main class="learner-main consent" id="main">
+{% if not error %}
+  <header class="learner-head">
+    <img src="{% static 'web/brand/android-chrome-192x192.png' %}" alt="" width="56" height="56">
+    <p class="eyebrow">Connect an AI app</p>
+    <h1>Let <strong>{{ application.name|default:"this app" }}</strong> use your Tanach Study account?</h1>
+    <p class="muted">Signed in as {{ request.user.email|default:request.user.get_username }}.</p>
+  </header>
+  <form id="authorizationForm" method="post" class="schedule-form">
+    {% csrf_token %}
+    {% for field in form %}{% if field.is_hidden %}{{ field }}{% endif %}{% endfor %}
+    <p>It will be able to:</p>
+    <ul class="browser-default">
+      {% for scope in scopes_descriptions %}<li>{{ scope }}</li>{% endfor %}
+    </ul>
+    <p class="muted small">It can't see your email address, change your schedule or delete anything. Only connect apps you trust. You can disconnect it any time from <a href="/accounts/connections/">Connected apps</a>.</p>
+    {% if form.errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+    <p class="actions">
+      <button class="button" type="submit" name="allow" value="Authorize">Allow</button>
+      <button class="button secondary" type="submit">Cancel</button>
+    </p>
+  </form>
+{% else %}
+  <header class="learner-head">
+    <h1>This app can't connect</h1>
+    <p>{{ error.description|default:error.error }}</p>
+  </header>
+{% endif %}
+</main>
+</div>
+{% endblock %}

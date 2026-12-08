@@ -12,6 +12,7 @@ dependencies = [
     "ddtrace==4.17.2",
     "django==5.2.17",
     "django-allauth[socialaccount]==65.22.1",
+    "django-oauth-toolkit>=3.4,<4",
     "django-storages==1.14.4",
     "django-stubs-ext==6.1.2",
     "gunicorn==23.0.0",
@@ -103,7 +104,7 @@ django_settings_module = "tsAdmin.settings"
 
 [[tool.mypy.overrides]]
 # Third-party packages without type information.
-module = ["gunicorn.*", "hdate.*", "astral.*", "storages.*", "allauth.*", "boto3.*", "botocore.*"]
+module = ["gunicorn.*", "hdate.*", "astral.*", "storages.*", "allauth.*", "boto3.*", "botocore.*", "oauth2_provider.*", "jwcrypto.*"]
 ignore_missing_imports = true
 
 [tool.pydantic-mypy]
@@ -123,6 +124,8 @@ type = "layers"
 layers = [
     "tssite.urls",
     "web | tssite.views | tssite.feeds",
+    "tssite.connector",
+    "tssite.ask",
     "tssite.reminders",
     "tssite.progress",
     "tssite.schedules",
@@ -141,6 +144,34 @@ ignore_imports = [
 ]
 
 # A package is used through its `api` module; its other modules are private.
+
+[[tool.importlinter.contracts]]
+name = "tssite.connector is used through tssite.connector.api"
+type = "forbidden"
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds"]
+forbidden_modules = ["tssite.connector"]
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = "none"
+ignore_imports = [
+    "web.** -> tssite.connector.api",
+    "tssite.** -> tssite.connector.api",
+    "web.tests -> **",
+    "tssite.tests -> **",
+]
+
+[[tool.importlinter.contracts]]
+name = "tssite.ask is used through tssite.ask.api"
+type = "forbidden"
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.connector"]
+forbidden_modules = ["tssite.ask"]
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = "none"
+ignore_imports = [
+    "web.** -> tssite.ask.api",
+    "tssite.** -> tssite.ask.api",
+    "web.tests -> **",
+    "tssite.tests -> **",
+]
 
 [[tool.importlinter.contracts]]
 name = "tssite.reminders is used through tssite.reminders.api"
@@ -293,7 +324,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "Only Django (admin, migrations) imports tssite.models"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.content", "tssite.transcripts", "tssite.media", "tssite.images", "tssite.library", "tssite.people", "tssite.core"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.connector", "tssite.ask", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.content", "tssite.transcripts", "tssite.media", "tssite.images", "tssite.library", "tssite.people", "tssite.core"]
 forbidden_modules = ["tssite.models"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"

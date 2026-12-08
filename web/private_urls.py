@@ -10,9 +10,12 @@ from django.urls import path
 
 from .views import (
     accounts,
+    ask,
     follows,
     me,
     my_schedule,
+    oauth,
+    playlists,
     private,
     progress,
     reminders,
@@ -27,6 +30,18 @@ from .views import (
 
 urlpatterns = [
     path("whoami/", private.whoami, name="whoami"),
+    # The AI apps connected to my account, and disconnecting them (spec 76)
+    path("connections/", oauth.connections, name="connections"),
+    # Playlists, my own podcast (spec 58)
+    path("playlists/", playlists.index, name="playlists"),
+    path("playlists/<int:playlist_id>/", playlists.detail, name="playlist"),
+    path(
+        "playlists/<int:playlist_id>/reorder/",
+        playlists.reorder_items,
+        name="playlist_reorder",
+    ),
+    # Ask a teacher (spec 52, S24): send my unanswered question to the teachers
+    path("ask/teacher/", ask.ask_teacher, name="ask_teacher"),
     path("delete/", accounts.delete_account, name="account_delete"),
     # Resume where you stopped, and mark learned (web/static/web/js/progress.js)
     path("progress/", progress.progress, name="progress"),
