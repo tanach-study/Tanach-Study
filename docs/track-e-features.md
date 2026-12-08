@@ -70,3 +70,24 @@ nothing anyone sees.
 - **From a class moment:** `/admin/tssite/insight/add/?recording=<id>&at_seconds=<s>&unit=<id>`
   opens the form filled in. When the transcript player (spec 48) lands, its
   staff view can link here.
+
+## Other places in Tanach and Chazal's quotes (spec 66, J25b, J38f) — `PARALLELS_ENABLED` (D-24)
+
+- The perek page's Go deeper section lists **other places in Tanach** for each
+  pasuk, with the shared words marked in both verses. It reads only the committed
+  file `tssite/library/data/parallels/<sefer>.json` and never calls Sefaria or
+  Dicta. A starter file for Shofetim is included (668 places from our own text,
+  plus three hand-entered parallels for perek 6: Shaul's answer in Shmuel I 9:21,
+  Yirmiyahu's call in 1:6, Manoach's offering in 13:20). Review it before
+  switching on.
+- `manage.py generate_parallels [sefer ...] [--chapter N]` writes the files: runs of
+  three or more words that this pasuk shares with at most four other places
+  (from our own text), keeping any `curated` entries. `--fetch-sefaria` adds
+  Sefaria's Tanakh links (needs `PARALLELS_FETCH_ENABLED`). `--chazal` adds "quoted
+  N times in Chazal" per pasuk from Dicta's parallels service (needs
+  `DICTA_PARALLELS_URL`, only once Dicta agree, D-24).
+- `manage.py nakdan <file>` adds ניקוד to Hebrew we wrote with Dicta's Nakdan
+  (needs `DICTA_NAKDAN_URL`, D-24) and writes `<file>.nikud.txt` to check by eye.
+  The Dicta request formats are to be confirmed with Dicta.
+- `ALHATORAH_LAB_URL` adds a link to AlHaTorah's Tanakh Lab once its address is
+  checked.

@@ -1,0 +1,7301 @@
+{
+ "chapters": {
+  "1": {
+   "chazal": {},
+   "verses": {
+    "1": [
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "וישאלו בני ישראל ביהוה"
+      ],
+      "source": "phrase",
+      "verse": 27
+     },
+     {
+      "chapter": 30,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "לאמר מי יעלה לנו"
+      ],
+      "source": "phrase",
+      "verse": 12
+     },
+     {
+      "chapter": 25,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "ויהי אחרי מות"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ויהי אחרי מות"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "ויהי אחרי מות"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "מי יעלה לנו"
+      ],
+      "source": "phrase",
+      "verse": 18
+     }
+    ],
+    "10": [
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "את ששי ואת אחימן ואת תלמי"
+      ],
+      "source": "phrase",
+      "verse": 14
+     },
+     {
+      "chapter": 14,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ושם חברון לפנים קרית ארבע"
+      ],
+      "source": "phrase",
+      "verse": 15
+     }
+    ],
+    "11": [
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "וילך משם אל"
+      ],
+      "source": "phrase",
+      "verse": 25
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "לפנים קרית ספר"
+      ],
+      "source": "phrase",
+      "verse": 15
+     }
+    ],
+    "12": [
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ויאמר כלב אשר יכה את קרית"
+      ],
+      "source": "phrase",
+      "verse": 16
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "כלב אשר יכה את קרית ספר"
+      ],
+      "source": "phrase",
+      "verse": 16
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "אשר יכה את קרית ספר ולכדה"
+      ],
+      "source": "phrase",
+      "verse": 16
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "יכה את קרית ספר ולכדה ונתתי"
+      ],
+      "source": "phrase",
+      "verse": 16
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "את קרית ספר ולכדה ונתתי לו"
+      ],
+      "source": "phrase",
+      "verse": 16
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "קרית ספר ולכדה ונתתי לו את"
+      ],
+      "source": "phrase",
+      "verse": 16
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ספר ולכדה ונתתי לו את עכסה"
+      ],
+      "source": "phrase",
+      "verse": 16
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ולכדה ונתתי לו את עכסה בתי"
+      ],
+      "source": "phrase",
+      "verse": 16
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ונתתי לו את עכסה בתי לאשה"
+      ],
+      "source": "phrase",
+      "verse": 16
+     }
+    ],
+    "13": [
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "וילכדה עתניאל בן קנז אחי כלב"
+      ],
+      "source": "phrase",
+      "verse": 17
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עתניאל בן קנז אחי כלב הקטן"
+      ],
+      "source": "phrase",
+      "verse": 9
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בן קנז אחי כלב הקטן ממנו"
+      ],
+      "source": "phrase",
+      "verse": 9
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ויתן לו את עכסה בתו לאשה"
+      ],
+      "source": "phrase",
+      "verse": 17
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עתניאל בן קנז"
+      ],
+      "source": "phrase",
+      "verse": 11
+     }
+    ],
+    "14": [
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ויהי בבואה ותסיתהו לשאול מאת אביה"
+      ],
+      "source": "phrase",
+      "verse": 18
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ותצנח מעל החמור ויאמר לה כלב"
+      ],
+      "source": "phrase",
+      "verse": 18
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "מעל החמור ויאמר לה כלב מה"
+      ],
+      "source": "phrase",
+      "verse": 18
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "החמור ויאמר לה כלב מה לך"
+      ],
+      "source": "phrase",
+      "verse": 18
+     }
+    ],
+    "15": [
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "לי ברכה כי ארץ הנגב נתתני"
+      ],
+      "source": "phrase",
+      "verse": 19
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ברכה כי ארץ הנגב נתתני ונתתה"
+      ],
+      "source": "phrase",
+      "verse": 19
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "כי ארץ הנגב נתתני ונתתה לי"
+      ],
+      "source": "phrase",
+      "verse": 19
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ארץ הנגב נתתני ונתתה לי גלת"
+      ],
+      "source": "phrase",
+      "verse": 19
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "הנגב נתתני ונתתה לי גלת מים"
+      ],
+      "source": "phrase",
+      "verse": 19
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "נתתני ונתתה לי גלת מים ויתן"
+      ],
+      "source": "phrase",
+      "verse": 19
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ונתתה לי גלת מים ויתן לה"
+      ],
+      "source": "phrase",
+      "verse": 19
+     }
+    ],
+    "17": [
+     {
+      "chapter": 16,
+      "note": "",
+      "sefer": "melachim1",
+      "shared": [
+       "ויקרא את שם העיר"
+      ],
+      "source": "phrase",
+      "verse": 24
+     }
+    ],
+    "19": [
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "כי רכב ברזל"
+      ],
+      "source": "phrase",
+      "verse": 18
+     }
+    ],
+    "2": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "yehezkel",
+      "shared": [
+       "הנה נתתי את"
+      ],
+      "source": "phrase",
+      "verse": 8
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "נתתי את הארץ"
+      ],
+      "source": "phrase",
+      "verse": 18
+     },
+     {
+      "chapter": 33,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "נתתי את הארץ"
+      ],
+      "source": "phrase",
+      "verse": 53
+     }
+    ],
+    "20": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "vayikra",
+      "shared": [
+       "כאשר דבר משה"
+      ],
+      "source": "phrase",
+      "verse": 5
+     },
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "כאשר דבר משה"
+      ],
+      "source": "phrase",
+      "verse": 12
+     }
+    ],
+    "21": [
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "וישב היבוסי את בני"
+      ],
+      "source": "phrase",
+      "verse": 63
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "בירושלם עד היום הזה"
+      ],
+      "source": "phrase",
+      "verse": 63
+     }
+    ],
+    "24": [
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ועשינו עמך חסד"
+      ],
+      "source": "phrase",
+      "verse": 14
+     }
+    ],
+    "25": [
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "העיר לפי חרב"
+      ],
+      "source": "phrase",
+      "verse": 37
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "העיר לפי חרב"
+      ],
+      "source": "phrase",
+      "verse": 14
+     }
+    ],
+    "27": [
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ויואל הכנעני לשבת בארץ הזאת"
+      ],
+      "source": "phrase",
+      "verse": 12
+     }
+    ],
+    "28": [
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "את הכנעני למס"
+      ],
+      "source": "phrase",
+      "verse": 13
+     }
+    ],
+    "29": [
+     {
+      "chapter": 16,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "את הכנעני היושב בגזר וישב הכנעני"
+      ],
+      "source": "phrase",
+      "verse": 10
+     }
+    ],
+    "32": [
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "yoel",
+      "shared": [
+       "ישבי הארץ כי"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ],
+    "33": [
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "בית שמש ואת"
+      ],
+      "source": "phrase",
+      "verse": 16
+     },
+     {
+      "chapter": 6,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "בית שמש ואת"
+      ],
+      "source": "phrase",
+      "verse": 44
+     },
+     {
+      "chapter": 28,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "בית שמש ואת"
+      ],
+      "source": "phrase",
+      "verse": 18
+     }
+    ],
+    "4": [
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עשרת אלפים איש"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עשרת אלפים איש"
+      ],
+      "source": "phrase",
+      "verse": 34
+     }
+    ],
+    "7": [
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "yehezkel",
+      "shared": [
+       "כאשר עשיתי כן"
+      ],
+      "source": "phrase",
+      "verse": 11
+     }
+    ],
+    "8": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ויכוה לפי חרב ואת"
+      ],
+      "source": "phrase",
+      "verse": 35
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ויכוה לפי חרב ואת"
+      ],
+      "source": "phrase",
+      "verse": 37
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "לפי חרב ואת העיר"
+      ],
+      "source": "phrase",
+      "verse": 27
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "בני יהודה בירושלם"
+      ],
+      "source": "phrase",
+      "verse": 63
+     }
+    ],
+    "9": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ההר והנגב והשפלה"
+      ],
+      "source": "phrase",
+      "verse": 40
+     }
+    ]
+   }
+  },
+  "10": {
+   "chazal": {},
+   "verses": {
+    "10": [
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "ונעבד את הבעלים"
+      ],
+      "source": "phrase",
+      "verse": 10
+     }
+    ],
+    "13": [
+     {
+      "chapter": 5,
+      "note": "",
+      "sefer": "yirmiyahu",
+      "shared": [
+       "עזבתם אותי ותעבדו"
+      ],
+      "source": "phrase",
+      "verse": 19
+     }
+    ],
+    "14": [
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "yirmiyahu",
+      "shared": [
+       "וזעקו אל האלהים אשר"
+      ],
+      "source": "phrase",
+      "verse": 12
+     }
+    ],
+    "15": [
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "לנו ככל הטוב"
+      ],
+      "source": "phrase",
+      "verse": 10
+     }
+    ],
+    "16": [
+     {
+      "chapter": 35,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "את אלהי הנכר"
+      ],
+      "source": "phrase",
+      "verse": 2
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "את אלהי הנכר"
+      ],
+      "source": "phrase",
+      "verse": 23
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "את אלהי הנכר"
+      ],
+      "source": "phrase",
+      "verse": 3
+     },
+     {
+      "chapter": 33,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "את אלהי הנכר"
+      ],
+      "source": "phrase",
+      "verse": 15
+     }
+    ],
+    "18": [
+     {
+      "chapter": 6,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "איש אל רעהו מי"
+      ],
+      "source": "phrase",
+      "verse": 29
+     },
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "לראש לכל ישבי גלעד"
+      ],
+      "source": "phrase",
+      "verse": 8
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "מי האיש אשר"
+      ],
+      "source": "phrase",
+      "verse": 5
+     },
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "להלחם בבני עמון"
+      ],
+      "source": "phrase",
+      "verse": 9
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "להלחם בבני עמון"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ],
+    "2": [
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "עשרים ושלש שנה"
+      ],
+      "source": "phrase",
+      "verse": 7
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "עשרים ושלש שנה"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 23,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "עשרים ושלש שנה"
+      ],
+      "source": "phrase",
+      "verse": 31
+     }
+    ],
+    "4": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "חות יאיר עד היום הזה"
+      ],
+      "source": "phrase",
+      "verse": 14
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויהי לו שלשים בנים"
+      ],
+      "source": "phrase",
+      "verse": 9
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בנים רכבים על"
+      ],
+      "source": "phrase",
+      "verse": 14
+     }
+    ],
+    "6": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויספו בני ישראל לעשות הרע בעיני"
+      ],
+      "source": "phrase",
+      "verse": 12
+     },
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויספו בני ישראל לעשות הרע בעיני"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויספו בני ישראל לעשות הרע בעיני"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בני ישראל לעשות הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 12
+     },
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בני ישראל לעשות הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בני ישראל לעשות הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "הרע בעיני יהוה ויעבדו את הבעלים"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויעבדו את הבעלים ואת"
+      ],
+      "source": "phrase",
+      "verse": 7
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "את הבעלים ואת העשתרות"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "melachim1",
+      "shared": [
+       "אלהי בני עמון"
+      ],
+      "source": "phrase",
+      "verse": 33
+     }
+    ],
+    "7": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויחר אף יהוה בישראל וימכרם ביד"
+      ],
+      "source": "phrase",
+      "verse": 8
+     }
+    ],
+    "8": [
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "שמנה עשרה שנה"
+      ],
+      "source": "phrase",
+      "verse": 8
+     },
+     {
+      "chapter": 32,
+      "note": "",
+      "sefer": "yirmiyahu",
+      "shared": [
+       "שמנה עשרה שנה"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "בעבר הירדן בארץ"
+      ],
+      "source": "phrase",
+      "verse": 5
+     }
+    ]
+   }
+  },
+  "11": {
+   "chazal": {},
+   "verses": {
+    "1": [
+     {
+      "chapter": 5,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "היה גבור חיל"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ],
+    "12": [
+     {
+      "chapter": 35,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "לאמר מה לי ולך"
+      ],
+      "source": "phrase",
+      "verse": 21
+     }
+    ],
+    "17": [
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "וישלח ישראל מלאכים אל"
+      ],
+      "source": "phrase",
+      "verse": 21
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "אל מלך אדום"
+      ],
+      "source": "phrase",
+      "verse": 14
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "אל מלך אדום"
+      ],
+      "source": "phrase",
+      "verse": 26
+     },
+     {
+      "chapter": 27,
+      "note": "",
+      "sefer": "yirmiyahu",
+      "shared": [
+       "אל מלך אדום"
+      ],
+      "source": "phrase",
+      "verse": 3
+     },
+     {
+      "chapter": 22,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "אל מלך מואב"
+      ],
+      "source": "phrase",
+      "verse": 3
+     },
+     {
+      "chapter": 22,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "מלך מואב שלח"
+      ],
+      "source": "phrase",
+      "verse": 10
+     }
+    ],
+    "18": [
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "כי ארנון גבול מואב"
+      ],
+      "source": "phrase",
+      "verse": 13
+     },
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "את ארץ אדום"
+      ],
+      "source": "phrase",
+      "verse": 4
+     }
+    ],
+    "19": [
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "וישלח ישראל מלאכים אל"
+      ],
+      "source": "phrase",
+      "verse": 21
+     },
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "אל סיחון מלך"
+      ],
+      "source": "phrase",
+      "verse": 26
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "סיחון מלך האמרי"
+      ],
+      "source": "phrase",
+      "verse": 2
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "סיחון מלך האמרי"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "סיחון מלך האמרי"
+      ],
+      "source": "phrase",
+      "verse": 21
+     },
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "melachim1",
+      "shared": [
+       "סיחון מלך האמרי"
+      ],
+      "source": "phrase",
+      "verse": 19
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "נעברה נא בארצך"
+      ],
+      "source": "phrase",
+      "verse": 17
+     }
+    ],
+    "20": [
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "את ישראל עבר בגבלו ויאסף"
+      ],
+      "source": "phrase",
+      "verse": 23
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "את ישראל עבר בגבלו"
+      ],
+      "source": "phrase",
+      "verse": 21
+     }
+    ],
+    "21": [
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ביד ישראל ויכום"
+      ],
+      "source": "phrase",
+      "verse": 8
+     }
+    ],
+    "23": [
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "melachim1",
+      "shared": [
+       "ועתה יהוה אלהי ישראל"
+      ],
+      "source": "phrase",
+      "verse": 25
+     },
+     {
+      "chapter": 6,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "ועתה יהוה אלהי ישראל"
+      ],
+      "source": "phrase",
+      "verse": 16
+     },
+     {
+      "chapter": 6,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "ועתה יהוה אלהי ישראל"
+      ],
+      "source": "phrase",
+      "verse": 17
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "melachim1",
+      "shared": [
+       "ועתה יהוה אלהי"
+      ],
+      "source": "phrase",
+      "verse": 7
+     }
+    ],
+    "25": [
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "בן צפור מלך מואב"
+      ],
+      "source": "phrase",
+      "verse": 9
+     },
+     {
+      "chapter": 22,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "בן צפור מלך"
+      ],
+      "source": "phrase",
+      "verse": 4
+     }
+    ],
+    "26": [
+     {
+      "chapter": 5,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "שלש מאות שנה"
+      ],
+      "source": "phrase",
+      "verse": 22
+     },
+     {
+      "chapter": 9,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "שלש מאות שנה"
+      ],
+      "source": "phrase",
+      "verse": 28
+     }
+    ],
+    "27": [
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "חטאתי לך ואתה"
+      ],
+      "source": "phrase",
+      "verse": 12
+     }
+    ],
+    "30": [
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "נדר ליהוה ויאמר אם"
+      ],
+      "source": "phrase",
+      "verse": 2
+     }
+    ],
+    "31": [
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "אשר יצא מדלתי"
+      ],
+      "source": "phrase",
+      "verse": 19
+     }
+    ],
+    "33": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "מכה גדולה מאד"
+      ],
+      "source": "phrase",
+      "verse": 20
+     }
+    ],
+    "37": [
+     {
+      "chapter": 31,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "ותאמר אל אביה"
+      ],
+      "source": "phrase",
+      "verse": 35
+     },
+     {
+      "chapter": 30,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "לי הדבר הזה"
+      ],
+      "source": "phrase",
+      "verse": 31
+     }
+    ],
+    "39": [
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "hoshea",
+      "shared": [
+       "והיא לא ידעה"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "לא ידעה איש"
+      ],
+      "source": "phrase",
+      "verse": 12
+     }
+    ],
+    "8": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "לראש לכל ישבי גלעד"
+      ],
+      "source": "phrase",
+      "verse": 18
+     }
+    ],
+    "9": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "להלחם בבני עמון"
+      ],
+      "source": "phrase",
+      "verse": 18
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "להלחם בבני עמון"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ]
+   }
+  },
+  "12": {
+   "chazal": {},
+   "verses": {
+    "1": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "להלחם בבני עמון"
+      ],
+      "source": "phrase",
+      "verse": 18
+     },
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "להלחם בבני עמון"
+      ],
+      "source": "phrase",
+      "verse": 9
+     }
+    ],
+    "11": [
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "ישראל עשר שנים"
+      ],
+      "source": "phrase",
+      "verse": 17
+     }
+    ],
+    "14": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בנים רכבים על"
+      ],
+      "source": "phrase",
+      "verse": 4
+     }
+    ],
+    "5": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "את מעברות הירדן"
+      ],
+      "source": "phrase",
+      "verse": 28
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "והיה כי יאמרו"
+      ],
+      "source": "phrase",
+      "verse": 26
+     },
+     {
+      "chapter": 22,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "והיה כי יאמרו"
+      ],
+      "source": "phrase",
+      "verse": 28
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yirmiyahu",
+      "shared": [
+       "והיה כי יאמרו"
+      ],
+      "source": "phrase",
+      "verse": 2
+     },
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "yehezkel",
+      "shared": [
+       "והיה כי יאמרו"
+      ],
+      "source": "phrase",
+      "verse": 12
+     },
+     {
+      "chapter": 14,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויאמרו לו אנשי"
+      ],
+      "source": "phrase",
+      "verse": 18
+     }
+    ],
+    "9": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויהי לו שלשים בנים"
+      ],
+      "source": "phrase",
+      "verse": 4
+     }
+    ]
+   }
+  },
+  "13": {
+   "chazal": {},
+   "verses": {
+    "1": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויספו בני ישראל לעשות הרע בעיני"
+      ],
+      "source": "phrase",
+      "verse": 12
+     },
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויספו בני ישראל לעשות הרע בעיני"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויספו בני ישראל לעשות הרע בעיני"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בני ישראל לעשות הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 12
+     },
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בני ישראל לעשות הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בני ישראל לעשות הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 6,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "הרע בעיני יהוה ויתנם יהוה ביד"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ויתנם יהוה ביד"
+      ],
+      "source": "phrase",
+      "verse": 8
+     },
+     {
+      "chapter": 28,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "יהוה ביד פלשתים"
+      ],
+      "source": "phrase",
+      "verse": 19
+     }
+    ],
+    "10": [
+     {
+      "chapter": 27,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "ותאמר אליו הנה"
+      ],
+      "source": "phrase",
+      "verse": 42
+     },
+     {
+      "chapter": 28,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "ותאמר אליו הנה"
+      ],
+      "source": "phrase",
+      "verse": 21
+     },
+     {
+      "chapter": 19,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "האיש אשר בא"
+      ],
+      "source": "phrase",
+      "verse": 22
+     }
+    ],
+    "11": [
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "ויבא אל האיש"
+      ],
+      "source": "phrase",
+      "verse": 30
+     }
+    ],
+    "14": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "vayikra",
+      "shared": [
+       "ושכר אל תשת"
+      ],
+      "source": "phrase",
+      "verse": 9
+     }
+    ],
+    "18": [
+     {
+      "chapter": 32,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "למה זה תשאל לשמי"
+      ],
+      "source": "phrase",
+      "verse": 30
+     }
+    ],
+    "19": [
+     {
+      "chapter": 38,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "את גדי העזים"
+      ],
+      "source": "phrase",
+      "verse": 20
+     }
+    ],
+    "2": [
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "ויהי איש אחד"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ],
+    "20": [
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויעל מלאך יהוה"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ],
+    "21": [
+     {
+      "chapter": 38,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "ולא יסף עוד"
+      ],
+      "source": "phrase",
+      "verse": 26
+     }
+    ],
+    "23": [
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "iyov",
+      "shared": [
+       "ותאמר לו אשתו"
+      ],
+      "source": "phrase",
+      "verse": 9
+     }
+    ],
+    "24": [
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "בן ותקרא את שמו"
+      ],
+      "source": "phrase",
+      "verse": 25
+     },
+     {
+      "chapter": 38,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "בן ותקרא את שמו"
+      ],
+      "source": "phrase",
+      "verse": 4
+     },
+     {
+      "chapter": 38,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "בן ותקרא את שמו"
+      ],
+      "source": "phrase",
+      "verse": 5
+     },
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "בן ותקרא את שמו"
+      ],
+      "source": "phrase",
+      "verse": 20
+     }
+    ],
+    "25": [
+     {
+      "chapter": 16,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בין צרעה ובין אשתאל"
+      ],
+      "source": "phrase",
+      "verse": 31
+     }
+    ],
+    "3": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "וירא מלאך יהוה"
+      ],
+      "source": "phrase",
+      "verse": 2
+     }
+    ],
+    "5": [
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "ומורה לא יעלה על ראשו"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 16,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "הנך הרה וילדת בן"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "yeshayahu",
+      "shared": [
+       "הרה וילדת בן"
+      ],
+      "source": "phrase",
+      "verse": 14
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "ישראל מיד פלשתים"
+      ],
+      "source": "phrase",
+      "verse": 14
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "ישראל מיד פלשתים"
+      ],
+      "source": "phrase",
+      "verse": 18
+     }
+    ],
+    "7": [
+     {
+      "chapter": 16,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "הנך הרה וילדת בן"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "yeshayahu",
+      "shared": [
+       "הרה וילדת בן"
+      ],
+      "source": "phrase",
+      "verse": 14
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "עד יום מותו"
+      ],
+      "source": "phrase",
+      "verse": 35
+     },
+     {
+      "chapter": 52,
+      "note": "",
+      "sefer": "yirmiyahu",
+      "shared": [
+       "עד יום מותו"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 52,
+      "note": "",
+      "sefer": "yirmiyahu",
+      "shared": [
+       "עד יום מותו"
+      ],
+      "source": "phrase",
+      "verse": 34
+     },
+     {
+      "chapter": 26,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "עד יום מותו"
+      ],
+      "source": "phrase",
+      "verse": 21
+     }
+    ]
+   }
+  },
+  "14": {
+   "chazal": {},
+   "verses": {
+    "14": [
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "ezra",
+      "shared": [
+       "ולא יכלו להגיד"
+      ],
+      "source": "phrase",
+      "verse": 59
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "nehemya",
+      "shared": [
+       "ולא יכלו להגיד"
+      ],
+      "source": "phrase",
+      "verse": 61
+     }
+    ],
+    "17": [
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "הימים אשר היה"
+      ],
+      "source": "phrase",
+      "verse": 28
+     },
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "הימים אשר היה"
+      ],
+      "source": "phrase",
+      "verse": 11
+     }
+    ],
+    "18": [
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויאמרו לו אנשי"
+      ],
+      "source": "phrase",
+      "verse": 5
+     }
+    ],
+    "19": [
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ותצלח עליו רוח יהוה"
+      ],
+      "source": "phrase",
+      "verse": 14
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "ותצלח עליו רוח"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עליו רוח יהוה"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "yeshayahu",
+      "shared": [
+       "עליו רוח יהוה"
+      ],
+      "source": "phrase",
+      "verse": 2
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "עליו רוח יהוה"
+      ],
+      "source": "phrase",
+      "verse": 14
+     }
+    ],
+    "6": [
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ותצלח עליו רוח יהוה"
+      ],
+      "source": "phrase",
+      "verse": 14
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "ותצלח עליו רוח"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עליו רוח יהוה"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "yeshayahu",
+      "shared": [
+       "עליו רוח יהוה"
+      ],
+      "source": "phrase",
+      "verse": 2
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "עליו רוח יהוה"
+      ],
+      "source": "phrase",
+      "verse": 14
+     }
+    ],
+    "9": [
+     {
+      "chapter": 28,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "אל אביו ואל אמו"
+      ],
+      "source": "phrase",
+      "verse": 7
+     },
+     {
+      "chapter": 37,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "אל אביו ואל"
+      ],
+      "source": "phrase",
+      "verse": 10
+     }
+    ]
+   }
+  },
+  "15": {
+   "chazal": {},
+   "verses": {
+    "1": [
+     {
+      "chapter": 30,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "בימי קציר חטים"
+      ],
+      "source": "phrase",
+      "verse": 14
+     }
+    ],
+    "11": [
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "שלשת אלפים איש"
+      ],
+      "source": "phrase",
+      "verse": 3
+     },
+     {
+      "chapter": 26,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "שלשת אלפים איש"
+      ],
+      "source": "phrase",
+      "verse": 2
+     },
+     {
+      "chapter": 26,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "זאת עשית לנו"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 14,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "זאת עשית לנו"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "כאשר עשו לי"
+      ],
+      "source": "phrase",
+      "verse": 29
+     }
+    ],
+    "14": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "לקראתו ותצלח עליו רוח"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 14,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ותצלח עליו רוח יהוה"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 14,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ותצלח עליו רוח יהוה"
+      ],
+      "source": "phrase",
+      "verse": 19
+     }
+    ],
+    "15": [
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "וישלח ידו ויקחה"
+      ],
+      "source": "phrase",
+      "verse": 9
+     }
+    ],
+    "17": [
+     {
+      "chapter": 16,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "ויהי ככלתו לדבר"
+      ],
+      "source": "phrase",
+      "verse": 31
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "ויהי ככלתו לדבר"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "ויהי ככלתו לדבר"
+      ],
+      "source": "phrase",
+      "verse": 36
+     }
+    ],
+    "19": [
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "על כן קרא שמה"
+      ],
+      "source": "phrase",
+      "verse": 9
+     },
+     {
+      "chapter": 50,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "על כן קרא שמה"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "על כן קרא שמה"
+      ],
+      "source": "phrase",
+      "verse": 23
+     },
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "ויצאו ממנו מים"
+      ],
+      "source": "phrase",
+      "verse": 6
+     }
+    ]
+   }
+  },
+  "16": {
+   "chazal": {},
+   "verses": {
+    "10": [
+     {
+      "chapter": 37,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "הגידה נא לי"
+      ],
+      "source": "phrase",
+      "verse": 16
+     },
+     {
+      "chapter": 9,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "הגידה נא לי"
+      ],
+      "source": "phrase",
+      "verse": 18
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "הגידה נא לי"
+      ],
+      "source": "phrase",
+      "verse": 15
+     }
+    ],
+    "15": [
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "זה שלש פעמים"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 31,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "ולא הגדת לי"
+      ],
+      "source": "phrase",
+      "verse": 27
+     }
+    ],
+    "20": [
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "והוא לא ידע כי"
+      ],
+      "source": "phrase",
+      "verse": 14
+     },
+     {
+      "chapter": 5,
+      "note": "",
+      "sefer": "vayikra",
+      "shared": [
+       "והוא לא ידע"
+      ],
+      "source": "phrase",
+      "verse": 18
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "hoshea",
+      "shared": [
+       "והוא לא ידע"
+      ],
+      "source": "phrase",
+      "verse": 9
+     }
+    ],
+    "27": [
+     {
+      "chapter": 5,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "כל סרני פלשתים"
+      ],
+      "source": "phrase",
+      "verse": 8
+     },
+     {
+      "chapter": 5,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "כל סרני פלשתים"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "כשלשת אלפים איש"
+      ],
+      "source": "phrase",
+      "verse": 3
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "כשלשת אלפים איש"
+      ],
+      "source": "phrase",
+      "verse": 4
+     }
+    ],
+    "3": [
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "אל ראש ההר אשר על פני"
+      ],
+      "source": "phrase",
+      "verse": 8
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ההר אשר על פני"
+      ],
+      "source": "phrase",
+      "verse": 14
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ההר אשר על פני"
+      ],
+      "source": "phrase",
+      "verse": 16
+     }
+    ],
+    "31": [
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בין צרעה ובין אשתאל"
+      ],
+      "source": "phrase",
+      "verse": 25
+     },
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "והוא שפט את ישראל"
+      ],
+      "source": "phrase",
+      "verse": 18
+     },
+     {
+      "chapter": 22,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "אחיו וכל בית"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ],
+    "5": [
+     {
+      "chapter": 5,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "סרני פלשתים ויאמרו"
+      ],
+      "source": "phrase",
+      "verse": 11
+     }
+    ],
+    "6": [
+     {
+      "chapter": 37,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "הגידה נא לי"
+      ],
+      "source": "phrase",
+      "verse": 16
+     },
+     {
+      "chapter": 9,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "הגידה נא לי"
+      ],
+      "source": "phrase",
+      "verse": 18
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "הגידה נא לי"
+      ],
+      "source": "phrase",
+      "verse": 15
+     }
+    ]
+   }
+  },
+  "17": {
+   "chazal": {},
+   "verses": {
+    "1": [
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "איש מהר אפרים"
+      ],
+      "source": "phrase",
+      "verse": 21
+     },
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "מהר אפרים ושמו"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ],
+    "11": [
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "לשבת את האיש"
+      ],
+      "source": "phrase",
+      "verse": 21
+     }
+    ],
+    "13": [
+     {
+      "chapter": 22,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "עתה ידעתי כי"
+      ],
+      "source": "phrase",
+      "verse": 12
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "עתה ידעתי כי"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "tehillim",
+      "shared": [
+       "עתה ידעתי כי"
+      ],
+      "source": "phrase",
+      "verse": 7
+     }
+    ],
+    "6": [
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בימים ההם אין מלך בישראל איש"
+      ],
+      "source": "phrase",
+      "verse": 25
+     },
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ההם אין מלך בישראל איש הישר"
+      ],
+      "source": "phrase",
+      "verse": 25
+     },
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "אין מלך בישראל איש הישר בעיניו"
+      ],
+      "source": "phrase",
+      "verse": 25
+     },
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "מלך בישראל איש הישר בעיניו יעשה"
+      ],
+      "source": "phrase",
+      "verse": 25
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בימים ההם אין מלך בישראל"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "בימים ההם אין"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ],
+    "8": [
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "הר אפרים עד בית מיכה"
+      ],
+      "source": "phrase",
+      "verse": 2
+     },
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "ruth",
+      "shared": [
+       "מבית לחם יהודה לגור"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עד בית מיכה"
+      ],
+      "source": "phrase",
+      "verse": 13
+     }
+    ],
+    "9": [
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "תבוא ויאמר אליו"
+      ],
+      "source": "phrase",
+      "verse": 3
+     }
+    ]
+   }
+  },
+  "18": {
+   "chazal": {},
+   "verses": {
+    "1": [
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בימים ההם אין מלך בישראל"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בימים ההם אין מלך בישראל"
+      ],
+      "source": "phrase",
+      "verse": 25
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "בימים ההם אין"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 47,
+      "note": "",
+      "sefer": "yehezkel",
+      "shared": [
+       "בתוך שבטי ישראל"
+      ],
+      "source": "phrase",
+      "verse": 22
+     }
+    ],
+    "10": [
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "והארץ רחבת ידים"
+      ],
+      "source": "phrase",
+      "verse": 40
+     },
+     {
+      "chapter": 19,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "מחסור כל דבר"
+      ],
+      "source": "phrase",
+      "verse": 19
+     }
+    ],
+    "11": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "שש מאות איש"
+      ],
+      "source": "phrase",
+      "verse": 31
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "שש מאות איש"
+      ],
+      "source": "phrase",
+      "verse": 47
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "שש מאות איש"
+      ],
+      "source": "phrase",
+      "verse": 18
+     }
+    ],
+    "12": [
+     {
+      "chapter": 23,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "על כן קראו למקום ההוא"
+      ],
+      "source": "phrase",
+      "verse": 28
+     },
+     {
+      "chapter": 26,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "היום הזה הנה"
+      ],
+      "source": "phrase",
+      "verse": 21
+     }
+    ],
+    "13": [
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עד בית מיכה"
+      ],
+      "source": "phrase",
+      "verse": 8
+     }
+    ],
+    "14": [
+     {
+      "chapter": 14,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "לרגל את הארץ"
+      ],
+      "source": "phrase",
+      "verse": 7
+     }
+    ],
+    "15": [
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "ויבאו אל בית"
+      ],
+      "source": "phrase",
+      "verse": 18
+     }
+    ],
+    "16": [
+     {
+      "chapter": 27,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "ושש מאות איש"
+      ],
+      "source": "phrase",
+      "verse": 2
+     },
+     {
+      "chapter": 30,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "ושש מאות איש"
+      ],
+      "source": "phrase",
+      "verse": 9
+     }
+    ],
+    "17": [
+     {
+      "chapter": 14,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "לרגל את הארץ"
+      ],
+      "source": "phrase",
+      "verse": 7
+     },
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "את הארץ באו"
+      ],
+      "source": "phrase",
+      "verse": 8
+     }
+    ],
+    "18": [
+     {
+      "chapter": 19,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "מה אתם עשים"
+      ],
+      "source": "phrase",
+      "verse": 6
+     }
+    ],
+    "2": [
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "הר אפרים עד בית מיכה"
+      ],
+      "source": "phrase",
+      "verse": 8
+     },
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "אנשים בני חיל"
+      ],
+      "source": "phrase",
+      "verse": 16
+     },
+     {
+      "chapter": 14,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "לרגל את הארץ"
+      ],
+      "source": "phrase",
+      "verse": 7
+     }
+    ],
+    "25": [
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "ויאמרו אליו בני"
+      ],
+      "source": "phrase",
+      "verse": 19
+     },
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "פן יפגעו בכם"
+      ],
+      "source": "phrase",
+      "verse": 16
+     }
+    ],
+    "27": [
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "לפי חרב ואת העיר"
+      ],
+      "source": "phrase",
+      "verse": 8
+     }
+    ],
+    "29": [
+     {
+      "chapter": 28,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "שם העיר לראשנה"
+      ],
+      "source": "phrase",
+      "verse": 19
+     }
+    ],
+    "3": [
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "את קול הנער"
+      ],
+      "source": "phrase",
+      "verse": 17
+     }
+    ],
+    "31": [
+     {
+      "chapter": 22,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "כל ימי היות"
+      ],
+      "source": "phrase",
+      "verse": 4
+     }
+    ],
+    "9": [
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "לבא לרשת את הארץ"
+      ],
+      "source": "phrase",
+      "verse": 31
+     }
+    ]
+   }
+  },
+  "19": {
+   "chazal": {},
+   "verses": {
+    "1": [
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "ויהי בימים ההם"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 28,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "ויהי בימים ההם"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ],
+    "16": [
+     {
+      "chapter": 30,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "מן השדה בערב"
+      ],
+      "source": "phrase",
+      "verse": 16
+     }
+    ],
+    "17": [
+     {
+      "chapter": 43,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "וישא עיניו וירא את"
+      ],
+      "source": "phrase",
+      "verse": 29
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "וישא עיניו וירא"
+      ],
+      "source": "phrase",
+      "verse": 2
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "וישא עיניו וירא"
+      ],
+      "source": "phrase",
+      "verse": 63
+     },
+     {
+      "chapter": 5,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "וישא עיניו וירא"
+      ],
+      "source": "phrase",
+      "verse": 13
+     }
+    ],
+    "18": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "zecharia",
+      "shared": [
+       "יהודה ואת בית"
+      ],
+      "source": "phrase",
+      "verse": 6
+     }
+    ],
+    "19": [
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "תבן גם מספוא"
+      ],
+      "source": "phrase",
+      "verse": 25
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "מחסור כל דבר"
+      ],
+      "source": "phrase",
+      "verse": 10
+     }
+    ],
+    "2": [
+     {
+      "chapter": 22,
+      "note": "",
+      "sefer": "vayikra",
+      "shared": [
+       "אל בית אביה"
+      ],
+      "source": "phrase",
+      "verse": 13
+     }
+    ],
+    "22": [
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "האיש אשר בא"
+      ],
+      "source": "phrase",
+      "verse": 10
+     }
+    ],
+    "23": [
+     {
+      "chapter": 19,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "אחרי אשר בא"
+      ],
+      "source": "phrase",
+      "verse": 31
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "את הנבלה הזאת"
+      ],
+      "source": "phrase",
+      "verse": 12
+     }
+    ],
+    "25": [
+     {
+      "chapter": 6,
+      "note": "",
+      "sefer": "vayikra",
+      "shared": [
+       "כל הלילה עד הבקר"
+      ],
+      "source": "phrase",
+      "verse": 2
+     }
+    ],
+    "29": [
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "ויבא אל ביתו"
+      ],
+      "source": "phrase",
+      "verse": 23
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "ויבא אל ביתו"
+      ],
+      "source": "phrase",
+      "verse": 20
+     },
+     {
+      "chapter": 22,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "ויקח את המאכלת"
+      ],
+      "source": "phrase",
+      "verse": 10
+     }
+    ],
+    "30": [
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "yirmiyahu",
+      "shared": [
+       "מארץ מצרים עד היום הזה"
+      ],
+      "source": "phrase",
+      "verse": 25
+     },
+     {
+      "chapter": 32,
+      "note": "",
+      "sefer": "yirmiyahu",
+      "shared": [
+       "מצרים עד היום הזה"
+      ],
+      "source": "phrase",
+      "verse": 20
+     },
+     {
+      "chapter": 9,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "מארץ מצרים עד"
+      ],
+      "source": "phrase",
+      "verse": 7
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "hoshea",
+      "shared": [
+       "מארץ מצרים עד"
+      ],
+      "source": "phrase",
+      "verse": 10
+     }
+    ]
+   }
+  },
+  "2": {
+   "chazal": {},
+   "verses": {
+    "1": [
+     {
+      "chapter": 6,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "אתכם אל הארץ אשר"
+      ],
+      "source": "phrase",
+      "verse": 8
+     },
+     {
+      "chapter": 33,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "אל הארץ אשר נשבעתי"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 31,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "אל הארץ אשר נשבעתי"
+      ],
+      "source": "phrase",
+      "verse": 21
+     },
+     {
+      "chapter": 31,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "אל הארץ אשר נשבעתי"
+      ],
+      "source": "phrase",
+      "verse": 23
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויעל מלאך יהוה"
+      ],
+      "source": "phrase",
+      "verse": 20
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ואביא אתכם אל"
+      ],
+      "source": "phrase",
+      "verse": 8
+     },
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "yirmiyahu",
+      "shared": [
+       "ואביא אתכם אל"
+      ],
+      "source": "phrase",
+      "verse": 7
+     }
+    ],
+    "10": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "kohelet",
+      "shared": [
+       "את המעשה אשר עשה"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "melachim1",
+      "shared": [
+       "המעשה אשר עשה"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "אשר עשה לישראל"
+      ],
+      "source": "phrase",
+      "verse": 31
+     }
+    ],
+    "11": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויעשו בני ישראל את הרע בעיני"
+      ],
+      "source": "phrase",
+      "verse": 7
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בני ישראל את הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 7
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "הרע בעיני יהוה ויעבדו את הבעלים"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "את הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 2
+     },
+     {
+      "chapter": 31,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "את הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 29
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "את הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 12
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויעבדו את הבעלים"
+      ],
+      "source": "phrase",
+      "verse": 7
+     }
+    ],
+    "12": [
+     {
+      "chapter": 6,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "אחרי אלהים אחרים מאלהי העמים אשר"
+      ],
+      "source": "phrase",
+      "verse": 14
+     },
+     {
+      "chapter": 28,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "את יהוה אלהי אבותם"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "yirmiyahu",
+      "shared": [
+       "וילכו אחרי אלהים אחרים"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 16,
+      "note": "",
+      "sefer": "yirmiyahu",
+      "shared": [
+       "וילכו אחרי אלהים אחרים"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "מאלהי העמים אשר"
+      ],
+      "source": "phrase",
+      "verse": 8
+     }
+    ],
+    "14": [
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "ויחר אף יהוה בישראל ויתנם ביד"
+      ],
+      "source": "phrase",
+      "verse": 3
+     },
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "ויתנם ביד שסים"
+      ],
+      "source": "phrase",
+      "verse": 20
+     }
+    ],
+    "15": [
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "יד יהוה היתה בם"
+      ],
+      "source": "phrase",
+      "verse": 15
+     }
+    ],
+    "17": [
+     {
+      "chapter": 32,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "סרו מהר מן הדרך אשר"
+      ],
+      "source": "phrase",
+      "verse": 8
+     },
+     {
+      "chapter": 9,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "סרו מהר מן הדרך אשר"
+      ],
+      "source": "phrase",
+      "verse": 12
+     },
+     {
+      "chapter": 29,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "אלהים אחרים וישתחוו להם"
+      ],
+      "source": "phrase",
+      "verse": 25
+     },
+     {
+      "chapter": 9,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "מהר מן הדרך אשר"
+      ],
+      "source": "phrase",
+      "verse": 16
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "אחרים וישתחוו להם"
+      ],
+      "source": "phrase",
+      "verse": 22
+     },
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "amos",
+      "shared": [
+       "אשר הלכו אבותם"
+      ],
+      "source": "phrase",
+      "verse": 4
+     }
+    ],
+    "19": [
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "yirmiyahu",
+      "shared": [
+       "אחרי אלהים אחרים לעבדם ולהשתחות להם"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 25,
+      "note": "",
+      "sefer": "yirmiyahu",
+      "shared": [
+       "אחרי אלהים אחרים לעבדם ולהשתחות להם"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 28,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "ללכת אחרי אלהים אחרים לעבדם"
+      ],
+      "source": "phrase",
+      "verse": 14
+     },
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "ללכת אחרי אלהים אחרים"
+      ],
+      "source": "phrase",
+      "verse": 28
+     }
+    ],
+    "20": [
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "את בריתי אשר צויתי"
+      ],
+      "source": "phrase",
+      "verse": 11
+     }
+    ],
+    "23": [
+     {
+      "chapter": 31,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "את הגוים האלה"
+      ],
+      "source": "phrase",
+      "verse": 3
+     },
+     {
+      "chapter": 23,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "את הגוים האלה"
+      ],
+      "source": "phrase",
+      "verse": 13
+     }
+    ],
+    "4": [
+     {
+      "chapter": 14,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "את הדברים האלה אל כל בני"
+      ],
+      "source": "phrase",
+      "verse": 39
+     },
+     {
+      "chapter": 14,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "הדברים האלה אל כל בני ישראל"
+      ],
+      "source": "phrase",
+      "verse": 39
+     },
+     {
+      "chapter": 42,
+      "note": "",
+      "sefer": "iyov",
+      "shared": [
+       "יהוה את הדברים האלה אל"
+      ],
+      "source": "phrase",
+      "verse": 7
+     },
+     {
+      "chapter": 31,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "את הדברים האלה אל כל"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "את הדברים האלה אל"
+      ],
+      "source": "phrase",
+      "verse": 17
+     },
+     {
+      "chapter": 32,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "הדברים האלה אל כל"
+      ],
+      "source": "phrase",
+      "verse": 45
+     },
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "העם את קולם ויבכו"
+      ],
+      "source": "phrase",
+      "verse": 4
+     },
+     {
+      "chapter": 14,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "את קולם ויבכו"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 30,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "את קולם ויבכו"
+      ],
+      "source": "phrase",
+      "verse": 4
+     }
+    ],
+    "6": [
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "וישלח יהושע את העם"
+      ],
+      "source": "phrase",
+      "verse": 28
+     }
+    ],
+    "7": [
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "את יהוה כל ימי יהושע וכל"
+      ],
+      "source": "phrase",
+      "verse": 31
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "יהוה כל ימי יהושע וכל ימי"
+      ],
+      "source": "phrase",
+      "verse": 31
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "כל ימי יהושע וכל ימי הזקנים"
+      ],
+      "source": "phrase",
+      "verse": 31
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ימי יהושע וכל ימי הזקנים אשר"
+      ],
+      "source": "phrase",
+      "verse": 31
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "יהושע וכל ימי הזקנים אשר האריכו"
+      ],
+      "source": "phrase",
+      "verse": 31
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "וכל ימי הזקנים אשר האריכו ימים"
+      ],
+      "source": "phrase",
+      "verse": 31
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ימי הזקנים אשר האריכו ימים אחרי"
+      ],
+      "source": "phrase",
+      "verse": 31
+     },
+     {
+      "chapter": 34,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "הגדול אשר עשה"
+      ],
+      "source": "phrase",
+      "verse": 12
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "אשר עשה לישראל"
+      ],
+      "source": "phrase",
+      "verse": 31
+     }
+    ],
+    "8": [
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "וימת יהושע בן נון עבד יהוה"
+      ],
+      "source": "phrase",
+      "verse": 29
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "יהושע בן נון עבד יהוה בן"
+      ],
+      "source": "phrase",
+      "verse": 29
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "בן נון עבד יהוה בן מאה"
+      ],
+      "source": "phrase",
+      "verse": 29
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "נון עבד יהוה בן מאה ועשר"
+      ],
+      "source": "phrase",
+      "verse": 29
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "עבד יהוה בן מאה ועשר שנים"
+      ],
+      "source": "phrase",
+      "verse": 29
+     },
+     {
+      "chapter": 50,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "בן מאה ועשר שנים"
+      ],
+      "source": "phrase",
+      "verse": 26
+     },
+     {
+      "chapter": 50,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "מאה ועשר שנים"
+      ],
+      "source": "phrase",
+      "verse": 22
+     }
+    ],
+    "9": [
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "בהר אפרים מצפון להר געש"
+      ],
+      "source": "phrase",
+      "verse": 30
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "בגבול נחלתו בתמנת"
+      ],
+      "source": "phrase",
+      "verse": 30
+     }
+    ]
+   }
+  },
+  "20": {
+   "chazal": {},
+   "verses": {
+    "12": [
+     {
+      "chapter": 14,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "הרעה הזאת אשר"
+      ],
+      "source": "phrase",
+      "verse": 27
+     }
+    ],
+    "13": [
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "melachim1",
+      "shared": [
+       "האנשים בני בליעל"
+      ],
+      "source": "phrase",
+      "verse": 13
+     }
+    ],
+    "15": [
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "אלף איש שלף חרב"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "אלף איש שלף חרב"
+      ],
+      "source": "phrase",
+      "verse": 5
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "עשרים וששה אלף"
+      ],
+      "source": "phrase",
+      "verse": 40
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "איש שלף חרב"
+      ],
+      "source": "phrase",
+      "verse": 26
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "שבע מאות איש"
+      ],
+      "source": "phrase",
+      "verse": 26
+     }
+    ],
+    "16": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "שבע מאות איש"
+      ],
+      "source": "phrase",
+      "verse": 26
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "אטר יד ימינו"
+      ],
+      "source": "phrase",
+      "verse": 15
+     }
+    ],
+    "17": [
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "ארבע מאות אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 3
+     },
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "אלף איש שלף חרב"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "אלף איש שלף חרב"
+      ],
+      "source": "phrase",
+      "verse": 5
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "מאות אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 9
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "מאות אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 17
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "איש שלף חרב"
+      ],
+      "source": "phrase",
+      "verse": 26
+     }
+    ],
+    "18": [
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויאמרו בני ישראל מי"
+      ],
+      "source": "phrase",
+      "verse": 5
+     },
+     {
+      "chapter": 30,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "מי יעלה לנו"
+      ],
+      "source": "phrase",
+      "verse": 12
+     },
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "מי יעלה לנו"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ],
+    "2": [
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "ארבע מאות אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 3
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "מאות אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 9
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "מאות אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 17
+     },
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "אלף איש רגלי"
+      ],
+      "source": "phrase",
+      "verse": 4
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "אלף איש רגלי"
+      ],
+      "source": "phrase",
+      "verse": 4
+     },
+     {
+      "chapter": 19,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "אלף איש רגלי"
+      ],
+      "source": "phrase",
+      "verse": 18
+     }
+    ],
+    "21": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "שנים ועשרים אלף"
+      ],
+      "source": "phrase",
+      "verse": 39
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "שנים ועשרים אלף"
+      ],
+      "source": "phrase",
+      "verse": 43
+     },
+     {
+      "chapter": 26,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "שנים ועשרים אלף"
+      ],
+      "source": "phrase",
+      "verse": 14
+     },
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ועשרים אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "ועשרים אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 4
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "ועשרים אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 4
+     }
+    ],
+    "22": [
+     {
+      "chapter": 16,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "העם איש ישראל"
+      ],
+      "source": "phrase",
+      "verse": 15
+     }
+    ],
+    "23": [
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "בני בנימן אחי"
+      ],
+      "source": "phrase",
+      "verse": 30
+     }
+    ],
+    "25": [
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עשר אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "עשר אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "עשר אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ],
+    "26": [
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "לפני יהוה ויצומו ביום ההוא"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "ezra",
+      "shared": [
+       "ישראל וכל העם"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "שם לפני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 7
+     },
+     {
+      "chapter": 14,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "שם לפני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 26
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "שם לפני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 7
+     },
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויעלו עלות ושלמים"
+      ],
+      "source": "phrase",
+      "verse": 4
+     },
+     {
+      "chapter": 16,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "עלות ושלמים לפני"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ],
+    "27": [
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "וישאלו בני ישראל ביהוה"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "ארון ברית האלהים"
+      ],
+      "source": "phrase",
+      "verse": 4
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "ארון ברית האלהים"
+      ],
+      "source": "phrase",
+      "verse": 24
+     },
+     {
+      "chapter": 16,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "ארון ברית האלהים"
+      ],
+      "source": "phrase",
+      "verse": 6
+     }
+    ],
+    "28": [
+     {
+      "chapter": 25,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "בן אלעזר בן אהרן"
+      ],
+      "source": "phrase",
+      "verse": 7
+     },
+     {
+      "chapter": 25,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "בן אלעזר בן אהרן"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "ezra",
+      "shared": [
+       "בן אלעזר בן אהרן"
+      ],
+      "source": "phrase",
+      "verse": 5
+     },
+     {
+      "chapter": 9,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "ופינחס בן אלעזר"
+      ],
+      "source": "phrase",
+      "verse": 20
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "בני בנימן אחי"
+      ],
+      "source": "phrase",
+      "verse": 30
+     }
+    ],
+    "34": [
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "אלפים איש בחור מכל ישראל"
+      ],
+      "source": "phrase",
+      "verse": 3
+     },
+     {
+      "chapter": 42,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "והם לא ידעו כי"
+      ],
+      "source": "phrase",
+      "verse": 23
+     },
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עשרת אלפים איש"
+      ],
+      "source": "phrase",
+      "verse": 4
+     },
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עשרת אלפים איש"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 95,
+      "note": "",
+      "sefer": "tehillim",
+      "shared": [
+       "והם לא ידעו"
+      ],
+      "source": "phrase",
+      "verse": 10
+     }
+    ],
+    "37": [
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "העיר לפי חרב"
+      ],
+      "source": "phrase",
+      "verse": 25
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "העיר לפי חרב"
+      ],
+      "source": "phrase",
+      "verse": 14
+     }
+    ],
+    "44": [
+     {
+      "chapter": 48,
+      "note": "",
+      "sefer": "yehezkel",
+      "shared": [
+       "שמנה עשר אלף"
+      ],
+      "source": "phrase",
+      "verse": 35
+     },
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עשר אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "עשר אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "עשר אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "כל אלה אנשי"
+      ],
+      "source": "phrase",
+      "verse": 39
+     }
+    ],
+    "46": [
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "אלף איש שלף חרב"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "אלף איש שלף חרב"
+      ],
+      "source": "phrase",
+      "verse": 5
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "איש שלף חרב"
+      ],
+      "source": "phrase",
+      "verse": 26
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "כל אלה אנשי"
+      ],
+      "source": "phrase",
+      "verse": 39
+     }
+    ],
+    "47": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "שש מאות איש"
+      ],
+      "source": "phrase",
+      "verse": 31
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "שש מאות איש"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "שש מאות איש"
+      ],
+      "source": "phrase",
+      "verse": 18
+     }
+    ],
+    "48": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ויכום לפי חרב"
+      ],
+      "source": "phrase",
+      "verse": 39
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "ויכום לפי חרב"
+      ],
+      "source": "phrase",
+      "verse": 25
+     }
+    ],
+    "8": [
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "nehemya",
+      "shared": [
+       "כל העם כאיש אחד"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "ezra",
+      "shared": [
+       "העם כאיש אחד"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ],
+    "9": [
+     {
+      "chapter": 42,
+      "note": "",
+      "sefer": "yirmiyahu",
+      "shared": [
+       "הדבר אשר נעשה"
+      ],
+      "source": "phrase",
+      "verse": 3
+     }
+    ]
+   }
+  },
+  "21": {
+   "chazal": {},
+   "verses": {
+    "10": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "שנים עשר אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "שנים עשר אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עשר אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 25
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עשר אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 44
+     }
+    ],
+    "11": [
+     {
+      "chapter": 29,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "וזה הדבר אשר"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 5,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "וזה הדבר אשר"
+      ],
+      "source": "phrase",
+      "verse": 4
+     },
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "melachim1",
+      "shared": [
+       "וזה הדבר אשר"
+      ],
+      "source": "phrase",
+      "verse": 27
+     },
+     {
+      "chapter": 23,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "הדבר אשר תעשו"
+      ],
+      "source": "phrase",
+      "verse": 4
+     },
+     {
+      "chapter": 31,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "וכל אשה ידעת"
+      ],
+      "source": "phrase",
+      "verse": 17
+     }
+    ],
+    "12": [
+     {
+      "chapter": 22,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "נערה בתולה אשר לא"
+      ],
+      "source": "phrase",
+      "verse": 28
+     },
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "לא ידעה איש"
+      ],
+      "source": "phrase",
+      "verse": 39
+     },
+     {
+      "chapter": 31,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "איש למשכב זכר"
+      ],
+      "source": "phrase",
+      "verse": 17
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "אל המחנה שלה"
+      ],
+      "source": "phrase",
+      "verse": 9
+     }
+    ],
+    "18": [
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "nehemya",
+      "shared": [
+       "ואנחנו לא נוכל"
+      ],
+      "source": "phrase",
+      "verse": 4
+     }
+    ],
+    "2": [
+     {
+      "chapter": 16,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "וישבו שם עד"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "וישבו שם עד"
+      ],
+      "source": "phrase",
+      "verse": 43
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "וישאו קולם ויבכו"
+      ],
+      "source": "phrase",
+      "verse": 36
+     },
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "iyov",
+      "shared": [
+       "וישאו קולם ויבכו"
+      ],
+      "source": "phrase",
+      "verse": 12
+     }
+    ],
+    "22": [
+     {
+      "chapter": 30,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "והיה כי יבאו"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ],
+    "25": [
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בימים ההם אין מלך בישראל איש"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ההם אין מלך בישראל איש הישר"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "אין מלך בישראל איש הישר בעיניו"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "מלך בישראל איש הישר בעיניו יעשה"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בימים ההם אין מלך בישראל"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "בימים ההם אין"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ],
+    "4": [
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויעלו עלות ושלמים"
+      ],
+      "source": "phrase",
+      "verse": 26
+     }
+    ],
+    "5": [
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויאמרו בני ישראל מי"
+      ],
+      "source": "phrase",
+      "verse": 18
+     }
+    ],
+    "9": [
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "והנה אין שם איש"
+      ],
+      "source": "phrase",
+      "verse": 5
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "והנה אין שם איש"
+      ],
+      "source": "phrase",
+      "verse": 10
+     }
+    ]
+   }
+  },
+  "3": {
+   "chazal": {},
+   "verses": {
+    "10": [
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "ותהי עליו רוח"
+      ],
+      "source": "phrase",
+      "verse": 2
+     }
+    ],
+    "11": [
+     {
+      "chapter": 5,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ותשקט הארץ ארבעים שנה"
+      ],
+      "source": "phrase",
+      "verse": 31
+     },
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ותשקט הארץ ארבעים שנה"
+      ],
+      "source": "phrase",
+      "verse": 28
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "עתניאל בן קנז"
+      ],
+      "source": "phrase",
+      "verse": 17
+     },
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עתניאל בן קנז"
+      ],
+      "source": "phrase",
+      "verse": 13
+     }
+    ],
+    "12": [
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויספו בני ישראל לעשות הרע בעיני"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויספו בני ישראל לעשות הרע בעיני"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויספו בני ישראל לעשות הרע בעיני"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בני ישראל לעשות הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בני ישראל לעשות הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בני ישראל לעשות הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "עשו את הרע בעיני"
+      ],
+      "source": "phrase",
+      "verse": 15
+     },
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "את הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 2
+     },
+     {
+      "chapter": 31,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "את הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 29
+     },
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "את הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 11
+     }
+    ],
+    "15": [
+     {
+      "chapter": 19,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "בן גרא בן הימיני"
+      ],
+      "source": "phrase",
+      "verse": 17
+     },
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "melachim1",
+      "shared": [
+       "בן גרא בן הימיני"
+      ],
+      "source": "phrase",
+      "verse": 8
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "אטר יד ימינו"
+      ],
+      "source": "phrase",
+      "verse": 16
+     }
+    ],
+    "17": [
+     {
+      "chapter": 9,
+      "note": "",
+      "sefer": "vayikra",
+      "shared": [
+       "ויקרב את המנחה"
+      ],
+      "source": "phrase",
+      "verse": 17
+     }
+    ],
+    "18": [
+     {
+      "chapter": 27,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "ויהי כאשר כלה"
+      ],
+      "source": "phrase",
+      "verse": 30
+     }
+    ],
+    "20": [
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "אליו והוא ישב"
+      ],
+      "source": "phrase",
+      "verse": 18
+     }
+    ],
+    "28": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "את מואב בידכם"
+      ],
+      "source": "phrase",
+      "verse": 18
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "את מעברות הירדן"
+      ],
+      "source": "phrase",
+      "verse": 5
+     }
+    ],
+    "29": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "ויכו את מואב"
+      ],
+      "source": "phrase",
+      "verse": 24
+     }
+    ],
+    "3": [
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "חרמון עד לבוא חמת"
+      ],
+      "source": "phrase",
+      "verse": 5
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "חמשת סרני פלשתים"
+      ],
+      "source": "phrase",
+      "verse": 3
+     }
+    ],
+    "31": [
+     {
+      "chapter": 5,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "שמגר בן ענת"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 5,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "ויך את פלשתים"
+      ],
+      "source": "phrase",
+      "verse": 25
+     },
+     {
+      "chapter": 23,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "ויך את פלשתים"
+      ],
+      "source": "phrase",
+      "verse": 12
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "שש מאות איש"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "שש מאות איש"
+      ],
+      "source": "phrase",
+      "verse": 47
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "שש מאות איש"
+      ],
+      "source": "phrase",
+      "verse": 18
+     }
+    ],
+    "5": [
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "החתי והאמרי והפרזי והחוי והיבוסי"
+      ],
+      "source": "phrase",
+      "verse": 7
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "והאמרי והפרזי והחוי והיבוסי"
+      ],
+      "source": "phrase",
+      "verse": 8
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "והאמרי והפרזי והחוי והיבוסי"
+      ],
+      "source": "phrase",
+      "verse": 17
+     }
+    ],
+    "7": [
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויעשו בני ישראל את הרע בעיני"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בני ישראל את הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "את הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 2
+     },
+     {
+      "chapter": 31,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "את הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 29
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "וישכחו את יהוה אלהיהם"
+      ],
+      "source": "phrase",
+      "verse": 9
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויעבדו את הבעלים ואת"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "את הרע בעיני"
+      ],
+      "source": "phrase",
+      "verse": 15
+     },
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויעבדו את הבעלים"
+      ],
+      "source": "phrase",
+      "verse": 11
+     }
+    ],
+    "8": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויחר אף יהוה בישראל וימכרם ביד"
+      ],
+      "source": "phrase",
+      "verse": 7
+     }
+    ],
+    "9": [
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עתניאל בן קנז אחי כלב הקטן"
+      ],
+      "source": "phrase",
+      "verse": 13
+     },
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בן קנז אחי כלב הקטן ממנו"
+      ],
+      "source": "phrase",
+      "verse": 13
+     },
+     {
+      "chapter": 15,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "עתניאל בן קנז אחי כלב"
+      ],
+      "source": "phrase",
+      "verse": 17
+     }
+    ]
+   }
+  },
+  "4": {
+   "chazal": {},
+   "verses": {
+    "1": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויספו בני ישראל לעשות הרע בעיני"
+      ],
+      "source": "phrase",
+      "verse": 12
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויספו בני ישראל לעשות הרע בעיני"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ויספו בני ישראל לעשות הרע בעיני"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בני ישראל לעשות הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 12
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בני ישראל לעשות הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "בני ישראל לעשות הרע בעיני יהוה"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ],
+    "13": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "כל העם אשר אתו"
+      ],
+      "source": "phrase",
+      "verse": 31
+     },
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "כל העם אשר אתו"
+      ],
+      "source": "phrase",
+      "verse": 2
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "melachim1",
+      "shared": [
+       "אל נחל קישון"
+      ],
+      "source": "phrase",
+      "verse": 40
+     }
+    ],
+    "17": [
+     {
+      "chapter": 5,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "יעל אשת חבר הקיני"
+      ],
+      "source": "phrase",
+      "verse": 24
+     },
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "יבין מלך חצור"
+      ],
+      "source": "phrase",
+      "verse": 1
+     }
+    ],
+    "18": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "אלי אל תירא"
+      ],
+      "source": "phrase",
+      "verse": 2
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "daniel",
+      "shared": [
+       "אלי אל תירא"
+      ],
+      "source": "phrase",
+      "verse": 12
+     }
+    ],
+    "19": [
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "אליה השקיני נא מעט מים"
+      ],
+      "source": "phrase",
+      "verse": 43
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "אליה השקיני נא"
+      ],
+      "source": "phrase",
+      "verse": 45
+     }
+    ],
+    "20": [
+     {
+      "chapter": 33,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "עמד פתח האהל"
+      ],
+      "source": "phrase",
+      "verse": 10
+     }
+    ],
+    "21": [
+     {
+      "chapter": 5,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "יעל אשת חבר"
+      ],
+      "source": "phrase",
+      "verse": 24
+     }
+    ],
+    "22": [
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "האיש אשר אתה מבקש"
+      ],
+      "source": "phrase",
+      "verse": 3
+     }
+    ],
+    "3": [
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "רכב ברזל לו"
+      ],
+      "source": "phrase",
+      "verse": 18
+     }
+    ],
+    "6": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "צוה יהוה אלהי ישראל"
+      ],
+      "source": "phrase",
+      "verse": 40
+     },
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עשרת אלפים איש"
+      ],
+      "source": "phrase",
+      "verse": 4
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "עשרת אלפים איש"
+      ],
+      "source": "phrase",
+      "verse": 34
+     }
+    ],
+    "7": [
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "melachim1",
+      "shared": [
+       "אל נחל קישון"
+      ],
+      "source": "phrase",
+      "verse": 40
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "סיסרא שר צבא"
+      ],
+      "source": "phrase",
+      "verse": 9
+     }
+    ]
+   }
+  },
+  "5": {
+   "chazal": {},
+   "verses": {
+    "24": [
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "יעל אשת חבר הקיני"
+      ],
+      "source": "phrase",
+      "verse": 17
+     },
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "יעל אשת חבר"
+      ],
+      "source": "phrase",
+      "verse": 21
+     }
+    ],
+    "31": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ותשקט הארץ ארבעים שנה"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ותשקט הארץ ארבעים שנה"
+      ],
+      "source": "phrase",
+      "verse": 28
+     }
+    ],
+    "5": [
+     {
+      "chapter": 68,
+      "note": "",
+      "sefer": "tehillim",
+      "shared": [
+       "זה סיני מפני"
+      ],
+      "source": "phrase",
+      "verse": 9
+     }
+    ],
+    "6": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "שמגר בן ענת"
+      ],
+      "source": "phrase",
+      "verse": 31
+     }
+    ]
+   }
+  },
+  "6": {
+   "chazal": {},
+   "verses": {
+    "1": [
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "הרע בעיני יהוה ויתנם יהוה ביד"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "ויתנם יהוה ביד"
+      ],
+      "source": "phrase",
+      "verse": 8
+     }
+    ],
+    "10": [
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "את אלהי האמרי אשר אתם"
+      ],
+      "source": "phrase",
+      "verse": 15
+     }
+    ],
+    "11": [
+     {
+      "chapter": 35,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "תחת האלה אשר"
+      ],
+      "source": "phrase",
+      "verse": 4
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "תחת האלה אשר"
+      ],
+      "source": "phrase",
+      "verse": 26
+     }
+    ],
+    "12": [
+     {
+      "chapter": 22,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "אליו מלאך יהוה"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 22,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "אליו מלאך יהוה"
+      ],
+      "source": "phrase",
+      "verse": 32
+     }
+    ],
+    "15": [
+     {
+      "chapter": 1,
+      "note": "A call story: the prophet protests that he is too young",
+      "sefer": "yirmiyahu",
+      "shared": [],
+      "source": "curated",
+      "verse": 6
+     },
+     {
+      "chapter": 9,
+      "note": "The least of his family: Shaul answers Shmuel the same way",
+      "sefer": "shemuel1",
+      "shared": [],
+      "source": "curated",
+      "verse": 21
+     }
+    ],
+    "16": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "כי אהיה עמך"
+      ],
+      "source": "phrase",
+      "verse": 12
+     }
+    ],
+    "18": [
+     {
+      "chapter": 48,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "עד באי אליך"
+      ],
+      "source": "phrase",
+      "verse": 5
+     }
+    ],
+    "20": [
+     {
+      "chapter": 22,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "ויאמר אליו מלאך"
+      ],
+      "source": "phrase",
+      "verse": 32
+     }
+    ],
+    "21": [
+     {
+      "chapter": 13,
+      "note": "The angel and the fire: Manoach's offering",
+      "sefer": "shofetim",
+      "shared": [],
+      "source": "curated",
+      "verse": 20
+     }
+    ],
+    "22": [
+     {
+      "chapter": 33,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "כי על כן ראיתי"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 34,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "יהוה פנים אל פנים"
+      ],
+      "source": "phrase",
+      "verse": 10
+     },
+     {
+      "chapter": 32,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "פנים אל פנים"
+      ],
+      "source": "phrase",
+      "verse": 31
+     },
+     {
+      "chapter": 33,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "פנים אל פנים"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "yehezkel",
+      "shared": [
+       "פנים אל פנים"
+      ],
+      "source": "phrase",
+      "verse": 35
+     }
+    ],
+    "24": [
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "מזבח ליהוה ויקרא"
+      ],
+      "source": "phrase",
+      "verse": 8
+     }
+    ],
+    "26": [
+     {
+      "chapter": 27,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "מזבח ליהוה אלהיך"
+      ],
+      "source": "phrase",
+      "verse": 5
+     },
+     {
+      "chapter": 43,
+      "note": "",
+      "sefer": "yehezkel",
+      "shared": [
+       "ולקחת את הפר"
+      ],
+      "source": "phrase",
+      "verse": 21
+     }
+    ],
+    "27": [
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "כאשר דבר אליו יהוה"
+      ],
+      "source": "phrase",
+      "verse": 4
+     }
+    ],
+    "28": [
+     {
+      "chapter": 6,
+      "note": "",
+      "sefer": "vayikra",
+      "shared": [
+       "העלה על המזבח"
+      ],
+      "source": "phrase",
+      "verse": 3
+     }
+    ],
+    "29": [
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "ויאמרו איש אל רעהו"
+      ],
+      "source": "phrase",
+      "verse": 3
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "ויאמרו איש אל רעהו"
+      ],
+      "source": "phrase",
+      "verse": 3
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "ויאמרו איש אל רעהו"
+      ],
+      "source": "phrase",
+      "verse": 9
+     },
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "yonah",
+      "shared": [
+       "ויאמרו איש אל רעהו"
+      ],
+      "source": "phrase",
+      "verse": 7
+     },
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "איש אל רעהו מי"
+      ],
+      "source": "phrase",
+      "verse": 18
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "גדעון בן יואש"
+      ],
+      "source": "phrase",
+      "verse": 14
+     },
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "גדעון בן יואש"
+      ],
+      "source": "phrase",
+      "verse": 13
+     },
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "גדעון בן יואש"
+      ],
+      "source": "phrase",
+      "verse": 32
+     }
+    ],
+    "30": [
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "ויאמרו אנשי העיר אל"
+      ],
+      "source": "phrase",
+      "verse": 19
+     }
+    ],
+    "37": [
+     {
+      "chapter": 108,
+      "note": "",
+      "sefer": "tehillim",
+      "shared": [
+       "ועל כל הארץ"
+      ],
+      "source": "phrase",
+      "verse": 6
+     }
+    ],
+    "39": [
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "ואדברה אך הפעם"
+      ],
+      "source": "phrase",
+      "verse": 32
+     },
+     {
+      "chapter": 108,
+      "note": "",
+      "sefer": "tehillim",
+      "shared": [
+       "ועל כל הארץ"
+      ],
+      "source": "phrase",
+      "verse": 6
+     }
+    ],
+    "40": [
+     {
+      "chapter": 108,
+      "note": "",
+      "sefer": "tehillim",
+      "shared": [
+       "ועל כל הארץ"
+      ],
+      "source": "phrase",
+      "verse": 6
+     }
+    ],
+    "5": [
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ולגמליהם אין מספר"
+      ],
+      "source": "phrase",
+      "verse": 12
+     }
+    ],
+    "8": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "אמר יהוה אלהי ישראל אנכי העליתי"
+      ],
+      "source": "phrase",
+      "verse": 18
+     }
+    ],
+    "9": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "אתכם מיד מצרים ומיד כל"
+      ],
+      "source": "phrase",
+      "verse": 18
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "אתכם מיד מצרים ומיד"
+      ],
+      "source": "phrase",
+      "verse": 10
+     }
+    ]
+   }
+  },
+  "7": {
+   "chazal": {},
+   "verses": {
+    "12": [
+     {
+      "chapter": 6,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ולגמליהם אין מספר"
+      ],
+      "source": "phrase",
+      "verse": 5
+     },
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "שפת הים לרב"
+      ],
+      "source": "phrase",
+      "verse": 4
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "שפת הים לרב"
+      ],
+      "source": "phrase",
+      "verse": 5
+     }
+    ],
+    "14": [
+     {
+      "chapter": 6,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "גדעון בן יואש"
+      ],
+      "source": "phrase",
+      "verse": 29
+     },
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "גדעון בן יואש"
+      ],
+      "source": "phrase",
+      "verse": 13
+     },
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "גדעון בן יואש"
+      ],
+      "source": "phrase",
+      "verse": 32
+     }
+    ],
+    "19": [
+     {
+      "chapter": 30,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "איש אשר אתו"
+      ],
+      "source": "phrase",
+      "verse": 9
+     }
+    ],
+    "22": [
+     {
+      "chapter": 14,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "חרב איש ברעהו"
+      ],
+      "source": "phrase",
+      "verse": 20
+     }
+    ],
+    "25": [
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "שרי מדין את ערב ואת זאב"
+      ],
+      "source": "phrase",
+      "verse": 3
+     }
+    ],
+    "3": [
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "נא באזני העם"
+      ],
+      "source": "phrase",
+      "verse": 2
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "העם לאמר מי"
+      ],
+      "source": "phrase",
+      "verse": 5
+     }
+    ],
+    "6": [
+     {
+      "chapter": 9,
+      "note": "",
+      "sefer": "esther",
+      "shared": [
+       "שלש מאות איש"
+      ],
+      "source": "phrase",
+      "verse": 15
+     }
+    ],
+    "8": [
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "שלח איש לאהליו"
+      ],
+      "source": "phrase",
+      "verse": 2
+     }
+    ]
+   }
+  },
+  "8": {
+   "chazal": {},
+   "verses": {
+    "1": [
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "ויאמרו אליו איש"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "ויאמרו אליו איש"
+      ],
+      "source": "phrase",
+      "verse": 8
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "מה הדבר הזה"
+      ],
+      "source": "phrase",
+      "verse": 14
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "מה הדבר הזה"
+      ],
+      "source": "phrase",
+      "verse": 21
+     },
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "nehemya",
+      "shared": [
+       "מה הדבר הזה"
+      ],
+      "source": "phrase",
+      "verse": 19
+     }
+    ],
+    "10": [
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "אלף איש שלף חרב"
+      ],
+      "source": "phrase",
+      "verse": 15
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "אלף איש שלף חרב"
+      ],
+      "source": "phrase",
+      "verse": 17
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "אלף איש שלף חרב"
+      ],
+      "source": "phrase",
+      "verse": 46
+     },
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "אלף איש שלף חרב"
+      ],
+      "source": "phrase",
+      "verse": 5
+     },
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "melachim1",
+      "shared": [
+       "מאה ועשרים אלף"
+      ],
+      "source": "phrase",
+      "verse": 63
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "מאה ועשרים אלף"
+      ],
+      "source": "phrase",
+      "verse": 38
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "מאה ועשרים אלף"
+      ],
+      "source": "phrase",
+      "verse": 5
+     },
+     {
+      "chapter": 28,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "מאה ועשרים אלף"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ועשרים אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 21
+     },
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "ועשרים אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 4
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "divre-hayamim-1",
+      "shared": [
+       "ועשרים אלף איש"
+      ],
+      "source": "phrase",
+      "verse": 4
+     }
+    ],
+    "13": [
+     {
+      "chapter": 6,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "גדעון בן יואש"
+      ],
+      "source": "phrase",
+      "verse": 29
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "גדעון בן יואש"
+      ],
+      "source": "phrase",
+      "verse": 14
+     }
+    ],
+    "17": [
+     {
+      "chapter": 5,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "את אנשי העיר"
+      ],
+      "source": "phrase",
+      "verse": 9
+     }
+    ],
+    "2": [
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "melachim1",
+      "shared": [
+       "ויאמר אליהם מה"
+      ],
+      "source": "phrase",
+      "verse": 9
+     },
+     {
+      "chapter": 1,
+      "note": "",
+      "sefer": "melachim2",
+      "shared": [
+       "ויאמר אליהם מה"
+      ],
+      "source": "phrase",
+      "verse": 5
+     },
+     {
+      "chapter": 17,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "מה עשיתי עתה"
+      ],
+      "source": "phrase",
+      "verse": 29
+     }
+    ],
+    "26": [
+     {
+      "chapter": 32,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "נזמי הזהב אשר"
+      ],
+      "source": "phrase",
+      "verse": 2
+     },
+     {
+      "chapter": 32,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "נזמי הזהב אשר"
+      ],
+      "source": "phrase",
+      "verse": 3
+     }
+    ],
+    "28": [
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ותשקט הארץ ארבעים שנה"
+      ],
+      "source": "phrase",
+      "verse": 11
+     },
+     {
+      "chapter": 5,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "ותשקט הארץ ארבעים שנה"
+      ],
+      "source": "phrase",
+      "verse": 31
+     },
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "ישראל ולא יספו"
+      ],
+      "source": "phrase",
+      "verse": 28
+     }
+    ],
+    "3": [
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "שרי מדין את ערב ואת זאב"
+      ],
+      "source": "phrase",
+      "verse": 25
+     }
+    ],
+    "32": [
+     {
+      "chapter": 6,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "גדעון בן יואש"
+      ],
+      "source": "phrase",
+      "verse": 29
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "shofetim",
+      "shared": [
+       "גדעון בן יואש"
+      ],
+      "source": "phrase",
+      "verse": 14
+     }
+    ],
+    "35": [
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "shemot",
+      "shared": [
+       "הטובה אשר עשה"
+      ],
+      "source": "phrase",
+      "verse": 9
+     },
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "melachim1",
+      "shared": [
+       "הטובה אשר עשה"
+      ],
+      "source": "phrase",
+      "verse": 66
+     },
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "divre-hayamim-2",
+      "shared": [
+       "הטובה אשר עשה"
+      ],
+      "source": "phrase",
+      "verse": 10
+     }
+    ],
+    "4": [
+     {
+      "chapter": 16,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "אשר אתו עיפים"
+      ],
+      "source": "phrase",
+      "verse": 14
+     }
+    ]
+   }
+  },
+  "9": {
+   "chazal": {},
+   "verses": {
+    "15": [
+     {
+      "chapter": 29,
+      "note": "",
+      "sefer": "tehillim",
+      "shared": [
+       "את ארזי הלבנון"
+      ],
+      "source": "phrase",
+      "verse": 5
+     }
+    ],
+    "17": [
+     {
+      "chapter": 7,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "ויצל אתכם מיד"
+      ],
+      "source": "phrase",
+      "verse": 3
+     },
+     {
+      "chapter": 12,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "ויצל אתכם מיד"
+      ],
+      "source": "phrase",
+      "verse": 11
+     }
+    ],
+    "2": [
+     {
+      "chapter": 50,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "דברו נא באזני"
+      ],
+      "source": "phrase",
+      "verse": 4
+     }
+    ],
+    "25": [
+     {
+      "chapter": 4,
+      "note": "",
+      "sefer": "hoshea",
+      "shared": [
+       "על ראשי ההרים"
+      ],
+      "source": "phrase",
+      "verse": 13
+     },
+     {
+      "chapter": 2,
+      "note": "",
+      "sefer": "yoel",
+      "shared": [
+       "על ראשי ההרים"
+      ],
+      "source": "phrase",
+      "verse": 5
+     }
+    ],
+    "28": [
+     {
+      "chapter": 33,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "חמור אבי שכם"
+      ],
+      "source": "phrase",
+      "verse": 19
+     },
+     {
+      "chapter": 34,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "חמור אבי שכם"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "חמור אבי שכם"
+      ],
+      "source": "phrase",
+      "verse": 32
+     }
+    ],
+    "29": [
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "את העם הזה בידי"
+      ],
+      "source": "phrase",
+      "verse": 2
+     }
+    ],
+    "33": [
+     {
+      "chapter": 30,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "והעם אשר אתו"
+      ],
+      "source": "phrase",
+      "verse": 4
+     },
+     {
+      "chapter": 21,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "ועשית לו כאשר"
+      ],
+      "source": "phrase",
+      "verse": 34
+     },
+     {
+      "chapter": 3,
+      "note": "",
+      "sefer": "devarim",
+      "shared": [
+       "ועשית לו כאשר"
+      ],
+      "source": "phrase",
+      "verse": 2
+     },
+     {
+      "chapter": 24,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "ועשית לו כאשר"
+      ],
+      "source": "phrase",
+      "verse": 5
+     }
+    ],
+    "34": [
+     {
+      "chapter": 35,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "וכל העם אשר עמו"
+      ],
+      "source": "phrase",
+      "verse": 6
+     }
+    ],
+    "35": [
+     {
+      "chapter": 10,
+      "note": "",
+      "sefer": "yehezkel",
+      "shared": [
+       "ויעמד פתח שער"
+      ],
+      "source": "phrase",
+      "verse": 19
+     },
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "פתח שער העיר"
+      ],
+      "source": "phrase",
+      "verse": 29
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "פתח שער העיר"
+      ],
+      "source": "phrase",
+      "verse": 4
+     },
+     {
+      "chapter": 30,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "והעם אשר אתו"
+      ],
+      "source": "phrase",
+      "verse": 4
+     }
+    ],
+    "40": [
+     {
+      "chapter": 11,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "עד פתח השער"
+      ],
+      "source": "phrase",
+      "verse": 23
+     }
+    ],
+    "42": [
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "yirmiyahu",
+      "shared": [
+       "ויהי ממחרת ויצא"
+      ],
+      "source": "phrase",
+      "verse": 3
+     },
+     {
+      "chapter": 18,
+      "note": "",
+      "sefer": "shemuel2",
+      "shared": [
+       "ויצא העם השדה"
+      ],
+      "source": "phrase",
+      "verse": 6
+     }
+    ],
+    "44": [
+     {
+      "chapter": 8,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "פתח שער העיר"
+      ],
+      "source": "phrase",
+      "verse": 29
+     },
+     {
+      "chapter": 20,
+      "note": "",
+      "sefer": "yehoshua",
+      "shared": [
+       "פתח שער העיר"
+      ],
+      "source": "phrase",
+      "verse": 4
+     }
+    ],
+    "48": [
+     {
+      "chapter": 35,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "הוא וכל העם אשר"
+      ],
+      "source": "phrase",
+      "verse": 6
+     },
+     {
+      "chapter": 13,
+      "note": "",
+      "sefer": "bemidbar",
+      "shared": [
+       "הוא וכל העם אשר"
+      ],
+      "source": "phrase",
+      "verse": 32
+     },
+     {
+      "chapter": 35,
+      "note": "",
+      "sefer": "bereshit",
+      "shared": [
+       "העם אשר עמו"
+      ],
+      "source": "phrase",
+      "verse": 6
+     }
+    ],
+    "54": [
+     {
+      "chapter": 14,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "אל הנער נשא כליו"
+      ],
+      "source": "phrase",
+      "verse": 1
+     },
+     {
+      "chapter": 14,
+      "note": "",
+      "sefer": "shemuel1",
+      "shared": [
+       "אל הנער נשא כליו"
+      ],
+      "source": "phrase",
+      "verse": 6
+     }
+    ]
+   }
+  }
+ },
+ "note": "Generated by generate_parallels from our own text (rare shared runs of 3+ words). Entries marked curated were added by hand for perek 6 as a starter; review before switching on (D-24).",
+ "sefer": "shofetim"
+}

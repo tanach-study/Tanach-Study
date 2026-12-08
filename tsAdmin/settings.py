@@ -486,3 +486,17 @@ INSIGHTS_DASHBOARD_ENABLED = _env_flag("INSIGHTS_DASHBOARD_ENABLED")
 # while off, no insight shows. Even when on, only published rows show, and an outside
 # teacher's text never shows beyond what its recorded permission allows.
 INSIGHTS_ANTHOLOGY_ENABLED = _env_flag("INSIGHTS_ANTHOLOGY_ENABLED")
+
+# 'Other places in Tanach' and where Chazal quote a pasuk (spec 66, Track E). OFF
+# until Jesse settles Dicta access (decision D-24). The page reads only the committed
+# files in tssite/library/data/parallels/; it never calls Sefaria or Dicta.
+# PARALLELS_FETCH_ENABLED lets the staff command `generate_parallels --fetch-sefaria`
+# ask Sefaria's links API; DICTA_PARALLELS_URL and DICTA_NAKDAN_URL let
+# `generate_parallels --chazal` and `nakdan` use Dicta, only once Dicta agree (D-24).
+# ALHATORAH_LAB_URL: AlHaTorah's Tanakh Lab, linked from the panel once the address is
+# checked; "" shows no link.
+PARALLELS_ENABLED = _env_flag("PARALLELS_ENABLED")
+PARALLELS_FETCH_ENABLED = _env_flag("PARALLELS_FETCH_ENABLED")
+DICTA_PARALLELS_URL = os.getenv("DICTA_PARALLELS_URL", "").strip()
+DICTA_NAKDAN_URL = os.getenv("DICTA_NAKDAN_URL", "").strip()
+ALHATORAH_LAB_URL = os.getenv("ALHATORAH_LAB_URL", "").strip()
