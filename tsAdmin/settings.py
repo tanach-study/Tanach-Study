@@ -283,6 +283,14 @@ THREE_D_ENABLED = _env_flag("THREE_D_ENABLED")
 # person (a reviewer, for an AI picture) approves it. No AI service is ever called by
 # default (see docs/architecture.md and decision D-27).
 PICTURE_SUGGESTIONS_ENABLED = _env_flag("PICTURE_SUGGESTIONS_ENABLED")
+# Release 7 (Track B): transcripts of the classes and the timings that tie audio
+# to the text. Everything is off by default; see docs/transcripts.md.
+# Search inside the classes (GAP-CHECK G2): "In the classes" on /search/, with
+# links to the moment in the audio. Searches published transcripts only.
+TRANSCRIPT_SEARCH_ENABLED = _env_flag("TRANSCRIPT_SEARCH_ENABLED")
+# Also search the unreviewed machine drafts, marked as such (decision C-3: may the
+# public see a machine transcript before a person has checked it?).
+TRANSCRIPT_SEARCH_DRAFTS_ENABLED = _env_flag("TRANSCRIPT_SEARCH_DRAFTS_ENABLED")
 # How long a CDN may cache the public pages (s-maxage), in seconds; 0 means do
 # not cache. Pages built only from JSON files get the longer time, pages that
 # read the database the shorter one. Browsers keep a page BROWSER_CACHE_SECONDS.

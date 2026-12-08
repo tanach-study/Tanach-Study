@@ -37,3 +37,6 @@
     float: none; width: auto; margin: 0 .25rem .5rem; padding: 0 1.25rem; white-space: nowrap;
   }
 }
+
+/* A link to a moment in this class (seek.js) */
+.rail-item.seek-target { outline: 2px solid #1565c0; outline-offset: 4px; border-radius: 4px; }

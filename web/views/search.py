@@ -8,10 +8,19 @@ pages can be cached, and none are for search engines to index.
 import re
 from urllib.parse import quote, urlencode
 
+from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect
 
-from tssite.catalog.api import catalog, search
+from tssite.catalog.api import (
+    catalog,
+    lesson_label,
+    lesson_path,
+    lessons_by_id,
+    programs,
+    search,
+    teachers,
+)
 from tssite.core.paths import perek_path
 from tssite.library.api import (
     MAX_HITS,
@@ -25,6 +34,7 @@ from tssite.library.api import (
     phrase_search,
     sefaria_url,
 )
+from tssite.transcripts.api import clock, language_of, search_transcripts
 
 from .common import Context, render_page
 
@@ -146,6 +156,54 @@ def _phrase_context(phrase: str, scope: str, book: BookInfo | None) -> Context:
     }
 
 
+def _direction(text: str) -> str:
+    return {"he": "rtl", "en": "ltr"}.get(language_of(text), "auto")
+
+
+def _said_rows(query: str) -> list[Context]:
+    """Search inside the classes (G2): the classes whose transcript says every
+    word, each with up to three moments that link to that second of the audio.
+    Published transcripts first (and only, unless the drafts flag is on, C-3);
+    among equals, Sephardic teachers first."""
+    hits = search_transcripts(
+        query, include_drafts=settings.TRANSCRIPT_SEARCH_DRAFTS_ENABLED
+    )
+    found = lessons_by_id(hit.recording_id for hit in hits)
+    rows: list[tuple[tuple[bool, int], Context]] = []
+    for hit in hits:
+        lesson = found.get(hit.recording_id)
+        if lesson is None:
+            continue
+        base = lesson_path(lesson)
+        teacher = lesson.teacher
+        rows.append(
+            (
+                (not hit.reviewed, programs.tradition_rank(teacher)),
+                {
+                    "label": lesson_label(lesson),
+                    "url": base,
+                    "teacher": teachers.full_name(teacher) if teacher else "",
+                    "reviewed": hit.reviewed,
+                    "count": hit.count,
+                    "moments": [
+                        {
+                            "clock": clock(moment.start_ms),
+                            "url": (
+                                f"{base}#t={moment.start_ms // 1000}"
+                                f"&r={hit.recording_id}"
+                            ),
+                            "text": moment.text,
+                            "dir": _direction(moment.text),
+                        }
+                        for moment in hit.moments
+                    ],
+                },
+            )
+        )
+    rows.sort(key=lambda row: row[0])
+    return [row for _, row in rows]
+
+
 def _page(request: HttpRequest, context: Context) -> HttpResponse:
     context["scopes"] = SCOPES
     return _noindex(
@@ -171,10 +229,13 @@ def results(request: HttpRequest) -> HttpResponse:
             _phrase_context(hebrew, "tanach", books[0] if len(books) == 1 else None)
         )
     context["classes"] = search.class_hits(query)
+    if settings.TRANSCRIPT_SEARCH_ENABLED:
+        context["said"] = _said_rows(query)
     if not hebrew:
         context["teachers"] = search.teacher_hits(query)
     context["nothing"] = not any(
-        context.get(key) for key in ("references", "phrase_rows", "classes", "teachers")
+        context.get(key)
+        for key in ("references", "phrase_rows", "classes", "said", "teachers")
     )
     return _page(request, context)
 
