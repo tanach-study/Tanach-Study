@@ -2,11 +2,11 @@
 
 import re
 
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from tssite.catalog.api import catalog, torah
 from tssite.library.api import scroll_letters, texts
-from tssite.testing import make_recording
+from tssite.testing import CDN_STORAGE, make_recording
 
 # Vayeshev (Bereshit 37:1 to 40:23) in six parts: (start chapter, start verse, end chapter, end verse)
 VAYESHEV = [
@@ -84,6 +84,7 @@ class ScrollLettersTests(SimpleTestCase):
         self.assertEqual(scroll_letters(verse), "בראשית ברא אלהים את השמים ואת הארץ")
 
 
+@override_settings(**CDN_STORAGE)
 class TikkunPageTests(TestCase):
     def setUp(self) -> None:
         for number, span in enumerate(VAYESHEV, start=1):
