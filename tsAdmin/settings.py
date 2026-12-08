@@ -294,6 +294,10 @@ TRANSCRIPT_SEARCH_DRAFTS_ENABLED = _env_flag("TRANSCRIPT_SEARCH_DRAFTS_ENABLED")
 # The live transcript player (spec 48): a Transcript button on every player whose
 # recording has a published transcript, and /transcripts/<id>.json and .vtt.
 TRANSCRIPT_PLAYER_ENABLED = _env_flag("TRANSCRIPT_PLAYER_ENABLED")
+# The transcript review screen for staff (spec 47, second half): Admin > Transcripts
+# > Review. Correcting a machine draft is open to staff; publishing needs the
+# "Transcript reviewers" group or a superuser (decision C-3: who reviews).
+TRANSCRIPT_REVIEW_ENABLED = _env_flag("TRANSCRIPT_REVIEW_ENABLED")
 # The transcription job (spec 47, `manage.py transcribe`; docs/transcripts.md). Runs
 # on a job host, never in the web container. faster-whisper (ivrit.ai or OpenAI
 # Whisper) needs a model folder already on disk; it never downloads one.

@@ -141,3 +141,34 @@ has not been run: it waits for Jesse's D-4/D-5 approval and a key. The
 estimate is $1.50 an hour, about $7.50 for Shofetim's 5 hours. Word error
 rate has not been measured for either one. That needs a few reviewed
 transcripts to compare against.
+
+## The review screen (N6, spec 47 second half)
+
+Admin → Transcripts → **Review** (`/admin/tssite/transcript/review/`), only
+when `TRANSCRIPT_REVIEW_ENABLED` is on. Like the rest of /admin/ it is staff
+only and never cached.
+
+- The list shows machine drafts first, with tabs for each status and a sefer
+  filter.
+- The screen has the audio at the top. It follows playback and highlights the
+  current line, and there is a speed control.
+  - Each line has its start and end, its text (`dir=auto`), a speaker and the
+    pasuk it quotes (`6:11`).
+  - Lines can be split at the cursor, merged with the next one, or deleted.
+  - Keys: Alt+K play/pause, Alt+J/L ±5 s, Alt+Enter play this line,
+    Alt+↑/↓ move, Alt+T "this line starts now", Alt+S split, Alt+M merge,
+    Ctrl/⌘+S save.
+- **Save** sends every line back as JSON. `tssite.transcripts.review` checks
+  them: text in every line, end after start, starts in order, and the pasuk
+  written like 6:11. It then replaces the lines in one transaction.
+  - A machine draft becomes **in review**, so the pipeline never writes over
+    it again.
+  - If someone else saved after you opened the page, it refuses (409) instead
+    of overwriting their work.
+- **Publish** makes the transcript public: player, search, captions and feeds.
+  It records who published and when. **Unpublish** takes it back to in
+  review.
+  - Only members of the **Transcript reviewers** group, or a superuser, can
+    publish, unpublish or change a published transcript. Decision C-3 is who
+    goes in that group; until then it is empty.
+  - Any staff member can correct drafts.
