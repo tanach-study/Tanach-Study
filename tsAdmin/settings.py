@@ -510,3 +510,17 @@ TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
 # The bot's username, for the t.me link (D-40)
 TELEGRAM_BOT_NAME = os.getenv("TELEGRAM_BOT_NAME", "TanachStudyBot")
+
+# --- Track F: reading practice and the challenge (spec 74; off until D-20) ---
+# /accounts/practice/ and the challenge
+READING_PRACTICE_ENABLED = _env_flag("READING_PRACTICE_ENABLED")
+# "own" (needs the spec 47 aligner) or "roborebbe" (only if D-20 is yes)
+PRACTICE_SCORER = os.getenv("PRACTICE_SCORER", "own")
+# The private bucket for practice recordings (O-14); empty = score, then discard
+PRACTICE_AUDIO_BUCKET = os.getenv("PRACTICE_AUDIO_BUCKET", "")
+# Recordings are deleted after this many days (prune_practice_audio)
+PRACTICE_AUDIO_DAYS = int(os.getenv("PRACTICE_AUDIO_DAYS") or 30)
+# The largest upload accepted (a pasuk or two is well under 1 MB of Opus)
+PRACTICE_MAX_UPLOAD_BYTES = int(os.getenv("PRACTICE_MAX_UPLOAD_BYTES") or 5_000_000)
+# Attempts one learner may make in a day (a guard on scoring cost)
+PRACTICE_DAILY_LIMIT = int(os.getenv("PRACTICE_DAILY_LIMIT") or 60)

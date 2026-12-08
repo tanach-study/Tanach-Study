@@ -15,6 +15,7 @@ from .views import (
     groups,
     me,
     my_schedule,
+    practice,
     private,
     progress,
     reminders,
@@ -102,6 +103,9 @@ urlpatterns = [
     path("reminders/sms/verify/", sms.verify, name="sms_verify"),
     path("reminders/sms/settings/", sms.update, name="sms_settings"),
     path("reminders/telegram/", telegram.update, name="telegram_settings"),
+    # Reading practice (spec 74; 404 until READING_PRACTICE_ENABLED, D-20)
+    path("practice/attempt/", practice.attempt, name="practice_attempt"),
+    path("practice/<slug:sefer>/<int:perek>/", practice.page, name="practice"),
     # The learner's own schedule
     path("schedule/", my_schedule.schedule_home, name="my_schedule"),
     path("schedule/new/", my_schedule.schedule_new, name="my_schedule_new"),
