@@ -17,7 +17,7 @@
     <button type="button" data-review-answer="again">Show me again soon</button>
   </div>
   <p class="review-done" data-review-done hidden tabindex="-1" role="status"></p>
-  <p class="review-link">{% for card in review.cards %}{% if card.at_label and card.recording_id %}<a href="{{ review.url }}?recording={{ card.recording_id }}&amp;at={{ card.at_ms }}#listen">&#9654; Listen from {{ card.at_label }}</a> · {% endif %}{% endfor %}<a href="{{ review.url }}">Back to {{ review.title }}</a></p>
+  <p class="review-link">{% for card in review.cards %}{% if card.at_label and card.recording_id %}<a href="{{ review.url }}?recording={{ card.recording_id }}&amp;at={{ card.at_seconds }}#listen">&#9654; Listen from {{ card.at_label }}</a> · {% endif %}{% endfor %}<a href="{{ review.url }}">Back to {{ review.title }}</a></p>
 </section>
 {% endfor %}
 <script src="{% static 'web/js/flashcards.js' %}" defer></script>

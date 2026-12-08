@@ -231,6 +231,8 @@ class PageTests(TestCase):
         self.assertContains(page, f'data-review="{self.unit.pk}"')
         self.assertContains(page, "Card 1 on 6?")
         self.assertContains(page, "Listen from 12:40")
+        self.assertContains(page, "?recording=")
+        self.assertContains(page, "&amp;at=760#listen")
         self.assertNotContains(page, "score:")
         thursday = datetime.datetime(2026, 12, 10, 16, tzinfo=datetime.UTC)
         with mock.patch("web.views.review._now", return_value=thursday):

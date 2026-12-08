@@ -34,6 +34,10 @@ class CardView:
         return self.language == "he"
 
     @property
+    def at_seconds(self) -> int | None:
+        return None if self.at_ms is None else self.at_ms // 1000
+
+    @property
     def at_label(self) -> str:
         """The class time as "12:40", or "" when unknown."""
         if self.at_ms is None:
