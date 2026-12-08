@@ -551,3 +551,130 @@ class StructureOverlay(models.Model):
 
     def __str__(self) -> str:
         return f"{self.unit}: {self.title} ({self.source_name})"
+
+
+class ReaderSource(models.Model):
+    """A weekly parasha writer or publication for the Shabbat reader (spec 68;
+    J36a). What may go in the email is set by `permission` (J35b): `link` and
+    `excerpt` give a link, at most two sentences of the piece and our own
+    synopsis; only `full`, with the permission recorded in `permission_note`,
+    may add the PDF. The starter ten (C-14) load unpublished: staff check each
+    one before it is offered (`manage.py seed_reader_sources`)."""
+
+    class Tradition(models.TextChoices):
+        SEPHARDIC = "sephardic", "Sephardic"
+        ASHKENAZIC = "ashkenazic", "Ashkenazic"
+        OTHER = "other", "Other"
+
+    class Permission(models.TextChoices):
+        LINK = "link", "Link, excerpt and our synopsis"
+        EXCERPT = "excerpt", "Excerpt and our synopsis"
+        FULL = "full", "Full piece (author's permission recorded)"
+
+    class Language(models.TextChoices):
+        ENGLISH = "en", "English"
+        HEBREW = "he", "Hebrew"
+        BOTH = "both", "Hebrew and English"
+
+    id = models.BigAutoField(primary_key=True)
+    key = models.SlugField(max_length=64, unique=True)
+    name = models.CharField(max_length=160)
+    hebrew_name = models.CharField(
+        max_length=160, blank=True, default="", db_default=""
+    )
+    tradition = models.CharField(
+        max_length=16,
+        choices=Tradition.choices,
+        default=Tradition.OTHER,
+        db_default=Tradition.OTHER,
+    )
+    language = models.CharField(
+        max_length=4,
+        choices=Language.choices,
+        default=Language.ENGLISH,
+        db_default=Language.ENGLISH,
+    )
+    site_url = models.URLField(max_length=1024, blank=True, default="", db_default="")
+    # An RSS or Atom feed; empty = items are entered by hand
+    feed_url = models.URLField(max_length=1024, blank=True, default="", db_default="")
+    permission = models.CharField(
+        max_length=8,
+        choices=Permission.choices,
+        default=Permission.LINK,
+        db_default=Permission.LINK,
+    )
+    permission_note = models.TextField(blank=True, default="", db_default="")
+    topics = models.JSONField(default=list, blank=True)
+    status = models.CharField(
+        max_length=16,
+        choices=Status.choices,
+        default=Status.DRAFT,
+        db_default=Status.DRAFT,
+    )
+    sort = models.PositiveIntegerField(default=0, db_default=0)
+
+    class Meta:
+        ordering = ["sort", "name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class ReaderWeek(models.Model):
+    """One Shabbat's reader. Nothing goes out for the week until staff have
+    checked every synopsis and approved it (spec 68)."""
+
+    id = models.BigAutoField(primary_key=True)
+    shabbat = models.DateField(unique=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+
+    class Meta:
+        ordering = ["-shabbat"]
+
+    def __str__(self) -> str:
+        return f"Shabbat reader for {self.shabbat:%Y-%m-%d}"
+
+
+class ReaderItem(models.Model):
+    """One piece in a week's reader."""
+
+    id = models.BigAutoField(primary_key=True)
+    week = models.ForeignKey(ReaderWeek, related_name="items", on_delete=models.CASCADE)
+    source = models.ForeignKey(
+        ReaderSource, related_name="items", on_delete=models.CASCADE
+    )
+    title = models.CharField(max_length=300)
+    url = models.URLField(max_length=1024)
+    language = models.CharField(
+        max_length=4,
+        choices=ReaderSource.Language.choices,
+        default=ReaderSource.Language.ENGLISH,
+        db_default=ReaderSource.Language.ENGLISH,
+    )
+    topics = models.JSONField(default=list, blank=True)
+    # As found; the email cuts it to two sentences unless the source is `full`
+    excerpt = models.TextField(blank=True, default="", db_default="")
+    # Ours, checked by a person before the week is approved
+    synopsis = models.TextField(blank=True, default="", db_default="")
+    # Only used for `full` sources
+    pdf_url = models.URLField(max_length=1024, blank=True, default="", db_default="")
+    guid = models.CharField(max_length=512, blank=True, default="", db_default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["week", "source__sort", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["week", "source", "url"], name="reader_item_once_a_week"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return self.title

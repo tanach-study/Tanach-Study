@@ -505,3 +505,13 @@ ALHATORAH_LAB_URL = os.getenv("ALHATORAH_LAB_URL", "").strip()
 # (units, chiastic pairs, parallels) over the text. OFF until the writers and sources
 # are settled (decision D-38, with D-30 for Har Etzion, Herzog and Bar-Ilan content).
 STRUCTURE_OVERLAYS_ENABLED = _env_flag("STRUCTURE_OVERLAYS_ENABLED")
+
+# The weekly Shabbat reader by email (spec 68, Track E): writers and topics a
+# learner picks, one email on Thursday at 18:00 their time (Wednesday when Thursday
+# is a yom tov; never on Shabbat or yom tov), only after staff approve the week.
+# OFF until decision D-38 (which writers and topics; who to ask for full PDFs).
+SHABBAT_READER_ENABLED = _env_flag("SHABBAT_READER_ENABLED")
+# Read writers' RSS feeds in `collect_reader_items`; off = pieces are entered by hand
+READER_FETCH_ENABLED = _env_flag("READER_FETCH_ENABLED")
+READER_SEND_HOUR = int(os.environ.get("READER_SEND_HOUR", "18"))
+READER_DEFAULT_TIMEZONE = os.environ.get("READER_DEFAULT_TIMEZONE", "America/New_York")

@@ -15,9 +15,13 @@ from tssite.content.models import (
     Dedication,
     Insight,
     LearningShare,
+    ReaderItem,
+    ReaderSource,
+    ReaderWeek,
     Status,
     StructureOverlay,
 )
+from tssite.content.reader import week_ready
 from tssite.content.structures import parse_units
 
 
@@ -133,3 +137,64 @@ class StructureOverlayAdmin(admin.ModelAdmin[StructureOverlay]):
     list_display = ("__str__", "status", "sort")
     list_filter = ("status", "source_name")
     raw_id_fields = ("unit",)
+
+
+@admin.register(ReaderSource)
+class ReaderSourceAdmin(admin.ModelAdmin[ReaderSource]):
+    """Shabbat reader writers (spec 68, J36a). `permission` decides what of a
+    piece goes in the email (J35b); record any full-text permission in the note."""
+
+    list_display = ("name", "tradition", "language", "permission", "status", "sort")
+    list_filter = ("status", "tradition", "permission", "language")
+    prepopulated_fields = {"key": ("name",)}
+
+
+class ReaderItemInline(admin.StackedInline[ReaderItem, ReaderWeek]):
+    model = ReaderItem
+    extra = 0
+    fields = (
+        "source",
+        "title",
+        "url",
+        "language",
+        "topics",
+        "excerpt",
+        "synopsis",
+        "pdf_url",
+    )
+
+
+@admin.register(ReaderWeek)
+class ReaderWeekAdmin(admin.ModelAdmin[ReaderWeek]):
+    """One Shabbat's reader. Write or check every synopsis, then approve the
+    week; nothing is sent before that (spec 68)."""
+
+    list_display = ("shabbat", "approved_at", "approved_by")
+    readonly_fields = ("approved_at", "approved_by")
+    inlines = (ReaderItemInline,)
+    actions = ("approve", "unapprove")
+
+    @admin.action(description="Approve this week (every synopsis checked)")
+    def approve(self, request: HttpRequest, queryset: QuerySet[ReaderWeek]) -> None:
+        for week in queryset:
+            problems = week_ready(week)
+            if problems:
+                self.message_user(
+                    request,
+                    f"{week}: not approved. " + "; ".join(problems),
+                    level=messages.WARNING,
+                )
+                continue
+            if not week.items.exists():
+                self.message_user(
+                    request, f"{week}: no pieces, nothing to approve.", messages.WARNING
+                )
+                continue
+            week.approved_at = timezone.now()
+            week.approved_by = request.user if request.user.is_authenticated else None
+            week.save(update_fields=["approved_at", "approved_by"])
+            self.message_user(request, f"{week}: approved.")
+
+    @admin.action(description="Take back the approval")
+    def unapprove(self, request: HttpRequest, queryset: QuerySet[ReaderWeek]) -> None:
+        queryset.update(approved_at=None, approved_by=None)

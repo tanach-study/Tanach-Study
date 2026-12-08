@@ -7,6 +7,8 @@ are kept for 90 days (`prune_messages`, spec 22), and a learner's deleted
 account takes their outbound rows with it and empties their inbound bodies.
 """
 
+import uuid
+
 from django.conf import settings
 from django.db import models
 from django.db.models.signals import pre_delete
@@ -115,3 +117,37 @@ def wipe_inbound_bodies(
     """Deleting an account empties what the learner sent us. (The rows stay, with
     no user, as a count of what arrived; the foreign key is SET_NULL.)"""
     InboundMessage.objects.filter(user_id=instance.pk).update(body="")
+
+
+class ReaderSubscription(models.Model):
+    """A learner's weekly Shabbat reader (spec 68): the writers and topics they
+    picked and the languages they read. Off until they turn it on."""
+
+    class Language(models.TextChoices):
+        ENGLISH = "en", "English"
+        HEBREW = "he", "Hebrew"
+        BOTH = "both", "Hebrew and English"
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        related_name="reader_subscription",
+        on_delete=models.CASCADE,
+    )
+    enabled = models.BooleanField(default=False, db_default=False)
+    sources = models.ManyToManyField(
+        "tssite.ReaderSource", blank=True, related_name="+"
+    )
+    # Empty = every topic
+    topics = models.JSONField(default=list, blank=True)
+    language = models.CharField(
+        max_length=4,
+        choices=Language.choices,
+        default=Language.BOTH,
+        db_default=Language.BOTH,
+    )
+    unsubscribe_token = models.UUIDField(default=uuid.uuid4, unique=True)
+    last_sent_on = models.DateField(null=True, blank=True)
+
+    def __str__(self) -> str:
+        return f"Shabbat reader for user {self.user_id}"

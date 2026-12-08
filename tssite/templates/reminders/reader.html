@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your Shabbat reader</title></head>
+<body style="margin:0;padding:0;background:#f6efe0;font-family:Helvetica,Arial,sans-serif;color:#2b2118;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6efe0;">
+  <tr><td align="center" style="padding:24px 12px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;">
+      <tr><td style="background:#00748d;padding:22px 26px;color:#ffffff;">
+        <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#f4d58a;">Shabbat {{ shabbat }}</div>
+        <div style="font-size:22px;margin-top:6px;">Your Shabbat reader{% if parasha_en %}: {{ parasha_en }}{% endif %}{% if parasha_he %} <span lang="he" dir="rtl">{{ parasha_he }}</span>{% endif %}</div>
+      </td></tr>
+      <tr><td style="padding:22px 26px;">
+        <p style="margin:0 0 14px;font-size:16px;">Hello {{ name }},</p>
+        <p style="margin:0 0 14px;font-size:15px;color:#4a3f33;">This week's pieces from the writers you follow.</p>
+        {% for p in english %}
+        <div style="margin:0 0 18px;">
+          <div style="font-size:17px;font-weight:bold;"><a href="{{ p.url }}" style="color:#00748d;text-decoration:none;">{{ p.title }}</a></div>
+          <div style="font-size:13px;color:#6b6257;">{{ p.source }}</div>
+          {% if p.synopsis %}<p style="margin:6px 0;font-size:15px;line-height:1.5;">{{ p.synopsis }}</p>{% endif %}
+          {% if p.excerpt %}<p style="margin:6px 0;font-size:14px;line-height:1.5;color:#4a3f33;font-style:italic;">“{{ p.excerpt }}”</p>{% endif %}
+          <a href="{{ p.url }}" style="font-size:14px;color:#00748d;">Read it</a>{% if p.pdf_url %} · <a href="{{ p.pdf_url }}" style="font-size:14px;color:#00748d;">PDF</a>{% endif %}
+        </div>
+        {% endfor %}
+        {% if hebrew %}
+        <div lang="he" dir="rtl" style="text-align:right;border-top:1px solid #e6dcc8;padding-top:14px;">
+          <div style="font-size:18px;font-weight:bold;margin-bottom:10px;">{% if parasha_he %}{{ parasha_he }}{% else %}בעברית{% endif %}</div>
+          {% for p in hebrew %}
+          <div style="margin:0 0 18px;">
+            <div style="font-size:17px;font-weight:bold;"><a href="{{ p.url }}" style="color:#00748d;text-decoration:none;">{{ p.title }}</a></div>
+            <div style="font-size:13px;color:#6b6257;">{{ p.source }}</div>
+            {% if p.synopsis %}<p style="margin:6px 0;font-size:15px;line-height:1.6;">{{ p.synopsis }}</p>{% endif %}
+            {% if p.excerpt %}<p style="margin:6px 0;font-size:14px;line-height:1.6;color:#4a3f33;">”{{ p.excerpt }}“</p>{% endif %}
+            {% if p.pdf_url %}<a href="{{ p.pdf_url }}" style="font-size:14px;color:#00748d;">PDF</a>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <p style="margin:18px 0 0;font-size:15px;">Shabbat shalom.</p>
+      </td></tr>
+      <tr><td style="padding:16px 26px;border-top:1px solid #e6dcc8;font-size:12px;color:#6b6257;">
+        You get this because you turned on the Shabbat reader at Tanach Study.
+        <a href="{{ settings_url }}" style="color:#00748d;">Choose writers and topics</a> ·
+        <a href="{{ unsubscribe_url }}" style="color:#00748d;">Unsubscribe from the Shabbat reader</a>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

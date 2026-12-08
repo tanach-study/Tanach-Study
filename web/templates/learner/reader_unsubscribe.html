@@ -1,0 +1,26 @@
+{% extends "marketing/base.html" %}
+{% block title %}Shabbat reader — Tanach Study{% endblock %}
+{% block canonical %}{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="account">
+  {% if unknown %}
+  <h1>Link not found</h1>
+  <p>This unsubscribe link doesn't match a Shabbat reader. Use the newest email's link, or sign in and turn it off on the Shabbat reader page.</p>
+  {% elif done %}
+  <h1>You're unsubscribed</h1>
+  <p>No more Shabbat reader emails. You can turn it back on any time from the Shabbat reader page after signing in.</p>
+  <p><a class="button" href="/">Back to Tanach Study</a></p>
+  {% else %}
+  <h1>Stop the Shabbat reader?</h1>
+  {% if enabled %}
+  <p>{{ email }} will stop getting the weekly Shabbat reader.</p>
+  <form method="post">
+    <button class="button" type="submit">Unsubscribe</button>
+  </form>
+  {% else %}
+  <p>The Shabbat reader is already off for {{ email }}.</p>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}
