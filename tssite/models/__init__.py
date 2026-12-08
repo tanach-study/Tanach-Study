@@ -12,6 +12,7 @@ from tssite.content.models import (
     Dedication,
     ExternalLink,
     ExternalResource,
+    Insight,
     LearningShare,
     PerekSummary,
 )
@@ -63,6 +64,7 @@ __all__ = [
     "ImageSuggestion",
     "ImageUse",
     "InboundMessage",
+    "Insight",
     "LearnerSettings",
     "LearningDay",
     "LearningShare",

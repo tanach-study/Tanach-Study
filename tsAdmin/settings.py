@@ -480,3 +480,9 @@ DEDICATION_PRICES = {
 # opens the staff page /admin/insights/ (aggregates only; staff only either way).
 STATS_BEACON_ENABLED = _env_flag("STATS_BEACON_ENABLED")
 INSIGHTS_DASHBOARD_ENABLED = _env_flag("INSIGHTS_DASHBOARD_ENABLED")
+
+# Quick insights per perek and the teachers' anthology on the פסוקים (spec 65,
+# Track E). OFF until the teacher permissions are settled (decisions D-10 and D-30):
+# while off, no insight shows. Even when on, only published rows show, and an outside
+# teacher's text never shows beyond what its recorded permission allows.
+INSIGHTS_ANTHOLOGY_ENABLED = _env_flag("INSIGHTS_ANTHOLOGY_ENABLED")

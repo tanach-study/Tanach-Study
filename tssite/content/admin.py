@@ -10,7 +10,7 @@ from django.db.models import QuerySet
 from django.http import HttpRequest
 from django.utils import timezone
 
-from tssite.content.models import Dedication, LearningShare
+from tssite.content.models import Dedication, Insight, LearningShare, Status
 
 
 class LearningShareInline(admin.TabularInline[LearningShare, Dedication]):
@@ -58,3 +58,43 @@ class DedicationAdmin(admin.ModelAdmin[Dedication]):
     def mark_paid(self, request: HttpRequest, queryset: QuerySet[Dedication]) -> None:
         count = queryset.update(payment=Dedication.Payment.PAID)
         self.message_user(request, f"{count} marked paid.", messages.SUCCESS)
+
+
+@admin.register(Insight)
+class InsightAdmin(admin.ModelAdmin[Insight]):
+    """Insights and the anthology (spec 65). To make one from a class moment,
+    open /admin/tssite/insight/add/?recording=<id>&at_seconds=<s>&unit=<id>: the
+    form starts filled in. Outside teachers show only as far as `permission`
+    allows (D-10, D-30)."""
+
+    list_display = (
+        "__str__",
+        "kind",
+        "verse_start",
+        "teacher",
+        "outside_teacher_name",
+        "permission",
+        "status",
+    )
+    list_filter = ("status", "kind", "permission", "language")
+    search_fields = ("body", "outside_teacher_name", "source_name")
+    raw_id_fields = ("unit", "recording", "teacher")
+    readonly_fields = ("created_by", "updated_at")
+    actions = ("publish", "unpublish")
+
+    def save_model(
+        self, request: HttpRequest, obj: Insight, form: object, change: bool
+    ) -> None:
+        if not change and obj.created_by_id is None and request.user.is_authenticated:
+            obj.created_by_id = request.user.pk
+        super().save_model(request, obj, form, change)
+
+    @admin.action(description="Publish")
+    def publish(self, request: HttpRequest, queryset: QuerySet[Insight]) -> None:
+        count = queryset.update(status=Status.PUBLISHED)
+        self.message_user(request, f"{count} published.", messages.SUCCESS)
+
+    @admin.action(description="Back to draft")
+    def unpublish(self, request: HttpRequest, queryset: QuerySet[Insight]) -> None:
+        count = queryset.update(status=Status.DRAFT)
+        self.message_user(request, f"{count} back to draft.", messages.SUCCESS)

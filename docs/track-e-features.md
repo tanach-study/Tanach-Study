@@ -51,3 +51,22 @@ nothing anyone sees.
 - **Privacy (C-12, with D-35):** the policy should say "We count how many times
   each recording is played, without recording who played it." The wording is for
   Jesse and Joey to add with the Privacy page; this PR does not change it.
+
+## Quick insights and the teachers' anthology (spec 65, J27b, J27c) — `INSIGHTS_ANTHOLOGY_ENABLED` (D-10, D-30)
+
+- `Insight` rows (admin: Insights) belong to a perek. With no verses an insight is
+  one of the perek's **quick bullets** (structure or intertext, Gush style); with
+  verses it is part of the **anthology**. Only *published* rows show.
+- The perek page gets a **Go deeper** section: the bullets, then the anthology.
+  `web/static/web/js/anthology.js` puts a small marker at the start of each pasuk
+  that has insights and opens them in a side panel (a bottom sheet on a phone),
+  closed by default. "Listen" plays the class from the insight's moment.
+- **Our teachers first**, then Sephardic teachers, then the rest. Our own
+  teachers' text shows in full. An **outside teacher** shows only as far as the
+  row's `permission` allows: `none` hides it, `link` (the default) shows at most
+  two sentences and the link, `excerpt` the excerpt and the link, `full` the
+  whole text once permission is recorded. An outside insight with no link never
+  shows.
+- **From a class moment:** `/admin/tssite/insight/add/?recording=<id>&at_seconds=<s>&unit=<id>`
+  opens the form filled in. When the transcript player (spec 48) lands, its
+  staff view can link here.
