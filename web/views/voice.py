@@ -1,16 +1,20 @@
 """Car screens and smart speakers (spec 78).
 
 GET  /accounts/car/browse/  the app's media browse tree for CarPlay and Android
-                            Auto: Today (a review on Shabbat and yom tov) and
-                            Continue. Private JSON; 404 until CAR_ENABLED.
+                            Auto: Today (a review on Shabbat and yom tov),
+                            Continue and My playlists (with PLAYLISTS_ENABLED).
+                            Private JSON; 404 until CAR_ENABLED.
 POST /hooks/alexa/          the Alexa skill (verified as Amazon requires; plays
-                            the public שניים ליום). 404 until ALEXA_ENABLED.
+                            the public שניים ליום, or a linked learner's own
+                            Today with ALEXA_LINKING_ENABLED). 404 until
+                            ALEXA_ENABLED.
 
 Both wait on decision D-19 (the native app and its store accounts).
 """
 
 import datetime
 import logging
+from collections.abc import Callable
 
 import urllib3
 from django.conf import settings
@@ -21,11 +25,13 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
+from tssite.connector.api import READ_PROGRESS, grant_for, oauth_enabled
 from tssite.reminders.api import (
     NotFromAlexa,
     Today,
     application_id,
     browse_tree,
+    personal_schedule,
     public_schedule,
     respond,
     today_for,
@@ -45,8 +51,9 @@ SPEAKER_TIMEZONE = "America/New_York"
 def car_browse(request: HttpRequest, user: User) -> HttpResponse:
     if not settings.CAR_ENABLED:
         raise Http404
-    day = local_today(learner_settings(user).timezone, timezone.now())
-    return JsonResponse(browse_tree(user, day))
+    now = timezone.now()
+    day = local_today(learner_settings(user).timezone, now)
+    return JsonResponse(browse_tree(user, day, now))
 
 
 def _now() -> datetime.datetime:
@@ -63,6 +70,50 @@ def _fetch_cert(url: str) -> bytes:
 
 def _public_today() -> Today:
     return today_for(public_schedule(), local_today(SPEAKER_TIMEZONE, _now()))
+
+
+def _access_token(data: dict[str, object]) -> str:
+    """context.System.user.accessToken: set by Alexa once the learner linked
+    their account in the Alexa app (account linking)."""
+    context = data.get("context")
+    system = context.get("System") if isinstance(context, dict) else None
+    user = system.get("user") if isinstance(system, dict) else None
+    token = user.get("accessToken") if isinstance(user, dict) else None
+    return token if isinstance(token, str) else ""
+
+
+def _linked_user(data: dict[str, object]) -> User | None:
+    """The learner a linked speaker speaks for: a live token from spec 76's
+    OAuth with read:progress, for this endpoint. None when linking is off
+    (ALEXA_LINKING_ENABLED, D-19; CONNECTOR_OAUTH_ENABLED, D-23), the speaker is
+    not linked, or the token is expired or revoked (Alexa refreshes it)."""
+    if not (settings.ALEXA_LINKING_ENABLED and oauth_enabled()):
+        return None
+    raw = _access_token(data)
+    if not raw:
+        return None
+    resource = f"{settings.CONNECTOR_SITE_URL}/hooks/alexa"
+    grant = grant_for(raw, resource, _now())
+    if grant is None or READ_PROGRESS not in grant.scopes:
+        return None
+    return grant.user
+
+
+def _today_for_speaker(data: dict[str, object]) -> Callable[[], Today]:
+    """A linked learner's own schedule in their time zone; otherwise (or if they
+    keep no personal schedule) the public שניים ליום in New York time."""
+    user = _linked_user(data)
+    if user is None:
+        return _public_today
+    schedule = personal_schedule(user)
+    if schedule is None:
+        return _public_today
+    zone = learner_settings(user).timezone
+
+    def mine() -> Today:
+        return today_for(schedule, local_today(zone, _now()))
+
+    return mine
 
 
 @csrf_exempt
@@ -84,7 +135,7 @@ def alexa(request: HttpRequest) -> HttpResponse:
         return HttpResponse("not verified", status=400)
     if not settings.ALEXA_SKILL_ID or application_id(data) != settings.ALEXA_SKILL_ID:
         return HttpResponse("wrong skill", status=400)
-    answer = respond(data, _public_today)
+    answer = respond(data, _today_for_speaker(data))
     return JsonResponse(
         answer if answer is not None else {"version": "1.0", "response": {}}
     )

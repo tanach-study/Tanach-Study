@@ -29,6 +29,24 @@ def has_published_transcript(recording_id: int) -> bool:
     ).exists()
 
 
+def published_transcript_recordings(recording_ids: list[int]) -> set[int]:
+    """Which of these recordings have a published transcript (one query)."""
+    return set(
+        Transcript.objects.filter(
+            recording_id__in=recording_ids, status=TranscriptStatus.PUBLISHED
+        ).values_list("recording_id", flat=True)
+    )
+
+
+def published_transcripts() -> list[Transcript]:
+    """Every published transcript, by recording (for Ask's index)."""
+    return list(
+        Transcript.objects.filter(status=TranscriptStatus.PUBLISHED).order_by(
+            "recording_id"
+        )
+    )
+
+
 def vtt(segments: list[TranscriptSegment]) -> str:
     """WebVTT captions (S10): one cue per line, numbered from 1."""
     cues = ["WEBVTT", ""]

@@ -59,6 +59,19 @@
       if (item.quote) { li.appendChild(el('q', item.quote, { dir: 'auto' })); }
       list.appendChild(li);
     });
+    // J19g: permitted outside teachers (links only, never part of the answer)
+    var outside = root.querySelector('[data-ask-outside]');
+    if (outside) {
+      var olist = outside.querySelector('[data-ask-outside-list]');
+      olist.textContent = '';
+      (data.outside || []).forEach(function (item) {
+        var li = el('li');
+        li.appendChild(el('a', item.teacher + ', ' + item.title, { href: item.url, rel: 'noopener', target: '_blank' }));
+        if (item.text) { li.appendChild(el('q', item.text, { dir: 'auto' })); }
+        olist.appendChild(li);
+      });
+      outside.hidden = !(data.outside && data.outside.length);
+    }
     var verses = root.querySelector('[data-ask-verses]');
     verses.textContent = '';
     (data.verses || []).forEach(function (v) {

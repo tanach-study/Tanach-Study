@@ -108,6 +108,7 @@ def result_json(result: AskResult) -> dict[str, object]:
                 "at": item.at,
                 "url": item.url,
                 "quote": item.quote,
+                "transcript": item.transcript,
             }
             for item in result.listen
         ],
@@ -120,6 +121,17 @@ def result_json(result: AskResult) -> dict[str, object]:
                 "sefaria": v.sefaria,
             }
             for v in result.verses
+        ],
+        # J19g: permitted outside teachers (D-10), links only
+        "outside": [
+            {
+                "teacher": p.teacher,
+                "title": p.title,
+                "url": p.url,
+                "at": p.at_seconds,
+                "text": p.text,
+            }
+            for p in result.outside
         ],
     }
 

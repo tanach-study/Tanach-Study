@@ -11,8 +11,12 @@ web view's cookies:
 
 ```json
 {"today": {"title": "Today", "items": [{"id": "12", "title": "Yehoshua 3", "subtitle": "R. ...", "url": "https://cdn...", "offset_ms": 0}]},
- "continue": {"title": "Continue", "items": [...]}}
+ "continue": {"title": "Continue", "items": [...]},
+ "playlists": {"title": "My playlists", "lists": [{"id": "playlist-3", "title": "Shmuel on the way to work", "items": [...]}]}}
 ```
+
+`playlists` is there only when `PLAYLISTS_ENABLED=1` (spec 58). Each list holds the
+items its private podcast shows now (a paced playlist releases them day by day).
 
 On Shabbat and yom tov "Today" is titled "Review (Shabbat)" and holds the last
 learning day's perakim. Lists stay short and text-free, as the platforms require.

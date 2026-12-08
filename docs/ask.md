@@ -41,9 +41,18 @@ Transcripts are cut into ~45-second passages with their times. The command reads
 the pilot JSON transcripts (`meta` + `segments`) and matches each to its
 recording by the audio file name. They are machine drafts, so they are stored
 **hidden** until someone reviews them (C-3): `--publish`, or the admin action.
-When Release 7's `Transcript` model (spec 46, N3) is merged, call
-`replace_chunks(recording_id, passages, transcript_id=..., published=True)` for
-each reviewed transcript; `TranscriptChunk.transcript_id` is already there.
+Release 7's reviewed transcripts (spec 46, Track B): `manage.py build_ask_index
+--transcripts` cuts every published `Transcript` into passages, stored published
+with its `transcript_id` (it replaces that recording's pilot passages). Run it
+after publishing transcripts in the review screen. With
+`TRANSCRIPT_PLAYER_ENABLED` on, the Listen link of a class that has a published
+transcript is Track B's moment link (`#t=<seconds>&r=<recording>`): the page
+cues the audio there and opens the transcript at that line. Otherwise it stays
+`?t=<seconds>&r=<recording>` (player.js cues the recording).
+
+Outside teachers (J19g, spec 80): `ask()` also asks Track E's `OutsideIndex` and
+keeps only the teachers in `ASK_OUTSIDE_TEACHERS` (D-10). They are shown under
+"From other teachers", as links only, never given to the model.
 
 ## Personal data
 

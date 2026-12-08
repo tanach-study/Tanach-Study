@@ -828,6 +828,12 @@ CAR_ENABLED = _env_flag("CAR_ENABLED")
 ALEXA_ENABLED = _env_flag("ALEXA_ENABLED")
 # The skill's applicationId; requests for any other skill are refused
 ALEXA_SKILL_ID = os.getenv("ALEXA_SKILL_ID", "")
+# Alexa account linking (spec 78 with spec 76's OAuth; Integration 02): a linked
+# speaker plays the learner's own Today. Needs ALEXA_ENABLED and the connector's
+# OAuth (CONNECTOR_ENABLED + CONNECTOR_OAUTH_ENABLED, D-23) too, and an OAuth
+# application for the skill made in the admin (D-19). OFF: every speaker plays
+# the public schedule and access tokens are ignored.
+ALEXA_LINKING_ENABLED = _env_flag("ALEXA_LINKING_ENABLED")
 # What an unlinked speaker plays: a featured schedule's slug (שניים ליום)
 VOICE_PUBLIC_SCHEDULE = os.getenv("VOICE_PUBLIC_SCHEDULE", "shnayim-leyom")
 

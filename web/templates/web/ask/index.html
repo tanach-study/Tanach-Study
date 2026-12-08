@@ -35,6 +35,12 @@
     </p>
   </section>
 
+  {# J19g (spec 80): outside teachers who gave permission (D-10); empty until one is listed in ASK_OUTSIDE_TEACHERS #}
+  <section class="ask-outside" data-ask-outside hidden aria-labelledby="ask-outside-h">
+    <h3 id="ask-outside-h">{% translate "From other teachers" %}</h3>
+    <ul class="ask-listen" data-ask-outside-list></ul>
+  </section>
+
   <section class="ask-none" data-ask-none hidden>
     <h2>{% translate "No class answers this yet" %}</h2>
     <p>{% translate "You can send your question to our teachers. When one of them answers it in a class, we email you the class at the minute." %}</p>

@@ -110,15 +110,32 @@
   }
 
   var shownVerse = null;
+  // J11b (spec 80, Integration 02): tell the linear-English gloss (linear-follow.js,
+  // LINEAR_FOLLOW_ENABLED, D-14) which word is being read: {verse, word} with the
+  // word's index in the pasuk, or null when nothing is. Only for this page's perek.
+  var lastWord = "";
+  function announce(detail) {
+    var key = detail ? detail.verse + ":" + detail.word : "";
+    if (key === lastWord) return;
+    lastWord = key;
+    document.dispatchEvent(new CustomEvent("ts:word", { detail: detail }));
+  }
+
   function clear() {
     if (canHighlight) CSS.highlights.delete(HIGHLIGHT);
     if (shownVerse) shownVerse.classList.remove("teamim-verse-now");
     shownVerse = null;
+    announce(null);
   }
 
   function show(data, i) {
     if (i < 0) { clear(); return; }
     var w = data.words[i];
+    if (!data.chapter || String(w[0]) === String(data.chapter)) {
+      announce({ chapter: w[0], verse: w[1], word: w[2] });
+    } else {
+      announce(null);
+    }
     var node = verseNode(w[0], w[1], data.chapter);
     if (!node) { clear(); return; }
     if (node !== shownVerse) {
@@ -152,7 +169,7 @@
     function start() { if (!frame) frame = requestAnimationFrame(tick); }
     audio.addEventListener("play", start);
     audio.addEventListener("seeked", function () { current = -2; if (!frame) tick(); });
-    audio.addEventListener("pause", function () { if (frame) cancelAnimationFrame(frame); frame = 0; });
+    audio.addEventListener("pause", function () { if (frame) cancelAnimationFrame(frame); frame = 0; announce(null); });
     audio.addEventListener("ended", function () { clear(); current = -2; });
     start();
   }

@@ -65,6 +65,8 @@ from tssite.transcripts.published import (
     has_published_transcript,
     published_segments,
     published_transcript,
+    published_transcript_recordings,
+    published_transcripts,
     vtt,
 )
 from tssite.transcripts.review import (
@@ -180,6 +182,8 @@ __all__ = [
     "published_chapters",
     "published_segments",
     "published_transcript",
+    "published_transcript_recordings",
+    "published_transcripts",
     "query_words",
     "read_files",
     "reading_verses",
