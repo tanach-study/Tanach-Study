@@ -8,7 +8,7 @@
       <div class="card-content">
         <div class="row valign-wrapper">
           <div class="col l3 m4 s12 offset-l1 valign">
-            <img {% if image is not None %}src="{{ image }}" {% endif %}alt="{{ name }}" class="responsive-img full-width circle">
+            {% include "web/partials/teacher_avatar.html" with image=image name=name photo_class="responsive-img full-width circle" avatar_class="teacher-avatar-page" %}
           </div>
           <div class="col l8 m8 s12 valign">
             <h2 class="teacher-title">{{ name }}</h2>

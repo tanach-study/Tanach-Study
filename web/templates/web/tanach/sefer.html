@@ -1,5 +1,5 @@
 {% extends "web/base.html" %}
-{% load static %}
+{% load static web_tags %}
 {% block head %}<link rel="stylesheet" href="{% static 'web/css/sefer.css' %}">{% endblock %}
 {% block content %}
 <div class="container">
@@ -10,14 +10,14 @@
   <section class="sefer-intro" aria-labelledby="intro-title">
     <h2 id="intro-title">About this sefer</h2>
     <div class="intro-body" dir="{{ intro.direction }}">
-      {% if intro.summary %}<p class="intro-summary">{{ intro.summary }}</p>{% endif %}
-      {% for paragraph in intro.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+      {% if intro.summary %}<p class="intro-summary">{{ intro.summary|bidi }}</p>{% endif %}
+      {% for paragraph in intro.paragraphs %}<p>{{ paragraph|bidi }}</p>{% endfor %}
     </div>
     {% if intro.timeline %}
     <div class="intro-table">
       <h3>Timeline</h3>
       <table dir="{{ intro.direction }}"><tbody>
-        {% for when, what in intro.timeline %}<tr><th scope="row">{{ when }}</th><td>{{ what }}</td></tr>{% endfor %}
+        {% for when, what in intro.timeline %}<tr><th scope="row">{{ when|bidi }}</th><td>{{ what|bidi }}</td></tr>{% endfor %}
       </tbody></table>
     </div>
     {% endif %}
@@ -25,7 +25,7 @@
     <div class="intro-table">
       <h3>Key people</h3>
       <table dir="{{ intro.direction }}"><tbody>
-        {% for who, what in intro.people %}<tr><th scope="row">{{ who }}</th><td>{{ what }}</td></tr>{% endfor %}
+        {% for who, what in intro.people %}<tr><th scope="row">{{ who|bidi }}</th><td>{{ what|bidi }}</td></tr>{% endfor %}
       </tbody></table>
     </div>
     {% endif %}

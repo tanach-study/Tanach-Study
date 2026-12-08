@@ -5,7 +5,7 @@
     {% for part in parts %}
     <li class="rail-item" data-rail-part="{{ part.part }}"{% if part.part %} data-part-name="{{ part.part }}"{% endif %}>
       <div class="rail-head">
-        {% if part.image %}<img class="rail-teacher-img" src="{{ part.image }}" alt="" loading="lazy">{% endif %}
+        {% include "web/partials/teacher_avatar.html" with image=part.image name=part.teacher photo_class="rail-teacher-img" avatar_class="rail-teacher-img" %}
         <div>
           <p class="rail-teacher">{% if part.teacher_url %}<a href="{{ part.teacher_url|lang_url }}"><bdi>{{ part.teacher }}</bdi></a>{% else %}<bdi>{{ part.teacher }}</bdi>{% endif %}</p>
           <p class="rail-label">{% if part.label %}{{ part.label }}{% else %}{% translate "Perek" %} {{ part.title|default:"" }}{% endif %}{% if part.video_url %} · <a href="{{ part.video_url }}" target="_blank" rel="noopener">{% translate "Watch" %}</a>{% endif %}</p>

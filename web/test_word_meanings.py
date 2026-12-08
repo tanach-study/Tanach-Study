@@ -156,6 +156,13 @@ class PopupScriptTests(SimpleTestCase):
         ):
             self.assertNotIn(banned, source)
 
+    def test_english_definitions_are_left_to_right(self) -> None:
+        source = (STATIC / "js/word-popup.js").read_text()
+        # the meanings list (English) must not inherit the /he/ page's RTL
+        self.assertIn("word-popup-meanings", source)
+        self.assertIn("list.dir = 'ltr'", source)
+        self.assertIn("item.dir = 'ltr'", source)
+
     def test_it_caches_in_session_storage_and_asks_sefaria_only(self) -> None:
         source = (STATIC / "js/word-popup.js").read_text()
         self.assertIn("sessionStorage", source)

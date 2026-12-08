@@ -1,7 +1,7 @@
 """Where Django looks for the app's models.
 
 The models live in the domain packages (`tssite.people`, `tssite.library`,
-`tssite.media`, `tssite.schedules`, `tssite.progress`, `tssite.content`); they are imported here so
+`tssite.media`, `tssite.images`, `tssite.schedules`, `tssite.progress`, `tssite.content`); they are imported here so
 Django registers them, and so the old paths the migrations name (`tssite.models.get_class_audio_location`...) keep
 working. Application code does not import from here: use the packages' `api`.
 """
@@ -13,6 +13,7 @@ from tssite.content.models import (
     ExternalResource,
     PerekSummary,
 )
+from tssite.images.models import Image, ImageSuggestion, ImageUse, Place, PlaceMention
 from tssite.library.models import (
     Book,
     BookGroup,
@@ -53,6 +54,9 @@ __all__ = [
     "DailyPost",
     "ExternalLink",
     "ExternalResource",
+    "Image",
+    "ImageSuggestion",
+    "ImageUse",
     "InboundMessage",
     "LearnerSettings",
     "LearningDay",
@@ -60,6 +64,8 @@ __all__ = [
     "OutboundMessage",
     "Part",
     "PerekSummary",
+    "Place",
+    "PlaceMention",
     "Recording",
     "RecordingPosition",
     "Schedule",

@@ -44,3 +44,42 @@ def teacher_slug(title: str, fname: str, mname: str | None, lname: str) -> str:
     parts = [title, fname, mname, lname] if mname else [title, fname, lname]
     name = " ".join(p or "" for p in parts)
     return name.replace(" ", "-").replace(".", "").lower()
+
+
+# Titles that are not part of the initials ("R. Albert Setton" → "AS").
+_TITLES = frozenset(
+    {
+        "cantor",
+        "dr",
+        "ha-rav",
+        "harav",
+        "miss",
+        "mr",
+        "mrs",
+        "ms",
+        "prof",
+        "professor",
+        "r",
+        "rabbi",
+        "rav",
+        "reb",
+        "rebbetzin",
+    }
+)
+
+
+def initials(name: str) -> str:
+    """A short monogram for a teacher with no photo: 'Abie Shomer' → 'AS'.
+
+    Skips titles (Mr., Rabbi, R., …). One word uses its first two letters;
+    otherwise the first letters of the first and last words.
+    """
+    parts = [p for p in name.replace(".", " ").split() if p]
+    words = [p for p in parts if p.casefold() not in _TITLES]
+    if not words:
+        words = parts
+    if not words:
+        return ""
+    if len(words) == 1:
+        return words[0][:2].upper()
+    return (words[0][0] + words[-1][0]).upper()

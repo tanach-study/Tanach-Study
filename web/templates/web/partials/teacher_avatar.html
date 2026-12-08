@@ -1,0 +1,2 @@
+{% load web_tags %}{# A teacher's photo, or a neutral initials circle when they have none. The name is printed next to this, so the photo is decorative. #}
+{% if image %}<img src="{{ image }}" alt="" class="{{ photo_class }}" loading="lazy">{% else %}<span class="teacher-avatar {{ avatar_class }}" aria-hidden="true">{{ name|teacher_initials }}</span>{% endif %}

@@ -246,7 +246,7 @@ CONTENT_SECURITY_POLICY_REPORT_ONLY = "; ".join(
         # i.ytimg.com: video thumbnails (the player itself loads only on a click)
         "img-src 'self' data: https://cdn.tanachstudy.com https://lh3.googleusercontent.com https://i.ytimg.com",
         f"media-src 'self' {_MEDIA_HOSTS}",
-        "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://donorbox.org https://www.hatanakh.com",
+        "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://donorbox.org https://www.hatanakh.com https://sketchfab.com",
         "connect-src 'self' https://donorbox.org https://www.sefaria.org",
         "object-src 'none'",
         "base-uri 'self'",
@@ -262,6 +262,27 @@ NOINDEX_HOSTS = [
 ]
 # Base URL that audio and other uploaded files are served from
 CDN_BASE_URL = os.getenv("CDN_BASE_URL", "https://cdn.tanachstudy.com").rstrip("/")
+# Development only: a folder that stands in for the CDN bucket. When set (and
+# DEBUG is on), pictures are written to it and the dev server serves it at
+# LOCAL_CDN_URL. Never set in production.
+LOCAL_CDN_ROOT = os.getenv("LOCAL_CDN_ROOT", "") if DEBUG else ""
+LOCAL_CDN_URL = "/local-cdn"
+# The "See it" picture panel and the credits page link. Off until decision D-2
+# (who reviews sensitive pictures) is made; the staff preview works either way.
+SEE_IT_ENABLED = _env_flag("SEE_IT_ENABLED")
+# The map of the places in a perek (OpenBible.info data, CC BY 4.0) and the family
+# charts (spec 44). Off until Jesse has looked at them; the map needs
+# `import_openbible_places` to have been run.
+PLACES_MAP_ENABLED = _env_flag("PLACES_MAP_ENABLED")
+FAMILY_CHARTS_ENABLED = _env_flag("FAMILY_CHARTS_ENABLED")
+# 3D (spec 45): the Mishkan/Mikdash links on their perakim and the 3D models in See it
+# (a model loads from sketchfab.com only after a tap). Needs SEE_IT_ENABLED for the models.
+THREE_D_ENABLED = _env_flag("THREE_D_ENABLED")
+# Picture suggestions and AI illustrations (spec 43): lets the `suggest_images` and
+# `add_ai_image` staff commands run. Nothing they make shows to the public until a
+# person (a reviewer, for an AI picture) approves it. No AI service is ever called by
+# default (see docs/architecture.md and decision D-27).
+PICTURE_SUGGESTIONS_ENABLED = _env_flag("PICTURE_SUGGESTIONS_ENABLED")
 # How long a CDN may cache the public pages (s-maxage), in seconds; 0 means do
 # not cache. Pages built only from JSON files get the longer time, pages that
 # read the database the shorter one. Browsers keep a page BROWSER_CACHE_SECONDS.

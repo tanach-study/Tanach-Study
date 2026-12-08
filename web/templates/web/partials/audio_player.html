@@ -5,7 +5,7 @@
       <h5>{{ player.title|default_if_none:"" }}</h5>
       <div class="section">
         <div class="row valign-wrapper">
-          <img {% if player.image is not None %}src="{{ player.image }}" {% endif %}alt="Profile of {{ player.teacher }}" class="col l3 m3 s3 valign responsive-img circle full-width">
+          {% include "web/partials/teacher_avatar.html" with image=player.image name=player.teacher photo_class="col l3 m3 s3 valign responsive-img circle full-width" avatar_class="col l3 m3 s3 valign teacher-avatar-player" %}
           <div class="col l9 m9 s9 valign">
             <h5>{{ player.teacher }}</h5>
             {{ player.bio|default_if_none:"" }}

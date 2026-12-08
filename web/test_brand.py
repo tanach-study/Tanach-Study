@@ -138,3 +138,15 @@ class BrandPagesTests(TestCase):
         self.assertContains(response, "/static/web/brand/divisions/parashaplus.svg")
         self.assertNotContains(response, "Parasha Plus Study")
         self.assertNotContains(response, "Parasha Study Plus")
+
+
+class FaviconTests(TestCase):
+    def test_the_well_known_favicon_points_at_the_brand_icon(self) -> None:
+        """Browsers (and the admin) ask for /favicon.ico; that used to 404 in dev."""
+        response = self.client.get("/favicon.ico")
+        self.assertIn(response.status_code, (200, 301, 302))
+        if response.status_code in (301, 302):
+            self.assertIn("/static/web/brand/favicon.ico", response["Location"])
+        # and /admin/ itself is no longer missing a favicon at that address
+        admin = self.client.get("/admin/login/")
+        self.assertEqual(admin.status_code, 200)

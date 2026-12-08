@@ -1,0 +1,30 @@
+{% extends "marketing/base.html" %}
+{% load static i18n web_tags %}
+{% block content %}
+<h1>{% translate "Image credits" %}</h1>
+<div class="text">
+  <p>{% blocktranslate %}The pictures in <b>See it</b> come from museums, libraries and photographers who share their work for anyone to use. Each is credited here with its licence. Pictures marked <i>CC BY-SA</i> or <i>CC BY</i> are shown with the author's name, a link to the licence, and a note where we changed them (for example, cropped).{% endblocktranslate %}</p>
+  {% if not entries %}<p>{% translate "No pictures are on the site yet." %}</p>{% else %}<p dir="ltr">{% if count == 1 %}{% translate "1 picture." %}{% else %}{% blocktranslate with count=count %}{{ count }} pictures.{% endblocktranslate %}{% endif %}</p>{% endif %}
+</div>
+<ul class="image-credits">
+  {% for row in entries %}{% with entry=row.entry %}
+  <li id="image-{{ entry.id }}" class="image-credit">
+    <img src="{{ entry.thumb_url }}" alt="" loading="lazy" decoding="async" width="120" height="90">
+    <div>
+      <h2>{{ entry.title }}</h2>
+      <p class="image-credit-line">
+        {{ entry.credit.author }} &middot;
+        {% if entry.credit.licence_url %}<a href="{{ entry.credit.licence_url }}" rel="license noopener">{{ entry.credit.licence_name }}</a>{% else %}{{ entry.credit.licence_name }}{% endif %}
+        {% if entry.credit.source_name %}&middot; {% if entry.credit.source_url %}<a href="{{ entry.credit.source_url }}" rel="noopener">{{ entry.credit.source_name }}</a>{% else %}{{ entry.credit.source_name }}{% endif %}{% endif %}
+        {% if entry.credit.adaptation %}<span class="image-credit-adapted">({{ entry.credit.adaptation }})</span>{% endif %}
+      </p>
+      {% if entry.attribution %}<p class="image-credit-attribution">{{ entry.attribution|urlize }}</p>{% endif %}
+      <p class="image-credit-places">{% translate "Shown on:" %}
+        {% for place in row.places %}<a href="{{ place.url|lang_url }}#see-it">{{ place.label }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+      </p>
+    </div>
+  </li>
+  {% endwith %}{% endfor %}
+</ul>
+{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'web/css/see-it.css' %}">{% endblock %}

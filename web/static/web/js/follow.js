@@ -24,7 +24,9 @@
       var signin = box.querySelector('[data-follow-signin]');
       box.setAttribute('data-following', on ? '1' : '0');
       if (button) {
-        button.textContent = on ? 'Unfollow' : 'Follow';
+        button.textContent = on
+          ? ((window.tsT && tsT('unfollow')) || 'Unfollow')
+          : ((window.tsT && tsT('follow')) || 'Follow');
         button.classList.toggle('following', on);
         button.setAttribute('aria-pressed', on ? 'true' : 'false');
       }

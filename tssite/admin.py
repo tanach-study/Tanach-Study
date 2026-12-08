@@ -14,6 +14,7 @@ from django.urls import URLPattern, path, reverse
 from django.utils import timezone
 from django.utils.html import format_html
 
+import tssite.images.admin  # noqa: F401  (registers the picture admin)
 from tssite.catalog.api import lesson_label, lesson_path, lessons_by_id
 from tssite.content.api import Language, Status, whatsapp_text
 from tssite.media.api import create_transcoder_job, normalize_topics

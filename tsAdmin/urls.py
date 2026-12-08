@@ -10,13 +10,15 @@ Class-based views
     1. Add an import:  from other_app.views import Home
     2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
 Including another URLconf
-    1. Import the include() function: from django.conf.urls.i18n import i18n_patterns
-from django.urls import include, path
+    1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
+from django.conf.urls.static import static
 from django.contrib import admin
+from django.templatetags.static import static as static_url
 from django.urls import include, path
 from django.views.generic import RedirectView
 
@@ -24,6 +26,11 @@ from web import urls as web_urls
 from web.views import accounts
 
 urlpatterns = [
+    path(
+        "favicon.ico",
+        RedirectView.as_view(url=static_url("web/brand/favicon.ico"), permanent=False),
+        name="favicon",
+    ),
     path("", include("tssite.urls")),
     path("", include("web.urls")),
     # The public pages, in English at their own address and in Hebrew under /he/
@@ -38,3 +45,10 @@ urlpatterns = [
     path("accounts/", include("allauth.urls")),
     path("admin/", admin.site.urls),
 ]
+
+# Development only: serve the folder that stands in for the CDN bucket (pictures
+# imported with LOCAL_CDN_ROOT set). `static()` returns nothing unless DEBUG is on.
+if settings.LOCAL_CDN_ROOT:
+    urlpatterns += static(
+        f"{settings.LOCAL_CDN_URL}/", document_root=settings.LOCAL_CDN_ROOT
+    )

@@ -1,8 +1,9 @@
 """Spec 28: the library: every recording, filtered by program, teacher and sefer."""
 
 import datetime
+from pathlib import Path
 
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from tssite.media.api import Recording, TeamimReading, Video, VideoLink
 from tssite.people.api import Teacher
@@ -93,6 +94,12 @@ class LibraryTests(TestCase):
         response = self.client.get("/library/", query)
         self.assertEqual(response.status_code, 200)
         return [row.id for row in response.context["page"].rows]
+
+    def test_english_counts_keep_their_order_inside_a_right_to_left_page(self) -> None:
+        # the Hebrew page showed "of 760 recordings 50-1" before this
+        response = self.client.get("/library/")
+        self.assertContains(response, '<p class="library-count" dir="ltr">')
+        self.assertContains(response, '<p class="library-lede" dir="auto">')
 
     def test_everything_is_listed_without_a_filter(self) -> None:
         self.assertEqual(len(self.ids()), 7)
@@ -268,3 +275,15 @@ class LibraryPagingTests(TestCase):
     def test_a_teacher_filter_adds_one_query(self) -> None:
         with self.assertNumQueries(6):
             self.client.get("/library/", {"teacher": "rabbi-ikey-tawil"})
+
+
+class LibraryStylesheetTests(SimpleTestCase):
+    def test_the_chips_and_pager_are_not_painted_like_materializes_red_nav_bar(
+        self,
+    ) -> None:
+        # found in the visual QA pass: <nav> is a red 56 px bar in Materialize, so
+        # the program chips sat on a red band and spilled out of it on a phone
+        css = (Path(__file__).parent / "static/web/css/library.css").read_text()
+        rule = css[css.index(".library-page nav {") :].split("}")[0]
+        for declaration in ("background: none", "height: auto", "box-shadow: none"):
+            self.assertIn(declaration, rule)

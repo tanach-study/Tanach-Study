@@ -6,6 +6,7 @@ from django.conf import settings
 from django.template.loader import get_template
 from django.test import SimpleTestCase, TestCase, override_settings
 
+from tssite.people.api import Teacher
 from tssite.testing import CDN_STORAGE, make_recording
 
 TEMPLATES = Path(settings.BASE_DIR) / "web" / "templates"
@@ -55,3 +56,31 @@ class PlayerPageTests(TestCase):
         self.assertContains(response, "web/js/player.js")
         self.assertContains(response, "web/css/player.css")
         self.assertNotIn("Set-Cookie", response.headers)
+
+
+@override_settings(**CDN_STORAGE)
+class TeacherAvatarOnAPerekTests(TestCase):
+    """A teacher with no photo must not show a broken <img> or its alt text."""
+
+    def test_the_player_shows_initials_when_the_teacher_has_no_photo(self) -> None:
+        host = Teacher.objects.create(title="R.", fname="Sample", lname="Teacher")
+        make_recording(unit="1", section="yehoshua", teacher=host)
+        html = self.client.get("/tanach-study/perakim/yehoshua/1/").content.decode()
+        self.assertIn('class="teacher-avatar', html)
+        self.assertIn(">ST<", html)
+        self.assertNotIn("Profile of", html)
+        # no <img> without a src in the player
+        self.assertNotIn("<img  alt=", html)
+        self.assertNotIn("<img alt=", html)
+
+    def test_the_player_still_shows_a_photo_when_the_teacher_has_one(self) -> None:
+        host = Teacher.objects.create(
+            title="R.",
+            fname="Sample",
+            lname="Teacher",
+            image_url="https://cdn.example.com/teachers/sample.jpg",
+        )
+        make_recording(unit="1", section="yehoshua", teacher=host)
+        html = self.client.get("/tanach-study/perakim/yehoshua/1/").content.decode()
+        self.assertIn('src="https://cdn.example.com/teachers/sample.jpg"', html)
+        self.assertNotIn("teacher-avatar", html)

@@ -175,6 +175,21 @@ h1, h2, h3, h4, h5 {
   }
 }
 
+/* The bar now has eight links, a language switch and a search box: keep each
+   link on one line and tighten the spacing on narrower desktops so it fits */
+@media screen and (min-width:993px) {
+  .nav-list a { white-space: nowrap; }
+}
+@media screen and (min-width:993px) and (max-width:1366px) {
+  .nav-list { margin-inline-end: 1.5vw; }
+  .nav-list li a { padding: 0 8px; }
+  .nav-image { height: 44px; margin-inline-start: 2vw; }
+  .nav-search input[type=search] { width: 7rem; }
+}
+@media screen and (min-width:993px) and (max-width:1100px) {
+  .nav-list li a { padding: 0 5px; }
+}
+
 /* Smaller than desktop width */
 @media screen and (max-width:992px) {
   .tsnav.is-active {
@@ -439,3 +454,38 @@ footer {
 .media-notice { margin: 0; padding: 0.75rem 1rem; border-radius: 10px; background: #f6f3ec; color: #444; border-left: 4px solid #9aa3ad; font-size: 0.95rem; }
 .media-notice.media-restoring { border-left-color: var(--ts-gold, #c8902e); }
 .linker-credit { margin: 1rem 0 0; font-size: .8rem; color: #6b6257; }
+
+/* A teacher with no photo: a neutral initials circle, not a broken image / alt text. */
+.teacher-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--ts-cream, #f6efe0);
+  color: var(--ts-teal, #00748d);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  user-select: none;
+}
+.teacher-avatar-player {
+  aspect-ratio: 1;
+  min-height: 4.5rem;
+  font-size: 1.35rem;
+}
+.teacher-avatar-page {
+  width: 100%;
+  aspect-ratio: 1;
+  font-size: 3rem;
+}
+.teacher-avatar-card {
+  width: 100%;
+  aspect-ratio: 1;
+  font-size: 2.5rem;
+  border-radius: 0;
+  min-height: 10rem;
+}
+.teachers .card-image .teacher-avatar-card {
+  display: flex;
+}

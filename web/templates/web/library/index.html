@@ -1,61 +1,61 @@
 {% extends "web/base.html" %}
-{% load static %}
+{% load static i18n web_tags %}
 {% block head %}
 <link rel="stylesheet" href="{% static 'web/css/library.css' %}">
-<title>Library · Tanach Study</title>
+<title>{% translate "Library" %} · {% translate "Tanach Study" %}</title>
 {% endblock %}
 {% block content %}
 <div class="container library-page">
-  <h1 class="library-title">Library</h1>
-  <p class="library-lede">Every recording, every track, every teacher.</p>
+  <h1 class="library-title">{% translate "Library" %}</h1>
+  <p class="library-lede" dir="auto">{% translate "Every recording, every track, every teacher." %}</p>
 
-  <nav class="program-chips" aria-label="Program">
-    {% for chip in chips %}<a class="chip{% if chip.active %} is-on{% endif %}" style="--chip: {{ chip.colour }}" href="{{ chip.url }}"{% if chip.active %} aria-current="page"{% endif %}>{{ chip.name }}{% if chip.hebrew %} <span lang="he" dir="rtl">{{ chip.hebrew }}</span>{% endif %}</a>{% endfor %}
+  <nav class="program-chips" aria-label="{% translate "Program" %}">
+    {% for chip in chips %}<a class="chip{% if chip.active %} is-on{% endif %}" style="--chip: {{ chip.colour }}" href="{{ chip.url|lang_url }}"{% if chip.active %} aria-current="page"{% endif %}>{{ chip.name }}{% if chip.hebrew %} <span lang="he" dir="rtl">{{ chip.hebrew }}</span>{% endif %}</a>{% endfor %}
   </nav>
 
   <details class="library-filters"{% if narrowed %} open{% endif %}>
-    <summary>Filters{% if narrowed %} (on){% endif %}</summary>
-    <form action="/library/" method="get">
+    <summary>{% if narrowed %}{% translate "Filters (on)" %}{% else %}{% translate "Filters" %}{% endif %}</summary>
+    <form action="{% url "library" %}" method="get">
       {% if filters.program %}<input type="hidden" name="program" value="{{ filters.program }}">{% endif %}
-      <label>Teacher
+      <label>{% translate "Teacher" %}
         <select name="teacher">
-          <option value="">Anyone</option>
+          <option value="">{% translate "Anyone" %}</option>
           {% for option in page.teachers %}<option value="{{ option.value }}"{% if option.value == filters.teacher %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
         </select>
       </label>
-      <label>Sefer
+      <label>{% translate "Sefer" %}
         <select name="sefer">
-          <option value="">Any</option>
+          <option value="">{% translate "Any" %}</option>
           {% for option in page.sefarim %}<option value="{{ option.value }}"{% if option.value == filters.sefer %} selected{% endif %}>{{ option.label }}{% if option.hebrew %} · {{ option.hebrew }}{% endif %}</option>{% endfor %}
         </select>
       </label>
-      <label class="check"><input type="checkbox" name="video" value="1"{% if filters.video %} checked{% endif %}> Has a video</label>
-      <label class="check"><input type="checkbox" name="teamim" value="1"{% if filters.teamim %} checked{% endif %}> Has a teamim reading</label>
-      <label>Order
+      <label class="check"><input type="checkbox" name="video" value="1"{% if filters.video %} checked{% endif %}> {% translate "Has a video" %}</label>
+      <label class="check"><input type="checkbox" name="teamim" value="1"{% if filters.teamim %} checked{% endif %}> {% translate "Has a teamim reading" %}</label>
+      <label>{% translate "Order" %}
         <select name="sort">
-          <option value="site"{% if filters.sort == "site" %} selected{% endif %}>Site order</option>
-          <option value="newest"{% if filters.sort == "newest" %} selected{% endif %}>Newest first</option>
+          <option value="site"{% if filters.sort == "site" %} selected{% endif %}>{% translate "Site order" %}</option>
+          <option value="newest"{% if filters.sort == "newest" %} selected{% endif %}>{% translate "Newest first" %}</option>
         </select>
       </label>
-      <button type="submit" class="btn">Show</button>
-      {% if narrowed %}<a class="library-reset" href="{{ reset_url }}">Clear filters</a>{% endif %}
+      <button type="submit" class="btn">{% translate "Show" %}</button>
+      {% if narrowed %}<a class="library-reset" href="{{ reset_url|lang_url }}">{% translate "Clear filters" %}</a>{% endif %}
     </form>
   </details>
 
   {% if page.rows %}
-  <p class="library-count">{{ first }}–{{ last }} of {{ page.total }} recording{{ page.total|pluralize }}</p>
+  <p class="library-count" dir="ltr">{% blocktranslate with first=first last=last total=page.total %}{{ first }}–{{ last }} of {{ total }} recordings{% endblocktranslate %}</p>
   <ol class="lesson-list" data-library>
     {% for row in page.rows %}{% include "web/partials/lesson_row.html" %}{% endfor %}
   </ol>
-  <nav class="library-pages" aria-label="Pages">
-    {% if previous_url %}<a href="{{ previous_url }}" rel="prev">← Previous</a>{% else %}<span></span>{% endif %}
-    <span>Page {{ page.number }} of {{ page.pages }}</span>
-    {% if next_url %}<a href="{{ next_url }}" rel="next">Next →</a>{% else %}<span></span>{% endif %}
+  <nav class="library-pages" aria-label="{% translate "Pages" %}">
+    {% if previous_url %}<a href="{{ previous_url|lang_url }}" rel="prev">{% translate "Previous page" %}</a>{% else %}<span></span>{% endif %}
+    <span dir="ltr">{% blocktranslate with number=page.number pages=page.pages %}Page {{ number }} of {{ pages }}{% endblocktranslate %}</span>
+    {% if next_url %}<a href="{{ next_url|lang_url }}" rel="next">{% translate "Next page" %}</a>{% else %}<span></span>{% endif %}
   </nav>
   {% else %}
   <div class="library-empty">
-    <p>No recordings match these filters.</p>
-    <p><a class="btn" href="{{ reset_url }}">Show everything{% if filters.program %} in this program{% endif %}</a></p>
+    <p>{% translate "No recordings match these filters." %}</p>
+    <p><a class="btn" href="{{ reset_url|lang_url }}">{% if filters.program %}{% translate "Show everything in this program" %}{% else %}{% translate "Show everything" %}{% endif %}</a></p>
   </div>
   {% endif %}
 </div>

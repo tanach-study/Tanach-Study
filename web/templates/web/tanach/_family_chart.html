@@ -1,0 +1,23 @@
+{% load i18n %}
+{% comment %}A family chart (spec 44): who is whose son, from the perek's file in tssite/library/data/families. SVG for a narrow tree; a collapsible outline when the tree is wide. The same for every visitor.{% endcomment %}
+<section class="family-chart" id="family" aria-labelledby="family-title">
+  <h5 id="family-title">{% translate "Family chart" %}</h5>
+  <p class="map-sub">{{ family_chart.title_en }}{% if family_chart.title_he %} · <bdi lang="he" dir="rtl">{{ family_chart.title_he }}</bdi>{% endif %}{% if family_chart.verses %} ({{ family_chart.verses }}){% endif %}</p>
+  {% if not family_chart.as_outline %}
+  <div class="family-scroll" tabindex="0" role="group" aria-label="{% translate "Family chart, scrolls sideways on a narrow screen" %}">
+    <svg class="family-svg" viewBox="-2 -2 {{ family_chart.width|add:4 }} {{ family_chart.height|add:4 }}" width="{{ family_chart.width|add:4 }}" height="{{ family_chart.height|add:4 }}" role="img" aria-labelledby="family-svg-title" focusable="false">
+      <title id="family-svg-title">{{ family_chart.title_en }}. {% translate "The same people are listed below." %}</title>
+      {% for edge in family_chart.edges %}<path class="family-edge" d="{{ edge.d }}"/>{% endfor %}
+      {% for node in family_chart.nodes %}<g class="family-node{% if node.kind %} is-{{ node.kind }}{% endif %}" aria-hidden="true">
+        <rect x="{{ node.x }}" y="{{ node.y }}" width="{{ family_chart.node_w }}" height="{{ family_chart.node_h }}" rx="6"/>
+        <text x="{{ node.x|add:52 }}" y="{{ node.y|add:20 }}" text-anchor="middle" class="family-he" lang="he" direction="rtl">{{ node.he|truncatechars:16 }}</text>
+        <text x="{{ node.x|add:52 }}" y="{{ node.y|add:38 }}" text-anchor="middle" class="family-en">{{ node.en|truncatechars:18 }}</text>
+      </g>{% endfor %}
+    </svg>
+  </div>
+  {% endif %}
+  <details class="family-outline"{% if family_chart.as_outline %} open{% endif %}>
+    <summary>{% if family_chart.as_outline %}{% translate "The family, as a list" %}{% else %}{% translate "The same chart, as a list" %}{% endif %}</summary>
+    <ul>{% for item in family_chart.outline %}<li style="margin-inline-start: {{ item.depth }}rem">{{ item.en }}{% if item.he %} <bdi lang="he" dir="rtl">{{ item.he }}</bdi>{% endif %}{% if item.kind == "wife" %} <span class="map-verses">({% translate "wife" %})</span>{% endif %}{% if item.note %} <span class="map-verses">({{ item.note }})</span>{% endif %}</li>{% endfor %}</ul>
+  </details>
+</section>

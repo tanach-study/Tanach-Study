@@ -1,5 +1,7 @@
 /* The library (spec 28) */
 .library-page { padding-bottom: 3rem; }
+/* Materialize paints every <nav> red, 56px high: undo that for the chips and the pager */
+.library-page nav { background: none; box-shadow: none; height: auto; line-height: 1.6; color: inherit; }
 .library-title { margin-bottom: 0; }
 .library-lede { margin-top: .2rem; color: #555; }
 .program-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }

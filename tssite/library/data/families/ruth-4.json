@@ -1,0 +1,85 @@
+{
+ "title_en": "The line from Peretz to David",
+ "title_he": "תּוֹלְדוֹת פֶּרֶץ",
+ "verses": "Ruth 4:18-22",
+ "people": [
+  {
+   "id": "peretz",
+   "en": "Peretz",
+   "he": "פֶּרֶץ"
+  },
+  {
+   "id": "chetzron",
+   "en": "Chetzron",
+   "he": "חֶצְרוֹן",
+   "parents": [
+    "peretz"
+   ]
+  },
+  {
+   "id": "ram",
+   "en": "Ram",
+   "he": "רָם",
+   "parents": [
+    "chetzron"
+   ]
+  },
+  {
+   "id": "aminadav",
+   "en": "Aminadav",
+   "he": "עַמִּינָדָב",
+   "parents": [
+    "ram"
+   ]
+  },
+  {
+   "id": "nachshon",
+   "en": "Nachshon",
+   "he": "נַחְשׁוֹן",
+   "parents": [
+    "aminadav"
+   ]
+  },
+  {
+   "id": "salmon",
+   "en": "Salmon",
+   "he": "שַׂלְמוֹן",
+   "parents": [
+    "nachshon"
+   ],
+   "note": "Called Salmah in 4:20"
+  },
+  {
+   "id": "boaz",
+   "en": "Boaz",
+   "he": "בֹּעַז",
+   "parents": [
+    "salmon"
+   ]
+  },
+  {
+   "id": "oved",
+   "en": "Oved",
+   "he": "עוֹבֵד",
+   "parents": [
+    "boaz"
+   ]
+  },
+  {
+   "id": "yishai",
+   "en": "Yishai",
+   "he": "יִשַׁי",
+   "parents": [
+    "oved"
+   ]
+  },
+  {
+   "id": "david",
+   "en": "David",
+   "he": "דָּוִד",
+   "parents": [
+    "yishai"
+   ]
+  }
+ ]
+}

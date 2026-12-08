@@ -33,12 +33,13 @@
     button = document.createElement('button');
     button.type = 'button';
     button.className = 'phrase-find';
-    button.textContent = 'Find in Tanach';
+    button.textContent = (window.tsT && tsT('find_in_tanach')) || 'Find in Tanach';
     button.style.top = (window.scrollY + box.bottom + 8) + 'px';
     button.style.left = Math.max(8, window.scrollX + box.left) + 'px';
     button.addEventListener('mousedown', function (event) { event.preventDefault(); });
     button.addEventListener('click', function () {
-      window.location.href = '/search/phrase/?q=' + encodeURIComponent(phrase);
+      var search = (window.tsT && tsT('phrase_search_url')) || '/search/phrase/';
+      window.location.href = search + (search.indexOf('?') >= 0 ? '&' : '?') + 'q=' + encodeURIComponent(phrase);
     });
     document.body.appendChild(button);
   }

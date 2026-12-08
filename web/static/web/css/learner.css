@@ -9,8 +9,8 @@
 .learner .small { font-size: 13px; }
 .learner a { color: var(--ts-teal); }
 
-.learner-tabs { display: flex; gap: 0.25rem; margin: 0 0 1.5rem; padding: 0.25rem; border-radius: 999px; background: var(--ts-cream); overflow-x: auto; }
-.learner-tabs a { flex: 1; text-align: center; padding: 0.5rem 0.9rem; border-radius: 999px; color: var(--ts-ink); text-decoration: none; font-weight: 500; white-space: nowrap; }
+.learner-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0 0 1.5rem; padding: 0.25rem; border-radius: 16px; background: var(--ts-cream); overflow: visible; }
+.learner-tabs a { flex: 1 1 auto; min-width: max-content; text-align: center; padding: 0.5rem 0.75rem; border-radius: 999px; color: var(--ts-ink); text-decoration: none; font-weight: 500; white-space: nowrap; }
 .learner-tabs a[aria-current] { background: #fff; color: var(--ts-teal); box-shadow: 0 1px 3px rgba(43, 33, 24, 0.15); }
 
 .eyebrow { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ts-gold-text); }

@@ -1,0 +1,135 @@
+/* The "See it" panel on a perek page, its lightbox, and the image credits page.
+   Colors come from brand.css. Mobile first: the strip scrolls sideways, and the
+   lightbox is a bottom sheet on a phone. */
+
+.see-it { margin: 1.5rem 0; }
+.see-it-head h5 { margin: 0; font-size: 1.6rem; color: var(--ts-teal); }
+.see-it-sub { margin: 0.1rem 0 0.8rem; color: var(--ts-muted); }
+.see-it-empty { color: var(--ts-muted); font-style: italic; }
+
+.see-it-staff {
+  margin: 0 0 0.8rem; padding: 0.6rem 0.9rem;
+  background: #fff6dc; border-left: 4px solid var(--ts-gold); color: var(--ts-ink);
+  font-size: 0.9rem; line-height: 1.5;
+}
+.see-it-staff a { color: var(--ts-teal-dark); text-decoration: underline; }
+
+.see-it-strip {
+  display: flex; gap: 12px; margin: 0; padding: 0 0 10px; list-style: none;
+  overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.see-it-item { flex: 0 0 150px; scroll-snap-align: start; min-width: 0; }
+.see-it-thumb {
+  position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden;
+  border-radius: 8px; background: var(--ts-cream); border: 1px solid var(--ts-line);
+}
+.see-it-thumb:focus-visible { outline: 3px solid var(--ts-teal); outline-offset: 2px; }
+.see-it-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.see-it-item.is-pending .see-it-thumb { outline: 2px dashed var(--ts-gold); outline-offset: -2px; }
+.see-it-ref { margin: 6px 0 0; font-weight: 700; font-size: 0.85rem; color: var(--ts-ink); }
+.see-it-credit {
+  margin: 2px 0 0; font-size: 0.75rem; line-height: 1.3; color: var(--ts-muted);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.see-it-badge {
+  position: absolute; left: 6px; right: 6px; padding: 2px 6px; border-radius: 4px;
+  font-size: 0.68rem; line-height: 1.3; color: #fff; background: rgba(43, 33, 24, 0.82);
+}
+.see-it-badge-ai { top: 6px; }
+.see-it-badge-status { bottom: 6px; }
+.see-it-status-pending { background: rgba(184, 137, 59, 0.95); }
+.see-it-status-approved { background: rgba(0, 116, 141, 0.92); }
+.see-it-all-credits { margin: 0.3rem 0 0; font-size: 0.8rem; }
+.see-it-all-credits a { color: var(--ts-teal-dark); }
+
+@media (min-width: 700px) {
+  .see-it-item { flex-basis: 200px; }
+  .see-it-credit { font-size: 0.78rem; }
+}
+
+/* Lightbox (a native <dialog>; the bottom sheet on a phone) */
+html.see-it-locked { overflow: hidden; }
+.see-it-dialog {
+  width: min(960px, 96vw); max-height: 94vh; padding: 0; border: 0; border-radius: 12px;
+  background: #fff; color: var(--ts-ink); overflow: auto;
+}
+.see-it-dialog::backdrop { background: rgba(20, 14, 8, 0.72); }
+.see-it-dialog-inner { position: relative; display: flex; flex-direction: column; }
+.see-it-figure { margin: 0; }
+.see-it-figure img {
+  display: block; width: 100%; max-height: 62vh; object-fit: contain; background: #16110c;
+}
+.see-it-figure figcaption { padding: 0.9rem 1.1rem 0.4rem; }
+.see-it-figure figcaption p { margin: 0 0 0.45rem; }
+.see-it-caption { font-size: 1.05rem; font-weight: 700; }
+.see-it-caption-he { font-size: 1.15rem; margin-inline-start: 0.4rem; font-family: 'Frank Ruhl Libre', 'Times New Roman', serif; }
+.see-it-pasuk { color: var(--ts-teal-dark); }
+.see-it-why { color: var(--ts-ink); font-size: 0.95rem; }
+.see-it-flag { background: #fdecea; border-inline-start: 4px solid #b3261e; padding: 6px 10px; font-size: 0.85rem; }
+.see-it-credit-full { font-size: 0.8rem; color: var(--ts-muted); overflow-wrap: anywhere; }
+.see-it-credit-full a { color: var(--ts-teal-dark); text-decoration: underline; }
+.see-it-nav {
+  direction: ltr; /* like the player controls: "← Previous" stays on the left, and "1 of 4" reads in order */
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0.4rem 1.1rem 1rem; font-size: 0.85rem; color: var(--ts-muted);
+}
+.see-it-nav button, .see-it-close {
+  min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid var(--ts-line);
+  border-radius: 22px; background: var(--ts-cream); color: var(--ts-ink); font: inherit; cursor: pointer;
+}
+.see-it-nav button:focus-visible, .see-it-close:focus-visible { outline: 3px solid var(--ts-teal); outline-offset: 2px; }
+/* Materialize turns a focused button teal; keep ours as they are */
+.see-it-nav button:focus { background-color: var(--ts-cream); }
+.see-it-close:focus { background-color: rgba(255, 255, 255, 0.92); }
+.see-it-nav button[disabled] { opacity: 0.4; cursor: default; }
+.see-it-close {
+  position: absolute; top: 8px; right: 8px; z-index: 1; padding: 0; font-size: 1.6rem; line-height: 1;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+@media (max-width: 600px) {
+  .see-it-dialog { width: 100%; max-width: 100%; margin: auto 0 0; max-height: 92vh; border-radius: 16px 16px 0 0; }
+  .see-it-figure img { max-height: 46vh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .see-it-dialog[open] { animation: see-it-in 0.18s ease-out; }
+  @keyframes see-it-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+}
+
+/* Image credits page */
+.image-credits { list-style: none; margin: 1.5rem 0; padding: 0; display: grid; gap: 1.5rem; }
+.image-credit { display: grid; grid-template-columns: 120px 1fr; gap: 1rem; align-items: start; }
+.image-credit img { width: 120px; height: auto; max-height: 120px; object-fit: cover; border-radius: 4px; }
+.image-credit h2 { font-size: 1.15rem; margin: 0 0 0.25rem; }
+.image-credit p { margin: 0.15rem 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+.image-credit-attribution, .image-credit-places { color: #555; font-size: 0.85rem; }
+@media (max-width: 520px) {
+  .image-credit { grid-template-columns: 80px 1fr; }
+  .image-credit img { width: 80px; }
+}
+
+/* The eye beside a pasuk with pictures, and "More pictures elsewhere" */
+.see-eye {
+  display: inline-block; vertical-align: -3px; margin: 0 0.25em; padding: 2px; border-radius: 4px;
+  color: var(--ts-teal-dark, #00566a); line-height: 1; text-decoration: none;
+}
+.see-eye:hover { background: var(--ts-cream); }
+.see-eye:focus-visible { outline: 3px solid var(--ts-teal); outline-offset: 1px; }
+.see-it-elsewhere { margin: 0.6rem 0 0; font-size: 0.9rem; }
+.see-it-elsewhere summary { cursor: pointer; color: var(--ts-teal-dark); font-weight: 700; }
+.see-it-elsewhere ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
+.see-it-elsewhere li { margin: 0.2rem 0; list-style: disc; }
+.see-it-elsewhere a { color: var(--ts-teal-dark); text-decoration: underline; }
+.see-it-elsewhere-note { margin: 0.3rem 0; color: var(--ts-muted); }
+.see-it-paid { font-size: 0.8em; color: var(--ts-muted); }
+
+/* 3D models (spec 45): the poster until tapped, then the viewer in its place */
+.see-it-3d-stage { position: relative; aspect-ratio: 16 / 10; background: #1d2a30; border-radius: 8px; overflow: hidden; }
+.see-it-3d-poster { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
+.see-it-3d-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.see-it-3d-label { position: absolute; inset-inline: 0.6rem; bottom: 0.6rem; padding: 0.45rem 0.7rem; background: rgba(0, 0, 0, 0.72); color: #fff; font-weight: 700; border-radius: 6px; text-align: center; }
+.see-it-3d-poster:hover .see-it-3d-label, .see-it-3d-poster:focus-visible .see-it-3d-label { background: var(--ts-teal-dark, #00566a); }
+.see-it-3d-poster:focus-visible { outline: 3px solid var(--ts-gold, #c9972b); outline-offset: -3px; }
+.see-it-3d-frame { width: 100%; height: 100%; border: 0; display: block; }
+.see-it-3d .see-it-credit-full { margin: 0.2rem 0 0; font-size: 0.8rem; }

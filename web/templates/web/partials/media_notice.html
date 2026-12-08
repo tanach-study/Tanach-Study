@@ -1,6 +1,6 @@
-{# Shown instead of an audio player that cannot play. `state` is "missing" (nothing recorded yet) or "restoring" (the file is gone from the CDN and being replaced). #}
+{% load i18n %}{# Shown instead of an audio player that cannot play. `state` is "missing" (nothing recorded yet) or "restoring" (the file is gone from the CDN and being replaced). #}
 {% if state == "restoring" %}
-<p class="media-notice media-restoring" role="status" data-media-state="restoring"><strong>This recording is being restored.</strong> Please check back soon.</p>
+<p class="media-notice media-restoring" role="status" data-media-state="restoring"><strong>{% translate "This recording is being restored." %}</strong> {% translate "Please check back soon." %}</p>
 {% else %}
-<p class="media-notice media-missing" role="status" data-media-state="missing"><strong>Not yet recorded.</strong></p>
+<p class="media-notice media-missing" role="status" data-media-state="missing"><strong>{% translate "Not yet recorded." %}</strong></p>
 {% endif %}

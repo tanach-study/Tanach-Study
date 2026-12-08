@@ -1,0 +1,31 @@
+/* The perek map and family chart (spec 44). Colors come from brand.css. */
+.perek-map, .family-chart { margin: 1.5rem 0; }
+.perek-map h5, .family-chart h5 { margin: 0; font-size: 1.6rem; color: var(--ts-teal); }
+.map-sub { margin: 0.1rem 0 0.8rem; color: var(--ts-muted); }
+.map-frame { max-width: 520px; }
+.map-svg { display: block; width: 100%; height: auto; background: #fbf7ee; border: 1px solid var(--ts-line); border-radius: 8px; }
+.map-sea { fill: #dbeaf0; stroke: none; }
+.map-coast { fill: none; stroke: #6f9fb1; stroke-width: 1.2; }
+.map-lake { fill: #dbeaf0; stroke: #6f9fb1; stroke-width: 0.8; }
+.map-river { fill: none; stroke: #6f9fb1; stroke-width: 1; stroke-dasharray: 3 2; }
+.map-dot circle { fill: var(--ts-teal-dark, #00566a); stroke: #fff; stroke-width: 1; }
+.map-dot text { fill: #fff; font-weight: 700; font-family: inherit; }
+.map-legend { columns: 2 220px; margin: 0.7rem 0 0; padding-left: 1.6rem; font-size: 0.9rem; }
+.map-legend li { margin: 0.1rem 0; list-style: decimal; break-inside: avoid; }
+.map-verses { color: var(--ts-muted); font-size: 0.85em; }
+.map-uncertain { margin: 0.6rem 0 0; font-size: 0.9rem; }
+.map-uncertain summary, .family-outline summary { cursor: pointer; font-weight: 700; color: var(--ts-teal-dark); }
+.map-uncertain ul, .family-outline ul { margin: 0.4rem 0 0; padding-left: 1rem; columns: 2 200px; }
+.family-outline ul { columns: 1; }
+.map-uncertain li, .family-outline li { list-style: none; margin: 0.15rem 0; }
+.map-credit { margin: 0.6rem 0 0; font-size: 0.8rem; color: var(--ts-muted); }
+.map-credit a { color: var(--ts-teal-dark); text-decoration: underline; }
+
+.family-scroll { overflow-x: auto; max-width: 100%; padding: 4px 0 8px; }
+.family-scroll:focus-visible { outline: 3px solid var(--ts-teal); outline-offset: 2px; }
+.family-svg { display: block; }
+.family-edge { fill: none; stroke: #8b7a5a; stroke-width: 1.4; }
+.family-node rect { fill: #fff; stroke: var(--ts-teal); stroke-width: 1.4; }
+.family-node.is-wife rect { fill: #fbf3df; stroke: var(--ts-gold-text, #805f1e); stroke-dasharray: 4 3; }
+.family-he { font-size: 15px; fill: var(--ts-ink); }
+.family-en { font-size: 11px; fill: var(--ts-ink); }

@@ -1,0 +1,103 @@
+{% load i18n web_tags %}
+{% comment %}"See it": the pictures for this perek. `see_it` is a list of tssite.images.api.PerekImage.
+   On the public page it holds approved pictures only and nothing here depends on who is
+   asking (the CDN caches the page). `see_it_staff` is set only on the uncached staff
+   preview (/admin/see-it/...), where pending pictures and their rav flags also show.{% endcomment %}
+{% if see_it or see_it_staff %}
+{% translate "{current} of {total}" as t_of %}
+{% translate "Picture" as t_picture %}
+{% translate "3D model" as t_3d %}
+<section class="see-it" id="see-it" aria-labelledby="see-it-title" data-see-it data-t-of="{{ t_of }}" data-t-picture="{{ t_picture }}" data-t-3d="{{ t_3d }}">
+  {% if see_it_staff %}
+  <div class="see-it-staff" role="note">
+    <strong>{% translate "Staff preview." %}</strong>
+    {% if see_it_staff.preview %}
+      {% blocktranslate with pending=see_it_staff.pending %}Showing every picture attached to this perek, including {{ pending }} not yet approved. Visitors do not see those.{% endblocktranslate %}
+      <a href="{{ see_it_staff.toggle_url }}">{% translate "Show the public view" %}</a>
+    {% else %}
+      {% translate "This is what visitors see: approved pictures only." %}
+      <a href="{{ see_it_staff.toggle_url }}">{% translate "Show the staff preview" %}</a>
+    {% endif %}
+    &middot; <a href="{{ see_it_staff.queue_url }}">{% translate "Review queue" %}</a>
+    &middot; <a href="{{ see_it_staff.public_url|lang_url }}">{% translate "Public page" %}</a>
+  </div>
+  {% endif %}
+  <div class="see-it-head">
+    <h5 id="see-it-title">{% translate "See it" %}</h5>
+    <p class="see-it-sub">{% translate "Pictures to help you picture this perek." %}</p>
+  </div>
+  {% if see_it %}
+  <ul class="see-it-strip" role="list">
+    {% for pic in see_it %}
+    {% if pic.model_id %}
+    <li class="see-it-item see-it-3d">
+      <div class="see-it-3d-stage" data-see-it-3d="{{ pic.embed_url }}" data-title="{{ pic.alt }}">
+        <button type="button" class="see-it-3d-poster" data-see-it-3d-load aria-label="{% blocktranslate with alt=pic.alt %}Turn it around in 3D: {{ alt }}{% endblocktranslate %}">
+          {% if pic.thumb_url %}<img src="{{ pic.thumb_url }}" alt="" width="{{ pic.thumb_width }}" height="{{ pic.thumb_height }}" loading="lazy" decoding="async">{% endif %}
+          <span class="see-it-3d-label">{% translate "Turn it around · 3D" %}</span>
+        </button>
+        <noscript><a class="see-it-3d-fallback" href="{{ pic.url }}" target="_blank" rel="noopener">{% translate "Turn it around in 3D on Sketchfab" %}</a></noscript>
+      </div>
+      <p class="see-it-ref">{{ see_it_book }} {{ pic.verses }}</p>
+      <p class="see-it-credit-full">
+        {{ pic.title_en }} &middot; {{ pic.credit.author }} &middot;
+        {% if pic.credit.licence_url %}<a href="{{ pic.credit.licence_url }}" target="_blank" rel="license noopener">{{ pic.credit.licence_name }}</a>{% else %}{{ pic.credit.licence_name }}{% endif %}
+        &middot; <a href="{{ pic.url }}" target="_blank" rel="noopener">{% translate "on Sketchfab" %}</a>
+      </p>
+      {% if pic.why %}<p class="see-it-why">{{ pic.why }}</p>{% endif %}
+    </li>
+    {% else %}
+    <li class="see-it-item{% if pic.review_status and pic.review_status != 'approved' %} is-pending{% endif %}">
+      <a class="see-it-thumb" href="{{ pic.url }}" data-see-it-open="{{ forloop.counter0 }}" data-verses="{{ pic.verse_numbers|join:',' }}" aria-haspopup="dialog">
+        <img src="{{ pic.thumb_url }}"{% if pic.thumb_url != pic.url %} srcset="{{ pic.thumb_url }} {{ pic.thumb_width }}w, {{ pic.url }} {{ pic.width }}w" sizes="(min-width: 700px) 200px, 150px"{% endif %} alt="{{ pic.alt }}" width="{{ pic.thumb_width }}" height="{{ pic.thumb_height }}" loading="lazy" decoding="async">
+        {% if pic.kind == "ai" %}<span class="see-it-badge see-it-badge-ai">{% translate "Illustration made with AI" %}</span>{% endif %}
+        {% if see_it_staff %}<span class="see-it-badge see-it-badge-status see-it-status-{{ pic.review_status }}">{{ pic.review_status_label }}{% if pic.flag_type %} &middot; {% translate "rav" %}: {{ pic.flag_type }}{% elif pic.sensitive %} &middot; {% translate "sensitive" %}{% endif %}</span>{% endif %}
+      </a>
+      <p class="see-it-ref">{{ see_it_book }} {{ pic.verses }}</p>
+      <p class="see-it-credit">{{ pic.credit.author }} &middot; {{ pic.credit.licence_name }}{% if pic.credit.adaptation %} ({{ pic.credit.adaptation|lower }}){% endif %}</p>
+      <div class="see-it-detail" hidden>
+        <p class="see-it-caption" dir="auto">{% if pic.caption_en %}{{ pic.caption_en }}{% endif %}{% if pic.caption_he %} <bdi lang="he" dir="rtl" class="see-it-caption-he">{{ pic.caption_he }}</bdi>{% endif %}</p>
+        <p class="see-it-pasuk" dir="auto"><b>{{ see_it_book }} {{ pic.verses }}</b>{% if pic.word %} &middot; <bdi lang="he" dir="rtl">{{ pic.word }}</bdi>{% endif %}</p>
+        {% if pic.why %}<p class="see-it-why" dir="auto">{{ pic.why }}</p>{% endif %}
+        {% if pic.kind == "ai" %}<p class="see-it-why" dir="auto"><b>{% translate "Illustration made with AI." %}</b> {% translate "Made to help picture the scene; it is not a photograph of a real object." %}</p>{% endif %}
+        {% if pic.flag_type or pic.flag_note %}<p class="see-it-flag" dir="auto"><b>{% translate "Rav flag" %}{% if pic.flag_type %}: {{ pic.flag_type }}{% endif %}.</b> {{ pic.flag_note }}</p>{% endif %}
+        <p class="see-it-credit-full">
+          {{ pic.credit.author }} &middot;
+          {% if pic.credit.licence_url %}<a href="{{ pic.credit.licence_url }}" target="_blank" rel="license noopener">{{ pic.credit.licence_name }}</a>{% else %}{{ pic.credit.licence_name }}{% endif %}
+          {% if pic.credit.source_name %}&middot; {% if pic.credit.source_url %}<a href="{{ pic.credit.source_url }}" target="_blank" rel="noopener">{{ pic.credit.source_name }}</a>{% else %}{{ pic.credit.source_name }}{% endif %}{% endif %}
+          {% if pic.credit.adaptation %}<span class="see-it-adapted">({{ pic.credit.adaptation }})</span>{% endif %}
+        </p>
+      </div>
+    </li>
+    {% endif %}
+    {% endfor %}
+  </ul>
+  {% if see_it_sources %}
+  <details class="see-it-elsewhere">
+    <summary>{% translate "More pictures elsewhere" %}</summary>
+    <p class="see-it-elsewhere-note">{% translate "We cannot copy these, so we link to them. Each opens on its own site." %}</p>
+    <ul>
+      {% for source in see_it_sources %}<li><a href="{{ source.url }}" target="_blank" rel="noopener">{{ source.name }}</a>{% if source.paid %} <span class="see-it-paid">({% translate "paid" %})</span>{% endif %} &mdash; {{ source.note }}</li>{% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+  {% if see_it_enabled %}<p class="see-it-all-credits"><a href="{{ "/credits/images/"|lang_url }}">{% translate "All image credits" %}</a></p>{% endif %}
+  <dialog class="see-it-dialog" data-see-it-dialog aria-label="{% translate "Picture" %}">
+    <div class="see-it-dialog-inner">
+      <button type="button" class="see-it-close" data-see-it-close aria-label="{% translate "Close picture" %}">&times;</button>
+      <figure class="see-it-figure">
+        <img data-see-it-img alt="">
+        <figcaption data-see-it-detail></figcaption>
+      </figure>
+      <div class="see-it-nav">
+        <button type="button" data-see-it-prev aria-label="{% translate "Previous picture" %}">&larr; {% translate "Previous picture" %}</button>
+        <span data-see-it-count aria-live="polite"></span>
+        <button type="button" data-see-it-next aria-label="{% translate "Next picture" %}">{% translate "Next picture" %} &rarr;</button>
+      </div>
+    </div>
+  </dialog>
+  {% else %}
+  <p class="see-it-empty">{% translate "No pictures are attached to this perek yet." %}</p>
+  {% endif %}
+</section>
+{% endif %}

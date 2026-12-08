@@ -10,6 +10,7 @@
 .perek-hub .rail-item.is-picked { background: #fff6dc; border-radius: 8px; padding-inline: .5rem; }
 .perek-hub .rail-head { display: flex; gap: .6rem; align-items: center; }
 .perek-hub .rail-teacher-img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.perek-hub span.rail-teacher-img { font-size: 0.85rem; flex-shrink: 0; }
 .perek-hub .rail-teacher { margin: 0; font-weight: 600; }
 .perek-hub .rail-label { margin: 0; font-size: .85rem; color: #6b6257; }
 .perek-hub audio { width: 100%; margin-top: .4rem; }
@@ -27,3 +28,12 @@
 .perek-hub .rail-about { margin: .4rem 0 .2rem; font-size: .95rem; color: #333; }
 .perek-hub .topic-tags { list-style: none; margin: .2rem 0 .4rem; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
 .perek-hub .topic-tags li { font-size: .8rem; padding: 0 .55rem; border-radius: 10px; background: #f1f1f1; color: #333; }
+
+/* The three language buttons sit in the narrower Read column: let each take the
+   width of its label (Materialize's col l2 is too narrow for "Hebrew/English"
+   and left the third button on a row of its own in Hebrew) */
+@media only screen and (min-width: 601px) {
+  .perek-hub .row .center > button.col[data-action="select-language"] {
+    float: none; width: auto; margin: 0 .25rem .5rem; padding: 0 1.25rem; white-space: nowrap;
+  }
+}

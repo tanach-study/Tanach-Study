@@ -14,8 +14,10 @@ from tssite.progress.api import interface_language
 from tssite.testing import (
     CDN_STORAGE,
     GOOGLE_ON,
+    make_image,
     make_learner,
     make_recording,
+    make_use,
 )
 from web import i18n
 from web.management.commands.compile_po import compile_po, parse_po
@@ -78,6 +80,17 @@ class HebrewPagesTests(TestCase):
         self.assertIn("Next Perek", english)
         self.assertIn('href="/tanach-study/perakim/shofetim/7/"', english)
 
+    def test_the_perek_heading_uses_the_hebrew_name_and_numeral(self) -> None:
+        make_recording(unit="6", section="shofetim", section_title="Shofetim")
+        html = self.client.get("/he/tanach-study/perakim/shofetim/6/").content.decode()
+        self.assertIn("ספר שופטים פרק ו׳", html)
+        self.assertIn("<h3>ספר שופטים פרק ו׳</h3>", html)
+        # the English-only subtitle is hidden when the heading is already Hebrew
+        self.assertNotIn("Sefer Shofetim Perek 6", html)
+        english = self.client.get("/tanach-study/perakim/shofetim/6/").content.decode()
+        self.assertIn("Sefer Shofetim Perek 6", english)
+        self.assertIn("שופטים ו׳", english)
+
     def test_the_two_languages_link_to_each_other(self) -> None:
         english = self.client.get("/library/").content.decode()
         self.assertIn('class="language-switch" href="/he/library/"', english)
@@ -123,6 +136,45 @@ class HebrewPagesTests(TestCase):
         self.assertEqual(self.client.get("/robots.txt").status_code, 200)
         self.assertEqual(self.client.get("/manifest.webmanifest").status_code, 200)
 
+    def test_the_library_chrome_is_in_hebrew(self) -> None:
+        html = self.client.get("/he/library/").content.decode()
+        self.assertIn(">ספרייה<", html)
+        self.assertIn("כל הקלטה, כל מסלול, כל מורה.", html)
+        self.assertIn("סינון", html)
+        self.assertIn('action="/he/library/"', html)
+
+    @override_settings(
+        SEE_IT_ENABLED=True,
+        LOCAL_CDN_ROOT="",
+        CDN_BASE_URL="https://cdn.example.com",
+        **CDN_STORAGE,
+    )
+    def test_the_see_it_panel_is_in_hebrew(self) -> None:
+        book = make_recording(
+            section="shofetim", section_title="Shofetim", unit="6"
+        ).part.unit.book
+        make_use(make_image("shown", title_en="Winepress"), book, 6, 11)
+        html = self.client.get("/he/tanach-study/perakim/shofetim/6/").content.decode()
+        self.assertIn(">ראו זאת<", html)
+        self.assertIn("תמונות שיעזרו לכם לדמיין את הפרק.", html)
+        self.assertIn("כל קרדיטי התמונות", html)
+        self.assertIn("התמונה הבאה", html)
+        self.assertIn('data-t-of="{current} מתוך {total}"', html)
+        self.assertIn('href="/he/credits/images/"', html)
+        # the book name next to the verse is Hebrew
+        self.assertIn("שופטים 6:11", html)
+        self.assertNotIn(">See it<", html)
+
+    def test_javascript_strings_are_in_the_hebrew_catalog(self) -> None:
+        make_recording(unit="6", section="shofetim", section_title="Shofetim")
+        html = self.client.get("/he/tanach-study/perakim/shofetim/6/").content.decode()
+        self.assertIn('id="ts-i18n"', html)
+        self.assertIn("חיפוש בתנ״ך", html)
+        self.assertIn("/he/search/phrase/", html)
+        self.assertIn("המשך מ־{time}", html)
+        self.assertIn("שינה בעוד {time}", html)
+        self.assertIn("/static/web/js/i18n.js", html)
+
 
 class HebrewOffTests(TestCase):
     """D-32: until it is decided the Hebrew interface does not exist."""
@@ -162,6 +214,25 @@ class AddressTests(SimpleTestCase):
     def test_nothing_is_localized_while_off(self) -> None:
         with translation.override("he"):
             self.assertEqual(i18n.localized("/library/"), "/library/")
+
+
+@override_settings(**GOOGLE_ON, **HEBREW_ON)
+class HeadingTests(SimpleTestCase):
+    def test_the_hebrew_perek_heading_uses_the_library_name_and_gematriya(self) -> None:
+        with translation.override("he"):
+            self.assertEqual(
+                i18n.perek_heading("shofetim", "Shofetim", 6),
+                "ספר שופטים פרק ו׳",
+            )
+            self.assertEqual(i18n.sefer_heading("shofetim", "Shofetim"), "ספר שופטים")
+        with translation.override("en"):
+            self.assertEqual(
+                i18n.perek_heading("shofetim", "Shofetim", 6),
+                "Sefer Shofetim Perek 6",
+            )
+            self.assertEqual(
+                i18n.sefer_heading("shofetim", "Shofetim"), "Sefer Shofetim"
+            )
 
 
 @override_settings(**GOOGLE_ON, **HEBREW_ON)
@@ -239,10 +310,10 @@ class CatalogTests(SimpleTestCase):
                 body = match.group(1).strip()
                 body = re.sub(r"\{\{ (\w+) \}\}", r"%(\1)s", body)
                 found.add(body)
-        for view in (web / "views").glob("*.py"):
+        for py in [*(web / "views").glob("*.py"), web / "i18n.py"]:
             for match in re.finditer(
                 r'gettext(?:_noop)?\("((?:[^"\\]|\\.)*)"\)',
-                view.read_text(encoding="utf-8"),
+                py.read_text(encoding="utf-8"),
             ):
                 found.add(match.group(1))
         return found
@@ -421,6 +492,23 @@ class AccessibilityTests(TestCase):
         self.assertIn('aria-label="Play"', html)
         self.assertIn('aria-label="Playback speed"', html)
 
+    def test_the_top_bar_keeps_each_link_on_one_line_and_fits_narrow_desktops(
+        self,
+    ) -> None:
+        # found in the visual QA pass: "Contact" wrapped onto two lines and the
+        # page scrolled sideways between 993 and 1190 px
+        site = (Path(__file__).parent / "static/web/css/site.css").read_text()
+        self.assertIn(".nav-list a { white-space: nowrap; }", site)
+        self.assertIn("(min-width:993px) and (max-width:1366px)", site)
+        marketing = (Path(__file__).parent / "static/web/css/marketing.css").read_text()
+        self.assertIn(".site-header nav a { white-space: nowrap; }", marketing)
+
+    def test_the_language_buttons_take_the_width_of_their_labels(self) -> None:
+        # found in the visual QA pass: "Hebrew/English" was cut off in the Read column
+        perek = (Path(__file__).parent / "static/web/css/perek.css").read_text()
+        self.assertIn('button.col[data-action="select-language"]', perek)
+        self.assertIn("white-space: nowrap", perek)
+
     def test_the_stylesheet_has_the_basics(self) -> None:
         css = (Path(__file__).parent / "static/web/css/a11y.css").read_text()
         for needle in (":focus-visible", ".skip-link", "prefers-reduced-motion"):
@@ -468,3 +556,24 @@ class ContrastTests(SimpleTestCase):
                 self.assertNotRegex(
                     line, r"(?<![-\w])color:\s*var\(--ts-gold\)", sheet.name
                 )
+
+
+class MediaNoticeHebrewTests(SimpleTestCase):
+    """The media-fixes notices ("not yet recorded", "being restored") are chrome,
+    so they read in Hebrew on /he/ pages (DRAFT wording, see the strings CSV)."""
+
+    def render(self, state: str, language: str) -> str:
+        from django.template.loader import render_to_string
+
+        with translation.override(language):
+            return render_to_string("web/partials/media_notice.html", {"state": state})
+
+    def test_missing_and_restoring_are_translated_on_he_pages(self) -> None:
+        self.assertIn("עדיין לא הוקלט", self.render("missing", "he"))
+        self.assertIn("משוחזרת", self.render("restoring", "he"))
+
+    def test_english_is_unchanged(self) -> None:
+        self.assertIn("Not yet recorded.", self.render("missing", "en"))
+        self.assertIn(
+            "This recording is being restored.", self.render("restoring", "en")
+        )
