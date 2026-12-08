@@ -447,3 +447,28 @@ WORD_MEANINGS_ENABLED = os.getenv("WORD_MEANINGS_ENABLED", "") == "1"
 # (tssite/library/data/linear/<book>.json); with no file for a book it is not offered.
 LINEAR_ENGLISH_ENABLED = os.getenv("LINEAR_ENGLISH_ENABLED", "") == "1"
 LINEAR_ENGLISH_DIR = os.getenv("LINEAR_ENGLISH_DIR", "")
+
+# Ask (Release 8, specs 51 and 52): a short answer built only from our classes'
+# reviewed transcripts, with the real class at the minute. OFF until Jesse
+# decides which Ask tool to model it on (D-24) and the AI provider and monthly
+# budget (D-18). While off, /ask/ is a 404 and nothing calls a model.
+ASK_ENABLED = _env_flag("ASK_ENABLED")
+# "fake" (no network; tests and development) or "openai" (any OpenAI-compatible
+# chat-completions endpoint; runs only with ASK_API_KEY set and a budget below)
+ASK_PROVIDER = os.getenv("ASK_PROVIDER", "fake").strip().lower()
+ASK_API_KEY = os.getenv("ASK_API_KEY", "").strip()
+ASK_API_BASE = os.getenv("ASK_API_BASE", "https://api.openai.com/v1")
+ASK_MODEL = os.getenv("ASK_MODEL", "")
+# Price per 1,000 tokens in hundredths of a cent, for the budget cap
+ASK_INPUT_CENTICENTS_PER_1K = int(os.getenv("ASK_INPUT_CENTICENTS_PER_1K") or 0)
+ASK_OUTPUT_CENTICENTS_PER_1K = int(os.getenv("ASK_OUTPUT_CENTICENTS_PER_1K") or 0)
+# Daily spending cap in cents; 0 means no paid model is called at all (only the
+# Listen links are shown). Set with D-18.
+ASK_DAILY_BUDGET_CENTS = int(os.getenv("ASK_DAILY_BUDGET_CENTS") or 0)
+# Questions one visitor may ask per hour
+ASK_RATE_LIMIT_PER_HOUR = int(os.getenv("ASK_RATE_LIMIT_PER_HOUR") or 20)
+# How many passages the model sees, and how good one must be (0 to 1)
+ASK_MAX_PASSAGES = int(os.getenv("ASK_MAX_PASSAGES") or 6)
+ASK_MIN_SCORE = float(os.getenv("ASK_MIN_SCORE") or 0.5)
+# The same question within this many days gets the same (unreported) answer
+ASK_CACHE_DAYS = int(os.getenv("ASK_CACHE_DAYS") or 7)

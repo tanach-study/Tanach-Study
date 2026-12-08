@@ -122,6 +122,7 @@ type = "layers"
 layers = [
     "tssite.urls",
     "web | tssite.views | tssite.feeds",
+    "tssite.ask",
     "tssite.reminders",
     "tssite.progress",
     "tssite.schedules",
@@ -139,6 +140,20 @@ ignore_imports = [
 ]
 
 # A package is used through its `api` module; its other modules are private.
+
+[[tool.importlinter.contracts]]
+name = "tssite.ask is used through tssite.ask.api"
+type = "forbidden"
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds"]
+forbidden_modules = ["tssite.ask"]
+allow_indirect_imports = true
+unmatched_ignore_imports_alerting = "none"
+ignore_imports = [
+    "web.** -> tssite.ask.api",
+    "tssite.** -> tssite.ask.api",
+    "web.tests -> **",
+    "tssite.tests -> **",
+]
 
 [[tool.importlinter.contracts]]
 name = "tssite.reminders is used through tssite.reminders.api"
@@ -276,7 +291,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "Only Django (admin, migrations) imports tssite.models"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.content", "tssite.media", "tssite.images", "tssite.library", "tssite.people", "tssite.core"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.ask", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.content", "tssite.media", "tssite.images", "tssite.library", "tssite.people", "tssite.core"]
 forbidden_modules = ["tssite.models"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
