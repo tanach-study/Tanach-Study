@@ -1,0 +1,30 @@
+{# Spec 75: the daily text by SMS (only while SMS_ENABLED). #}
+<section class="whatsapp" id="sms" aria-labelledby="sms-title">
+  <h2 id="sms-title" class="section-title">Text messages</h2>
+  {% if sms_note %}<p class="panel quiet" role="status">{{ sms_note }}</p>{% endif %}
+  <p class="muted small">Today's perek by text on learning days (never on Shabbat or yom tov). Reply DONE to mark it learned, STOP to end. Msg&amp;data rates may apply.</p>
+  {% if sms_linked %}
+  <form method="post" action="{% url 'sms_settings' %}" class="schedule-form">
+    {% csrf_token %}
+    <p class="small">Texts go to the number ending in <strong>{{ sms_last4 }}</strong>.</p>
+    <label class="choice"><input type="checkbox" name="enabled"{% if sms_on %} checked{% endif %}> Send me the daily text</label>
+    <label>At <select name="time">{% for value, label in sms_times %}<option value="{{ value }}"{% if value == sms_selected_time %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <p class="actions"><button class="button" type="submit">Save</button> <button class="button button-quiet" type="submit" name="action" value="remove">Remove my number</button></p>
+  </form>
+  {% else %}
+  <form method="post" action="{% url 'sms_start' %}" class="schedule-form">
+    {% csrf_token %}
+    <label for="id_sms_number">Your mobile number</label>
+    <input type="tel" name="number" id="id_sms_number" placeholder="+1 415 555 0123" autocomplete="tel" required>
+    <p class="actions"><button class="button" type="submit">Text me a code</button></p>
+  </form>
+  {% if sms_code_sent %}
+  <form method="post" action="{% url 'sms_verify' %}" class="schedule-form">
+    {% csrf_token %}
+    <label for="id_sms_code">The 6-digit code</label>
+    <input type="text" name="code" id="id_sms_code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+    <p class="actions"><button class="button" type="submit">Check the code</button></p>
+  </form>
+  {% endif %}
+  {% endif %}
+</section>

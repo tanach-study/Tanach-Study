@@ -285,3 +285,15 @@ def prune_bodies(now: datetime.datetime | None = None) -> int:
         .exclude(body="")
         .update(body="")
     )
+
+
+def reply_for(
+    learner: LearnerSettings, intent: str, body: str, now: datetime.datetime
+) -> str:
+    """The answer to a reply on any channel (SMS and Telegram use it too, spec 75)."""
+    return _answer(learner, intent, body, now)
+
+
+def resting(learner: LearnerSettings, now: datetime.datetime) -> bool:
+    """Whether it is Shabbat or yom tov where the learner is."""
+    return _resting(learner, now)

@@ -486,3 +486,17 @@ GROUPS_ENABLED = _env_flag("GROUPS_ENABLED")
 # mode: a parent adds children by name and marks their learning (no child accounts).
 GROUP_LEADERBOARDS_ENABLED = _env_flag("GROUP_LEADERBOARDS_ENABLED")
 FAMILY_MODE_ENABLED = _env_flag("FAMILY_MODE_ENABLED")
+
+# SMS (spec 75): a daily text and reply DONE. OFF until Jesse picks the provider and
+# the per-message budget (D-37) and US 10DLC registration is done (O-10). While off
+# the settings section, the webhook (/hooks/sms/) and sending are all off.
+SMS_ENABLED = _env_flag("SMS_ENABLED")
+TWILIO_ACCOUNT_SID = os.getenv("TWILIO_ACCOUNT_SID", "")
+TWILIO_AUTH_TOKEN = os.getenv("TWILIO_AUTH_TOKEN", "")
+SMS_FROM_NUMBER = os.getenv("SMS_FROM_NUMBER", "")
+# The public address Twilio calls (the signature covers the exact URL)
+SMS_WEBHOOK_URL = os.getenv("SMS_WEBHOOK_URL", "https://www.tanachstudy.com/hooks/sms/")
+# Cost guard: the most daily texts one run may send (each is billed)
+SMS_DAILY_CAP = int(os.getenv("SMS_DAILY_CAP") or 200)
+# Cost guard for the Telegram daily message (free, but a guard all the same; spec 75)
+TELEGRAM_DAILY_CAP = int(os.getenv("TELEGRAM_DAILY_CAP") or 5000)
