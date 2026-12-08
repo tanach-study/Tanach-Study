@@ -494,6 +494,11 @@ if TURNSTILE_SITE_KEY:
         "script-src 'self'", "script-src 'self' https://challenges.cloudflare.com"
     ).replace("frame-src ", "frame-src https://challenges.cloudflare.com ")
 
+# Share a pasuk as a card or link, and a class from a minute (spec 57): /p/...
+# pages, their SVG card, and the share buttons on the perek page. OFF until the
+# שמות הקודש substitution the cards use is confirmed (D-17).
+SHARE_CARDS = _env_flag("SHARE_CARDS")
+
 # The Tanach Study connector (specs 53, 54): an MCP server at /mcp for ChatGPT,
 # Claude and other AI tools, read-only, no sign-in. OFF (404) until Jesse decides
 # to publish it (D-23); nothing is submitted to any directory by the code.

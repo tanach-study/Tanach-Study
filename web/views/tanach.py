@@ -40,6 +40,7 @@ from tssite.people.api import Teacher, player_name, reader_name, teacher_slug
 from web.i18n import book_name_in_language, perek_heading, sefer_heading
 from web.programs import DEFAULT_PROGRAM
 
+from . import share
 from .common import Context, render_page
 from .private import signed_in_user
 
@@ -271,11 +272,21 @@ def _text_only_perek(
             "sefaria_url": sefaria_url(sefer, str(number)),
             "print_url": _print_url(sefer, str(number)),
             "text": _text_context(book_text, str(number), sefer),
+            **_share_context(sefer, number),
             **see_it,
             **_maps_context(sefer, perek),
         },
         program=DEFAULT_PROGRAM,
     )
+
+
+def _share_context(sefer: str, perek: str | int) -> Context:
+    """Share a pasuk or a class from a minute (spec 57): the share prefix the
+    page script uses, or "" while SHARE_CARDS is off."""
+    index = texts.chapter_index(perek)
+    if index is None:
+        return {"share_base": ""}
+    return {"share_base": share.share_base(sefer, index + 1)}
 
 
 def _see_it_context(
@@ -436,6 +447,7 @@ def _perek_page(
         {
             "page_title": perek_heading(sefer, title, perek),
             "hebrew_title": perek_name(sefer, perek),
+            **_share_context(sefer, perek),
             "section_label": section_label,
             "sefer_url": catalog.sefer_path(sefer),
             "previous_url": previous_url,
