@@ -273,6 +273,7 @@ class AskTests(TestCase):
         # J38e: the pasuk the passage names, from our own text
         self.assertEqual(result.verses[0].label, "Judges 6:11")
         self.assertTrue(result.verses[0].hebrew)
+        assert result.answer_id is not None
         answer = Answer.objects.get(pk=result.answer_id)
         self.assertEqual(answer.citations[0]["start_ms"], 760_000)
         self.assertEqual(answer.model, "fake")
