@@ -65,3 +65,36 @@ lines in SQLite.
 Only **published** transcripts are searched. `TRANSCRIPT_SEARCH_DRAFTS_ENABLED=1`
 also searches the machine drafts, marked "Machine transcript, not yet checked by
 a person": that is decision **C-3**.
+
+## The live transcript player (N4, spec 48)
+
+`TRANSCRIPT_PLAYER_ENABLED=1` turns it on. Only a **published** transcript is
+ever served or offered (C-3).
+
+- `GET /transcripts/<recording id>.json`: `{"recording": id, "lines": [[start_ms,
+  end_ms, text, language, speaker], ...]}`, and `GET /transcripts/<id>.vtt`
+  (WebVTT captions, S10). Both are `db_page` (cached, the same for everyone) and
+  404 for a draft, an unknown id or with the flag off. They sit outside the
+  language prefix, like the other data addresses.
+- Every player whose recording has a published transcript gets ` data-transcript`
+  (`{% transcript_attr %}` in `listen_rail.html`, `audio_player.html` and
+  `combo_player.html`: one indexed query per player, none with the flag off).
+  `web/static/web/js/transcript.js` puts a **Transcript** button under each one.
+- The panel (`partials/transcript_panel.html`, in `base.html` only with the flag):
+  a 380 px side panel on a wide screen and a bottom sheet on a phone. **Full screen**
+  widens it. The lines load only when it is opened. The line being said is
+  highlighted by binary search on `timeupdate` and kept in view. Scrolling by
+  hand pauses that for 5 s and shows **Back to now**. A tap, Enter or Space on a
+  line plays from it, and the live region speaks only then. Lines take `dir` from
+  their language (Hebrew rtl, English ltr, mixed auto). The time is ltr at the
+  line's logical start. Escape closes it.
+- Sefaria's linker, when `SEFARIA_LINKER_ENABLED` is on, is run on the lines after
+  they are drawn (not checked against the live linker).
+- Checked in Chrome at 1440 px and 390 px against the pilot's שופטים ו (297 lines):
+  - the highlighted line matched the audio at 2:00 and followed playback
+  - a tap seeked and played
+  - Back to now appeared after a manual scroll
+  - no script errors
+- Not done: a `<track kind="captions">` on video. The site has no `<video>` of its
+  own, only YouTube embeds, which take no outside captions. The VTT is there
+  for the podcast feeds (b-05) and any later player.

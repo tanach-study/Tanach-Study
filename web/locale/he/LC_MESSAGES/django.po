@@ -656,3 +656,29 @@ msgstr "ההקלטה הזו משוחזרת כעת."
 
 msgid "Please check back soon."
 msgstr "אנא חזרו בקרוב."
+
+# Track B (Dec 8 2026), the live transcript panel (spec 48). DRAFT: needs the
+# native reader (L-12).
+msgid "Transcript"
+msgstr "תמלול"
+
+msgid "Loading the transcript…"
+msgstr "טוען את התמלול…"
+
+msgid "Couldn't load the transcript. Try again in a moment."
+msgstr "לא הצלחנו לטעון את התמלול. נסו שוב בעוד רגע."
+
+msgid "Playing from"
+msgstr "מנגן מ־"
+
+msgid "Full screen"
+msgstr "מסך מלא"
+
+msgid "Close the transcript"
+msgstr "סגירת התמלול"
+
+msgid "Checked by a person. Tap a line to hear it."
+msgstr "נבדק בידי אדם. הקישו על שורה כדי לשמוע אותה."
+
+msgid "Back to now"
+msgstr "חזרה לרגע הזה"

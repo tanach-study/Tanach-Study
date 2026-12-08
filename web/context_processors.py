@@ -16,7 +16,10 @@ def site_chrome(request: HttpRequest) -> dict[str, object]:
         **chrome(request),
         "see_it_enabled": settings.SEE_IT_ENABLED,
         # A link to a moment in a class (#t=..&r=..) seeks its player (seek.js)
-        "transcript_seek_enabled": settings.TRANSCRIPT_SEARCH_ENABLED,
+        "transcript_seek_enabled": settings.TRANSCRIPT_SEARCH_ENABLED
+        or settings.TRANSCRIPT_PLAYER_ENABLED,
+        # The live transcript panel (spec 48): its script and styles
+        "transcript_player_enabled": settings.TRANSCRIPT_PLAYER_ENABLED,
     }
 
 
