@@ -891,3 +891,19 @@ msgstr "התחלה"
 
 msgid "Next"
 msgstr "הבא"
+
+# Integration 02 (Dec 8 2026). DRAFT: needs the native reader (L-12).
+# Track F's Listen rail, AI-dubbed classes (spec 79)
+msgid "Listen in another language:"
+msgstr "האזינו בשפה אחרת:"
+
+msgid "AI-dubbed (%(language)s) · reviewed by <bdi>%(name)s</bdi>"
+msgstr "דיבוב בבינה מלאכותית (%(language)s) · נבדק על ידי <bdi>%(name)s</bdi>"
+
+# Ask over outside teachers who gave permission (J19g)
+msgid "From other teachers"
+msgstr "ממורים נוספים"
+
+# Reading practice from the perek page (spec 74)
+msgid "Practice reading this perek"
+msgstr "תרגול קריאה בפרק הזה"

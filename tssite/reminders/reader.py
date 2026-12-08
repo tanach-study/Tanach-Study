@@ -13,7 +13,9 @@ minutes. A subscriber is due when:
 - they have not had this week's (`ReaderSubscription.last_sent_on`).
 
 One email a week: English pieces first, then the Hebrew ones in their own
-right-to-left section; Sephardic writers first in each.
+right-to-left section; Sephardic writers first in each. With DISCUSSION_ENABLED
+on (Track D, spec 64; C-15) it ends with the published family questions for the
+שבת table on that week's parasha (Integration 02).
 """
 
 import datetime
@@ -24,7 +26,7 @@ from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 
-from tssite.content.api import Piece, approved_pieces
+from tssite.content.api import Piece, PromptView, approved_pieces, table_questions
 from tssite.progress.api import LearnerSettings, is_rest_day
 from tssite.reminders.daily import RunReport, can_email
 from tssite.reminders.models import ReaderSubscription
@@ -85,6 +87,21 @@ def pieces_for(subscription: ReaderSubscription, shabbat: datetime.date) -> list
     )
 
 
+def reader_table(
+    subscription: ReaderSubscription, shabbat: datetime.date
+) -> list[PromptView]:
+    """Published שבת-table questions on the week's parasha (spec 64), in the
+    subscriber's calendar (Israel or diaspora). None while DISCUSSION_ENABLED
+    is off. The reader goes out on Thursday, so they never arrive on שבת."""
+    if not settings.DISCUSSION_ENABLED:
+        return []
+    learner = LearnerSettings.objects.filter(user_id=subscription.user_id).first()
+    calendar = learner.calendar if learner is not None else "diaspora"
+    week = week_for(shabbat, calendar)
+    slugs = [slug for _sefer, slug in week.parashot] if week is not None else []
+    return table_questions(slugs) if slugs else []
+
+
 def reader_email(
     subscription: ReaderSubscription, shabbat: datetime.date, pieces: list[Piece]
 ) -> EmailMultiAlternatives | None:
@@ -109,6 +126,7 @@ def reader_email(
         "shabbat": f"{shabbat:%B} {shabbat.day}",
         "english": [p for p in pieces if p.language != "he"],
         "hebrew": [p for p in pieces if p.language == "he"],
+        "table": reader_table(subscription, shabbat),
         "settings_url": f"{site}/accounts/reader/",
         "unsubscribe_url": unsubscribe,
     }

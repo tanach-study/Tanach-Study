@@ -68,6 +68,7 @@
   </div>
   {% if recap and parts %}{% include "web/tanach/_recap.html" %}{% endif %}
   {% if quiz_url %}<p class="quiz-link"><a class="button light" href="{{ quiz_url }}">{% translate "Take the quiz on this perek" %}</a></p>{% endif %}
+  {% if practice_url %}<p class="practice-link"><a class="button light" href="{{ practice_url }}" rel="nofollow">{% translate "Practice reading this perek" %}</a></p>{% endif %}
   {% if go_deeper %}{% include "web/tanach/_go_deeper.html" %}{% endif %}
   {% include "web/tanach/_people_places.html" with topics=people_places %}
   {% if outside_teachers %}

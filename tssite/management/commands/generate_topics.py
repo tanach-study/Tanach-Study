@@ -18,10 +18,16 @@ def fetch(path: str) -> object:
     )
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
-            return json.loads(response.read().decode("utf-8"))
+            data: object = json.loads(response.read().decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
         message = f"Sefaria did not answer for {path}: {error}"
         raise CommandError(message) from error
+    # Sefaria answers some bad requests with 200 and {"error": "..."} (in Dec
+    # 2026 the ref-topic-links route said "Invalid language"). Treating that as
+    # "no topics" would write a topics.json with 0 perakim, so stop instead.
+    if isinstance(data, dict) and "error" in data:
+        raise CommandError(f"Sefaria refused {path}: {data['error']}")
+    return data
 
 
 class Command(BaseCommand):

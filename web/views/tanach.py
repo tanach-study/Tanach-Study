@@ -201,6 +201,15 @@ def _quiz_url(sefer: str, perek: str) -> str:
     return found.url if found is not None else ""
 
 
+def _practice_url(sefer: str, perek: str) -> str:
+    """Reading practice for this perek (Track F, spec 74; Integration 02), or ""
+    while READING_PRACTICE_ENABLED is off (D-20). The link is the same for
+    everyone (the page is cached); the practice page itself needs sign-in."""
+    if not settings.READING_PRACTICE_ENABLED or not perek.isdigit():
+        return ""
+    return reverse("practice", args=[sefer, int(perek)])
+
+
 def _print_url(sefer: str, perek: str) -> str:
     """The perek's printable page, once the print center is on (D-17)."""
     return f"/print/perek/{sefer}/{perek}/" if settings.PRINT_CENTER_ENABLED else ""
@@ -316,6 +325,7 @@ def _text_only_perek(
             "further": further,
             "discussion": discussion,
             "quiz_url": _quiz_url(sefer, str(number)),
+            "practice_url": _practice_url(sefer, str(number)),
             "people_places": topics_for(sefer, str(number)),
             "watch_cards": watch_cards,
             "videos": [],
@@ -524,6 +534,7 @@ def _perek_page(
             "discussion": discussion,
             "recap": recap,
             "quiz_url": _quiz_url(sefer, perek),
+            "practice_url": _practice_url(sefer, perek),
             "people_places": topics_for(sefer, perek),
             # Confirmed videos play in the page (a lite embed); a recording's own
             # YouTube link that is not among them stays a plain link

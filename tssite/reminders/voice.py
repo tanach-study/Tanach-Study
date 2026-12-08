@@ -1,5 +1,6 @@
 """What the car screen and smart speakers play (spec 78): today's perakim,
-Continue, and a review on Shabbat and yom tov.
+Continue, a review on Shabbat and yom tov, and the learner's playlists (spec 58,
+when PLAYLISTS_ENABLED is on; Integration 02).
 
 One model for both: `PlayItem`s. The car (CarPlay and Android Auto, through the
 app) reads a small browse tree; Alexa plays one item at a time with the
@@ -12,12 +13,21 @@ from dataclasses import dataclass
 
 from django.conf import settings
 from django.contrib.auth.models import User
+from django.utils import timezone
 
 from tssite.catalog.api import Lesson, lessons_by_id
-from tssite.progress.api import RecordingPosition, is_rest_day
+from tssite.progress.api import (
+    RecordingPosition,
+    due_items,
+    is_rest_day,
+    playlists_for,
+)
 from tssite.schedules.api import DayKind, Schedule, featured_by_slug, schedule_day
 
 REVIEW_LOOKBACK_DAYS = 10
+# Car lists stay short (platform rules for driving)
+MAX_CAR_PLAYLISTS = 10
+MAX_CAR_PLAYLIST_ITEMS = 50
 
 
 @dataclass(frozen=True)
@@ -132,8 +142,37 @@ def item_by_id(recording_id: int) -> PlayItem | None:
     return _item(lesson) if lesson else None
 
 
-def browse_tree(user: User, day: datetime.date) -> dict[str, object]:
-    """The car's media browser: Today, Continue, and nothing text-heavy."""
+@dataclass(frozen=True)
+class CarPlaylist:
+    playlist_id: int
+    title: str
+    items: list[PlayItem]
+
+
+def car_playlists(user: User, now: datetime.datetime) -> list[CarPlaylist]:
+    """The learner's playlists (Track C's model, spec 58) with the items their
+    private feed shows now (a paced playlist releases items day by day), in
+    order. Empty unless PLAYLISTS_ENABLED is on."""
+    if not settings.PLAYLISTS_ENABLED:
+        return []
+    out: list[CarPlaylist] = []
+    for playlist in playlists_for(user)[:MAX_CAR_PLAYLISTS]:
+        due = due_items(playlist, now)[:MAX_CAR_PLAYLIST_ITEMS]
+        out.append(
+            CarPlaylist(
+                playlist.pk,
+                playlist.title,
+                _items([d.item.recording_id for d in due]),
+            )
+        )
+    return out
+
+
+def browse_tree(
+    user: User, day: datetime.date, now: datetime.datetime | None = None
+) -> dict[str, object]:
+    """The car's media browser: Today, Continue, My playlists (when playlists
+    are on), and nothing text-heavy."""
     today = today_for(personal_schedule(user), day)
     resume = continue_item(user)
 
@@ -146,7 +185,7 @@ def browse_tree(user: User, day: datetime.date) -> dict[str, object]:
             "offset_ms": item.offset_ms,
         }
 
-    return {
+    tree: dict[str, object] = {
         "today": {
             "title": f"Review ({today.reason})" if today.resting else "Today",
             "items": [node(i) for i in today.items],
@@ -156,3 +195,16 @@ def browse_tree(user: User, day: datetime.date) -> dict[str, object]:
             "items": [node(resume)] if resume else [],
         },
     }
+    if settings.PLAYLISTS_ENABLED:
+        tree["playlists"] = {
+            "title": "My playlists",
+            "lists": [
+                {
+                    "id": f"playlist-{p.playlist_id}",
+                    "title": p.title,
+                    "items": [node(i) for i in p.items],
+                }
+                for p in car_playlists(user, now or timezone.now())
+            ],
+        }
+    return tree

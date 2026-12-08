@@ -69,6 +69,12 @@ LINKS: tuple[DoorLink, ...] = (
     DoorLink("listen", gettext_noop("Listen"), "/tanach-study/teamim/"),
     DoorLink("library", gettext_noop("Library"), "/library/"),
     DoorLink("search", gettext_noop("Search"), "/search/"),
+    # The new public pages (Integration 02), each only while its feature is on:
+    # Ask (spec 52; D-18, D-24), quizzes (spec 63) and games (spec 77; D-26).
+    # The signed-in pages (playlists, notes, groups…) are reached from My learning.
+    DoorLink("ask", gettext_noop("Ask"), "/ask/", "ASK_ENABLED"),
+    DoorLink("quizzes", gettext_noop("Quizzes"), "/quizzes/", "QUIZZES_ENABLED"),
+    DoorLink("games", gettext_noop("Games"), "/games/", "GAMES_ENABLED"),
 )
 
 # What a signed-in visitor sees in place of "Sign in"

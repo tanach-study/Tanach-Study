@@ -17,6 +17,10 @@ PDF: {{ p.pdf_url }}{% endif %}
 {% endif %}{% if p.excerpt %}"{{ p.excerpt }}"
 {% endif %}{{ p.url }}{% if p.pdf_url %}
 PDF: {{ p.pdf_url }}{% endif %}
+{% endfor %}{% endif %}{% if table %}
+For the Shabbat table
+{% for q in table %}{{ forloop.counter }}. {% if q.text_en %}{{ q.text_en }}{% endif %}{% if q.text_he %} {{ q.text_he }}{% endif %}{% if q.has_answer %}
+   Answer: {{ q.answer_en }}{% if q.answer_he %} {{ q.answer_he }}{% endif %}{% endif %}
 {% endfor %}{% endif %}
 Shabbat shalom.
 

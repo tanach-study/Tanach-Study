@@ -11,8 +11,10 @@ Sources:
   (start, end, text in seconds). They are machine drafts, so their passages are
   stored unpublished unless `publish=True` is passed after a person reviewed
   them (C-3).
-* Release 7's reviewed transcripts (spec 46, N3): once merged, call
-  `replace_chunks` with each published transcript's segments and its id.
+* Release 7's reviewed transcripts (spec 46, Track B): `index_published_transcripts`
+  cuts every published transcript into passages, stored published (a person
+  reviewed it) with the transcript's id, so the Listen link can open the
+  transcript at that moment (Integration 02).
 """
 
 import json
@@ -27,6 +29,7 @@ from pydantic import BaseModel, ConfigDict
 from tssite.ask.models import TranscriptChunk
 from tssite.ask.normalize import search_text
 from tssite.media.api import Recording
+from tssite.transcripts.api import published_segments, published_transcripts
 
 DEFAULT_SECONDS = 45
 
@@ -176,6 +179,34 @@ def import_pilot_file(
             language=data.meta.language,
             published=publish,
         )
+
+
+def index_published_transcripts(
+    report: IndexReport, *, seconds: int = DEFAULT_SECONDS, dry_run: bool = False
+) -> None:
+    """Rebuild Ask's passages from every published Release 7 transcript. These
+    replace any pilot-file passages of the same recording, and are published
+    because a person reviewed the transcript before it was published (C-3)."""
+    for transcript in published_transcripts():
+        lines = published_segments(transcript.recording_id) or []
+        cut = passages(
+            [
+                Segment(start=s.start_ms / 1000, end=s.end_ms / 1000, text=s.text)
+                for s in lines
+            ],
+            seconds,
+        )
+        report.files += 1
+        report.passages += len(cut)
+        if not dry_run:
+            replace_chunks(
+                transcript.recording_id,
+                cut,
+                source=f"transcript:{transcript.pk}",
+                transcript_id=transcript.pk,
+                language=transcript.language_mix,
+                published=True,
+            )
 
 
 def publish_recording(recording_id: int, published: bool = True) -> int:

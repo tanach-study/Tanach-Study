@@ -15,7 +15,7 @@ Every outcome carries the classes to listen to, each at its minute.
 
 import datetime
 import hashlib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from django.conf import settings
 from django.contrib.auth.models import User
@@ -30,7 +30,9 @@ from tssite.ask.providers import AnswerModel, default_model
 from tssite.ask.retrieve import Hit, Retriever, default_retriever
 from tssite.ask.sefaria import PasukText, pasuk, texts_for
 from tssite.catalog.api import Lesson, lesson_label, lesson_path, lessons_by_id
+from tssite.content.api import OutsideIndex, OutsidePassage, outside_passages
 from tssite.people.api import display_name
+from tssite.transcripts.api import published_transcript_recordings
 
 MAX_QUESTION = 500
 _HEBREW = range(0x0590, 0x0600)
@@ -52,6 +54,9 @@ class Listen:
     start_ms: int
     url: str
     quote: str
+    # The link opens the class's published transcript at this moment (Track B's
+    # #t=&r= link, with the transcript panel) rather than only the recording
+    transcript: bool = False
 
     @property
     def at(self) -> str:
@@ -74,6 +79,11 @@ class AskResult:
     verses: list[PasukText] = field(default_factory=list)
     answer_id: int | None = None
     cached: bool = False
+    # J19g (spec 80): passages from outside teachers who gave permission (D-10;
+    # ASK_OUTSIDE_TEACHERS). Shown as links beside the answer, never given to
+    # the model and never mixed into "Listen to the teacher". Empty while no
+    # teacher is permitted or nothing is indexed.
+    outside: list[OutsidePassage] = field(default_factory=list)
 
 
 def is_hebrew(text: str) -> bool:
@@ -147,6 +157,13 @@ def listen_links(hits: list[Hit], cited: list[int] | None = None) -> list[Listen
     if cited:
         ranked = [h for h in ranked if h.chunk_id in order] or ranked
     lessons = lessons_by_id(h.recording_id for h in ranked)
+    # Integration 02: a class with a published transcript links to that moment
+    # in it (seek.js + the transcript panel), once the player is on (C-3)
+    with_transcript = (
+        published_transcript_recordings([h.recording_id for h in ranked])
+        if settings.TRANSCRIPT_PLAYER_ENABLED
+        else set()
+    )
     out: list[Listen] = []
     seen: set[int] = set()
     for hit in ranked:
@@ -154,14 +171,18 @@ def listen_links(hits: list[Hit], cited: list[int] | None = None) -> list[Listen
         if lesson is None or hit.recording_id in seen:
             continue
         seen.add(hit.recording_id)
+        seconds = hit.start_ms // 1000
+        moment = hit.recording_id in with_transcript
+        sep = "#" if moment else "?"
         out.append(
             Listen(
                 recording_id=hit.recording_id,
                 label=lesson_label(lesson),
                 teacher=_teacher(lesson),
                 start_ms=hit.start_ms,
-                url=f"{lesson_path(lesson)}?t={hit.start_ms // 1000}&r={hit.recording_id}",
+                url=f"{lesson_path(lesson)}{sep}t={seconds}&r={hit.recording_id}",
                 quote=_quote(hit.text),
+                transcript=moment,
             )
         )
     return out
@@ -266,6 +287,7 @@ def ask(
     retriever: Retriever | None = None,
     model: AnswerModel | None = None,
     now: datetime.datetime | None = None,
+    outside_index: OutsideIndex | None = None,
 ) -> AskResult:
     """Answer one question. Raises AskDisabled, RateLimited, or ValueError for
     an empty question."""
@@ -281,17 +303,18 @@ def ask(
     question = Question.objects.create(
         user=user, channel=channel, text=text, normalized_hash=digest
     )
+    outside = outside_passages(text, outside_index)
     previous = _recent_answer(digest, now)
     if previous is not None:
         question.answer_status = Question.Status.ANSWERED
         question.save(update_fields=["answer_status"])
-        return _from_cache(question, previous)
+        return replace(_from_cache(question, previous), outside=outside)
 
     retriever = retriever or default_retriever()
     hits = retriever.search(text, settings.ASK_MAX_PASSAGES)
     strong = [h for h in hits if h.score >= settings.ASK_MIN_SCORE]
     if not strong:
-        return AskResult(kind="no_match", question_id=question.pk)
+        return AskResult(kind="no_match", question_id=question.pk, outside=outside)
 
     verses = _verses_for(strong)
     model = model or default_model()
@@ -325,6 +348,7 @@ def ask(
         listen=listen_links(strong, cited),
         verses=verses,
         answer_id=answer.pk,
+        outside=outside,
     )
 
 

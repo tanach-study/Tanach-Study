@@ -28,6 +28,8 @@
   var current = -1;
   var manualUntil = 0;
   var programmatic = false;
+  // A moment link's time, shown until the audio has really moved there
+  var pendingMs = 0;
 
   function clock(ms) {
     var s = Math.floor(ms / 1000);
@@ -66,7 +68,13 @@
     if (!audio || !starts.length) {
       return;
     }
-    var i = lineAt(audio.currentTime * 1000);
+    var ms = audio.currentTime * 1000;
+    if (pendingMs && ms < 1) {
+      ms = pendingMs;
+    } else {
+      pendingMs = 0;
+    }
+    var i = lineAt(ms);
     if (i === current) {
       return;
     }
@@ -241,4 +249,26 @@
       }
     });
   });
+
+  // A link to a moment ("#t=754&r=45", from Ask or search inside the classes;
+  // seek.js cues the audio): open that recording's transcript at that line.
+  function openMoment(recording, seconds) {
+    var id = String(recording || '').replace(/[^0-9]/g, '');
+    var player = id && document.querySelector('audio[data-transcript][data-recording-id="' + id + '"]');
+    if (player) {
+      var t = parseFloat(seconds);
+      pendingMs = isFinite(t) && t > 0 ? t * 1000 : 0;
+      open(player);
+    }
+  }
+  document.addEventListener('ts:seek', function (event) {
+    var detail = event.detail || {};
+    openMoment(detail.recording, detail.seconds);
+  });
+  var hash = window.location.hash || '';
+  var wanted = /(?:^#|&)r=(\d{1,12})(?:&|$)/.exec(hash);
+  var at = /(?:^#|&)t=([0-9.]+)(?:&|$)/.exec(hash);
+  if (wanted && at) {
+    openMoment(wanted[1], at[1]);
+  }
 })();
