@@ -28,6 +28,7 @@ from .views import (
     teachers,
     teamim,
     videos,
+    voice,
     webhooks,
 )
 from .views import (
@@ -143,6 +144,8 @@ urlpatterns = [
     path("hooks/sms/", webhooks.sms, name="sms_webhook"),
     # Telegram bot updates (spec 75; a 404 until TELEGRAM_ENABLED; never cached)
     path("hooks/telegram/", webhooks.telegram, name="telegram_webhook"),
+    # The Alexa skill (spec 78; a 404 until ALEXA_ENABLED, D-19; never cached)
+    path("hooks/alexa/", voice.alexa, name="alexa_webhook"),
     # Printable pages: one perek, and the week's packet (404 until D-17)
     path(
         "print/perek/<str:sefer>/<str:perek>/",

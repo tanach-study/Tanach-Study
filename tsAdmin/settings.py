@@ -526,3 +526,13 @@ PRACTICE_MAX_UPLOAD_BYTES = int(os.getenv("PRACTICE_MAX_UPLOAD_BYTES") or 5_000_
 PRACTICE_DAILY_LIMIT = int(os.getenv("PRACTICE_DAILY_LIMIT") or 60)
 # 'Take the challenge': levels, badges and group challenges (spec 74, D-20)
 CHALLENGE_ENABLED = _env_flag("CHALLENGE_ENABLED")
+
+# --- Track F: car and smart speakers (spec 78; off until D-19) ---
+# The app's car browse tree (/accounts/car/browse/) for CarPlay and Android Auto
+CAR_ENABLED = _env_flag("CAR_ENABLED")
+# The Alexa skill's endpoint (/hooks/alexa/)
+ALEXA_ENABLED = _env_flag("ALEXA_ENABLED")
+# The skill's applicationId; requests for any other skill are refused
+ALEXA_SKILL_ID = os.getenv("ALEXA_SKILL_ID", "")
+# What an unlinked speaker plays: a featured schedule's slug (שניים ליום)
+VOICE_PUBLIC_SCHEDULE = os.getenv("VOICE_PUBLIC_SCHEDULE", "shnayim-leyom")

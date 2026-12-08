@@ -26,6 +26,7 @@ from .views import (
     teamim,
     telegram,
     today,
+    voice,
     whatsapp,
 )
 from .views import (
@@ -106,6 +107,8 @@ urlpatterns = [
     path("reminders/telegram/", telegram.update, name="telegram_settings"),
     # Reading practice (spec 74; 404 until READING_PRACTICE_ENABLED, D-20)
     path("practice/attempt/", practice.attempt, name="practice_attempt"),
+    # The car's browse tree for CarPlay / Android Auto (spec 78; CAR_ENABLED, D-19)
+    path("car/browse/", voice.car_browse, name="car_browse"),
     # 'Take the challenge' (spec 74; 404 until CHALLENGE_ENABLED, D-20)
     path("challenge/", challenge.page, name="challenge"),
     path("practice/<slug:sefer>/<int:perek>/", practice.page, name="practice"),
