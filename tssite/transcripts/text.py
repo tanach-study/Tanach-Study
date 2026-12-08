@@ -66,6 +66,23 @@ def clock(ms: int) -> str:
     return f"{minutes}:{secs:02d}"
 
 
+def parse_clock(text: str) -> int | None:
+    """The milliseconds in "12:05", "1:02:03" or "75.5" (seconds), or None."""
+    parts = text.strip().split(":")
+    if not parts or len(parts) > 3:
+        return None
+    total = 0.0
+    for part in parts:
+        try:
+            value = float(part)
+        except ValueError:
+            return None
+        if value < 0 or value != value:
+            return None
+        total = total * 60 + value
+    return round(total * 1000)
+
+
 def vtt_time(ms: int) -> str:
     """A WebVTT cue time: 00:01:02.345."""
     ms = max(ms, 0)

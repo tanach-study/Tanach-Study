@@ -22,8 +22,10 @@ from django.urls import URLPattern, path, reverse
 from django.views.decorators.http import require_POST
 
 from tssite.core.files import playable_url
-from tssite.transcripts import review
+from tssite.transcripts import markers, review, sheets
 from tssite.transcripts.models import (
+    DraftStatus,
+    MarkerStatus,
     PasukMarker,
     RecordingChapter,
     ShiurNote,
@@ -32,7 +34,7 @@ from tssite.transcripts.models import (
     TranscriptStatus,
     WordTiming,
 )
-from tssite.transcripts.text import clock
+from tssite.transcripts.text import clock, parse_clock
 
 
 def _staff_user(request: HttpRequest) -> User:
@@ -108,6 +110,21 @@ class TranscriptAdmin(admin.ModelAdmin[Transcript]):
                 name="transcript_review_save",
             ),
             path(
+                "review/<int:recording_id>/markers/",
+                wrap(require_POST(self.review_markers)),
+                name="transcript_review_markers",
+            ),
+            path(
+                "review/<int:recording_id>/chapters/",
+                wrap(require_POST(self.review_chapters)),
+                name="transcript_review_chapters",
+            ),
+            path(
+                "review/<int:recording_id>/note/",
+                wrap(require_POST(self.review_note)),
+                name="transcript_review_note",
+            ),
+            path(
                 "review/<int:recording_id>/<str:decision>/",
                 wrap(require_POST(self.review_decide)),
                 name="transcript_review_decide",
@@ -179,8 +196,165 @@ class TranscriptAdmin(admin.ModelAdmin[Transcript]):
             },
             "can_publish": review.can_publish(user),
             "list_url": reverse("admin:transcript_review_list"),
+            **self._sheet_context(transcript),
         }
         return TemplateResponse(request, "admin/tssite/transcript/review.html", context)
+
+    def _sheet_context(self, transcript: Transcript) -> dict[str, object]:
+        """Pasuk markers, chapters and the note sheet (spec 49)."""
+        recording = transcript.recording
+        found = list(
+            PasukMarker.objects.filter(recording=recording).order_by("start_ms", "id")
+        )
+        chapters = list(
+            RecordingChapter.objects.filter(recording=recording).order_by("start_ms")
+        )
+        note = ShiurNote.objects.filter(recording=recording).first()
+        return {
+            "markers": [{"marker": m, "clock": clock(m.start_ms)} for m in found],
+            "markers_suggested": sum(
+                1 for m in found if m.status == MarkerStatus.SUGGESTED
+            ),
+            "perek": markers.recording_chapter(recording) or "",
+            "chapters": [{"chapter": c, "clock": clock(c.start_ms)} for c in chapters],
+            "chapters_published": any(
+                c.status == DraftStatus.PUBLISHED for c in chapters
+            ),
+            "blank_chapters": range(3),
+            "note": note,
+        }
+
+    def _back(self, recording_id: int, anchor: str) -> HttpResponse:
+        url = reverse("admin:transcript_review", args=[recording_id])
+        return redirect(f"{url}#{anchor}")
+
+    def review_markers(self, request: HttpRequest, recording_id: int) -> HttpResponse:
+        """Suggest from the transcript, mark a pasuk here, confirm or remove."""
+        user = _staff_user(request)
+        transcript = _found(recording_id)
+        recording = transcript.recording
+        action = request.POST.get("action", "")
+        reviewer = review.can_publish(user)
+        if action == "suggest":
+            count = markers.store_suggestions(transcript)
+            self.message_user(request, f"{count} pasuk markers suggested.")
+        elif action == "add":
+            chapter = request.POST.get("chapter", "").strip()
+            verse = request.POST.get("verse", "").strip()
+            start = parse_clock(request.POST.get("start", ""))
+            if not (chapter.isdecimal() and verse.isdecimal()) or start is None:
+                self.message_user(
+                    request, "Give the perek, the pasuk and a time.", messages.ERROR
+                )
+            else:
+                markers.add_marker(
+                    recording, int(chapter), int(verse), start, user, confirmed=reviewer
+                )
+                self.message_user(
+                    request, f"Marked {chapter}:{verse} at {clock(start)}."
+                )
+        elif action in {"confirm", "confirm-all", "delete"}:
+            chosen = PasukMarker.objects.filter(recording=recording)
+            if action != "confirm-all":
+                chosen = chosen.filter(pk=request.POST.get("marker") or 0)
+            if action == "delete":
+                if not reviewer:
+                    chosen = chosen.filter(status=MarkerStatus.SUGGESTED)
+                count, _ = chosen.delete()
+                self.message_user(request, f"{count} removed.")
+            elif not reviewer:
+                self.message_user(
+                    request,
+                    "Only a transcript reviewer can confirm markers (C-3).",
+                    messages.ERROR,
+                )
+            else:
+                count = chosen.update(status=MarkerStatus.CONFIRMED)
+                self.message_user(request, f"{count} confirmed.")
+        else:
+            raise Http404
+        return self._back(recording_id, "trv-markers")
+
+    def review_chapters(self, request: HttpRequest, recording_id: int) -> HttpResponse:
+        """Save the chapters (as drafts), or publish or unpublish them."""
+        user = _staff_user(request)
+        transcript = _found(recording_id)
+        recording = transcript.recording
+        action = request.POST.get("action", "save")
+        if action in {"publish", "unpublish"}:
+            if not review.can_publish(user):
+                self.message_user(
+                    request,
+                    "Only a transcript reviewer can publish chapters (C-3).",
+                    messages.ERROR,
+                )
+            else:
+                status = (
+                    DraftStatus.PUBLISHED if action == "publish" else DraftStatus.DRAFT
+                )
+                count = sheets.set_chapters_status(recording, status)
+                self.message_user(request, f"{count} chapters {action}ed.")
+            return self._back(recording_id, "trv-chapters")
+        starts = request.POST.getlist("start")
+        english = request.POST.getlist("title_en")
+        hebrew = request.POST.getlist("title_he")
+        items: list[sheets.ChapterEdit] = []
+        for start_text, title_en, title_he in zip(
+            starts, english, hebrew, strict=False
+        ):
+            if not (title_en.strip() or title_he.strip()):
+                continue
+            start = parse_clock(start_text)
+            if start is None:
+                self.message_user(
+                    request,
+                    f'"{start_text}" is not a time like 12:05. Nothing was saved.',
+                    messages.ERROR,
+                )
+                return self._back(recording_id, "trv-chapters")
+            items.append(sheets.ChapterEdit(start, title_en, title_he))
+        count = sheets.replace_chapters(recording, items)
+        self.message_user(request, f"{count} chapters saved as drafts.")
+        return self._back(recording_id, "trv-chapters")
+
+    def review_note(self, request: HttpRequest, recording_id: int) -> HttpResponse:
+        """Save, draft (outline, no AI), publish or unpublish the note sheet."""
+        user = _staff_user(request)
+        transcript = _found(recording_id)
+        recording = transcript.recording
+        action = request.POST.get("action", "save")
+        if action == "save":
+            sheets.save_note(recording, request.POST.get("body", ""))
+            self.message_user(request, "Note saved as a draft.")
+        elif action == "draft":
+            note = sheets.draft_note(transcript, sheets.OutlineDrafter(), replace=True)
+            self.message_user(
+                request,
+                "Drafted from the chapters and markers."
+                if note
+                else "The note is published; unpublish it first.",
+                messages.SUCCESS if note else messages.ERROR,
+            )
+        elif action in {"publish", "unpublish"}:
+            if not review.can_publish(user):
+                self.message_user(
+                    request,
+                    "Only a transcript reviewer can publish the note (C-3).",
+                    messages.ERROR,
+                )
+            else:
+                status = (
+                    DraftStatus.PUBLISHED if action == "publish" else DraftStatus.DRAFT
+                )
+                done = sheets.set_note_status(recording, status, user)
+                self.message_user(
+                    request,
+                    f"Note {action}ed." if done else "Write the note first.",
+                    messages.SUCCESS if done else messages.ERROR,
+                )
+        else:
+            raise Http404
+        return self._back(recording_id, "trv-note")
 
     def review_save(self, request: HttpRequest, recording_id: int) -> HttpResponse:
         """POST {"version": "...", "lines": [...]} from the editor; JSON back."""

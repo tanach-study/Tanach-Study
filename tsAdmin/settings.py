@@ -298,6 +298,13 @@ TRANSCRIPT_PLAYER_ENABLED = _env_flag("TRANSCRIPT_PLAYER_ENABLED")
 # > Review. Correcting a machine draft is open to staff; publishing needs the
 # "Transcript reviewers" group or a superuser (decision C-3: who reviews).
 TRANSCRIPT_REVIEW_ENABLED = _env_flag("TRANSCRIPT_REVIEW_ENABLED")
+# Follow the pasuk (spec 49, J12): while a class plays, the perek page highlights the
+# pasuk the teacher is on, from the confirmed pasuk markers (/transcripts/<id>/markers.json).
+PASUK_FOLLOW_ENABLED = _env_flag("PASUK_FOLLOW_ENABLED")
+# Chapters and note sheets (spec 49, J38d): /transcripts/<id>/chapters.json and, in the
+# podcast feeds, podcast:transcript, podcast:chapters and the note in the description.
+# Published items only; a feed with none is unchanged.
+PODCAST_CHAPTERS_ENABLED = _env_flag("PODCAST_CHAPTERS_ENABLED")
 # The transcription job (spec 47, `manage.py transcribe`; docs/transcripts.md). Runs
 # on a job host, never in the web container. faster-whisper (ivrit.ai or OpenAI
 # Whisper) needs a model folder already on disk; it never downloads one.

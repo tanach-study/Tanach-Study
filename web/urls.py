@@ -179,6 +179,17 @@ urlpatterns = [
         db_page(transcripts.segments_vtt),
         name="transcript_vtt",
     ),
+    # Follow the pasuk and podcast chapters (spec 49): published/confirmed only
+    path(
+        "transcripts/<int:recording_id>/markers.json",
+        db_page(transcripts.markers_json),
+        name="transcript_markers",
+    ),
+    path(
+        "transcripts/<int:recording_id>/chapters.json",
+        db_page(transcripts.chapters_json),
+        name="transcript_chapters",
+    ),
     path(
         "tanach-study/teamim/text/<str:sefer>/<int:perek>/",
         db_page(teamim.text),

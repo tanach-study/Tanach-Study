@@ -20,6 +20,8 @@ def site_chrome(request: HttpRequest) -> dict[str, object]:
         or settings.TRANSCRIPT_PLAYER_ENABLED,
         # The live transcript panel (spec 48): its script and styles
         "transcript_player_enabled": settings.TRANSCRIPT_PLAYER_ENABLED,
+        # Follow the pasuk while a class plays (spec 49)
+        "pasuk_follow_enabled": settings.PASUK_FOLLOW_ENABLED,
     }
 
 

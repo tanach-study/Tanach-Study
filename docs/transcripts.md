@@ -172,3 +172,49 @@ only and never cached.
     publish, unpublish or change a published transcript. Decision C-3 is who
     goes in that group; until then it is empty.
   - Any staff member can correct drafts.
+
+## Follow the pasuk, chapters and note sheets (N7, spec 49)
+
+**Pasuk markers** (`tssite/transcripts/markers.py`) say "from this moment of
+the class the teacher is on this pasuk". Pages show only confirmed markers.
+- In the review screen, under *Pasuk markers*:
+  - **Mark pasuk here** saves the perek and pasuk at the audio's current time.
+    A reviewer's marker is confirmed straight away; anyone else's is a
+    suggestion.
+  - **Suggest from the transcript** adds suggestions from lines the import
+    matched to a pasuk (`verse_ref`) and from lines that name one ("pasuk 11",
+    "verse 11", "פסוק יא", "בפסוק כג"). Repeats within a minute are dropped.
+  - A reviewer confirms markers one at a time or with **Confirm all**.
+- `manage.py suggest_markers --sefer shofetim` does the suggesting in bulk.
+  On the pilot's שופטים ו it found 32 markers, 6:1 to 6:40.
+- With `PASUK_FOLLOW_ENABLED` on:
+  - `pasuk-follow.js` fetches `/transcripts/<id>/markers.json` on a
+    recording's first play. The file is cached and the same for everyone; a
+    404 means the recording has no markers.
+  - It adds a **Follow the pasuk** button under the player.
+  - It highlights the pasuk the teacher is on and scrolls to it gently. It
+    holds off while the listener is scrolling and respects reduced motion.
+
+**Chapters** are a class's topics for podcast apps. They are edited in the
+review screen, saved as drafts, and published by a reviewer.
+`/transcripts/<id>/chapters.json` serves the published ones in the
+Podcasting 2.0 JSON chapters format. Titles are the English with the Hebrew in
+parentheses, because many podcast apps render right-to-left text badly.
+
+**The note sheet** is five short lines.
+- "Draft from chapters" (or `manage.py draft_notes --drafter outline`) builds
+  it from the chapters and confirmed markers with no AI.
+- The drafter sits behind the `NoteDrafter` interface. An AI drafter waits for
+  D-18.
+- A published note is never overwritten by a draft.
+
+**Feeds.** With `PODCAST_CHAPTERS_ENABLED` on, the three program podcasts and
+the Tanach Study podcast gain:
+- `podcast:chapters` on episodes with published chapters
+- `podcast:transcript` (the `.vtt`) on episodes with a published transcript.
+  This also needs `TRANSCRIPT_PLAYER_ENABLED`, which serves the captions.
+- the published note in the episode description
+
+The `xmlns:podcast` namespace is declared only when some episode uses it. A
+feed with nothing published is byte for byte what it was before; a test
+checks this.
