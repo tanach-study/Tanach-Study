@@ -36,6 +36,8 @@ from tssite.progress.models import (
     ContinuousPlayback,
     LearnerSettings,
     LearningDay,
+    Playlist,
+    PlaylistItem,
     RecordingPosition,
     UnitCompletion,
 )
@@ -68,6 +70,8 @@ __all__ = [
     "PerekSummary",
     "Place",
     "PlaceMention",
+    "Playlist",
+    "PlaylistItem",
     "Question",
     "Recording",
     "RecordingPosition",
