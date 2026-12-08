@@ -4,7 +4,7 @@ from collections.abc import Callable
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse, HttpResponsePermanentRedirect
 from django.shortcuts import redirect
-from django.urls import path, re_path
+from django.urls import include, path, re_path
 from django.views.decorators.cache import cache_control
 from django.views.generic import RedirectView, TemplateView
 
@@ -180,6 +180,11 @@ urlpatterns = [
     # spellings, since a POST cannot follow APPEND_SLASH's redirect.
     path("mcp", mcp.endpoint, name="mcp"),
     path("mcp/", mcp.endpoint),
+    # The personal connector (spec 76): a learner's OAuth token required; 404
+    # until D-23 allows sign-in from AI tools
+    path("mcp/me", mcp.personal_endpoint, name="mcp_me"),
+    path("mcp/me/", mcp.personal_endpoint),
+    path("", include("web.oauth_urls")),
     path(
         "tanach-study/teamim/text/<str:sefer>/<int:perek>/",
         db_page(teamim.text),

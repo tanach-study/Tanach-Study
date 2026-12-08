@@ -1,0 +1,29 @@
+{% extends "learner/base.html" %}
+{% block learner %}
+<header class="learner-head">
+  <p class="eyebrow">Connected apps</p>
+  <h1>AI apps that can use your account</h1>
+  <p class="muted">ChatGPT, Claude and other AI apps you connected with the Tanach Study connector (<code>{{ mcp_url }}</code>). Disconnect one and it loses access at once.</p>
+</header>
+{% if removed %}<p class="panel quiet" role="status">Disconnected.</p>{% endif %}
+{% if connections %}
+<ul class="connections">
+  {% for c in connections %}
+  <li class="panel">
+    <strong>{{ c.name }}</strong>
+    <span class="muted small">connected {{ c.connected_at|date:"M j, Y" }}</span>
+    <ul class="browser-default small">
+      {% for scope in c.scopes %}<li>{% for key, text in scope_text.items %}{% if key == scope %}{{ text }}{% endif %}{% endfor %}</li>{% endfor %}
+    </ul>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="application" value="{{ c.application_id }}">
+      <button class="button secondary" type="submit">Disconnect</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="panel quiet">No apps are connected.</p>
+{% endif %}
+{% endblock %}

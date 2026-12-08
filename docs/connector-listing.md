@@ -52,6 +52,14 @@ repo: `web/static/web/brand/android-chrome-512x512.png` (512 px),
 > used and how long it took. Your conversations with the AI tool are governed by
 > that tool's own privacy policy.
 
+### If personal tools are turned on (spec 76, D-23)
+
+> **Connecting your account.** You can connect your Tanach Study account to an
+> AI tool. You choose what it may do on the consent screen (see your schedule
+> and progress, mark a perek learned, change your daily email). The AI tool
+> never receives your email address or password. You can disconnect it at any
+> time from Connected apps in your account, and it loses access at once.
+
 ## Terms section (DRAFT for D-35, not published)
 
 > **The connector.** The connector lets AI tools search Tanach Study's classes

@@ -51,3 +51,39 @@ Or the official MCP Inspector (`npx @modelcontextprotocol/inspector`), transport
 Both let a user add a *custom connector* by its URL (the menus move; check each
 product's help). Listing in their directories is spec 54
 (`docs/connector-listing.md`) and needs Jesse's written OK (D-23).
+
+## Personal tools (spec 76)
+
+**Off by default:** `CONNECTOR_OAUTH_ENABLED` (D-23, "allow sign-in from AI
+tools"). While off, every endpoint below is a 404 and Bearer tokens are ignored.
+
+A learner connects their account with OAuth 2.1 and gets tools that act only for
+them. The authorization server is django-oauth-toolkit (DOT 3.4, the library
+spec 73 names); `tssite/connector/oauth.py` is the typed layer over it.
+
+| URL | What |
+|---|---|
+| `/.well-known/oauth-authorization-server` | RFC 8414 metadata (S256 only, code + refresh grants) |
+| `/.well-known/oauth-protected-resource[/mcp/me]` | RFC 9728: which server issues tokens for the connector |
+| `POST /o/register/` | RFC 7591 dynamic client registration: open (ChatGPT and Claude register themselves), narrowed to the code flow and https redirect URIs, `CONNECTOR_REGISTER_PER_HOUR` per visitor |
+| `/accounts/oauth/authorize/` | the consent screen (`web/templates/oauth2_provider/authorize.html`); under /accounts/ for the sign-in session and no-store |
+| `POST /o/token/`, `POST /o/revoke_token/` | tokens; refresh tokens rotate, reuse revokes the family |
+| `/mcp/me` | the connector with a token required: no token → 401 with `WWW-Authenticate: Bearer resource_metadata=…`, which starts the client's OAuth |
+| `/accounts/connections/` | the learner's connected apps, with Disconnect |
+
+`/mcp` also accepts a token (a bad one is a 401), so one connector URL can serve
+both; `/mcp/me` exists because clients only start OAuth when the server asks.
+
+Scopes (`CONNECTOR_SCOPES`): `read:progress` (default) → `my_today`,
+`my_progress`, `my_resume_point`; `write:progress` → `mark_done`;
+`write:reminders` → `set_reminder` (email only; it needs a Google-verified
+address, 05:00–22:00, and never sends on שבת or יום טוב).
+
+Security: PKCE S256 required, codes live 60 seconds, access tokens an hour,
+refresh tokens 90 days, tokens stored only as SHA-256 checksums, exact redirect
+URI match, RFC 9207 `iss` on the redirect, registration tokens belong to no
+learner and open no tools, a deactivated account's tokens stop at once.
+
+Try it with the MCP Inspector against a dev server (`DEBUG=1` allows
+`http://localhost` redirect URIs): URL `http://localhost:8000/mcp/me`, then
+"Open Auth Settings" → "Quick OAuth Flow".
