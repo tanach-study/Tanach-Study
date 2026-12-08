@@ -9,7 +9,7 @@ from django.urls import reverse
 
 from tssite.media.api import Recording
 from tssite.people.api import Teacher
-from tssite.testing import make_recording
+from tssite.testing import CDN_STORAGE, make_recording
 from tssite.transcripts import review
 from tssite.transcripts.api import (
     Transcript,
@@ -169,7 +169,7 @@ class RuleTests(People):
         )
 
 
-@override_settings(TRANSCRIPT_REVIEW_ENABLED=True)
+@override_settings(TRANSCRIPT_REVIEW_ENABLED=True, **CDN_STORAGE)
 class ScreenTests(People):
     def url(self, name: str = "transcript_review", *args: object) -> str:
         if name == "transcript_review_list":
