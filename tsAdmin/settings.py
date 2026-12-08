@@ -500,3 +500,8 @@ PARALLELS_FETCH_ENABLED = _env_flag("PARALLELS_FETCH_ENABLED")
 DICTA_PARALLELS_URL = os.getenv("DICTA_PARALLELS_URL", "").strip()
 DICTA_NAKDAN_URL = os.getenv("DICTA_NAKDAN_URL", "").strip()
 ALHATORAH_LAB_URL = os.getenv("ALHATORAH_LAB_URL", "").strip()
+
+# Structure overlays (spec 67, Track E): switch on a literary structure of a perek
+# (units, chiastic pairs, parallels) over the text. OFF until the writers and sources
+# are settled (decision D-38, with D-30 for Har Etzion, Herzog and Bar-Ilan content).
+STRUCTURE_OVERLAYS_ENABLED = _env_flag("STRUCTURE_OVERLAYS_ENABLED")

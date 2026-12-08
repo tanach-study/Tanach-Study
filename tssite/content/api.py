@@ -43,8 +43,16 @@ from tssite.content.models import (
     LearningShare,
     PerekSummary,
     Status,
+    StructureOverlay,
 )
 from tssite.content.payments import Checkout, PaymentProvider, payment_provider
+from tssite.content.structures import (
+    OverlayView,
+    Segment,
+    letters,
+    overlays_for,
+    parse_units,
+)
 from tssite.content.views import (
     HAR_ETZION,
     PostView,
@@ -77,11 +85,14 @@ __all__ = [
     "LearningShare",
     "LinkReport",
     "OutsideLink",
+    "OverlayView",
     "PaymentProvider",
     "PerekInsights",
     "PerekSummary",
     "PostView",
+    "Segment",
     "Status",
+    "StructureOverlay",
     "SummaryView",
     "book_links",
     "chapter_number_929",
@@ -98,8 +109,11 @@ __all__ = [
     "insights_for",
     "intro_for",
     "intros_by_sefer",
+    "letters",
     "outside_teachers_for_perek",
+    "overlays_for",
     "paragraphs",
+    "parse_units",
     "payment_provider",
     "perek_links",
     "post_for",

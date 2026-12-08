@@ -5,7 +5,7 @@ never from who is asking: the perek page stays the same for every visitor."""
 
 from django.conf import settings
 
-from tssite.content.api import PerekInsights, insights_for
+from tssite.content.api import PerekInsights, insights_for, overlays_for
 from tssite.core.paths import perek_path
 from tssite.library.api import parallels, sefaria_url
 
@@ -25,7 +25,23 @@ def go_deeper_context(sefer: str, perek: str) -> Context:
         if settings.PARALLELS_ENABLED
         else parallels.PerekParallels()
     )
+    structures = (
+        overlays_for(sefer, perek, NACH) if settings.STRUCTURE_OVERLAYS_ENABLED else []
+    )
     return {
+        # Structure overlays (spec 67): drawn over the text, not in Go deeper
+        "structures": structures,
+        "structures_data": [
+            {
+                "id": o.id,
+                "title": o.title,
+                "source": o.source_name,
+                "url": o.source_url,
+                "credit": o.credit,
+                "segments": list(o.segments),
+            }
+            for o in structures
+        ],
         "insights": insights,
         "other_places": other_places,
         "other_places_rows": [
