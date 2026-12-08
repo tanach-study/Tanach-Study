@@ -15,9 +15,10 @@ from django.shortcuts import render
 from django.utils.translation import gettext, gettext_noop
 
 from web.i18n import english_path, localized
-from web.schemas import CollectionBlock, MarketingPage, marketing_pages
+from web.schemas import CollectionBlock, MarketingPage, TodayBlock, marketing_pages
 
 from .common import Context
+from .front_door import today_block
 
 # Marked for translation here, translated when a page is built (the language is
 # the one the page's address asks for: web.middleware.UrlLanguageMiddleware)
@@ -38,15 +39,11 @@ def _translated(
 
 
 def nav() -> tuple[tuple[str, str], ...]:
-    """The menu, in the language of the page. "Sign In" appears once Google
-    sign-in is configured.
+    """The menu, in the language of the page.
 
-    It is the same link for everyone: the pages are cached and shared, so they
-    cannot say who is signed in. /accounts/login/ sends a signed-in visitor on to
-    their account page.
+    Sign in is not here: it is in the top bar on every public page
+    (web/views/front_door.py), the same link for everyone.
     """
-    if settings.GOOGLE_LOGIN_ENABLED:
-        return _translated((*NAV, (gettext_noop("Sign In"), settings.LOGIN_URL)))
     return _translated(NAV)
 
 
@@ -89,10 +86,13 @@ def marketing_page(request: HttpRequest, key: str) -> HttpResponse:
     siblings = collections().get(page.collection, [])
     i = siblings.index(page) if siblings else 0
     listed = next((b.name for b in page.blocks if isinstance(b, CollectionBlock)), None)
+    has_today = any(isinstance(b, TodayBlock) for b in page.blocks)
     return render(
         request,
         "marketing/page.html",
         {
+            # The home page's Today block (None on every other page)
+            "today": today_block() if has_today else None,
             "page": page,
             "page_title": "Tanach Study"
             if page.path == "/"

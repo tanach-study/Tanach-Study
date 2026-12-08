@@ -1,0 +1,13 @@
+{% load i18n web_tags %}{% comment %}The top bar on every public page (web/views/front_door.py). The same HTML for everyone: front-door.js swaps "Sign in" for "Today" and "My learning" when the ts_signed_in hint cookie is set.{% endcomment %}
+<nav class="front-door" aria-label="{% translate "Learn" %}" data-front-door>
+  <ul>
+    {% for link in door_links %}
+    {% if link.key == "sign-in" %}
+    <li data-signed-out><a href="{{ link.url }}">{{ link.label }}</a></li>
+    {% for signed in door_signed_in_links %}<li data-signed-in hidden><a href="{{ signed.url }}">{{ signed.label }}</a></li>{% endfor %}
+    {% else %}
+    <li><a href="{{ link.url|lang_url }}">{{ link.label }}</a></li>
+    {% endif %}
+    {% endfor %}
+  </ul>
+</nav>

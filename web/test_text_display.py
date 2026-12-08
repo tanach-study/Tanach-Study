@@ -139,8 +139,8 @@ class PerekTextTests(TestCase):
         make_recording(
             section="shofetim", section_title="Shofetim", unit="6", audio="/a.mp3"
         )
-        anonymous = self.client.get("/tanach-study/perakim/shofetim/6/").content
         with override_settings(**GOOGLE_ON):
+            anonymous = self.client.get("/tanach-study/perakim/shofetim/6/").content
             learner = make_learner()
             LearnerSettings.objects.create(
                 user=learner, text_prefs={"teamim": True, "size": "xl"}

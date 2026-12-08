@@ -114,7 +114,8 @@ class BrandPagesTests(TestCase):
         self.assertContains(response, "/static/web/css/brand.css")
         self.assertContains(response, "/static/web/brand/logo-horizontal.svg")
         body = response.content.decode().split("<body")[1]
-        header = body.split("</header>")[0].split("</nav>")[0]
+        # The header is what follows the top bar (the front door)
+        header = body.split("</nav>", 1)[1].split("</header>")[0].split("</nav>")[0]
         self.assertIn("/static/web/brand/logo-horizontal.svg", header)
         self.assertNotIn("Tanach-Study-Logo-CLEAN.png", header)
         self.assertNotIn("assets/images/logo.png", header)

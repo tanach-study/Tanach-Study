@@ -3,6 +3,7 @@ from django.http import HttpRequest
 from django.utils import translation
 
 from .i18n import english_path, hebrew_path, is_hebrew_path
+from .views.front_door import door_context
 from .views.marketing import chrome
 
 
@@ -12,7 +13,11 @@ def site_chrome(request: HttpRequest) -> dict[str, object]:
     That includes allauth's pages, which no view of ours renders. It must never
     read request.user: the pages built on this layout are cached and shared.
     """
-    return {**chrome(request), "see_it_enabled": settings.SEE_IT_ENABLED}
+    return {
+        **chrome(request),
+        **door_context(),
+        "see_it_enabled": settings.SEE_IT_ENABLED,
+    }
 
 
 def sefaria_linker(request: HttpRequest) -> dict[str, object]:

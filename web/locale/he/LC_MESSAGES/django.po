@@ -3,6 +3,7 @@
 # Edit this file, then run `python manage.py compile_po` (the image has no gettext) and commit both.
 # A native reader should review these before the interface goes live (D-32).
 # Additions of Dec 7 2026 (See it, library, Today, map, family, 3D, perek titles) are DRAFT.
+# Additions of Dec 8 2026 (the front door: top bar, Today block on the home page, Privacy and Terms) are DRAFT.
 msgid ""
 msgstr ""
 "Project-Id-Version: tanach-study\n"
@@ -29,7 +30,7 @@ msgstr "אודות"
 msgid "Sign Up"
 msgstr "הרשמה"
 
-msgid "Sign In"
+msgid "Sign in"
 msgstr "כניסה"
 
 msgid "Library"
@@ -656,3 +657,60 @@ msgstr "ההקלטה הזו משוחזרת כעת."
 
 msgid "Please check back soon."
 msgstr "אנא חזרו בקרוב."
+
+msgid "Schedules"
+msgstr "לוחות לימוד"
+
+msgid "Videos"
+msgstr "סרטונים"
+
+msgid "Teachers"
+msgstr "מורים"
+
+msgid "Privacy"
+msgstr "פרטיות"
+
+msgid "Terms"
+msgstr "תנאי שימוש"
+
+msgid "Learn"
+msgstr "לימוד"
+
+msgid "Two perakim a day"
+msgstr "שני פרקים ביום"
+
+msgid "This week"
+msgstr "השבוע"
+
+msgid "This week's parasha"
+msgstr "פרשת השבוע"
+
+msgid "Haftara"
+msgstr "הפטרה"
+
+msgid "Sephardim"
+msgstr "ספרדים"
+
+msgid "Ashkenazim"
+msgstr "אשכנזים"
+
+msgid "Keep going"
+msgstr "להמשיך הלאה"
+
+msgid "The daily parasha"
+msgstr "הפרשה היומית"
+
+msgid "Today's daf"
+msgstr "דף היום"
+
+msgid "Your own Today page"
+msgstr "דף ההיום שלך"
+
+msgid "No class today: %(why)s"
+msgstr "אין שיעור היום: %(why)s"
+
+msgid "Starts %(day)s"
+msgstr "מתחיל ב־%(day)s"
+
+msgid "No class today"
+msgstr "אין שיעור היום"
