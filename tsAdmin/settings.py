@@ -294,6 +294,14 @@ TRANSCRIPT_SEARCH_DRAFTS_ENABLED = _env_flag("TRANSCRIPT_SEARCH_DRAFTS_ENABLED")
 # The live transcript player (spec 48): a Transcript button on every player whose
 # recording has a published transcript, and /transcripts/<id>.json and .vtt.
 TRANSCRIPT_PLAYER_ENABLED = _env_flag("TRANSCRIPT_PLAYER_ENABLED")
+# The transcription job (spec 47, `manage.py transcribe`; docs/transcripts.md). Runs
+# on a job host, never in the web container. faster-whisper (ivrit.ai or OpenAI
+# Whisper) needs a model folder already on disk; it never downloads one.
+TRANSCRIBE_WHISPER_MODEL_DIR = os.getenv("TRANSCRIBE_WHISPER_MODEL_DIR", "").strip()
+TRANSCRIBE_THREADS = int(os.getenv("TRANSCRIBE_THREADS") or 4)
+# Sofer.ai: a key (D-4) AND Jesse's yes on their data-use terms (D-5), or it refuses.
+SOFER_API_KEY = os.getenv("SOFER_API_KEY", "").strip()
+SOFER_DATA_TERMS_APPROVED = _env_flag("SOFER_DATA_TERMS_APPROVED")
 # How long a CDN may cache the public pages (s-maxage), in seconds; 0 means do
 # not cache. Pages built only from JSON files get the longer time, pages that
 # read the database the shorter one. Browsers keep a page BROWSER_CACHE_SECONDS.
