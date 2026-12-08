@@ -1,0 +1,9 @@
+{% load i18n static %}{% comment %}'What did I learn' (spec 62): the perek's published recap and cards. The same HTML for everyone (the page is cached); flashcards.js shows it once the learner marks the perek learned. `recap` is a PerekRecap.{% endcomment %}
+<section class="recap" id="recap" data-recap hidden tabindex="-1" aria-labelledby="recap-title">
+  <h4 id="recap-title">{% translate "What did I learn" %}</h4>
+  {% if recap.recap %}<ul class="recap-lines"{% if recap.recap.is_hebrew %} lang="he" dir="rtl"{% endif %}>{% for line in recap.recap.lines %}<li dir="auto">{{ line }}</li>{% endfor %}</ul>{% endif %}
+  {% if recap.cards %}
+  <div class="flashcards">{% for card in recap.cards %}{% include "web/partials/flashcard.html" %}{% endfor %}</div>
+  <p class="recap-later">{% translate "These cards come back for a quick review in a week and in a month." %}</p>
+  {% endif %}
+</section>

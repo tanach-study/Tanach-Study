@@ -466,3 +466,9 @@ DISCUSSION_ENABLED = _env_flag("DISCUSSION_ENABLED")
 AI_DRAFTING_PROVIDER = os.getenv("AI_DRAFTING_PROVIDER", "").strip().lower()
 # The most drafts one command run may ask a provider for (a cost guard for D-18)
 AI_DRAFTING_MAX_PER_RUN = int(os.getenv("AI_DRAFTING_MAX_PER_RUN") or 50)
+
+# Track D (spec 62): the "What did I learn" recap after marking a perek learned,
+# flashcards, and review a week and a month later (a card on Today, at most 5 a
+# day, never on שבת or a chag). OFF until D-18 says who writes the cards; only
+# published recaps and cards ever show.
+REVIEW_ENABLED = _env_flag("REVIEW_ENABLED")

@@ -1,0 +1,32 @@
+/* Recap, flashcards and review (spec 62) */
+.recap { margin: 18px 0; padding: 16px; border: 1px solid #e3ddd2; border-radius: 12px; background: #fffdf8; }
+.recap:focus { outline: none; }
+.recap:focus-visible { outline: 2px solid #00748d; outline-offset: 2px; }
+.recap h4 { margin: 0 0 8px; }
+.recap-lines { margin: 0 0 12px; padding-inline-start: 1.2em; line-height: 1.5; list-style: disc; }
+.recap-later { font-size: 0.9rem; color: #6b6257; margin: 8px 0 0; }
+.flashcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.flashcard {
+  display: flex; flex-direction: column; justify-content: center; gap: 8px;
+  min-height: 120px; padding: 14px; text-align: start;
+  border: 1px solid #d8cfc1; border-radius: 10px; background: #fff; color: inherit;
+  font: inherit; line-height: 1.45; cursor: pointer;
+}
+.flashcard:focus-visible { outline: 2px solid #00748d; outline-offset: 2px; }
+.flashcard[lang="he"] { font-family: "Frank Ruhl Libre", "Heebo", serif; font-size: 1.1em; }
+.flashcard-front { font-weight: 600; }
+.flashcard.is-turned { background: #f2f8f9; border-color: #00748d; }
+.flashcard-hint { font-size: 0.8rem; color: #6b6257; }
+@media (prefers-reduced-motion: no-preference) {
+  .flashcard.is-turned .flashcard-back { animation: flashcard-turn 180ms ease-out; }
+}
+@keyframes flashcard-turn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.review-perek { margin-bottom: 18px; }
+.review-perek h2 { font-size: 1.2rem; margin: 0 0 4px; }
+.review-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.review-actions button { min-height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid #00748d; background: #fff; color: #00748d; font: inherit; cursor: pointer; }
+.review-actions button[data-review-answer="good"] { background: #00748d; color: #fff; }
+.review-perek.is-done .review-actions, .review-perek.is-done .flashcards { display: none; }
+.review-done { font-weight: 600; }
+.review-done:focus { outline: none; }
+.review-link { font-size: 0.9rem; }

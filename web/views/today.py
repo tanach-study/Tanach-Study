@@ -28,6 +28,7 @@ from tssite.progress.api import (
     catch_up_queue,
     latest_unfinished,
     learned_for,
+    review_card,
     streak_for,
 )
 from tssite.schedules.api import (
@@ -219,6 +220,18 @@ def _block(
     return block, {listen.recording_id for s in steps for listen in s.listens}
 
 
+def _review_card(user: User, day: datetime.date) -> Context | None:
+    """'Quick review: 3 cards from Shofetim 6' (spec 62), at most five cards;
+    None on שבת and יום טוב (no prompt) or while REVIEW_ENABLED is off."""
+    due = review_card(user, day)
+    if not due:
+        return None
+    return {
+        "cards": sum(len(r.cards) for r in due),
+        "where": " and ".join(r.title for r in due),
+    }
+
+
 @login_required
 @require_GET
 def today(request: HttpRequest) -> HttpResponse:
@@ -241,6 +254,7 @@ def today(request: HttpRequest) -> HttpResponse:
         "hebrew_date": hebrew_date(day),
         "schedule": schedule,
         "has_schedules": bool(kept),
+        "review": _review_card(user, day),
     }
     if not kept:
         context["continue"] = _continue_card(user, set())

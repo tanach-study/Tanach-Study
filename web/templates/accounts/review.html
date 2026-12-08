@@ -1,0 +1,24 @@
+{% extends "learner/base.html" %}
+{% load static %}
+{% block learner %}
+<link rel="stylesheet" href="{% static 'web/css/flashcards.css' %}">
+<header class="learner-head">
+  <p class="eyebrow">My learning</p>
+  <h1>Quick review</h1>
+  <p class="muted">{% if reviews %}A few cards from perakim you learned a week or a month ago. Turn each one over, then say how it went. There is no score.{% else %}Nothing to review today. Perakim you mark learned come back here a week and a month later.{% endif %}</p>
+</header>
+{% for review in reviews %}
+<section class="panel review-perek" data-review="{{ review.unit_id }}" aria-labelledby="review-{{ review.unit_id }}">
+  <h2 id="review-{{ review.unit_id }}">{{ review.title }}{% if review.hebrew %} <span class="he" lang="he" dir="rtl">{{ review.hebrew }}</span>{% endif %}</h2>
+  {% if review.recap %}<ul class="recap-lines"{% if review.recap.is_hebrew %} lang="he" dir="rtl"{% endif %}>{% for line in review.recap.lines %}<li dir="auto">{{ line }}</li>{% endfor %}</ul>{% endif %}
+  <div class="flashcards">{% for card in review.cards %}{% include "web/partials/flashcard.html" %}{% endfor %}</div>
+  <div class="review-actions">
+    <button type="button" data-review-answer="good">I remembered</button>
+    <button type="button" data-review-answer="again">Show me again soon</button>
+  </div>
+  <p class="review-done" data-review-done hidden tabindex="-1" role="status"></p>
+  <p class="review-link">{% for card in review.cards %}{% if card.at_label and card.recording_id %}<a href="{{ review.url }}?recording={{ card.recording_id }}&amp;at={{ card.at_ms }}#listen">&#9654; Listen from {{ card.at_label }}</a> · {% endif %}{% endfor %}<a href="{{ review.url }}">Back to {{ review.title }}</a></p>
+</section>
+{% endfor %}
+<script src="{% static 'web/js/flashcards.js' %}" defer></script>
+{% endblock %}

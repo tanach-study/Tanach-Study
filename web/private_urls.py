@@ -17,6 +17,7 @@ from .views import (
     private,
     progress,
     reminders,
+    review,
     schedule_tools,
     teamim,
     today,
@@ -66,6 +67,9 @@ urlpatterns = [
         print_views.my_notes,
         name="print_my_notes",
     ),
+    # Review a week and a month after learning (spec 62; REVIEW_ENABLED)
+    path("review/", review.review_page, name="review"),
+    path("review/<int:unit_id>/", review.review_answer, name="review_answer"),
     # WhatsApp: link a number with a code, set the time, switch off (spec 22)
     path("reminders/whatsapp/", whatsapp.start, name="whatsapp_start"),
     path("reminders/whatsapp/verify/", whatsapp.verify, name="whatsapp_verify"),

@@ -27,6 +27,7 @@ from tssite.models import (
     DiscussionPrompt,
     ExternalLink,
     ExternalResource,
+    Flashcard,
     InboundMessage,
     LearnerSettings,
     LearningDay,
@@ -34,6 +35,7 @@ from tssite.models import (
     OutboundMessage,
     Part,
     PerekSummary,
+    Recap,
     Recording,
     RecordingPosition,
     Schedule,
@@ -772,3 +774,28 @@ class DiscussionPromptAdmin(_ReviewActions[DiscussionPrompt]):
     search_fields = ["text_en", "text_he", "parasha_slug"]
     raw_id_fields = ["unit", "created_by"]
     form = DiscussionPromptForm
+
+
+@admin.register(Recap)
+class RecapAdmin(_ReviewActions[Recap]):
+    """Three lines per perek, a JSON list: ["Midian oppresses Israel.", ...]."""
+
+    list_display = ["__str__", "language", "status", "ai_drafted", "reviewed_by"]
+    list_filter = ["status", "language", "ai_drafted"]
+    raw_id_fields = ["unit", "created_by"]
+
+
+class FlashcardForm(ModelForm[Flashcard]):
+    class Meta:
+        model = Flashcard
+        fields = "__all__"
+        widgets = {"front": _auto_direction(), "back": _auto_direction()}
+
+
+@admin.register(Flashcard)
+class FlashcardAdmin(_ReviewActions[Flashcard]):
+    list_display = ["__str__", "language", "status", "ai_drafted", "reviewed_by"]
+    list_filter = ["status", "language", "ai_drafted"]
+    search_fields = ["front", "back"]
+    raw_id_fields = ["unit", "recording", "created_by"]
+    form = FlashcardForm

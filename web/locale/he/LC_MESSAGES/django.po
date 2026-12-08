@@ -668,3 +668,18 @@ msgstr "סביב שולחן השבת"
 
 msgid "Show answer"
 msgstr "הצג תשובה"
+
+msgid "Tap to turn over"
+msgstr "הקישו כדי להפוך"
+
+msgid "What did I learn"
+msgstr "מה למדתי"
+
+msgid "These cards come back for a quick review in a week and in a month."
+msgstr "הכרטיסים האלה יחזרו לחזרה קצרה בעוד שבוע ובעוד חודש."
+
+msgid "Quick review: %(n)s cards from %(where)s"
+msgstr "חזרה קצרה: %(n)s כרטיסים מ%(where)s"
+
+msgid "A minute or two, no score."
+msgstr "דקה או שתיים, בלי ציון."

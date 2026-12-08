@@ -9,6 +9,8 @@ from tssite.progress.models import (
     LearningDay,
     Note,
     RecordingPosition,
+    ReviewItem,
+    ReviewResult,
     UnitCompletion,
 )
 from tssite.progress.notes import (
@@ -33,6 +35,18 @@ from tssite.progress.notes import (
     save_note,
 )
 from tssite.progress.prefs import PostedTextPrefs, TextPrefs, read_prefs
+from tssite.progress.review import (
+    AGAIN_DAYS,
+    CARDS_A_DAY,
+    DueReview,
+    answer_review,
+    due_reviews,
+    next_learning_day,
+    review_card,
+    review_dates,
+    review_enabled,
+    schedule_review,
+)
 from tssite.progress.services import (
     INTERFACE_LANGUAGES,
     MAX_RECORDINGS_PER_REQUEST,
@@ -70,6 +84,8 @@ from tssite.progress.streaks import (
 )
 
 __all__ = [
+    "AGAIN_DAYS",
+    "CARDS_A_DAY",
     "COLOURS",
     "INTERFACE_LANGUAGES",
     "MAX_NOTE_CHARS",
@@ -78,6 +94,7 @@ __all__ = [
     "BookNotes",
     "ContinuousPlayback",
     "ContinuousState",
+    "DueReview",
     "Highlight",
     "HighlightColour",
     "HighlightView",
@@ -90,6 +107,8 @@ __all__ = [
     "Position",
     "PostedTextPrefs",
     "RecordingPosition",
+    "ReviewItem",
+    "ReviewResult",
     "Streak",
     "Summary",
     "TextPrefs",
@@ -97,6 +116,7 @@ __all__ = [
     "Waiting",
     "WeekTotals",
     "all_notes",
+    "answer_review",
     "book_for",
     "by_verse",
     "catch_up_queue",
@@ -104,6 +124,7 @@ __all__ = [
     "continuous_state",
     "delete_highlight",
     "delete_note",
+    "due_reviews",
     "hebrew_words",
     "highlights_for",
     "interface_language",
@@ -116,10 +137,14 @@ __all__ = [
     "learning_summary",
     "mark_learned",
     "marked_words",
+    "next_learning_day",
     "note_count",
     "notes_for",
     "positions_for",
     "read_prefs",
+    "review_card",
+    "review_dates",
+    "review_enabled",
     "save_continuous",
     "save_highlight",
     "save_interface_language",
@@ -127,6 +152,7 @@ __all__ = [
     "save_position",
     "save_text_prefs",
     "saved_text_prefs",
+    "schedule_review",
     "shift_schedule",
     "streak_for",
     "sunday_of",
