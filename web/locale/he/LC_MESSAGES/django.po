@@ -682,3 +682,8 @@ msgstr "נבדק בידי אדם. הקישו על שורה כדי לשמוע א�
 
 msgid "Back to now"
 msgstr "חזרה לרגע הזה"
+
+# Track B (Dec 8 2026), follow the pasuk (spec 49). DRAFT: needs the native
+# reader (L-12).
+msgid "Follow the pasuk"
+msgstr "מעקב אחרי הפסוק"

@@ -26,3 +26,11 @@
   .trv-times, .trv-extra, .trv-tools { grid-column: 2; display: flex; flex-wrap: wrap; }
   .trv-text { grid-column: 1 / -1; }
 }
+.trv-sheet { margin: 8px 0; border: 1px solid var(--hairline-color, #ddd); border-radius: 6px; padding: 4px 12px; }
+.trv-sheet summary { cursor: pointer; }
+.trv-sheet summary h2 { display: inline; font-size: 1rem; margin: 0; }
+.trv-inline { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 12px 6px 0; }
+.trv-table { margin: 6px 0; }
+.trv-table td, .trv-table th { padding: 4px 8px; vertical-align: middle; }
+.trv-seek { font-variant-numeric: tabular-nums; background: none; border: 1px solid var(--border-color, #ccc); border-radius: 12px; padding: 1px 8px; cursor: pointer; }
+.trv-lines-head { font-size: 1rem; margin: 16px 0 0; }

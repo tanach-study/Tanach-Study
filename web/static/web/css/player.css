@@ -63,3 +63,9 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* Follow the pasuk (spec 49): the pasuk the teacher is on while a class plays */
+.pasuk-now { background: #fff3c4; box-shadow: -4px 0 0 #f2b705, 4px 0 0 #fff3c4; border-radius: 3px; transition: background-color .3s; }
+.pasuk-follow { margin: 4px 0; padding: 2px 10px; border: 1px solid #c8bfae; border-radius: 14px; background: none; font-size: .85rem; cursor: pointer; }
+.pasuk-follow[aria-pressed="true"] { background: #fff3c4; border-color: #f2b705; }
+@media (prefers-reduced-motion: reduce) { .pasuk-now { transition: none; } }

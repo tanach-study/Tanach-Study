@@ -264,6 +264,31 @@
   }
   if (rate && audio) rate.addEventListener("change", function () { audio.playbackRate = Number(rate.value); });
 
+  // Markers and chapters: a time box left empty takes the audio's time when
+  // the form is sent ("Mark pasuk here"); a marker's time button seeks there
+  document.querySelectorAll(".trv-sheet form").forEach(function (form) {
+    form.addEventListener("submit", function (event) {
+      if (dirty && !window.confirm("Your changes to the lines are not saved. Continue without them?")) {
+        event.preventDefault();
+        return;
+      }
+      form.querySelectorAll("[data-trv-now]").forEach(function (input) {
+        var row = input.closest("tr");
+        var titled = !row || Array.prototype.some.call(
+          row.querySelectorAll("input[name^=title]"), function (t) { return t.value.trim(); }
+        );
+        if (!input.value.trim() && audio && titled) input.value = fmt(nowMs());
+      });
+      dirty = false;
+    });
+  });
+  document.addEventListener("click", function (event) {
+    var target = event.target.closest ? event.target.closest("[data-trv-seek]") : null;
+    if (!target || !audio) return;
+    audio.currentTime = Number(target.getAttribute("data-trv-seek")) / 1000;
+    audio.play();
+  });
+
   var publish = document.querySelector("[data-trv-publish]");
   if (publish) {
     publish.addEventListener("submit", function (event) {

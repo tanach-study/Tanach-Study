@@ -6,7 +6,9 @@ from django.utils.feedgenerator import Atom1Feed, SyndicationFeed
 from tssite.catalog.api import Lesson, lessons, with_nodes
 from tssite.feeds.about import about_html
 from tssite.feeds.itunes import iTunesFeed
+from tssite.feeds.podcasting import extras_for, item_kwargs, note_html
 from tssite.media.api import Recording
+from tssite.transcripts.api import FeedExtras
 
 
 class RSSNachFeed(Feed[Lesson, None]):
@@ -81,6 +83,22 @@ class AtomNachFeed(RSSNachFeed):
 class PodcastNachFeed(AtomNachFeed):
     link = "/feeds/podcast/tanach-study"
     feed_type = iTunesFeed
+
+    # Published transcripts, chapters and notes (spec 49): see PodcastFeed.extras
+    extras: dict[int, FeedExtras] = {}
+
+    def items(self) -> list[Lesson]:
+        found = super().items()
+        self.extras = extras_for(found)
+        return found
+
+    def item_extra_kwargs(self, item: Lesson) -> dict[str, object]:
+        return item_kwargs(self.extras.get(item.id), item.id)
+
+    def item_description(self, item: Lesson) -> str:
+        description = super().item_description(item)
+        note = note_html(self.extras.get(item.id))
+        return f"{description}<br />{note}" if note else description
 
     def feed_extra_kwargs(self, obj: None) -> dict[str, object]:
         return {

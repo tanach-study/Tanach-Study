@@ -16,7 +16,9 @@ from tssite.catalog.api import Lesson, catalog, lessons
 from tssite.core.files import cdn_url
 from tssite.feeds.about import about_html
 from tssite.feeds.itunes import iTunesFeed
+from tssite.feeds.podcasting import extras_for, item_kwargs, note_html
 from tssite.media.api import MediaStatus, Recording
+from tssite.transcripts.api import FeedExtras
 
 SITE = "https://www.tanachstudy.com"
 
@@ -57,6 +59,12 @@ class PodcastFeed(Feed[Lesson, None]):
     # The `itunes:owner` email, which Apple Podcasts Connect uses to verify the owner.
     author_email = "info@tanachstudy.com"
 
+    # Published transcripts, chapters and notes of this request's items (spec
+    # 49), filled by `items()`. The feed object is shared, but every request
+    # replaces the whole dict with a fresh, equally correct one before the
+    # items are written.
+    extras: dict[int, FeedExtras] = {}
+
     def feed_extra_kwargs(self, obj: None) -> dict[str, object]:
         return {
             "itunes_image_url": cdn_url(self.image),
@@ -75,7 +83,12 @@ class PodcastFeed(Feed[Lesson, None]):
             .exclude(date__isnull=True)
             .order_by("-date", "-id")
         )
-        return lessons(recordings)
+        found = lessons(recordings)
+        self.extras = extras_for(found)
+        return found
+
+    def item_extra_kwargs(self, item: Lesson) -> dict[str, object]:
+        return item_kwargs(self.extras.get(item.id), item.id)
 
     def item_title(self, item: Lesson) -> str:
         return str(item)
@@ -95,6 +108,9 @@ class PodcastFeed(Feed[Lesson, None]):
         ):
             if sponsor:
                 lines.append(sponsor)
+        note = note_html(self.extras.get(item.id))
+        if note:
+            lines.append(note)
         return "<br />".join(lines)
 
     def item_link(self, item: Lesson) -> str:
