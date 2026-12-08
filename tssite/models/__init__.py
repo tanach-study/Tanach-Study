@@ -38,6 +38,12 @@ from tssite.progress.models import (
     RecordingPosition,
     UnitCompletion,
 )
+from tssite.progress.practice_models import (
+    Badge,
+    ChallengeLevel,
+    PendingAudioDeletion,
+    ReadingAttempt,
+)
 from tssite.progress.together import (
     ChildLearned,
     Device,
@@ -55,9 +61,11 @@ from tssite.retired import (
 from tssite.schedules.models import Schedule, ScheduleFollow, SchedulePause
 
 __all__ = [
+    "Badge",
     "Book",
     "BookGroup",
     "BookIntro",
+    "ChallengeLevel",
     "ChildLearned",
     "Corpus",
     "DailyPost",
@@ -75,9 +83,11 @@ __all__ = [
     "MediaStatus",
     "OutboundMessage",
     "Part",
+    "PendingAudioDeletion",
     "PerekSummary",
     "Place",
     "PlaceMention",
+    "ReadingAttempt",
     "Recording",
     "RecordingPosition",
     "Schedule",

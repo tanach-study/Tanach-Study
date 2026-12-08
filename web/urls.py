@@ -139,6 +139,8 @@ localized_patterns = [
 urlpatterns = [
     # The WhatsApp Cloud API's callback (never cached; see web/views/webhooks.py)
     path("hooks/whatsapp/", webhooks.whatsapp, name="whatsapp_webhook"),
+    # SMS replies (spec 75; a 404 until SMS_ENABLED; never cached)
+    path("hooks/sms/", webhooks.sms, name="sms_webhook"),
     # Printable pages: one perek, and the week's packet (404 until D-17)
     path(
         "print/perek/<str:sefer>/<str:perek>/",

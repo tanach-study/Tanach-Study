@@ -31,6 +31,13 @@ from tssite.progress.models import (
     RecordingPosition,
     UnitCompletion,
 )
+from tssite.progress.practice_models import (
+    Badge,
+    ChallengeLevel,
+    PendingAudioDeletion,
+    ReadingAttempt,
+    queue_practice_audio,
+)
 from tssite.progress.prefs import PostedTextPrefs, TextPrefs, read_prefs
 from tssite.progress.services import (
     INTERFACE_LANGUAGES,
@@ -91,6 +98,8 @@ from tssite.progress.together import (
 __all__ = [
     "INTERFACE_LANGUAGES",
     "MAX_RECORDINGS_PER_REQUEST",
+    "Badge",
+    "ChallengeLevel",
     "ChildLearned",
     "ContinuousPlayback",
     "ContinuousState",
@@ -104,8 +113,10 @@ __all__ = [
     "LearningDay",
     "LearningGroup",
     "MemberProgress",
+    "PendingAudioDeletion",
     "Position",
     "PostedTextPrefs",
+    "ReadingAttempt",
     "RecordingPosition",
     "Siyum",
     "Standing",
@@ -147,6 +158,7 @@ __all__ = [
     "membership",
     "new_invite",
     "positions_for",
+    "queue_practice_audio",
     "read_prefs",
     "remove_member",
     "save_certificate",
