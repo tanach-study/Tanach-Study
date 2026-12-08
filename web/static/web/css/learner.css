@@ -4,7 +4,7 @@
 .learner { max-width: 760px; margin: 0 auto; color: var(--ts-ink); }
 .learner h1, .learner h2 { font-family: Jost, sans-serif; color: var(--ts-ink); }
 .learner h1 { font-size: 2.2rem; margin: 0.2em 0; }
-.learner .he { font-family: Heebo, sans-serif; font-weight: 600; color: var(--ts-gold); }
+.learner .he { font-family: Heebo, sans-serif; font-weight: 600; color: var(--ts-gold-text); }
 .learner .muted { color: var(--ts-muted); }
 .learner .small { font-size: 13px; }
 .learner a { color: var(--ts-teal); }
@@ -13,7 +13,7 @@
 .learner-tabs a { flex: 1; text-align: center; padding: 0.5rem 0.9rem; border-radius: 999px; color: var(--ts-ink); text-decoration: none; font-weight: 500; white-space: nowrap; }
 .learner-tabs a[aria-current] { background: #fff; color: var(--ts-teal); box-shadow: 0 1px 3px rgba(43, 33, 24, 0.15); }
 
-.eyebrow { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ts-gold); }
+.eyebrow { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ts-gold-text); }
 .learner-head { margin-bottom: 1.25rem; }
 
 .panel { border: 1px solid var(--ts-line); border-radius: 14px; padding: 1.1rem 1.25rem; margin: 1rem 0; background: #fff; }
@@ -45,7 +45,7 @@
 .schedule-form legend { font-family: Jost, sans-serif; font-size: 1.2rem; margin-bottom: 0.6rem; }
 .track-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; }
 .track-card { position: relative; display: flex; flex-direction: column; gap: 0.2rem; padding: 0.9rem 1rem 0.9rem 2.6rem; border: 2px solid var(--ts-line); border-radius: 14px; cursor: pointer; background: #fff; }
-.track-card input[type="radio"] { position: absolute; left: 1rem; top: 1.15rem; accent-color: var(--ts-teal); }
+.track-card input[type="radio"] { position: absolute; inset-inline-start: 1rem; top: 1.15rem; accent-color: var(--ts-teal); }
 .track-card:has(input:checked) { border-color: var(--ts-teal); background: #f2f9fa; }
 .track-name { font-weight: 500; }
 .track-desc { font-size: 13px; color: var(--ts-muted); }
@@ -54,7 +54,7 @@
 .pace input { accent-color: var(--ts-teal); }
 .schedule-form input[type="date"] { padding: 0.5rem 0.75rem; border: 1px solid var(--ts-line); border-radius: 10px; font: inherit; }
 .form-error { color: #9b2c2c; margin: 0 0 0.5rem; }
-.form-error ul { margin: 0; padding-left: 1.2rem; }
+.form-error ul { margin: 0; padding-inline-start: 1.2rem; }
 .preview-finish { margin: 0 0 0.5rem; font-weight: 500; color: var(--ts-teal); }
 
 @media (max-width: 600px) {
@@ -159,7 +159,7 @@
 
 /* Streak chip (Today) */
 .streak-chip { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem; padding: 0.3rem 0.8rem; border-radius: 999px; background: var(--ts-cream); color: var(--ts-ink) !important; text-decoration: none; font-weight: 500; font-size: 14px; }
-.streak-chip .spark { color: var(--ts-gold); }
+.streak-chip .spark { color: var(--ts-gold-text); }
 .streak-chip.waiting { background: #fff7e3; }
 
 /* My learning */
@@ -173,7 +173,7 @@
 .week .he { color: var(--ts-ink); font-weight: 400; }
 .week .dot { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 2px solid var(--ts-line); color: #fff; font-weight: 600; }
 .week li.counted .dot { background: var(--ts-teal); border-color: var(--ts-teal); }
-.week li.rest .dot { background: var(--ts-cream); border-style: dashed; color: var(--ts-gold); }
+.week li.rest .dot { background: var(--ts-cream); border-style: dashed; color: var(--ts-gold-text); }
 .week li.today .dot { box-shadow: 0 0 0 3px var(--ts-spark); }
 .week li.future { opacity: 0.55; }
 .map { display: grid; gap: 0.9rem; }

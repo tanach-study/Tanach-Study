@@ -1,7 +1,7 @@
 {% comment %}Go further: outside tools and teachers for this perek, mishna or daf, each credited with a line on what it is. `links` is a list of FurtherLink. With `tab` it is a panel of the perek hub's tabs; without, a collapsed block under the text. Links only: nothing is embedded.{% endcomment %}
-{% if tab %}<section id="further" class="hub-panel go-further" data-hub-panel aria-labelledby="further-title">{% else %}<details id="further" class="go-further card"><summary id="further-title">Go further</summary>{% endif %}
-  {% if tab %}<h4 id="further-title">Go further</h4>{% endif %}
-  <p class="further-intro">Good places outside Tanach Study to learn more about this {{ what|default:"perek" }}. They open in a new tab.</p>
+{% load i18n %}{% if tab %}<section id="further" class="hub-panel go-further" data-hub-panel aria-labelledby="further-title">{% else %}<details id="further" class="go-further card"><summary id="further-title">{% translate "Go further" %}</summary>{% endif %}
+  {% if tab %}<h4 id="further-title">{% translate "Go further" %}</h4>{% endif %}
+  <p class="further-intro">{% blocktranslate with what=what|default:"perek" %}Good places outside Tanach Study to learn more about this {{ what }}. They open in a new tab.{% endblocktranslate %}</p>
   <ul class="further-list">
     {% for link in links %}
     <li class="further-item"><a href="{{ link.url }}" target="_blank" rel="noopener"{% if link.is_hebrew %} lang="he" dir="rtl"{% endif %}>{{ link.title }}</a>

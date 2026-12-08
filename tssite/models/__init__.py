@@ -31,6 +31,7 @@ from tssite.media.models import (
 )
 from tssite.people.models import Teacher
 from tssite.progress.models import (
+    ContinuousPlayback,
     LearnerSettings,
     LearningDay,
     RecordingPosition,

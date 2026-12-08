@@ -1,0 +1,49 @@
+/* Accessibility basics for every page (spec 38): a skip link, visible focus,
+   buttons that look like what they are, and no motion for people who ask for none. */
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: .5rem;
+  top: -4rem;
+  z-index: 2000;
+  padding: .6rem 1rem;
+  background: #fff;
+  color: #005a6e;
+  border: 3px solid #00748d;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus { top: .5rem; }
+
+main:focus { outline: none; }
+
+/* Focus you can see on anything you can tab to (WCAG 2.4.7, 2.4.11) */
+:focus-visible { outline: 3px solid #00748d; outline-offset: 2px; }
+.site-header.open :focus-visible,
+.site-footer :focus-visible,
+footer.page-footer :focus-visible { outline-color: #f4d58a; }
+
+/* The menu button on the Materialize pages is a <button> now (it was a span) */
+button.mobile-activator { background: none; border: 0; padding: 0; font: inherit; color: inherit; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.language-switch { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.lang-note { margin: 1rem 0; padding: .6rem 1rem; background: #f6efe0; border-inline-start: 4px solid #b8893b; border-radius: 6px; color: #2b2118; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .skip-link { border: 3px solid CanvasText; }
+}

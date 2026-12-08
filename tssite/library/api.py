@@ -1,6 +1,6 @@
 """The public surface of `tssite.library`: the structure of what is studied, and its text."""
 
-from tssite.library import texts
+from tssite.library import linear, mam, texts
 from tssite.library import topics as topics_file
 from tssite.library.books import BOOKS, BY_KEY, BookInfo
 from tssite.library.gematriya import gematriya
@@ -14,8 +14,14 @@ from tssite.library.models import (
     Sponsor,
     Unit,
 )
-from tssite.library.refs import Reference, books_named, chapter_count, parse_reference
-from tssite.library.schemas import BookText
+from tssite.library.refs import (
+    Reference,
+    books_named,
+    chapter_count,
+    parse_reference,
+    verse_count,
+)
+from tssite.library.schemas import DATA_DIR, BookText, TeamimBook
 from tssite.library.search import (
     MAX_HITS,
     PhraseResult,
@@ -26,6 +32,7 @@ from tssite.library.search import (
 )
 from tssite.library.sefaria import sefaria_book, sefaria_url
 from tssite.library.sheimot import print_safe, print_safe_english
+from tssite.library.tikkun import cut_at_marks, scroll_letters, scroll_segments
 from tssite.library.topics import Topic, topics_for
 
 
@@ -37,6 +44,7 @@ def hebrew_book_name(slug: str) -> str:
 
 __all__ = [
     "BOOKS",
+    "DATA_DIR",
     "MAX_HITS",
     "SEFER_NAMES",
     "Book",
@@ -49,23 +57,30 @@ __all__ = [
     "Reference",
     "Series",
     "Sponsor",
+    "TeamimBook",
     "Topic",
     "Unit",
     "VerseHit",
     "books_named",
     "chapter_count",
+    "cut_at_marks",
     "gematriya",
     "hebrew_book_name",
     "hint_for",
+    "linear",
+    "mam",
     "parse_reference",
     "perek_name",
     "phrase_search",
     "print_safe",
     "print_safe_english",
+    "scroll_letters",
+    "scroll_segments",
     "sefaria_book",
     "sefaria_url",
     "texts",
     "topics_file",
     "topics_for",
+    "verse_count",
     "words_of",
 ]

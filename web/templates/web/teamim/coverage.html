@@ -1,0 +1,20 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/teamim.css' %}"><title>What is recorded with טעמים · Tanach Study</title>{% endblock %}
+{% block content %}
+<div class="container coverage">
+  <h3>What is recorded with <bdi lang="he">טעמים</bdi></h3>
+  <p class="continuous-lede">Every perek of Tanach: <span class="swatch swatch-on"></span> has a recording, <span class="swatch"></span> does not yet. This is the list the readers record from.</p>
+  <p class="coverage-total"><strong>Nevi'im and Ketuvim: {{ nach_recorded }} of {{ nach_total }} perakim</strong> <strong>Torah: {{ torah_recorded }} of {{ torah_total }} perakim</strong> (the Torah is recorded by parasha and part, so a perek counts when a recording covers every one of its verses).</p>
+  <p><a class="btn" href="/tanach-study/teamim/">Listen to the continuous reading</a></p>
+  {% for row in rows %}
+  <section class="coverage-sefer" aria-labelledby="cov-{{ forloop.counter }}">
+    <h4 id="cov-{{ forloop.counter }}">{{ row.english }} <span lang="he" dir="rtl">{{ row.hebrew }}</span>
+      <small>{{ row.recorded }} of {{ row.total }}{% if row.missing %} · {{ row.missing }} missing{% endif %}</small></h4>
+    <ol class="coverage-grid">
+      {% for cell in row.cells %}<li class="{% if cell.recorded %}is-recorded{% else %}is-missing{% endif %}"><a href="{{ cell.url }}" title="{{ row.english }} {{ cell.number }}: {% if cell.recorded %}recorded{% else %}not recorded yet{% endif %}"><span class="visually-hidden">{{ row.english }} </span>{{ cell.number }}<span class="visually-hidden">, {% if cell.recorded %}recorded{% else %}not recorded yet{% endif %}</span></a></li>{% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

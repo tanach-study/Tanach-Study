@@ -1,0 +1,35 @@
+/* The Hebrew interface (spec 38), loaded only when <html dir="rtl">.
+   The site's own CSS uses flex, grid and logical properties, which turn round by
+   themselves; this file is for Materialize's floats and offsets, and for the few
+   things that must not turn round (media controls, numbers, the player). */
+
+body { text-align: start; }
+
+/* Materialize's grid floats left; in a right-to-left page columns start on the right */
+[dir="rtl"] .row .col { float: right; }
+[dir="rtl"] .left { float: right; }
+[dir="rtl"] .right { float: left; }
+[dir="rtl"] .right-align { text-align: left; }
+[dir="rtl"] .left-align { text-align: right; }
+@media only screen and (min-width: 993px) {
+  [dir="rtl"] .row .col.offset-l1 { margin-left: auto; margin-right: 8.3333333333%; }
+  [dir="rtl"] .row .col.offset-l2 { margin-left: auto; margin-right: 16.6666666667%; }
+}
+@media only screen and (min-width: 601px) and (max-width: 992px) {
+  [dir="rtl"] .row .col.offset-m1 { margin-left: auto; margin-right: 8.3333333333%; }
+}
+
+/* Hebrew reads best a little larger than Latin text (brand guide: 1.25x) */
+html[lang="he"] body { font-size: 1.1rem; line-height: 1.7; }
+html[lang="he"] h3, html[lang="he"] h4, html[lang="he"] h5 { line-height: 1.4; }
+html[lang="he"] .tsnav a, html[lang="he"] .site-header nav a { font-size: 1.1em; }
+
+/* Media controls stay left to right, like every audio app; so do time and numbers */
+[dir="rtl"] audio, [dir="rtl"] .player-controls { direction: ltr; }
+[dir="rtl"] input[type="search"], [dir="rtl"] input[type="email"], [dir="rtl"] input[type="url"] { text-align: start; }
+
+/* Arrows and carets that point somewhere */
+[dir="rtl"] .material-icons.flip-rtl { transform: scaleX(-1); }
+
+/* Marks of a left-to-right name inside a Hebrew sentence */
+bdi { unicode-bidi: isolate; }

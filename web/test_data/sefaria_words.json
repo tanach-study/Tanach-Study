@@ -1,0 +1,224 @@
+{
+ "malak": {
+  "word": "מלאך",
+  "ref": "Judges.6.11",
+  "answer": [
+   {
+    "headword": "מֲלְאָךְ",
+    "parent_lexicon": "BDB Augmented Strong",
+    "content": {
+     "morphology": "n-m",
+     "senses": [
+      {
+       "definition": "messenger,  representative",
+       "senses": [
+        {
+         "definition": "messenger"
+        },
+        {
+         "definition": "angel"
+        },
+        {
+         "definition": "the theophanic angel"
+        }
+       ]
+      }
+     ]
+    },
+    "strong_number": "4397",
+    "transliteration": "mălʼâk",
+    "pronunciation": "mal-awk'",
+    "language_code": "heb",
+    "parent_lexicon_details": {
+     "name": "BDB Augmented Strong",
+     "language": "heb.biblical",
+     "to_language": "eng",
+     "text_categories": [
+      "Tanakh, Torah",
+      "Tanakh, Prophets",
+      "Tanakh, Writings"
+     ],
+     "source": "Open Scriptures on GitHub",
+     "source_url": "https://github.com/openscriptures/strongs",
+     "attribution": "Based on the work of Larry Pierce at the Online Bible",
+     "attribution_url": "http://www.blueletterbible.org/contact/contact_gen.cfm"
+    }
+   },
+   {
+    "headword": "מַלְאָךְ",
+    "parent_lexicon": "BDB Dictionary",
+    "content": {
+     "senses": [
+      {
+       "definition": "(trimmed for the test: a long entry written in HTML)"
+      }
+     ]
+    },
+    "rid": "BDB04776",
+    "strong_numbers": [
+     "4397"
+    ],
+    "occurrences": "214",
+    "GK": [
+     "4855"
+    ],
+    "TWOT": [
+     "1068a"
+    ],
+    "parent_lexicon_details": {
+     "name": "BDB Dictionary",
+     "language": "heb.biblical",
+     "to_language": "eng",
+     "text_categories": [],
+     "source": "BDB Dictionary",
+     "attribution": "F. Brown, S. Driver & C. Briggs",
+     "index_title": "BDB",
+     "version_title": "A Hebrew and English lexicon of the Old Testament, by Francis Brown. With the co-operation of S. R. Driver and Charles A. Briggs. Oxford, 1906",
+     "version_lang": "en",
+     "should_autocomplete": true
+    }
+   }
+  ]
+ },
+ "vayikhtov": {
+  "word": "ויכתב",
+  "ref": "Exodus.34.28",
+  "answer": [
+   {
+    "headword": "כָּתַב",
+    "parent_lexicon": "BDB Augmented Strong",
+    "content": {
+     "morphology": "v",
+     "senses": [
+      {
+       "definition": "to write,  record,  enrol",
+       "senses": [
+        {
+         "senses": [
+          {
+           "definition": "to write,  inscribe,  engrave,  write in,  write on"
+          },
+          {
+           "definition": "to write down,  describe in writing"
+          },
+          {
+           "definition": "to register,  enrol,  record"
+          },
+          {
+           "definition": "to decree"
+          }
+         ],
+         "grammar": {
+          "verbal_stem": "Qal"
+         }
+        },
+        {
+         "senses": [
+          {
+           "definition": "to be written"
+          },
+          {
+           "definition": "to be written down,  be recorded,  be enrolled"
+          }
+         ],
+         "grammar": {
+          "verbal_stem": "Niphal"
+         }
+        },
+        {
+         "definition": " to continue writing",
+         "grammar": {
+          "verbal_stem": "Piel"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "strong_number": "3789",
+    "transliteration": "kâthab",
+    "pronunciation": "kaw-thab'",
+    "language_code": "heb",
+    "parent_lexicon_details": {
+     "name": "BDB Augmented Strong",
+     "language": "heb.biblical",
+     "to_language": "eng",
+     "text_categories": [
+      "Tanakh, Torah",
+      "Tanakh, Prophets",
+      "Tanakh, Writings"
+     ],
+     "source": "Open Scriptures on GitHub",
+     "source_url": "https://github.com/openscriptures/strongs",
+     "attribution": "Based on the work of Larry Pierce at the Online Bible",
+     "attribution_url": "http://www.blueletterbible.org/contact/contact_gen.cfm"
+    }
+   },
+   {
+    "headword": "כָּתַב",
+    "parent_lexicon": "BDB Dictionary",
+    "content": {
+     "senses": [
+      {
+       "definition": "(trimmed for the test: a long entry written in HTML)"
+      }
+     ]
+    },
+    "rid": "BDB04734",
+    "strong_numbers": [
+     "3789"
+    ],
+    "root": true,
+    "occurrences": "223",
+    "GK": [
+     "4180"
+    ],
+    "TWOT": [
+     "1053"
+    ],
+    "parent_lexicon_details": {
+     "name": "BDB Dictionary",
+     "language": "heb.biblical",
+     "to_language": "eng",
+     "text_categories": [],
+     "source": "BDB Dictionary",
+     "attribution": "F. Brown, S. Driver & C. Briggs",
+     "index_title": "BDB",
+     "version_title": "A Hebrew and English lexicon of the Old Testament, by Francis Brown. With the co-operation of S. R. Driver and Charles A. Briggs. Oxford, 1906",
+     "version_lang": "en",
+     "should_autocomplete": true
+    }
+   }
+  ]
+ },
+ "jastrow_only": {
+  "word": "חובט",
+  "ref": null,
+  "answer": [
+   {
+    "headword": "חוֹבִט",
+    "parent_lexicon": "Jastrow Dictionary",
+    "rid": "H00243",
+    "content": {
+     "senses": [
+      {
+       "definition": "(trimmed for the test: a long entry written in HTML)"
+      }
+     ]
+    },
+    "parent_lexicon_details": {
+     "name": "Jastrow Dictionary",
+     "language": "heb.talmudic",
+     "to_language": "eng",
+     "text_categories": [],
+     "source": "Jastrow Dictionary",
+     "attribution": "Rabbi Marcus Jastrow",
+     "index_title": "Jastrow",
+     "version_title": "London, Luzac, 1903",
+     "version_lang": "en",
+     "should_autocomplete": true
+    }
+   }
+  ]
+ }
+}

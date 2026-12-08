@@ -1,21 +1,51 @@
-{# The Hebrew, parallel and English layouts of a chapter's verses. The page script shows one and hides the others. #}
+{# The Hebrew (with טעמים and paragraph marks), parallel and English layouts of a perek, verse by verse, and the whole perek as prose. web/static/web/js/text-prefs.js shows the ones the learner chose and takes the טעמים or vowels off; this HTML is the same for everyone. #}
+{% load static %}
+<div class="text-body" data-text-body>
+<div class="verse-view">
 <div class="right-align rtl" id="hebText" data-language-variant="heb">
-  {% for verse in text.hebrew %}<p><b>{{ verse.number }}. </b>{{ verse.text }}</p>{% endfor %}
+  {% for verse in text.verses %}
+  {% if verse.section_start %}<div class="section-head" data-section-head><span class="section-no">Section {{ verse.section }}</span>{% if verse.title_en %} <span class="section-title">{{ verse.title_en }}</span>{% endif %}{% if verse.title_he %} <span class="section-title" lang="he" dir="rtl">{{ verse.title_he }}</span>{% endif %}</div>{% endif %}
+  <p class="verse" data-verse="{{ verse.number }}"{% if verse.mark != "none" %} data-mark="{{ verse.mark }}"{% endif %}><b>{{ verse.hebrew_number }}. </b><span class="he-text" lang="he">{{ verse.hebrew }}</span>{% if verse.mark_letter %}<span class="pmark" aria-hidden="true" title="{% if verse.mark == 'petucha' %}Petucha (open paragraph){% else %}Setuma (closed paragraph){% endif %}">{{ verse.mark_letter }}</span>{% endif %}</p>
+  {% endfor %}
 </div>
 <div id="parText" data-language-variant="par" hidden>
-  {% for verse in text.parallel %}
-  <div>
+  {% for verse in text.verses %}
+  {% if verse.section_start %}<div class="section-head" data-section-head><span class="section-no">Section {{ verse.section }}</span>{% if verse.title_en %} <span class="section-title">{{ verse.title_en }}</span>{% endif %}{% if verse.title_he %} <span class="section-title" lang="he" dir="rtl">{{ verse.title_he }}</span>{% endif %}</div>{% endif %}
+  <div class="verse" data-verse="{{ verse.number }}"{% if verse.mark != "none" %} data-mark="{{ verse.mark }}"{% endif %}>
     <div class="row valign-wrapper hide-on-small-only">
       <div class="col l6 m12 s12 left-align valign"><p><b>{{ verse.number }}. </b>{{ verse.english }}</p></div>
-      <div class="col l6 m12 s12 rtl right-align valign"><p><b>{{ verse.hebrew_number }}. </b>{{ verse.hebrew }}</p></div>
+      <div class="col l6 m12 s12 rtl right-align valign"><p><b>{{ verse.hebrew_number }}. </b><span class="he-text" lang="he">{{ verse.hebrew }}</span>{% if verse.mark_letter %}<span class="pmark" aria-hidden="true">{{ verse.mark_letter }}</span>{% endif %}</p></div>
     </div>
     <div class="hide-on-med-and-up">
-      <div class="row center-align rtl"><p><b>{{ verse.hebrew_number }}. </b>{{ verse.hebrew }}</p></div>
+      <div class="row center-align rtl"><p><b>{{ verse.hebrew_number }}. </b><span class="he-text" lang="he">{{ verse.hebrew }}</span>{% if verse.mark_letter %}<span class="pmark" aria-hidden="true">{{ verse.mark_letter }}</span>{% endif %}</p></div>
       <div class="row center-align"><p><b>{{ verse.number }}. </b>{{ verse.english }}</p></div>
     </div>
   </div>
   {% endfor %}
 </div>
+{% if text.linear %}
+{# Linear English (spec 39): each Hebrew word with its gloss under it. Words are he-text so the teamim and vowel choices apply to them like to the rest. #}
+<div class="linear-text rtl" id="linearText" data-language-variant="lin" lang="he" dir="rtl" hidden>
+  {% for verse in text.verses %}
+  <p class="verse linear-verse" data-verse="{{ verse.number }}"><b class="linear-num">{{ verse.hebrew_number }}.</b>
+    {% for word, gloss in verse.words %}<span class="lw"><span class="lw-he he-text">{{ word }}</span><span class="lw-en" lang="en" dir="ltr">{{ gloss }}</span></span> {% endfor %}
+  </p>
+  {% endfor %}
+</div>
+{% endif %}
 <div class="left-align" id="engText" data-language-variant="eng" hidden>
-  {% for verse in text.english %}<p><b>{{ verse.number }}. </b>{{ verse.text }}</p>{% endfor %}
+  {% for verse in text.verses %}{% if verse.english %}<p><b>{{ verse.number }}. </b>{{ verse.english }}</p>{% endif %}{% endfor %}
+</div>
+</div>
+
+{# The whole perek as one block: paragraphs break where the text has a petucha or setuma #}
+<div class="perek-view" data-perek-view hidden>
+  <div class="prose prose-he rtl" lang="he" dir="rtl" data-prose="heb">
+    {% for verse in text.verses %}{% if verse.section_start %}{% if not forloop.first %}</p>{% endif %}<p class="prose-para"><span class="section-no" data-section-head>{{ verse.section }}{% if verse.title_he %} · {{ verse.title_he }}{% endif %}</span>{% endif %}<span class="verse-num" aria-label="Verse {{ verse.number }}">{{ verse.hebrew_number }}</span> <span class="he-text">{{ verse.hebrew }}</span>{% if verse.mark_letter %}<span class="pmark" aria-hidden="true">{{ verse.mark_letter }}</span>{% endif %} {% endfor %}</p>
+  </div>
+  <div class="prose prose-en" data-prose="eng">
+    {% for verse in text.verses %}{% if verse.section_start %}{% if not forloop.first %}</p>{% endif %}<p class="prose-para"><span class="section-no" data-section-head>{{ verse.section }}{% if verse.title_en %} · {{ verse.title_en }}{% endif %}</span>{% endif %}{% if verse.english %}<sup class="verse-num">{{ verse.number }}</sup> {{ verse.english }} {% endif %}{% endfor %}</p>
+  </div>
+</div>
+<p class="text-credit">Hebrew: <a href="https://www.sefaria.org/versions/Miqra_according_to_the_Masorah" target="_blank" rel="noopener">Miqra according to the Masorah</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), via Sefaria. English: Sefaria.</p>
 </div>

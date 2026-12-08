@@ -24,6 +24,7 @@ from .views import (
     talmud,
     tanach,
     teachers,
+    teamim,
     videos,
     webhooks,
 )
@@ -62,6 +63,69 @@ def _old_schedule_address(
 
 # Every public path ends in a trailing slash, like the Gatsby site's. A request
 # without one is redirected by Django's APPEND_SLASH handling.
+localized_patterns = [
+    path("mishna-study/parts/", static_page(pages.mishna_parts)),
+    path("talmud-study/today/", db_page(talmud.today)),
+    path("talmud-study/", static_page(pages.talmud_parts)),
+    path("talmud-study/parts/", static_page(pages.talmud_parts)),
+    path("yerushalmi/", static_page(pages.yerushalmi)),
+    # The continuous טעמים reading, what is recorded, and the text for a gap (spec 35)
+    path("tanach-study/teamim/", db_page(teamim.continuous), name="teamim"),
+    path(
+        "tanach-study/teamim/coverage/",
+        db_page(teamim.coverage),
+        name="teamim_coverage",
+    ),
+    path("tanach-study/intros/", db_page(intros.intros), name="intros"),
+    path("tanach-study/sefarim/<str:sefer>/", db_page(tanach.sefer)),
+    path("tanach-study/perakim/<str:sefer>/<str:perek>/", db_page(tanach.perek)),
+    path(
+        "parasha-study/perakim/<str:sefer>/<str:parasha>/tikkun/",
+        db_page(parasha.tikkun),
+        name="tikkun",
+    ),
+    path("parasha-study/this-week/", db_page(parasha.this_week)),
+    path("parasha-study/sefarim/<str:sefer>/", db_page(parasha.sefer_page)),
+    path(
+        "parasha-study/perakim/<str:sefer>/<str:parasha>/",
+        db_page(parasha.parasha_page),
+    ),
+    path("mishna-study/year/", db_page(mishna.year_page)),
+    path("mishna-study/year/<int:year>/", db_page(mishna.year_page)),
+    path("mishna-study/masechet/<str:seder>/<str:masechet>/", db_page(mishna.masechet)),
+    path(
+        "mishna-study/perek/<str:seder>/<str:masechet>/<str:perek>/",
+        db_page(mishna.perek),
+    ),
+    path(
+        "parasha-plus-study/sefarim/<str:track>/<str:sefer>/",
+        db_page(parasha_plus.sefer),
+    ),
+    path("talmud-study/masechet/<str:seder>/<str:masechet>/", db_page(talmud.masechet)),
+    path(
+        "talmud-study/dapim/<str:seder>/<str:masechet>/<str:daf>/",
+        db_page(talmud.daf),
+    ),
+    path("schedules/", db_page(schedules.schedule_list)),
+    path("schedules/<uuid:schedule_id>/", db_page(schedules.schedule_detail)),
+    # A featured schedule's readable address (after the uuid, which it would match)
+    path("schedules/<slug:slug>/", db_page(schedules.schedule_by_slug)),
+    # The old address of a schedule (/schedules without the slash is redirected
+    # by APPEND_SLASH)
+    path("videos/", db_page(videos.library)),
+    path("videos/events/", db_page(videos.events)),
+    # The library: every recording, filtered (the query string is part of the cache key)
+    path("library/", db_page(library.index), name="library"),
+    # Search (same results for everyone; never indexed)
+    path("search/", db_page(search.results), name="search"),
+    path("search/phrase/", db_page(search.phrase), name="search_phrase"),
+    path("teachers/", db_page(teachers.teacher_list)),
+    path("teachers/<str:slug>/", db_page(teachers.teacher_page)),
+]
+
+
+# Not translated: data, the print pages, redirects and the files the browser asks for
+# by name, so one address each whatever the language
 urlpatterns = [
     # The WhatsApp Cloud API's callback (never cached; see web/views/webhooks.py)
     path("hooks/whatsapp/", webhooks.whatsapp, name="whatsapp_webhook"),
@@ -93,62 +157,22 @@ urlpatterns = [
     # cached long (it sends no-cache itself) so a release reaches everyone
     path("sw.js", pwa.service_worker),
     path("offline/", static_page(pwa.offline)),
-    path("mishna-study/parts/", static_page(pages.mishna_parts)),
-    path("talmud-study/today/", db_page(talmud.today)),
-    path("talmud-study/", static_page(pages.talmud_parts)),
-    path("talmud-study/parts/", static_page(pages.talmud_parts)),
-    path("yerushalmi/", static_page(pages.yerushalmi)),
-    path("tanach-study/intros/", db_page(intros.intros), name="intros"),
-    path("tanach-study/sefarim/<str:sefer>/", db_page(tanach.sefer)),
-    path("tanach-study/perakim/<str:sefer>/<str:perek>/", db_page(tanach.perek)),
-    path("parasha-study/this-week/", db_page(parasha.this_week)),
-    path("parasha-study/sefarim/<str:sefer>/", db_page(parasha.sefer_page)),
+    path("search/suggest/", db_page(search.suggest), name="search_suggest"),
     path(
-        "parasha-study/perakim/<str:sefer>/<str:parasha>/",
-        db_page(parasha.parasha_page),
+        "tanach-study/teamim/text/<str:sefer>/<int:perek>/",
+        db_page(teamim.text),
+        name="teamim_text",
     ),
-    path("mishna-study/year/", db_page(mishna.year_page)),
-    path("mishna-study/year/<int:year>/", db_page(mishna.year_page)),
-    path("mishna-study/masechet/<str:seder>/<str:masechet>/", db_page(mishna.masechet)),
-    path(
-        "mishna-study/perek/<str:seder>/<str:masechet>/<str:perek>/",
-        db_page(mishna.perek),
-    ),
-    path(
-        "parasha-plus-study/sefarim/<str:track>/<str:sefer>/",
-        db_page(parasha_plus.sefer),
-    ),
-    path("talmud-study/masechet/<str:seder>/<str:masechet>/", db_page(talmud.masechet)),
-    path(
-        "talmud-study/dapim/<str:seder>/<str:masechet>/<str:daf>/",
-        db_page(talmud.daf),
-    ),
-    path("schedules/", db_page(schedules.schedule_list)),
-    path("schedules/<uuid:schedule_id>/", db_page(schedules.schedule_detail)),
-    # A featured schedule's readable address (after the uuid, which it would match)
-    path("schedules/<slug:slug>/", db_page(schedules.schedule_by_slug)),
-    # The old address of a schedule (/schedules without the slash is redirected
-    # by APPEND_SLASH)
     path(
         "schedule/<uuid:schedule_id>",
         _old_schedule_address,
     ),
-    path("videos/", db_page(videos.library)),
-    path("videos/events/", db_page(videos.events)),
-    # The library: every recording, filtered (the query string is part of the cache key)
-    path("library/", db_page(library.index), name="library"),
-    # Search (same results for everyone; never indexed)
-    path("search/", db_page(search.results), name="search"),
-    path("search/phrase/", db_page(search.phrase), name="search_phrase"),
-    path("search/suggest/", db_page(search.suggest), name="search_suggest"),
-    path("teachers/", db_page(teachers.teacher_list)),
-    path("teachers/<str:slug>/", db_page(teachers.teacher_page)),
 ]
 
 
 # The marketing pages: one route per entry in web/data/marketing/pages.json
 for _key, _page in marketing_pages().items():
-    urlpatterns.append(
+    localized_patterns.append(
         path(
             _page.path.lstrip("/"),
             static_page(marketing.marketing_page),

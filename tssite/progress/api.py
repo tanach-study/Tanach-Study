@@ -2,22 +2,32 @@
 
 from tssite.progress.catchup import Waiting, catch_up_queue, shift_schedule
 from tssite.progress.models import (
+    ContinuousPlayback,
     LearnerSettings,
     LearningDay,
     RecordingPosition,
     UnitCompletion,
 )
+from tssite.progress.prefs import PostedTextPrefs, TextPrefs, read_prefs
 from tssite.progress.services import (
+    INTERFACE_LANGUAGES,
     MAX_RECORDINGS_PER_REQUEST,
+    ContinuousState,
     Learned,
     Position,
+    continuous_state,
+    interface_language,
     latest_unfinished,
     learned_for,
     learned_unit_ids,
     learned_unit_ids_between,
     mark_learned,
     positions_for,
+    save_continuous,
+    save_interface_language,
     save_position,
+    save_text_prefs,
+    saved_text_prefs,
     undo_learned,
 )
 from tssite.progress.streaks import (
@@ -36,19 +46,26 @@ from tssite.progress.streaks import (
 )
 
 __all__ = [
+    "INTERFACE_LANGUAGES",
     "MAX_RECORDINGS_PER_REQUEST",
+    "ContinuousPlayback",
+    "ContinuousState",
     "Learned",
     "LearnerSettings",
     "LearningDay",
     "Position",
+    "PostedTextPrefs",
     "RecordingPosition",
     "Streak",
     "Summary",
+    "TextPrefs",
     "UnitCompletion",
     "Waiting",
     "WeekTotals",
     "catch_up_queue",
     "compute_streak",
+    "continuous_state",
+    "interface_language",
     "is_rest_day",
     "last_counted_day",
     "latest_unfinished",
@@ -58,7 +75,12 @@ __all__ = [
     "learning_summary",
     "mark_learned",
     "positions_for",
+    "read_prefs",
+    "save_continuous",
+    "save_interface_language",
     "save_position",
+    "save_text_prefs",
+    "saved_text_prefs",
     "shift_schedule",
     "streak_for",
     "sunday_of",

@@ -57,7 +57,8 @@ class PerekSheetTests(TestCase):
             mock.patch("web.views.print.print_safe_english") as english,
         ):
             screen = self.client.get("/tanach-study/perakim/shofetim/6/")
-        self.assertContains(screen, "יְהוָה")
+        # the screen text is Miqra according to the Masorah, which writes the Name with a holam
+        self.assertContains(screen, "יְהֹוָה")
         self.assertContains(screen, "LORD")
         hebrew.assert_not_called()
         english.assert_not_called()

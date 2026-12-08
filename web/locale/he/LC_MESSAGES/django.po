@@ -1,0 +1,246 @@
+# Hebrew interface strings (spec 38). Israeli Hebrew, Sephardic-neutral.
+# Hebrew words stay in Hebrew script; names of people and places are not translated.
+# Edit this file, then run `python manage.py compile_po` (the image has no gettext) and commit both.
+# A native reader should review these before the interface goes live (D-32).
+msgid ""
+msgstr ""
+"Project-Id-Version: tanach-study\n"
+"Language: he\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Skip to the content"
+msgstr "דלגו לתוכן"
+
+msgid "Main"
+msgstr "ראשי"
+
+msgid "Menu"
+msgstr "תפריט"
+
+msgid "Home"
+msgstr "בית"
+
+msgid "About"
+msgstr "אודות"
+
+msgid "Sign Up"
+msgstr "הרשמה"
+
+msgid "Sign In"
+msgstr "כניסה"
+
+msgid "Library"
+msgstr "ספרייה"
+
+msgid "This Week"
+msgstr "השבוע"
+
+msgid "Events"
+msgstr "אירועים"
+
+msgid "Donate"
+msgstr "תרומה"
+
+msgid "Contact"
+msgstr "צור קשר"
+
+msgid "Search"
+msgstr "חיפוש"
+
+msgid "Search classes, teachers and the text"
+msgstr "חיפוש שיעורים, מורים וטקסט"
+
+msgid "Tanach Study"
+msgstr "Tanach Study תנ״ך"
+
+msgid "Our mission is to create a platform for all to easily study the entire canon of the foundational texts of Judaism in a comprehensible manner."
+msgstr "המטרה שלנו היא ליצור פלטפורמה שבה כל אחד יוכל ללמוד בקלות, ובצורה מובנת, את כל כתבי היסוד של היהדות."
+
+msgid "Our mission is to create a platform for all to easily study the entire canon of the foundational texts of Yahadut in a comprehensible manner."
+msgstr "המטרה שלנו היא ליצור פלטפורמה שבה כל אחד יוכל ללמוד בקלות, ובצורה מובנת, את כל כתבי היסוד של היהדות."
+
+msgid "Hebrew and English texts courtesy of"
+msgstr "הטקסטים בעברית ובאנגלית באדיבות"
+
+msgid "This page is not translated into Hebrew yet. Here it is in English."
+msgstr "הדף הזה עוד לא תורגם לעברית. הנה הוא באנגלית."
+
+msgid "Mark learned"
+msgstr "סימון כנלמד"
+
+msgid "Back to %(section_label)s"
+msgstr "חזרה אל %(section_label)s"
+
+msgid "Keep listening with <bdi lang=\"he\">טעמים</bdi> from here, perek after perek"
+msgstr "להמשיך להאזין עם <bdi lang=\"he\">טעמים</bdi> מכאן, פרק אחרי פרק"
+
+msgid "Previous Perek"
+msgstr "הפרק הקודם"
+
+msgid "Next Perek"
+msgstr "הפרק הבא"
+
+msgid "The class on this perek is coming soon"
+msgstr "השיעור על הפרק הזה יעלה בקרוב"
+
+msgid "Here is the text of the perek in the meantime."
+msgstr "בינתיים, הנה הטקסט של הפרק."
+
+msgid "Read it with commentaries on Sefaria"
+msgstr "אפשר לקרוא אותו עם מפרשים בספריא"
+
+msgid "The text of this perek isn't on the site yet."
+msgstr "הטקסט של הפרק הזה עדיין לא באתר."
+
+msgid "Read it on Sefaria"
+msgstr "לקריאה בספריא"
+
+msgid "Read with commentaries on Sefaria"
+msgstr "לקריאה עם מפרשים בספריא"
+
+msgid "Print this perek"
+msgstr "הדפסת הפרק"
+
+msgid "Watch"
+msgstr "צפייה"
+
+msgid "on YouTube"
+msgstr "ביוטיוב"
+
+msgid "Other teachers on this perek"
+msgstr "מורים נוספים על הפרק הזה"
+
+msgid "Read"
+msgstr "קריאה"
+
+msgid "Listen"
+msgstr "האזנה"
+
+msgid "Go further"
+msgstr "להעמיק"
+
+msgid "This perek"
+msgstr "הפרק הזה"
+
+msgid "How to show the text"
+msgstr "אופן הצגת הטקסט"
+
+msgid "Vowels"
+msgstr "ניקוד"
+
+msgid "Sections"
+msgstr "חלקים"
+
+msgid "Whole perek"
+msgstr "כל הפרק"
+
+msgid "Stacked"
+msgstr "שורה מתחת לשורה"
+
+msgid "High contrast"
+msgstr "ניגודיות גבוהה"
+
+msgid "Text size"
+msgstr "גודל הטקסט"
+
+msgid "Small text"
+msgstr "טקסט קטן"
+
+msgid "Medium text"
+msgstr "טקסט בינוני"
+
+msgid "Large text"
+msgstr "טקסט גדול"
+
+msgid "Extra large text"
+msgstr "טקסט גדול מאוד"
+
+msgid "Hebrew"
+msgstr "עברית"
+
+msgid "Hebrew/English"
+msgstr "עברית/אנגלית"
+
+msgid "English"
+msgstr "אנגלית"
+
+msgid "Perek"
+msgstr "פרק"
+
+msgid "With the teamim (cantillation)"
+msgstr "עם טעמי המקרא"
+
+msgid "Read by %(name)s"
+msgstr "קורא: %(name)s"
+
+msgid "Back 15 seconds"
+msgstr "15 שניות אחורה"
+
+msgid "Play"
+msgstr "ניגון"
+
+msgid "Forward 15 seconds"
+msgstr "15 שניות קדימה"
+
+msgid "Playback speed"
+msgstr "מהירות ניגון"
+
+msgid "Sleep timer"
+msgstr "שעון שינה"
+
+msgid "End of recording"
+msgstr "סוף ההקלטה"
+
+msgid "Cancel"
+msgstr "ביטול"
+
+msgid "People and places in this perek"
+msgstr "אישים ומקומות בפרק הזה"
+
+msgid "person"
+msgstr "אדם"
+
+msgid "place"
+msgstr "מקום"
+
+msgid "Topics pages by"
+msgstr "דפי הנושאים מאת"
+
+msgid "Good places outside Tanach Study to learn more about this %(what)s. They open in a new tab."
+msgstr "מקומות מחוץ ל־Tanach Study ללמוד בהם עוד על היחידה הזו (%(what)s). הקישורים נפתחים בלשונית חדשה."
+
+msgid "Tanach Study on Instagram, photo %(n)s"
+msgstr "Tanach Study באינסטגרם, תמונה %(n)s"
+
+msgid "Tap a word for its meaning"
+msgstr "הקשה על מילה להצגת פירושה"
+
+msgid "Linear English"
+msgstr "אנגלית מתחת לכל מילה"
+
+msgid "Dictionary form"
+msgstr "צורת המילון"
+
+msgid "Meaning"
+msgstr "פירוש"
+
+msgid "Looking it up…"
+msgstr "מחפש…"
+
+msgid "Couldn't reach the dictionary. Try again in a moment."
+msgstr "לא הצלחנו להגיע למילון. נסו שוב בעוד רגע."
+
+msgid "No meaning found for this word."
+msgstr "לא נמצא פירוש למילה הזו."
+
+msgid "Close"
+msgstr "סגירה"
+
+msgid "Dictionary: BDB, via Sefaria"
+msgstr "מילון: BDB, דרך ספריא"
+
+msgid "More on Sefaria"
+msgstr "עוד בספריא"
+

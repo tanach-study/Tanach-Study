@@ -2,9 +2,11 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
+from django.utils.translation import gettext
 
 from tssite.catalog.api import catalog
 from tssite.content.api import (
@@ -19,8 +21,11 @@ from tssite.content.api import (
 from tssite.core.paths import perek_path
 from tssite.library.api import (
     BookText,
+    gematriya,
     hebrew_book_name,
+    linear,
     perek_name,
+    sefaria_book,
     sefaria_url,
     texts,
     topics_for,
@@ -132,13 +137,13 @@ def _tabs(
     and Go deeper by appending here and including their panel in perek.html."""
     tabs: list[Tab] = []
     if has_text:
-        tabs.append(Tab("read", "Read"))
+        tabs.append(Tab("read", gettext("Read")))
     if has_audio:
-        tabs.append(Tab("listen", "Listen"))
+        tabs.append(Tab("listen", gettext("Listen")))
     if videos:
-        tabs.append(Tab("watch", "Watch"))
+        tabs.append(Tab("watch", gettext("Watch")))
     if further:
-        tabs.append(Tab("further", "Go further"))
+        tabs.append(Tab("further", gettext("Go further")))
     return tabs
 
 
@@ -147,16 +152,71 @@ def _print_url(sefer: str, perek: str) -> str:
     return f"/print/perek/{sefer}/{perek}/" if settings.PRINT_CENTER_ENABLED else ""
 
 
-def _text_context(book_text: BookText | None, perek: str) -> Context:
+MARK_LETTERS = {"petucha": "פ", "setuma": "ס"}
+
+
+def _text_context(book_text: BookText | None, perek: str, sefer: str) -> Context:
+    """The perek's text for the page. The Hebrew is the text with טעמים and the
+    paragraph marks (Miqra according to the Masorah) when the perek has it, with
+    the verse count of the English; the page's script takes the טעמים or the
+    vowels off when the learner asks (spec 36), so the HTML is the same for all."""
     index = texts.chapter_index(perek)
     hebrew = texts.chapter_lines(book_text, index)
     english = texts.english_chapter_lines(book_text, index)
+    marks = ["none"] * len(hebrew)
+    found = texts.teamim_chapter(sefer, perek)
+    if found is not None and len(found[0]) == len(hebrew):
+        hebrew, marks = found
     hebrew_verses, english_verses, parallel_verses = texts.verse_rows(hebrew, english)
+    titles = texts.section_titles(sefer, perek)
+    glosses = _linear_glosses(sefer, perek)
+    verses: list[dict[str, object]] = []
+    section = 0
+    for i, line in enumerate(hebrew):
+        starts = i == 0 or marks[i - 1] != "none" or (i + 1) in titles
+        section += 1 if starts else 0
+        title_en, title_he = titles.get(i + 1, ("", ""))
+        verses.append(
+            {
+                "number": i + 1,
+                "hebrew_number": gematriya(i + 1),
+                "hebrew": line,
+                "english": english[i] if i < len(english) else "",
+                "mark": marks[i],
+                "mark_letter": MARK_LETTERS.get(marks[i], ""),
+                "section_start": starts,
+                "section": section,
+                "title_en": title_en,
+                "title_he": title_he,
+                # Linear English (spec 39): each word with its gloss, if there is any
+                "words": linear.align(line, glosses.get(i + 1, {})) if glosses else [],
+            }
+        )
     return {
         "hebrew": hebrew_verses,
         "english": english_verses,
         "parallel": parallel_verses,
+        "verses": verses,
+        "has_titles": bool(titles),
+        "linear": bool(glosses),
+        "perek": perek,
+        # Tap a word (spec 39): the browser asks Sefaria's lexicon, given this book
+        "words_enabled": settings.WORD_MEANINGS_ENABLED,
+        "lexicon_book": sefaria_book(sefer) or "",
     }
+
+
+def _linear_glosses(sefer: str, perek: str) -> dict[int, dict[int, str]]:
+    """The linear English of a perek (verse -> word index -> gloss), or {} while the
+    feature is off (D-14) or the book has none."""
+    if not settings.LINEAR_ENGLISH_ENABLED:
+        return {}
+    directory = (
+        Path(settings.LINEAR_ENGLISH_DIR)
+        if settings.LINEAR_ENGLISH_DIR
+        else linear.DEFAULT_DIR
+    )
+    return linear.chapter_glosses(sefer, perek, directory)
 
 
 def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
@@ -196,7 +256,7 @@ def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpRespon
             "outside_teachers": _outside_teachers(sefer, str(number)),
             "sefaria_url": sefaria_url(sefer, str(number)),
             "print_url": _print_url(sefer, str(number)),
-            "text": _text_context(book_text, str(number)),
+            "text": _text_context(book_text, str(number), sefer),
         },
         program=DEFAULT_PROGRAM,
     )
@@ -260,7 +320,7 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
         if p["video_url"] and youtube_id_of(str(p["video_url"])) not in shown
     ]
 
-    text = _text_context(nach_book_text(sefer, selected.division), perek)
+    text = _text_context(nach_book_text(sefer, selected.division), perek, sefer)
 
     previous_url, next_url = catalog.perek_links(sefer, perek)
     further = _further(sefer, perek)
@@ -294,6 +354,12 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
             "outside_teachers": _outside_teachers(sefer, perek),
             "sefaria_url": sefaria_url(sefer, perek),
             "print_url": _print_url(sefer, perek),
+            # Keep listening with טעמים from here (spec 35)
+            "continuous_url": (
+                f"/tanach-study/teamim/?scope=all&start={sefer}/{perek}"
+                if any(p["teamim"] for p in parts)
+                else ""
+            ),
         },
         program=DEFAULT_PROGRAM,
     )

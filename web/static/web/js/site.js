@@ -20,6 +20,7 @@
     activator.addEventListener('click', function () {
       nav.classList.toggle('is-active');
       list.classList.toggle('is-active');
+      activator.setAttribute('aria-expanded', String(list.classList.contains('is-active')));
     });
   }
 

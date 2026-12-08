@@ -25,6 +25,7 @@
     {% endfor %}
   </div>
   {% if watch_cards %}<section class="video-group" id="watch"><h4>Watch</h4>{% include "web/partials/watch_tab.html" with cards=watch_cards %}</section>{% endif %}
+  {% if tikkun_url %}<p class="tikkun-link"><a class="btn" href="{{ tikkun_url }}">Practise reading: the tikkun view <bdi lang="he">תיקון</bdi></a></p>{% endif %}
   <div class="divider hide-on-med-and-down"></div>
   <br class="hide-on-med-and-down">
   <div data-text-viewer>

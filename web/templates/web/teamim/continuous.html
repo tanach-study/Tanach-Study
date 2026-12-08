@@ -1,0 +1,69 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/teamim.css' %}"><title>Continuous טעמים reading · Tanach Study</title>{% endblock %}
+{% block content %}
+<div class="container continuous" data-continuous data-scope="{{ scope }}" data-start="{{ start }}">
+  <h3>Continuous <bdi lang="he">טעמים</bdi> reading</h3>
+  <p class="continuous-lede">For the commute or bedtime: Tanach read with <bdi lang="he">טעמים</bdi>, each perek following the last, with the gaps shown clearly.</p>
+
+  <form class="continuous-scope" action="/tanach-study/teamim/" method="get">
+    <label>Read
+      <select name="scope" data-scope-select>
+        {% for s in scopes %}<option value="{{ s.value }}"{% if s.on %} selected{% endif %}>{{ s.label }}</option>{% endfor %}
+        <optgroup label="One sefer">
+          {% for s in sefarim %}<option value="{{ s.value }}"{% if s.on %} selected{% endif %}>{{ s.label }} · {{ s.hebrew }}</option>{% endfor %}
+        </optgroup>
+      </select>
+    </label>
+    <button type="submit" class="btn">Go</button>
+    <a href="/tanach-study/teamim/coverage/">What is recorded</a>
+  </form>
+
+  <p class="continuous-count">{{ count }} stop{{ count|pluralize }}: {{ heard }} with a recording{% if missing %}, {{ missing }} not recorded yet (they are skipped, or you can read the text){% endif %}.</p>
+
+  {% if not heard %}
+  <div class="card"><div class="card-content"><p>Nothing in this part has a <bdi lang="he">טעמים</bdi> recording yet. <a href="/tanach-study/teamim/coverage/">See what is recorded</a>.</p></div></div>
+  {% else %}
+  <div class="card continuous-player" data-player>
+    <div class="card-content">
+      <div class="continuous-resume" data-resume hidden>
+        <span data-resume-text></span>
+        <button type="button" class="btn" data-action-resume>Resume</button>
+        <button type="button" class="player-link" data-action-restart>Start from the beginning</button>
+      </div>
+      <p class="continuous-now" role="status" aria-live="polite" data-now>
+        <span class="continuous-hebrew" lang="he" dir="rtl" data-now-hebrew></span>
+        <span class="continuous-english" data-now-english>Press play to begin.</span>
+      </p>
+      <p class="continuous-reader" data-reader-line></p>
+      <audio controls preload="metadata" data-audio></audio>
+      {% include "web/partials/player_controls.html" %}
+      <div class="continuous-step" dir="ltr">
+        <button type="button" class="btn" data-action-previous>&#9664; Previous perek</button>
+        <button type="button" class="btn" data-action-next>Next perek &#9654;</button>
+      </div>
+      <div class="continuous-options">
+        <label class="player-field" data-reader-field hidden>Reader
+          <select data-reader-select></select>
+        </label>
+        <label class="check"><input type="checkbox" data-stop-at-end><span>Stop at the end of this sefer</span></label>
+      </div>
+      <div class="continuous-gap" data-gap hidden role="alert">
+        <p class="continuous-gap-title" data-gap-title></p>
+        <p data-gap-note></p>
+        <button type="button" class="btn" data-action-skip>Skip ahead</button>
+        <button type="button" class="btn" data-action-text>Read the text</button>
+        <div class="continuous-gap-text" lang="he" dir="rtl" data-gap-text hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <details class="continuous-list">
+    <summary>All the stops in this reading</summary>
+    <ol data-stop-list></ol>
+  </details>
+  {% endif %}
+</div>
+{{ stops|json_script:"teamim-sequence" }}
+<script src="{% static 'web/js/continuous.js' %}" defer></script>
+{% endblock %}

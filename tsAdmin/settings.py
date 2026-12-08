@@ -93,9 +93,11 @@ MIDDLEWARE = [
     "web.middleware.ContentSecurityPolicyMiddleware",
     "web.middleware.AccountsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "web.middleware.UrlLanguageMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "web.middleware.AccountLanguageMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "allauth.account.middleware.AccountMiddleware",
@@ -116,6 +118,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "web.context_processors.site_chrome",
                 "web.context_processors.sefaria_linker",
+                "web.context_processors.interface_language",
             ],
         },
     },
@@ -186,7 +189,16 @@ AWS_TRANSCODER_PRESET_ID = os.getenv("AWS_TRANSCODER_PRESET_ID")
 # Internationalization
 # https://docs.djangoproject.com/en/2.2/topics/i18n/
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "en"
+
+# The Hebrew interface (spec 38): the language is in the URL (/he/...), never in
+# a cookie or a header, because CloudFront shares each page between visitors. So
+# LocaleMiddleware is not used; web.middleware.UrlLanguageMiddleware reads the
+# prefix. Off until D-32 is decided: with it off /he/ is a 404 and no page links
+# to it.
+LANGUAGES = [("en", "English"), ("he", "עברית")]
+LOCALE_PATHS = [os.path.join(BASE_DIR, "web", "locale")]
+HEBREW_INTERFACE_ENABLED = os.getenv("HEBREW_INTERFACE_ENABLED", "") == "1"
 
 TIME_ZONE = "UTC"
 
@@ -404,3 +416,13 @@ GO_FURTHER_STEINSALTZ_ENABLED = os.getenv("GO_FURTHER_STEINSALTZ_ENABLED", "") =
 # the text. It loads a script from www.sefaria.org on those pages and tells Sefaria
 # the page address and the citations found, so it is a choice, not a default.
 SEFARIA_LINKER_ENABLED = os.getenv("SEFARIA_LINKER_ENABLED", "") == "1"
+
+
+# Spec 39. Both are off until the decision behind them is made (D-14).
+# Tap a Hebrew word for its meaning: the browser asks www.sefaria.org's lexicon
+# (BDB) for the word and the verse, so it is a choice like the citation linker.
+WORD_MEANINGS_ENABLED = os.getenv("WORD_MEANINGS_ENABLED", "") == "1"
+# Linear English under the Hebrew: needs a licensed or commissioned translation
+# (tssite/library/data/linear/<book>.json); with no file for a book it is not offered.
+LINEAR_ENGLISH_ENABLED = os.getenv("LINEAR_ENGLISH_ENABLED", "") == "1"
+LINEAR_ENGLISH_DIR = os.getenv("LINEAR_ENGLISH_DIR", "")

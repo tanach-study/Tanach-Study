@@ -819,6 +819,182 @@ Every perek of Nach (with or without a class), every perek of Mishna and every d
 - **It is OFF** (`SEFARIA_LINKER_ENABLED=1` turns it on). It loads a script from sefaria.org and tells Sefaria each page address and the citations found, and nobody has tried it in a browser yet (the box cannot reach it), so try it on a staging page first. The enforced Content-Security-Policy has no `script-src` and is unchanged; the report-only one now lists `https://www.sefaria.org` in `script-src` and `connect-src`, so its violation reports show what a strict policy would need.
 - **People and places** (`tssite/library/topics.py`, `_people_places.html`): a perek page lists up to eight people (first) and places, each linked to `sefaria.org/topics/<slug>`, from `tssite/library/data/topics.json`. Nothing is requested from Sefaria when a page is shown. The file in the repo is a **starter** of three perakim whose topic pages were checked by hand (Judges 6: Gideon; Joshua 2 and 6: Jericho). **To fill it in**, run `python manage.py generate_topics [--sefer yehoshua] [--places places.txt] [--out FILE]` on a machine that can reach Sefaria's API: it reads `ref-topic-links` for every perek of Nach, keeps the topics Sefaria marks as people, and keeps as places only the slugs listed in `places.txt` (Sefaria's topic data does not say which topics are places), then rewrites the file. The command's fetch was tested only against a stand-in, not against Sefaria, whose `ref-topic-links` endpoint answered with an error from the box.
 
+## Release 5: reading (week 5)
+
+**Spec 34, the foundation.** One migration for the week (`0045_release_5_reading`):
+
+- `ContinuousPlayback` (progress): one row per learner, the teamim reading they
+  stopped in and the second, for the continuous reading (spec 35).
+- `LearnerSettings.ui_language` (`en` or `he`) and `LearnerSettings.text_prefs`
+  (JSON). `tssite.progress.prefs.TextPrefs` (pydantic) is the shape of
+  `text_prefs`: `teamim`, `nikud`, `size`, `layout`, `high_contrast`.
+  `read_prefs()` validates on read and falls back to the default for any key
+  that is not valid.
+
+**The text with טעמים** is `tssite/library/data/tanach_teamim/*.json`, the same
+grouping and shape as `data/tanach` plus `marks` (the paragraph mark after each
+verse: `petucha`, `setuma` or `none`) and `ketiv_qere` (pairs by `chapter:verse`;
+the text holds the qere). It is "Miqra according to the Masorah" from Sefaria's
+public export under CC BY-SA 4.0 (`LICENSE.md` beside the data; the credit is
+shown on every page that shows it). Rebuild with `manage.py import_mam_text`; it
+checks the verse count of all 929 perakim against `data/tanach` and refuses to
+write anything if one differs. `data/tanach` stays as it is for search, print
+and the verse-by-verse text: the two editions differ in spelling or reading in
+about 5% of verses (1,136 of 23,206 after the ketiv/qere are lined up), which the
+import prints.
+
+### Spec 35: the continuous טעמים reading
+
+`/tanach-study/teamim/` (cached `db_page`) plays Tanach with טעמים in order, each
+perek after the last. `tssite/catalog/teamim.py` builds the sequence from the
+database: Nach is one stop per perek (from the library's chapter counts, so a
+perek with no recording is a visible gap); the Torah's classes are by parasha
+and part, so the Torah is one stop per part that has a reading, plus a gap for
+each chapter that no reading covers verse by verse. When a perek has several
+readings the Sephardic reader is first. `?scope=` is `all`, `torah`, `neviim`,
+`ketuvim` or `sefer:<slug>`; `?start=<key>` begins there.
+
+`web/static/web/js/continuous.js` advances on `ended`, shows a gap card with
+"Skip ahead" (automatic after 5 seconds) or "Read the text" (the perek from the
+`tanach_teamim` data, `/tanach-study/teamim/text/<sefer>/<perek>/`), preloads the
+next perek at 30 seconds, sets Media Session next/previous, and offers "Stop at
+the end of this sefer". It keeps the place every 15 seconds and on pause or close:
+signed in, in `ContinuousPlayback` through `GET/POST /accounts/teamim/state/`
+(private, never cached); signed out, in `localStorage` (`ts.teamim`). The
+signed-in place wins when both exist. `player.js` sets `data-slept-at-end` on
+the audio when the sleep timer's "end of recording" fires, so the next perek does
+not start. `/tanach-study/teamim/coverage/` is the map of what is recorded,
+counted from the database.
+
+### Spec 36: reading the text
+
+The Nach perek page shows the Hebrew of **Miqra according to the Masorah**
+(`tanach_teamim`, spec 34) with its paragraph marks; the English is still
+`data/tanach` (the two have the same verse count in every perek). The HTML is the
+same for every visitor and carries the **טעמים**; `web/static/web/js/text-prefs.js`
+takes the marks off (`U+0591–U+05AF`, and the vowels `U+05B0–U+05BD`, `U+05BF`,
+`U+05C1`, `U+05C2`, `U+05C4`, `U+05C5`, `U+05C7` when vowels are off) unless the
+learner switched them on, so the default is vowels without טעמים. Until the
+script has run the Hebrew is hidden for under a second (`text.css`) so the marks
+never flash; with no script it appears after 0.8 s with the טעמים: that is the
+trade-off of one cached page. `tssite/library/mam.py` has the Python mirrors
+(`strip_teamim`, `strip_nikud`); a test checks the two character classes agree.
+
+The toolbar (`partials/text_toolbar.html`) has טעמים, vowels, Sections, Whole
+perek, Stacked (the parallel layout one above the other), High contrast and four
+sizes (S/M/L/XL by `--text-scale`). A petucha or setuma is a visual break and a
+small פ or ס. "Sections" shows each section's number and, from
+`tssite/library/data/sections.json` (`{"<sefer>/<perek>": [{"verse", "en", "he"}]}`,
+empty until someone writes titles), its title. "Whole perek" is the Hebrew as
+paragraphs with Hebrew-letter verse numbers, English beside or below. The choices
+are in `localStorage` (`ts.text`) and, signed in, in `LearnerSettings.text_prefs`
+through `GET/POST /accounts/preferences/` (private; the saved ones win). Print
+(`/print/…`) and search keep reading `data/tanach`. The torah (parasha) pages are
+not changed yet; spec 37's tikkun view is the Torah reading view.
+
+### Spec 37: the tikkun view
+
+`/parasha-study/perakim/<sefer>/<parasha>/tikkun/` (cached `db_page`; `?part=N`
+for one of the parts) has two columns: the letters as a Torah scroll has them
+(`tssite/library/tikkun.py`: no vowels, no טעמים, the maqaf becomes a space, no
+sof pasuk or paseq; a ketiv is written, not the qere) and the text with ניקוד and
+טעמים. Phase one is verse-aligned rows, not column-by-column scroll layout. A
+petucha is a line end with a gap and a setuma a gap inside the line; marks inside
+a verse (11 verses in the Torah, e.g. Bereshit 35:22; 169 in the Tanach)
+are kept by `import_mam_text` as `inner_marks` (the number of words before the
+mark) and break the line in the plain column. A part runs from its own first
+verse to its own last (unlike the parasha page's text, which starts a part at
+verse 1 of its first chapter). On a phone one column shows at a time with a big
+toggle; on a wide screen both show, the plain one on the right, with a button to
+swap them. The font is the free serif stack of the site (D-15: no licensed סת״ם web
+font yet; the plain column is not a scribal hand).
+
+### Spec 38: the Hebrew interface and an accessibility pass
+
+**The language is the address.** `/he/<same path>/` is the Hebrew page and the
+unprefixed path is the English one; each is its own cacheable page, and
+`<link rel="alternate" hreflang>` ties them together. Nothing reads a cookie or
+`Accept-Language`, and `LocaleMiddleware` is not used (it adds `Vary`, and CloudFront
+shares each page between visitors): `web.middleware.UrlLanguageMiddleware` activates
+Hebrew only for a `/he/` path. The public routes are `web.urls.localized_patterns`,
+mounted in `tsAdmin/urls.py` with `i18n_patterns(prefix_default_language=False)`;
+`urlpatterns` there holds what has one address whatever the language (WhatsApp
+hook, print pages, robots, manifest, service worker, offline page, JSON for search
+suggestions and the teamim gap text, old redirects). `LANGUAGE_CODE` is now `en`
+(the schedule feed keeps `en-us` on its own).
+
+**Behind a setting (D-32).** `HEBREW_INTERFACE_ENABLED` (env `HEBREW_INTERFACE_ENABLED=1`)
+is off by default: `/he/` is a 404, there is no switch, no `hreflang`, nothing links
+to it. `web/context_processors.interface_language` gives each page `ui_lang`,
+`ui_dir`, the switch (a plain link, shown only where the other language has a
+route) and the alternates, all from the address. Internal links in translated
+templates go through `{{ path|lang_url }}` (`web/i18n.py`), which adds `/he` only when
+that page exists in Hebrew.
+
+**Strings.** `{% translate %}` and `{% blocktranslate %}` in the two layouts
+(`web/base.html`, `marketing/base.html`), nav, footer, the perek page and its
+toolbar, listen rail, player controls, people and places and "Go further";
+`web/locale/he/LC_MESSAGES/django.po`. The image has no GNU gettext, so
+`python manage.py compile_po` writes `django.mo` and both are committed; a test
+fails when a marked string has no Hebrew, a Hebrew string is stale, or the `.mo`
+is not the compiled `.po`. A native reader should review the Hebrew before launch.
+Marketing copy is not translated (C-10): `/he/<page>/` shows the Hebrew chrome, a
+note in Hebrew and the English body in a `lang="en" dir="ltr"` block. The learner's
+own pages (`/accounts/...`) are unprefixed and follow `LearnerSettings.ui_language`
+(`POST /accounts/preferences/ {"ui_language": "he"}`); their chrome is Hebrew, their
+body strings are not translated yet. Strings made by scripts (the "Learned" button
+after a click, the player's status text) are English.
+
+**Right to left.** `<html lang dir>` comes from the page language; `rtl.css` (loaded
+only when `dir=rtl`) flips Materialize's floats and offsets and keeps media controls
+left to right; the site's own CSS is on logical properties where it had `left` or
+`right`. Names of teachers inside Hebrew sentences are wrapped in `<bdi>`.
+
+**Accessibility.** A skip link and `<main id="main" tabindex="-1">` on both layouts,
+a real `<button aria-expanded>` for the mobile menu (it was a `<span>`), visible
+`:focus-visible` everywhere, `prefers-reduced-motion`, `forced-colors`, a named
+link for each Instagram photo on the home page. Gold text failed contrast
+(`--ts-gold` is 2.8:1 on cream), so words use `--ts-gold-text` (5.1:1) and
+`--ts-gold` is for borders and fills. `web/test_hebrew_interface.py` checks `lang`,
+`dir`, one `<main>`, the skip link, alt text, field labels, names on links and
+buttons, unique ids on 13 public pages in both languages, and the contrast of the
+brand colours. It is not a replacement for an axe run with a browser (axe was not
+available offline); the keyboard walk-through (skip link, tab order, Play by
+keyboard, menu) was done by hand in headless Chrome.
+
+### Spec 39: tap a Hebrew word, and linear English
+
+**Tap a word** (`WORD_MEANINGS_ENABLED=1`, off by default). With "Tap a word for its
+meaning" ticked in the text toolbar (a new `words` text preference, saved like the
+others), tapping a Hebrew word opens a small pop-up with the word's dictionary
+form (the root, for a verb), transliteration, kind of word and short English
+meanings, with a link to the verse on Sefaria. The learner's browser asks
+`https://www.sefaria.org/api/words/<word>?lookup_ref=<Book.perek.verse>&never_split=1`
+(the verse puts the right entry first; inflected forms such as ויכתב find their
+verb) and keeps the answer in `sessionStorage`. Nothing goes through our server,
+and the pages stay identical for everyone. The enforced CSP has no `connect-src`
+and the report-only one already lists sefaria.org, so no CSP change was needed.
+`web/static/web/js/lexicon.js` holds the parts that are plain functions (which word
+was tapped, using the caret at the tap so the page's HTML is not changed; turning
+Sefaria's answer into an entry from the "BDB Augmented Strong" dictionary, whose
+meanings are short and plain, ignoring the long HTML dictionaries); the tests run
+them with node on trimmed copies of real answers (`web/test_data/sefaria_words.json`)
+and are skipped, and say so, when node is missing. `word-popup.js` builds the
+pop-up with `textContent` only. Limits: pointer or touch only (a keyboard user has
+no way to pick a word yet); the pop-up's labels are translated, the dictionary
+text is English; the lexicon's licence (Open Scriptures' BDB-based Strong's data
+via Sefaria) should be checked before switching it on (D-14).
+
+**Linear English** (`LINEAR_ENGLISH_ENABLED=1` plus data, off by default). No free
+linear translation exists (D-14), so none ships. When there is one, drop
+`tssite/library/data/linear/<book>.json` (`{"<chapter>": {"<verse>": [[word index,
+"gloss"], ...]}}`, indexes counting the space-separated words of the MAM verse; see
+`tssite/library/linear.py`). Only a book with a file gets the "Linear English"
+checkbox and the layout (each Hebrew word with its gloss under it; the Hebrew flows
+right to left, the gloss stays left to right, blocks wrap at 390 px, words are
+`he-text` so טעמים/vowel choices apply). A bad file, an unknown book or a missing
+file means no linear English and no error. `LINEAR_ENGLISH_DIR` points elsewhere.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic

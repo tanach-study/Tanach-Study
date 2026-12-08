@@ -1,6 +1,6 @@
 {% comment %}A tablist of the panels that have content. `tabs` is a list of Tab(key, label); the panels are the elements with id "<key>" in perek.html. Without script every panel is simply shown one after the other.{% endcomment %}
-{% if tabs|length > 1 %}
-<div class="hub-tabs" role="tablist" aria-label="This perek" data-hub-tabs>
+{% load i18n %}{% if tabs|length > 1 %}
+<div class="hub-tabs" role="tablist" aria-label="{% translate 'This perek' %}" data-hub-tabs>
   {% for tab in tabs %}<a role="tab" id="tab-{{ tab.key }}" href="#{{ tab.key }}" aria-controls="{{ tab.key }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">{{ tab.label }}</a>{% endfor %}
 </div>
 {% endif %}
