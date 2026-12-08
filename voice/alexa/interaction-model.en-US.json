@@ -1,0 +1,26 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "tanach study",
+      "intents": [
+        {
+          "name": "PlayTodayIntent",
+          "slots": [],
+          "samples": [
+            "play today's perek",
+            "play today's perakim",
+            "play today's learning",
+            "play the daily perek",
+            "what is today's perek"
+          ]
+        },
+        {"name": "AMAZON.PauseIntent", "samples": []},
+        {"name": "AMAZON.ResumeIntent", "samples": []},
+        {"name": "AMAZON.HelpIntent", "samples": []},
+        {"name": "AMAZON.StopIntent", "samples": []},
+        {"name": "AMAZON.CancelIntent", "samples": []},
+        {"name": "AMAZON.NavigateHomeIntent", "samples": []}
+      ]
+    }
+  }
+}

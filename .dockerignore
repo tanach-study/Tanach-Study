@@ -14,3 +14,4 @@ Dockerfile
 .dockerignore
 scripts
 mobile
+voice
