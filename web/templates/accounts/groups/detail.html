@@ -24,6 +24,42 @@
   <p class="muted small">Shabbat and yom tov are rest days for everyone.</p>
 </section>
 
+{% if leaderboards_on and leaderboard %}
+<section class="panel">
+  <h2 class="section-title">This week's leaderboard</h2>
+  <ol class="leaderboard">
+    {% for s in leaderboard %}<li{% if s.is_me %} class="me"{% endif %}><span class="rank">{{ s.rank }}</span> <bdi>{{ s.name }}</bdi> <span class="muted small">{{ s.this_week }} perek{{ s.this_week|pluralize:"im" }}</span></li>{% endfor %}
+  </ol>
+  <p class="muted small">Only members who share their progress are listed. Learning is not a race: every perek counts.</p>
+</section>
+{% endif %}
+{% if family_on %}
+<section class="panel family">
+  <h2 class="section-title">Your children</h2>
+  {% if family_error == "name" %}<p class="small" role="alert">Write a name (each child once).</p>{% elif family_error == "perek" %}<p class="small" role="alert">That perek isn't in our library yet.</p>{% endif %}
+  {% for child in children %}
+  <div class="child">
+    <strong><bdi>{{ child.name }}</bdi></strong>
+    {% if child.recent %}<span class="muted small">Lately: {{ child.recent|join:", " }}</span>{% endif %}
+    <form method="post" action="/accounts/groups/{{ group.id }}/children/{{ child.id }}/learned/" class="inline-form">
+      {% csrf_token %}
+      <select name="sefer" aria-label="Sefer">{% for s in sefarim %}<option value="{{ s.slug }}">{{ s.title }}{% if s.hebrew %} · {{ s.hebrew }}{% endif %}</option>{% endfor %}</select>
+      <input type="text" name="perek" inputmode="numeric" size="3" aria-label="Perek" placeholder="1" required>
+      <button type="submit" class="button secondary">Learned ✓</button>
+    </form>
+    <form method="post" action="/accounts/groups/{{ group.id }}/children/{{ child.id }}/remove/" class="inline-form">{% csrf_token %}<button type="submit" class="button button-quiet">Remove</button></form>
+  </div>
+  {% empty %}
+  <p class="muted small">Add your children by first name to keep track of what they learn. They don't need accounts; only you see their details.</p>
+  {% endfor %}
+  <form method="post" action="/accounts/groups/{{ group.id }}/children/" class="inline-form">
+    {% csrf_token %}
+    <input type="text" name="name" maxlength="80" dir="auto" placeholder="First name" aria-label="Child's first name" required>
+    <button type="submit" class="button">Add a child</button>
+  </form>
+</section>
+{% endif %}
+
 <section class="panel">
   <h2 class="section-title">Invite</h2>
   <p class="small">Share this link (on WhatsApp, by email). Anyone with it can ask to join after signing in.</p>
@@ -31,6 +67,15 @@
   {% if is_owner %}<form method="post" action="/accounts/groups/{{ group.id }}/invite/">{% csrf_token %}<button type="submit" class="button button-quiet">Make a new link (the old one stops working)</button></form>{% endif %}
 </section>
 
+{% if is_owner and leaderboards_on %}
+<section class="panel">
+  <form method="post" action="/accounts/groups/{{ group.id }}/leaderboard/">
+    {% csrf_token %}
+    <input type="hidden" name="on" value="{% if leaderboard_opt_in %}0{% else %}1{% endif %}">
+    <button type="submit" class="button secondary">{% if leaderboard_opt_in %}Turn off the leaderboard{% else %}Show a weekly leaderboard{% endif %}</button>
+  </form>
+</section>
+{% endif %}
 {% if is_owner %}
 <section class="panel">
   <h2 class="section-title">Group goal</h2>

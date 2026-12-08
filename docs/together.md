@@ -55,3 +55,15 @@ Behind **`GROUPS_ENABLED`** (off). `tssite/progress/groups.py` holds the rules;
   empty group is deleted.
 - Progress counts perakim marked learned since joining, on any schedule (not yet
   limited to the group's schedule).
+
+## Leaderboards and family mode (spec 72, decision D-21)
+
+- **`GROUP_LEADERBOARDS_ENABLED`** (off): the group owner can turn on "This week's
+  leaderboard". Nothing shows unless the owner opted in, and members who hide their
+  progress are never ranked (not even on their own screen). Ties share a rank.
+- **`FAMILY_MODE_ENABLED`** (off): in a *family* group a parent adds children by first
+  name (no child accounts in v1, so no COPPA sign-up; D-21) and marks the perakim each
+  child learned (`ChildLearned`). Only that parent can change or remove their
+  children; deleting the parent's account deletes them. Children appear in the
+  family's progress table. Not built yet: kid-friendly summaries and picture quizzes
+  (they need the content of specs 42 and 63).

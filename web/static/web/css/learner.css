@@ -233,3 +233,9 @@
 .invite input { width: min(100%, 28rem); }
 .goal-bar { height: 8px; border-radius: 4px; background: #eee; overflow: hidden; margin: .25rem 0 .5rem; }
 .goal-bar span { display: block; height: 100%; background: #2e7d32; }
+.leaderboard { padding-inline-start: 0; list-style: none; }
+.leaderboard li { padding: .3rem 0; }
+.leaderboard li.me { font-weight: 600; }
+.leaderboard .rank { display: inline-block; min-width: 1.5rem; }
+.family .child { padding: .5rem 0; border-bottom: 1px solid #eee; }
+.inline-form { display: inline-flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin: .25rem .5rem .25rem 0; }

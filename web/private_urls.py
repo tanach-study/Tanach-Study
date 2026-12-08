@@ -62,6 +62,22 @@ urlpatterns = [
     path("groups/<uuid:group_id>/invite/", groups.group_invite, name="group_invite"),
     path("groups/<uuid:group_id>/goal/", groups.group_goal, name="group_goal"),
     path(
+        "groups/<uuid:group_id>/leaderboard/",
+        groups.group_leaderboard,
+        name="group_leaderboard",
+    ),
+    path("groups/<uuid:group_id>/children/", groups.child_add, name="child_add"),
+    path(
+        "groups/<uuid:group_id>/children/<int:child_id>/learned/",
+        groups.child_learned,
+        name="child_learned",
+    ),
+    path(
+        "groups/<uuid:group_id>/children/<int:child_id>/remove/",
+        groups.child_remove,
+        name="child_remove",
+    ),
+    path(
         "groups/<uuid:group_id>/remove/<int:member_id>/",
         groups.group_remove,
         name="group_remove",
