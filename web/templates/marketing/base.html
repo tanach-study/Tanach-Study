@@ -19,6 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&family=Jost:wght@400..700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
   <link href="{{ cdn_base_url }}/assets/fonts/fontawesome/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'web/css/marketing.css' %}">
+  <link rel="stylesheet" href="{% static 'web/css/front-door.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/a11y.css' %}">
   {% if ui_dir == "rtl" %}<link rel="stylesheet" href="{% static 'web/css/rtl.css' %}">{% endif %}
   {% include "web/partials/alternates.html" %}
@@ -26,6 +27,7 @@
 </head>
 <body>
 <a class="skip-link" href="#main">{% translate "Skip to the content" %}</a>
+{% include "web/partials/front_door.html" %}
 <header class="site-header">
   <a href="{{ "/"|lang_url }}"><img class="logo" src="{% static 'web/brand/logo-horizontal.svg' %}" alt="Tanach Study תנ״ך" width="234" height="52"></a>
   <nav id="site-nav">
@@ -45,8 +47,10 @@
   <div>
     {% include "marketing/social.html" %}
     <ul>{% for label, url in nav %}{% if url != "/" %}<li><a href="{{ url|lang_url }}">{{ label }}</a></li>{% endif %}{% endfor %}{% if see_it_enabled %}<li><a href="{{ "/credits/images/"|lang_url }}">{% translate "Image credits" %}</a></li>{% endif %}</ul>
+    <ul class="footer-policy">{% for link in door_policy_links %}<li><a href="{{ link.url|lang_url }}">{{ link.label }}</a></li>{% endfor %}</ul>
   </div>
 </footer>
+<script src="{% static 'web/js/front-door.js' %}" defer></script>
 <script src="{% static 'web/js/marketing.js' %}" defer></script>
 <script src="{% static 'web/js/pwa.js' %}" defer></script>
 {% block scripts %}{% endblock %}

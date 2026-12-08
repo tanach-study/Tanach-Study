@@ -1,0 +1,34 @@
+{% load i18n web_tags %}{% comment %}The home page's Today block. `today` comes from web.views.front_door.today_block. The same for every visitor (the page is cached); the signed-in link is shown by front-door.js.{% endcomment %}
+<section class="today" aria-labelledby="today-title">
+  <p class="today-eyebrow">{{ today.date }} · <span class="he" lang="he" dir="rtl">{{ today.hebrew_date }}</span></p>
+  <h2 id="today-title">{% translate "Today" %}</h2>
+  <div class="today-grid">
+    {% if today.shnayim %}
+    <div class="today-card">
+      <h3><a href="{{ today.shnayim.url|lang_url }}"><span class="he" lang="he" dir="rtl">שניים ליום</span> · {% translate "Two perakim a day" %}</a></h3>
+      {% for step in today.shnayim.steps %}
+      <p class="today-step"><a href="{{ step.url|lang_url }}">{{ step.label }}</a>{% if step.hebrew %} <span class="he" lang="he" dir="rtl">{{ step.hebrew }}</span>{% endif %}</p>
+      {% if step.summary %}<p class="today-summary" lang="{{ step.summary.language }}" dir="{{ step.summary.direction }}">{{ step.summary.text|bidi }}<span class="today-credit" dir="ltr">{{ step.summary.credit }}</span></p>{% endif %}
+      {% empty %}<p class="muted">{{ today.shnayim.note }}</p>{% endfor %}
+    </div>
+    {% endif %}
+    {% if today.week %}
+    <div class="today-card">
+      <h3><a href="{{ today.week.url|lang_url }}">{% if today.week.is_holiday %}{% translate "This week" %}{% else %}{% translate "This week's parasha" %}{% endif %}</a></h3>
+      <p class="today-step">{{ today.week.name }}{% if today.week.hebrew %} <span class="he" lang="he" dir="rtl">{{ today.week.hebrew }}</span>{% endif %}</p>
+      {% if today.week.haftarot %}<p class="today-haftara"><strong>{% translate "Haftara" %}</strong>
+        {% for custom, haftara in today.week.haftarot %}<br>{% if custom %}{% if custom == "Sephardim" %}{% translate "Sephardim" %}{% else %}{% translate "Ashkenazim" %}{% endif %}: {% endif %}{{ haftara }}{% endfor %}
+      </p>{% endif %}
+    </div>
+    {% endif %}
+    <div class="today-card">
+      <h3>{% translate "Keep going" %}</h3>
+      <ul class="today-links">
+        {% if today.daily_parasha %}<li><a href="{{ today.daily_parasha.url|lang_url }}">{% translate "The daily parasha" %}</a>{% for step in today.daily_parasha.steps %}: <a href="{{ step.url|lang_url }}">{{ step.label }}</a>{% endfor %}</li>{% endif %}
+        <li><a href="{{ today.daf.url|lang_url }}">{% translate "Today's daf" %}</a>: {{ today.daf.label }} <span class="he" lang="he" dir="rtl">{{ today.daf.hebrew }}</span></li>
+        {% if today.sign_in_on %}<li data-signed-in hidden><a href="{{ today.today_url }}">{% translate "Your own Today page" %}</a></li>{% endif %}
+      </ul>
+    </div>
+  </div>
+  {% if today.whatsapp_group_url %}<p class="today-group"><a class="button" href="{{ today.whatsapp_group_url }}" rel="noopener">{% translate "Join the WhatsApp group" %}</a></p>{% endif %}
+</section>

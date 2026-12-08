@@ -293,4 +293,5 @@ class PerekLinkTests(TestCase):
     def test_a_perek_without_one_does_not(self) -> None:
         make_recording(section="yeshayahu", unit="42", audio="/a.mp3")
         html = self.client.get("/tanach-study/perakim/yeshayahu/42/").content.decode()
-        self.assertNotIn("/tanach-study/teamim/", html)
+        # (the top bar's Listen link is outside <main>)
+        self.assertNotIn("/tanach-study/teamim/", html.split("<main", 1)[1])

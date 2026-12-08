@@ -54,6 +54,7 @@
 </form>
 {% elif b.type == "iframe" %}<iframe class="embed" src="{{ b.src }}" height="{{ b.height }}" title="Embedded page"></iframe>
 {% elif b.type == "donorbox" %}<script src="https://donorbox.org/widget.js" paypalExpress="false"></script><iframe class="donorbox" name="donorbox" src="{{ b.src }}" height="900" title="Donate" allowpaymentrequest></iframe>
+{% elif b.type == "today" %}{% include "marketing/today.html" %}
 {% elif b.type == "social" %}<p class="center">{% include "marketing/social.html" %}</p>
 {% endif %}
 {% endfor %}

@@ -8,7 +8,7 @@ from django.urls import path, re_path
 from django.views.decorators.cache import cache_control
 from django.views.generic import RedirectView, TemplateView
 
-from web.schemas import marketing_pages
+from web.schemas import TodayBlock, marketing_pages
 
 from .views import (
     images,
@@ -181,10 +181,17 @@ urlpatterns = [
 
 # The marketing pages: one route per entry in web/data/marketing/pages.json
 for _key, _page in marketing_pages().items():
+    # A page with a Today block reads the database and changes at midnight (New
+    # York), so it is cached for the short time
+    _cache = (
+        db_page
+        if any(isinstance(_block, TodayBlock) for _block in _page.blocks)
+        else static_page
+    )
     localized_patterns.append(
         path(
             _page.path.lstrip("/"),
-            static_page(marketing.marketing_page),
+            _cache(marketing.marketing_page),
             {"key": _key},
         )
     )

@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="{% static 'web/css/icons.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/site.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/player.css' %}">
+  <link rel="stylesheet" href="{% static 'web/css/front-door.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/a11y.css' %}">
   {% if ui_dir == "rtl" %}<link rel="stylesheet" href="{% static 'web/css/rtl.css' %}">{% endif %}
   {% include "web/partials/alternates.html" %}
@@ -22,11 +23,13 @@
 </head>
 <body>
 <a class="skip-link" href="#main">{% translate "Skip to the content" %}</a>
+{% include "web/partials/front_door.html" %}
 {% include "web/partials/nav.html" %}
 <div class="body"><main id="main" tabindex="-1">{% block content %}{% endblock %}</main></div>
 {% include "web/partials/footer.html" %}
 {% include "web/partials/js_i18n.html" %}
 <script src="{% static 'web/js/i18n.js' %}" defer></script>
+<script src="{% static 'web/js/front-door.js' %}" defer></script>
 <script src="{% static 'web/js/site.js' %}" defer></script>
 <script src="{% static 'web/js/player.js' %}" defer></script>
 <script src="{% static 'web/js/private.js' %}" defer></script>
