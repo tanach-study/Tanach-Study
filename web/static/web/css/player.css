@@ -69,3 +69,8 @@
 .pasuk-follow { margin: 4px 0; padding: 2px 10px; border: 1px solid #c8bfae; border-radius: 14px; background: none; font-size: .85rem; cursor: pointer; }
 .pasuk-follow[aria-pressed="true"] { background: #fff3c4; border-color: #f2b705; }
 @media (prefers-reduced-motion: reduce) { .pasuk-now { transition: none; } }
+
+/* Word by word with the טעמים (spec 50): the word being read (CSS Custom
+   Highlight), or the whole pasuk where the browser has no highlights */
+::highlight(teamim-word) { background-color: #ffe08a; color: inherit; }
+.teamim-verse-now { background: #fff7d6; border-radius: 3px; }

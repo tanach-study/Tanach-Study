@@ -14,6 +14,18 @@
   {% for part in parts %}{% if part.selected %}<p class="tikkun-range">{{ part.label }}</p>{% endif %}{% endfor %}
   {% if part_number is None and range_label %}<p class="tikkun-range">{{ range_label }}</p>{% endif %}
 
+  {% if readings %}
+  <div class="tikkun-listen">
+    <p class="tikkun-listen-lede">Listen along: each word lights up as it is read.</p>
+    {% for reading in readings %}
+    <div class="tikkun-reading">
+      <p class="tikkun-reader">Read by {{ reading.name }}</p>
+      <audio src="{{ reading.src }}" data-teamim-reading="{{ reading.id }}" controls preload="none"></audio>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
   <div class="tikkun-controls" role="group" aria-label="Columns">
     <button type="button" class="btn tikkun-toggle" data-tikkun-toggle aria-pressed="false">Show vowels and <bdi lang="he">טעמים</bdi></button>
     <button type="button" class="btn-flat tikkun-flip" data-tikkun-flip aria-pressed="false">Swap the columns</button>
@@ -25,7 +37,7 @@
     </div>
     {% for row in rows %}
     {% if row.chapter_start %}<h4 class="tikkun-chapter" lang="he" dir="rtl">פרק {{ row.chapter_hebrew }}</h4>{% endif %}
-    <div class="tikkun-row"{% if row.mark != "none" %} data-mark="{{ row.mark }}"{% endif %}>
+    <div class="tikkun-row" data-chapter="{{ row.chapter }}" data-verse="{{ row.number }}"{% if row.mark != "none" %} data-mark="{{ row.mark }}"{% endif %}>
       <p class="tikkun-plain" lang="he" dir="rtl" data-col="plain"><span class="vnum">{{ row.hebrew_number }}</span> {% for text, mark in row.plain_segments %}{{ text }}{% if mark == "petucha" %}<br class="petucha-break"><span class="setuma-gap" aria-hidden="true"></span>{% elif mark == "setuma" %}<span class="setuma-gap" aria-hidden="true"></span>{% endif %}{% endfor %}{% if row.mark == "setuma" %}<span class="setuma-gap" aria-hidden="true"></span>{% endif %}</p>
       <p class="tikkun-marks" lang="he" dir="rtl" data-col="marks"><span class="vnum">{{ row.hebrew_number }}</span> {% for text, mark in row.full_segments %}{{ text }}{% if mark == "petucha" %}<span class="pmark" aria-hidden="true">פ</span> {% elif mark == "setuma" %}<span class="pmark" aria-hidden="true">ס</span> {% endif %}{% endfor %}{% if row.mark_letter %}<span class="pmark" aria-hidden="true">{{ row.mark_letter }}</span>{% endif %}</p>
     </div>

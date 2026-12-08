@@ -389,6 +389,7 @@ def _perek_page(
                 ),
                 "src": item.audio_src,
                 "state": item.audio_state,
+                "id": item.id,
             }
             for item in record.teamim
             if item.reader is not None

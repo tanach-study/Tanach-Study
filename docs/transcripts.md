@@ -218,3 +218,62 @@ the Tanach Study podcast gain:
 The `xmlns:podcast` namespace is declared only when some episode uses it. A
 feed with nothing published is byte for byte what it was before; a test
 checks this.
+
+## Word by word with the טעמים (N8, spec 50)
+
+**Word timings** (`WordTiming`, `tssite/transcripts/align.py`) say when each
+word of a pasuk is read in a טעמים reading.
+- The table stays **empty until an alignment job runs** (D-33: recordings to
+  align; O-9: the job host).
+- Pages use only rows a person marked **checked** (Admin → Word timings →
+  Mark checked). Rows from the stub aligner can never be checked.
+
+How words are counted (`word_index`, zero-based within the pasuk) is the rule
+in `tssite.transcripts.text.verse_words`, and `word-follow.js` counts the
+same way:
+- Words are split on white space, so a **maqaf pair is one word**
+  (כָּל־הָעָם). A paseq or sof pasuk stays with its word.
+- A lone ׀, פ or ס is not a word, and neither is a bracketed note.
+- In the תיקון's plain column the maqaf is a space, so one word covers its
+  pieces there.
+
+**Getting timings in.** Use `manage.py align_teamim`:
+- `--from-json FILE` imports timings from an aligner run on the job host.
+  The file looks like this:
+  ```json
+  {"reading": 12, "aligner": "mfa-he",
+   "words": [[6, 1, 0, 0, 420, 0.93], [6, 1, 1, 420, 910, null]]}
+  ```
+  Each row is `[chapter, verse, word_index, start_ms, end_ms, confidence or null]`.
+  - Every word is checked against the text, and the file is refused if one
+    doesn't exist.
+  - The rows are written unchecked. Words already checked keep their checked
+    timing.
+  - Add `--dry-run` to check a file without writing it.
+- `--aligner stub --sefer shofetim` spreads the words evenly, to try the page
+  and the format.
+- Do Sephardic readers first: the תיקון lists them first, and the
+  `tradition_rank` order applies.
+
+**On the page** (`TEAMIM_WORD_FOLLOW_ENABLED`):
+- Every טעמים player carries `data-teamim-reading`: the perek page's Listen
+  rail and, new, a **Listen along** player on the תיקון for a chosen part.
+- On first play, `word-follow.js` fetches `/teamim/<reading>/timings.json`.
+  It contains checked timings only, is cached for everyone, and is a 404 when
+  there are none.
+- It lights up the word being read in the perek text and in both תיקון
+  columns, and scrolls to the pasuk.
+- It uses the CSS Custom Highlight API over ranges of the page's own text
+  nodes, as Sefaria does (Sefaria PR #4244). No span goes inside the text, so
+  the טעמים on/off switch keeps working; the ranges are rebuilt when that
+  switch rewrites the text.
+- It updates on `requestAnimationFrame`, not `timeupdate`.
+- A browser without highlights gets the whole pasuk.
+
+**Not done:**
+- The continuous player (`/tanach-study/teamim/`) shows no text while
+  playing, so it has nothing to light up.
+- A real aligner. ivrit.ai or another forced aligner on the job host is O-9;
+  its output goes in through `--from-json`.
+- A pasuk-level fallback for readings with no word timings: the readings
+  have no verse start times either.
