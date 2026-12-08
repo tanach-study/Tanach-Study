@@ -16,6 +16,7 @@ from .views import (
     intros,
     library,
     marketing,
+    mcp,
     mishna,
     pages,
     parasha,
@@ -131,6 +132,8 @@ localized_patterns = [
     path("search/phrase/", db_page(search.phrase), name="search_phrase"),
     # Ask (spec 52): the page is the same for everyone; 404 until ASK_ENABLED
     path("ask/", static_page(ask.page), name="ask"),
+    # How to add the connector to ChatGPT or Claude (spec 54); 404 until D-23
+    path("connector/", static_page(mcp.connector_page), name="connector"),
     path("teachers/", db_page(teachers.teacher_list)),
     path("teachers/<str:slug>/", db_page(teachers.teacher_page)),
 ]
@@ -173,6 +176,10 @@ urlpatterns = [
     # Ask's JSON endpoints: never cached (CloudFront no-cache for /ask/*, D-13)
     path("ask/query/", ask.query, name="ask_query"),
     path("ask/report/", ask.report, name="ask_report"),
+    # The connector's MCP endpoint (spec 53): never cached, POST only. Both
+    # spellings, since a POST cannot follow APPEND_SLASH's redirect.
+    path("mcp", mcp.endpoint, name="mcp"),
+    path("mcp/", mcp.endpoint),
     path(
         "tanach-study/teamim/text/<str:sefer>/<int:perek>/",
         db_page(teamim.text),
