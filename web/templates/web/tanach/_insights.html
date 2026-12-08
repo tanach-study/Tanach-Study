@@ -1,0 +1,17 @@
+{% comment %}Quick insights and the anthology (spec 65). Bullets: two or three points on the perek's structure and echoes, each credited. Anthology: short insights pinned to the פסוקים; anthology.js puts a small marker on each of those verses and opens these in a side panel (bottom sheet on a phone), closed by default. Without script they are simply listed here.{% endcomment %}
+{% if insights.bullets %}
+<div class="insight-bullets">
+  <h5>Quick insights</h5>
+  <ul>
+    {% for item in insights.bullets %}{% include "web/tanach/_insight_item.html" %}{% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% if insights.anthology %}
+<div class="anthology" id="anthology" data-anthology data-t-close="Close" data-t-title="Teachers on this pasuk" data-t-marker="Insights on this pasuk">
+  <h5>Teachers on the פסוקים</h5>
+  <ul class="anthology-list">
+    {% for item in insights.anthology %}{% include "web/tanach/_insight_item.html" with anthology=True %}{% endfor %}
+  </ul>
+</div>
+{% endif %}

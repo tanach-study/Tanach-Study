@@ -23,6 +23,12 @@ from tssite.content.further import (
     three_d_parasha_links,
 )
 from tssite.content.importers import ImportReport, import_csv
+from tssite.content.insights import (
+    InsightView,
+    PerekInsights,
+    insights_for,
+    two_sentences,
+)
 from tssite.content.intro_import import IntroImportReport, import_book_intros
 from tssite.content.intros import IntroView, book_links, intro_for, intros_by_sefer
 from tssite.content.links import OutsideLink, outside_teachers_for_perek
@@ -32,6 +38,7 @@ from tssite.content.models import (
     Dedication,
     ExternalLink,
     ExternalResource,
+    Insight,
     Language,
     LearningShare,
     PerekSummary,
@@ -62,6 +69,8 @@ __all__ = [
     "ExternalResource",
     "FurtherLink",
     "ImportReport",
+    "Insight",
+    "InsightView",
     "IntroImportReport",
     "IntroView",
     "Language",
@@ -69,6 +78,7 @@ __all__ = [
     "LinkReport",
     "OutsideLink",
     "PaymentProvider",
+    "PerekInsights",
     "PerekSummary",
     "PostView",
     "Status",
@@ -85,6 +95,7 @@ __all__ = [
     "import_book_intros",
     "import_csv",
     "import_links",
+    "insights_for",
     "intro_for",
     "intros_by_sefer",
     "outside_teachers_for_perek",
@@ -98,6 +109,7 @@ __all__ = [
     "take_share",
     "three_d_links",
     "three_d_parasha_links",
+    "two_sentences",
     "unit_and_book",
     "whatsapp_text",
 ]

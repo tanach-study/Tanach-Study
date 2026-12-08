@@ -408,3 +408,112 @@ class LearningShare(models.Model):
 
     def __str__(self) -> str:
         return f"{self.dedication_id}: {self.unit} ({self.taken_by_name or 'open'})"
+
+
+class Insight(models.Model):
+    """A short insight on a perek or on the פסוקים it discusses (spec 65; J27b,
+    J27c). With no verses it is one of the perek's quick bullets (structure or
+    intertext, Gush style); with verses it is part of the anthology beside the
+    text. Only `published` rows show.
+
+    Our own teachers (`teacher`) come first and show in full; their insight can
+    point at the moment in a recording (`recording`, `at_seconds`). An outside
+    teacher (`outside_teacher_name`) shows only as far as `permission` allows:
+    nothing, or a short excerpt and the link (the J35b default), or the full text
+    once permission is recorded (D-10, D-30).
+    """
+
+    class Kind(models.TextChoices):
+        STRUCTURE = "structure", "Structure"
+        INTERTEXT = "intertext", "Intertext"
+        ANTHOLOGY = "anthology", "Anthology"
+
+    class Permission(models.TextChoices):
+        NONE = "none", "None (do not show)"
+        LINK = "link", "Link and a short excerpt"
+        EXCERPT = "excerpt", "Excerpt and link"
+        FULL = "full", "Full text (permission recorded)"
+
+    class Tradition(models.TextChoices):
+        SEPHARDIC = "sephardic", "Sephardic"
+        ASHKENAZIC = "ashkenazic", "Ashkenazic"
+        OTHER = "", "Not set"
+
+    id = models.BigAutoField(primary_key=True)
+    unit = models.ForeignKey(Unit, related_name="insights", on_delete=models.CASCADE)
+    verse_start = models.PositiveSmallIntegerField(null=True, blank=True)
+    verse_end = models.PositiveSmallIntegerField(null=True, blank=True)
+    kind = models.CharField(
+        max_length=16,
+        choices=Kind.choices,
+        default=Kind.ANTHOLOGY,
+        db_default=Kind.ANTHOLOGY,
+    )
+    language = models.CharField(
+        max_length=2,
+        choices=Language.choices,
+        default=Language.ENGLISH,
+        db_default=Language.ENGLISH,
+    )
+    body = models.TextField()
+    # What may show of an outside teacher's text under `link` or `excerpt`
+    excerpt = models.TextField(blank=True, default="", db_default="")
+    teacher = models.ForeignKey(
+        "tssite.Teacher",
+        related_name="insights",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    outside_teacher_name = models.CharField(
+        max_length=128, blank=True, default="", db_default=""
+    )
+    outside_tradition = models.CharField(
+        max_length=16,
+        choices=Tradition.choices,
+        blank=True,
+        default=Tradition.OTHER,
+        db_default="",
+    )
+    source_name = models.CharField(
+        max_length=128, blank=True, default="", db_default=""
+    )
+    source_url = models.URLField(max_length=1024, blank=True, default="", db_default="")
+    permission = models.CharField(
+        max_length=16,
+        choices=Permission.choices,
+        default=Permission.LINK,
+        db_default=Permission.LINK,
+    )
+    # The class moment it comes from ("Listen" starts there)
+    recording = models.ForeignKey(
+        "tssite.Recording",
+        related_name="insights",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    at_seconds = models.PositiveIntegerField(null=True, blank=True)
+    status = models.CharField(
+        max_length=16,
+        choices=Status.choices,
+        default=Status.DRAFT,
+        db_default=Status.DRAFT,
+    )
+    sort = models.PositiveIntegerField(default=0, db_default=0)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="+",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["unit", "verse_start", "sort", "id"]
+        indexes = [models.Index(fields=["unit", "status"], name="insight_unit_status")]
+
+    def __str__(self) -> str:
+        where = f":{self.verse_start}" if self.verse_start else ""
+        return f"{self.unit}{where} {self.teacher or self.outside_teacher_name}"

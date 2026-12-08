@@ -42,6 +42,7 @@ from web.programs import DEFAULT_PROGRAM
 
 from .common import Context, render_page
 from .dedications import perek_lines
+from .go_deeper import go_deeper_context
 from .private import signed_in_user
 
 
@@ -273,6 +274,7 @@ def _text_only_perek(
             "print_url": _print_url(sefer, str(number)),
             "text": _text_context(book_text, str(number), sefer),
             "dedications": perek_lines(sefer, str(number)),
+            **go_deeper_context(sefer, str(number)),
             **see_it,
             **_maps_context(sefer, perek),
         },
@@ -464,6 +466,7 @@ def _perek_page(
             "print_url": _print_url(sefer, perek),
             # Keep listening with טעמים from here (spec 35)
             "dedications": perek_lines(sefer, perek),
+            **go_deeper_context(sefer, perek),
             "continuous_url": (
                 f"/tanach-study/teamim/?scope=all&start={sefer}/{perek}"
                 if any(p["teamim"] for p in parts)
