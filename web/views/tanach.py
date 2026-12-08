@@ -16,11 +16,13 @@ from tssite.content.api import (
     FurtherLink,
     OutsideLink,
     PerekPrompts,
+    PerekRecap,
     book_links,
     for_perek,
     intro_for,
     outside_teachers_for_perek,
     prompts_for_perek,
+    recap_for_perek,
     summaries_for_perek,
 )
 from tssite.core.paths import perek_path
@@ -171,6 +173,15 @@ def _discussion(sefer: str, perek: str) -> PerekPrompts | None:
         return None
     found = prompts_for_perek(sefer, perek)
     return found or None
+
+
+def _recap(sefer: str, perek: str) -> PerekRecap | None:
+    """The perek's published 'What did I learn' recap and cards (spec 62),
+    shown once the learner marks it learned; None while REVIEW_ENABLED is off.
+    The same HTML for everyone: flashcards.js reveals it after the mark."""
+    if not settings.REVIEW_ENABLED:
+        return None
+    return recap_for_perek(sefer, perek) or None
 
 
 def _print_url(sefer: str, perek: str) -> str:
@@ -455,6 +466,7 @@ def _perek_page(
     previous_url, next_url = catalog.perek_links(sefer, perek)
     further = _further(sefer, perek)
     discussion = _discussion(sefer, perek)
+    recap = _recap(sefer, perek) if parts else None
     return render_page(
         request,
         "web/tanach/perek.html",
@@ -475,6 +487,7 @@ def _perek_page(
             ),
             "further": further,
             "discussion": discussion,
+            "recap": recap,
             "people_places": topics_for(sefer, perek),
             # Confirmed videos play in the page (a lite embed); a recording's own
             # YouTube link that is not among them stays a plain link

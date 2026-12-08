@@ -11,6 +11,7 @@ from django.db.models.functions import Now
 from django.utils import timezone
 
 from tssite.library.api import Book, Unit
+from tssite.media.api import Recording
 
 
 class Language(models.TextChoices):
@@ -328,3 +329,53 @@ class DiscussionPrompt(ReviewedContent):
     def __str__(self) -> str:
         where = self.parasha_slug or str(self.unit_id)
         return f"{self.get_kind_display()} on {where}: {(self.text_en or self.text_he)[:60]}"
+
+
+class Recap(ReviewedContent):
+    """'What did I learn' (J38k, spec 62): three short lines on a perek, shown
+    after the learner marks it learned. One per perek and language."""
+
+    id = models.BigAutoField(primary_key=True)
+    unit = models.ForeignKey(Unit, related_name="recaps", on_delete=models.CASCADE)
+    language = models.CharField(max_length=2, default="en", db_default="en")
+    lines = models.JSONField(default=list, blank=True, db_default=[])
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["unit", "language"], name="recap_one_per_unit_language"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"Recap of {self.unit_id} ({self.language})"
+
+
+class Flashcard(ReviewedContent):
+    """A card on a perek: a question on the front, the answer on the back
+    (spec 62). Cards feed the review a week and a month after learning; a card
+    may point at the moment in a class it came from."""
+
+    id = models.BigAutoField(primary_key=True)
+    unit = models.ForeignKey(Unit, related_name="flashcards", on_delete=models.CASCADE)
+    language = models.CharField(max_length=2, default="en", db_default="en")
+    front = models.TextField(blank=True, default="", db_default="")
+    back = models.TextField(blank=True, default="", db_default="")
+    recording = models.ForeignKey(
+        Recording,
+        related_name="+",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    at_ms = models.PositiveIntegerField(null=True, blank=True)
+    sort = models.PositiveSmallIntegerField(default=0, db_default=0)
+
+    class Meta:
+        ordering = ["sort", "id"]
+        indexes = [
+            models.Index(fields=["unit", "status"], name="flashcard_unit_status")
+        ]
+
+    def __str__(self) -> str:
+        return f"Card on {self.unit_id}: {self.front[:60]}"

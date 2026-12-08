@@ -283,3 +283,40 @@ class Highlight(models.Model):
 
     def __str__(self) -> str:
         return f"Highlight {self.pk} of {self.user_id} on {self.book_id} {self.chapter}:{self.verse}"
+
+
+class ReviewResult(models.TextChoices):
+    GOOD = "good", "Got it"
+    AGAIN = "again", "Again"
+
+
+class ReviewItem(models.Model):
+    """When a learner next reviews a perek they learned (S27, spec 62).
+
+    Marking a perek learned on `learned_on` (the learner's local date) makes it
+    due a week later, then a month after learning; "again" brings it back in
+    two days. `due_on` null means the reviews are done. Dates that fall on שבת
+    or יום טוב move to the next learning day. Private, deleted with the user.
+    """
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="review_items", on_delete=models.CASCADE
+    )
+    unit = models.ForeignKey(Unit, related_name="+", on_delete=models.CASCADE)
+    learned_on = models.DateField(null=True, blank=True)
+    due_on = models.DateField(null=True, blank=True)
+    interval_days = models.PositiveSmallIntegerField(default=7, db_default=7)
+    reps = models.PositiveSmallIntegerField(default=0, db_default=0)
+    last_result = models.CharField(
+        max_length=8, choices=ReviewResult.choices, null=True, blank=True
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "unit"], name="review_one_per_unit")
+        ]
+        indexes = [models.Index(fields=["user", "due_on"], name="review_user_due")]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} reviews {self.unit_id} on {self.due_on}"

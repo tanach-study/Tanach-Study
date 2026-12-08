@@ -1,0 +1,6 @@
+{% load i18n %}{% comment %}One flashcard (spec 62): a button that turns over to show the back. Hebrew cards are RTL. flashcards.js does the turning; without it the back shows below the front.{% endcomment %}
+<button type="button" class="flashcard" data-flashcard aria-pressed="false"{% if card.is_hebrew %} lang="he" dir="rtl"{% endif %}>
+  <span class="flashcard-front" dir="auto">{{ card.front }}</span>
+  <span class="flashcard-back" dir="auto" data-flashcard-back>{{ card.back }}</span>
+  <span class="flashcard-hint" aria-hidden="true" data-flashcard-hint hidden>{% translate "Tap to turn over" %}</span>
+</button>

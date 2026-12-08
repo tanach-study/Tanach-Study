@@ -348,18 +348,6 @@
     }).observe(area, { childList: true, subtree: true, characterData: true });
   }
 
-  // ?recording=12&at=760 (from My notes' "Play from") opens the class there
-  var query = new URLSearchParams(window.location.search);
-  if (query.get('recording') && /^\d+$/.test(query.get('at') || '')) {
-    var wanted = query.get('recording');
-    var seconds = Number(query.get('at'));
-    var audio = document.querySelector('audio[data-recording-id="' + wanted + '"]');
-    if (audio) {
-      audio.preload = 'metadata';
-      audio.addEventListener('loadedmetadata', function () { audio.currentTime = seconds; }, { once: true });
-    }
-  }
-
   function start() {
     if (!window.tsPrivate) { return; }
     window.tsPrivate.whoami().then(function (me) {

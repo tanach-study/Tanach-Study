@@ -68,3 +68,16 @@
   var hash = window.location.hash.replace('#', '');
   if (hash) { select(hash, false); }
 })();
+
+// ?recording=12&at=760 opens that class at 12:40 (seconds): My notes' "Play
+// from", a flashcard's and a quiz answer's "Listen from" / "Hear it explained"
+(function () {
+  'use strict';
+  var query = new URLSearchParams(window.location.search);
+  if (!query.get('recording') || !/^\d+$/.test(query.get('at') || '')) { return; }
+  var seconds = Number(query.get('at'));
+  var audio = document.querySelector('audio[data-recording-id="' + query.get('recording') + '"]');
+  if (!audio) { return; }
+  audio.preload = 'metadata';
+  audio.addEventListener('loadedmetadata', function () { audio.currentTime = seconds; }, { once: true });
+})();

@@ -12,7 +12,9 @@ from tssite.content.models import (
     DiscussionPrompt,
     ExternalLink,
     ExternalResource,
+    Flashcard,
     PerekSummary,
+    Recap,
 )
 from tssite.images.models import Image, ImageSuggestion, ImageUse, Place, PlaceMention
 from tssite.library.models import (
@@ -39,6 +41,7 @@ from tssite.progress.models import (
     LearningDay,
     Note,
     RecordingPosition,
+    ReviewItem,
     UnitCompletion,
 )
 from tssite.reminders.models import InboundMessage, OutboundMessage
@@ -58,6 +61,7 @@ __all__ = [
     "DiscussionPrompt",
     "ExternalLink",
     "ExternalResource",
+    "Flashcard",
     "Highlight",
     "Image",
     "ImageSuggestion",
@@ -72,8 +76,10 @@ __all__ = [
     "PerekSummary",
     "Place",
     "PlaceMention",
+    "Recap",
     "Recording",
     "RecordingPosition",
+    "ReviewItem",
     "Schedule",
     "ScheduleFollow",
     "SchedulePause",
