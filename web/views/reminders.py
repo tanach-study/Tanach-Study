@@ -19,6 +19,7 @@ from tssite.reminders.api import can_email
 from tssite.schedules.api import valid_timezone
 
 from .common import Context
+from .devices import push_context
 from .learner import active_schedule, learner_settings, render_learner
 from .private import signed_in_user
 
@@ -120,6 +121,7 @@ def reminder_settings(request: HttpRequest) -> HttpResponse:
         "weekly": bool(form["weekly"].value()),
         "saved": saved,
         **whatsapp_context(request, learner),
+        **push_context(),
     }
     status = 400 if form.is_bound else 200
     return render_learner(

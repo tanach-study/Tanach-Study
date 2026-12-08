@@ -10,6 +10,7 @@ from django.urls import path
 
 from .views import (
     accounts,
+    devices,
     follows,
     me,
     my_schedule,
@@ -46,6 +47,10 @@ urlpatterns = [
     path("siyum/", siyum.siyum_list, name="siyum_list"),
     path("siyum/<int:siyum_id>/", siyum.certificate, name="siyum_certificate"),
     path("goals/", siyum.goals, name="weekly_goals"),
+    # The app and push reminders (spec 70; off until D-19)
+    path("devices/", devices.register, name="devices"),
+    path("devices/remove/", devices.remove, name="devices_remove"),
+    path("push/latest/", devices.latest, name="push_latest"),
     # The daily email
     path("reminders/", reminders.reminder_settings, name="reminders"),
     path(

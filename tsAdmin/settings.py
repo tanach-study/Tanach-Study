@@ -454,3 +454,18 @@ LINEAR_ENGLISH_DIR = os.getenv("LINEAR_ENGLISH_DIR", "")
 # or shown and /accounts/siyum/ and /accounts/goals/ are 404s.
 SIYUM_ENABLED = _env_flag("SIYUM_ENABLED")
 WEEKLY_GOALS_ENABLED = _env_flag("WEEKLY_GOALS_ENABLED")
+
+# The app and push reminders (spec 70). OFF until Jesse decides on the app and its
+# store and Firebase accounts (decision D-19): while off /accounts/devices/ is a
+# 404, no page offers notifications and `send_daily_push` refuses to run.
+PUSH_ENABLED = _env_flag("PUSH_ENABLED")
+# Firebase Cloud Messaging (the iOS and Android app): the service account JSON
+FCM_SERVICE_ACCOUNT_JSON = os.getenv("FCM_SERVICE_ACCOUNT_JSON", "")
+# Web Push (the browser): a P-256 private key in PEM, and a contact for the
+# push services (mailto: or https:)
+WEB_PUSH_VAPID_PRIVATE_KEY = os.getenv("WEB_PUSH_VAPID_PRIVATE_KEY", "").replace(
+    "\\n", "\n"
+)
+WEB_PUSH_SUBJECT = os.getenv("WEB_PUSH_SUBJECT", "mailto:info@tanachstudy.com")
+# Cost and safety guard: the most pushes one run may send
+PUSH_DAILY_CAP = int(os.getenv("PUSH_DAILY_CAP") or 5000)

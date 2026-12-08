@@ -82,5 +82,6 @@
     {% endif %}
   {% endif %}
 </section>
+{% if push_enabled %}{% include "learner/_push.html" %}{% endif %}
 {% endblock %}
-{% block learner_scripts %}{% load static %}<script src="{% static 'web/js/my_schedule.js' %}" defer></script>{% endblock %}
+{% block learner_scripts %}{% load static %}<script src="{% static 'web/js/my_schedule.js' %}" defer></script>{% if push_enabled %}<script src="{% static 'web/js/push.js' %}" defer></script>{% endif %}{% endblock %}

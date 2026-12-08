@@ -1,0 +1,22 @@
+{
+  "appId": "com.tanachstudy.app",
+  "appName": "Tanach Study",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.tanachstudy.com/accounts/today/?source=app",
+    "allowNavigation": ["www.tanachstudy.com", "tanachstudy.com", "cdn.tanachstudy.com", "accounts.google.com"],
+    "errorPath": "offline.html"
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}
