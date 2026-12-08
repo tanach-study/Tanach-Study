@@ -1,0 +1,14 @@
+{% extends "learner/base.html" %}
+{% block learner %}
+<header class="learner-head">
+  <p class="eyebrow">Learning together</p>
+  <h1>Join <bdi>{{ group.name }}</bdi></h1>
+</header>
+{% if error %}<p class="panel quiet" role="alert">{{ error }}</p>{% endif %}
+{% if already %}
+<p>You're already in this group. <a href="/accounts/groups/{{ group.pk }}/">Open it</a></p>
+{% else %}
+<p class="muted">The group will see your name and how many perakim you learn. You can hide your progress or leave any time.</p>
+<form method="post">{% csrf_token %}<button type="submit" class="button">Join the group</button></form>
+{% endif %}
+{% endblock %}

@@ -12,6 +12,7 @@ from .views import (
     accounts,
     devices,
     follows,
+    groups,
     me,
     my_schedule,
     private,
@@ -51,6 +52,20 @@ urlpatterns = [
     path("devices/", devices.register, name="devices"),
     path("devices/remove/", devices.remove, name="devices_remove"),
     path("push/latest/", devices.latest, name="push_latest"),
+    # Learning together (spec 72; off until D-21)
+    path("groups/", groups.group_list, name="groups"),
+    path("groups/new/", groups.group_new, name="group_new"),
+    path("groups/join/<uuid:token>/", groups.group_join, name="group_join"),
+    path("groups/<uuid:group_id>/", groups.group_detail, name="group_detail"),
+    path("groups/<uuid:group_id>/leave/", groups.group_leave, name="group_leave"),
+    path("groups/<uuid:group_id>/hide/", groups.group_hide, name="group_hide"),
+    path("groups/<uuid:group_id>/invite/", groups.group_invite, name="group_invite"),
+    path("groups/<uuid:group_id>/goal/", groups.group_goal, name="group_goal"),
+    path(
+        "groups/<uuid:group_id>/remove/<int:member_id>/",
+        groups.group_remove,
+        name="group_remove",
+    ),
     # The daily email
     path("reminders/", reminders.reminder_settings, name="reminders"),
     path(
