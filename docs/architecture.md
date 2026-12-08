@@ -790,6 +790,11 @@ Template text for Meta to approve (utility category):
 - **Settings.** A checkbox on `/accounts/reminders/`. The weekly email's unsubscribe link carries `?list=weekly` and stops only the weekly email (the daily link only the daily one).
 - **Not done.** No Motzaei Shabbat timing (the spec leaves it out). The scheduler entry for `send_weekly_email` is an infra step for Joey.
 
+## Print extras (Track A, N2)
+
+- **QR codes.** Each perek page of the sefer packet (`/print/sefer/<book>/`) ends with a QR code that opens that perek's page, plus the address in words. `web/qr.py` draws it with `segno` (pure Python, pinned in `pyproject.toml`) as inline black-on-white SVG, so it prints crisp and needs no file or network.
+- **Friday packet email (off).** `reminders.send_due_friday_packets(now)` (`manage.py send_friday_packet`, every 15 minutes next to the other two senders) emails opted-in learners the week's perakim and summaries on Friday morning. Needs `FRIDAY_PACKET_ENABLED` and `PRINT_CENTER_ENABLED` (D-17) and, to actually send, `REMINDERS_ENABLED` and SES. It never sends on Shabbat or a yom tov (a Friday yom tov moves it to the day before) and runs every Name of God through `print_safe`. Opt-in is `LearnerSettings.friday_packet_enabled` (migration `0047_friday_packet`); its unsubscribe link carries `?list=friday`. The scheduler entry is an infra step for Joey.
+
 ### Release 4 tables (week 4, spec 26)
 
 One migration for the whole week, `0044_release_4_library_and_links`; every new column has a `db_default` (or is null), so the previous container keeps inserting while Deploy migrates. Specs 27 to 33 add none.

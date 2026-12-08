@@ -418,6 +418,15 @@ WHATSAPP_DAILY_CAP = int(os.getenv("WHATSAPP_DAILY_CAP") or 500)
 # How long inbound message bodies are kept
 MESSAGE_RETENTION_DAYS = int(os.getenv("MESSAGE_RETENTION_DAYS") or 90)
 
+# The optional Friday-morning email of the week's printable packet (N2, J4a): a
+# learner opts in at /accounts/reminders/, and it goes out from FRIDAY_PACKET_HOUR
+# (local time) on Friday, or the last day before it that is not a yom tov; never on
+# Shabbat. OFF, and it needs the print center (PRINT_CENTER_ENABLED, D-17: the
+# rav approves the שמות הקודש table, which the email's text goes through) and the
+# daily email's sender (REMINDERS_ENABLED, SES).
+FRIDAY_PACKET_ENABLED = os.getenv("FRIDAY_PACKET_ENABLED", "") == "1"
+FRIDAY_PACKET_HOUR = int(os.getenv("FRIDAY_PACKET_HOUR") or 8)
+
 # The print center (spec 23): /print/perek/…, /print/week/ and /accounts/print/week/.
 # OFF until a rav approves the שמות הקודש substitution table (decision D-17); while
 # off these addresses are 404s and no page links to them.

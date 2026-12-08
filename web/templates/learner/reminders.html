@@ -28,6 +28,10 @@
     <label class="switch"><input type="checkbox" name="weekly"{% if weekly %} checked{% endif %}> Send me <strong>Your week in Tanach</strong>, a short email on Sunday morning</label>
     <p class="muted small">What you learned last week, your streak and what's next. It never comes on Shabbat or yom tov, and we won't write for weeks you were away, only once to say we saved your place.</p>
   </fieldset>
+  {% if friday_offered %}<fieldset>
+    <label class="switch"><input type="checkbox" name="friday"{% if friday %} checked{% endif %}> Send me <strong>my Shabbat packet</strong>, on Friday morning</label>
+    <p class="muted small">The week's perakim and their summaries, with a button to print them before Shabbat. It comes on Friday (the day before, when Friday is a yom tov) and never on Shabbat or yom tov.</p>
+  </fieldset>{% endif %}
   <p class="actions"><button class="button" type="submit">Save</button></p>
 </form>
 

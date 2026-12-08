@@ -154,6 +154,10 @@ class LearnerSettings(models.Model):
     last_whatsapp_on = models.DateField(null=True, blank=True)
     weekly_email_enabled = models.BooleanField(default=False, db_default=False)
     last_weekly_email_on = models.DateField(null=True, blank=True)
+    # N2: the Friday-morning email of the week's printable packet (opt-in; also
+    # needs settings.FRIDAY_PACKET_ENABLED)
+    friday_packet_enabled = models.BooleanField(default=False, db_default=False)
+    last_friday_packet_on = models.DateField(null=True, blank=True)
 
     # Release 5: the language of the interface (the page's own /he/ address wins
     # for public pages; this is for the learner's own pages) and how they like

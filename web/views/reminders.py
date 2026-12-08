@@ -35,9 +35,16 @@ def time_choices() -> list[tuple[str, str]]:
 class ReminderForm(forms.Form):
     enabled = forms.BooleanField(required=False)
     weekly = forms.BooleanField(required=False)
+    friday = forms.BooleanField(required=False)
     time = forms.ChoiceField(choices=time_choices)
     timezone = forms.CharField(max_length=64, required=False)
 
+
+# The ?list= of an unsubscribe link, and the setting it turns off
+LISTS = {
+    "weekly": "weekly_email_enabled",
+    "friday": "friday_packet_enabled",
+}
 
 WHATSAPP_NOTES = {
     "sent": "We sent a 6-digit code to your WhatsApp. It works for 10 minutes.",
@@ -70,6 +77,12 @@ def whatsapp_context(request: HttpRequest, learner: LearnerSettings) -> Context:
     }
 
 
+def friday_packet_offered() -> bool:
+    """Whether the settings page offers the Friday packet (N2): it is off, and
+    the page does not mention it, until the packet and the print center are on."""
+    return settings.FRIDAY_PACKET_ENABLED and settings.PRINT_CENTER_ENABLED
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def reminder_settings(request: HttpRequest) -> HttpResponse:
@@ -89,20 +102,24 @@ def reminder_settings(request: HttpRequest) -> HttpResponse:
             if zone and valid_timezone(zone):
                 learner.timezone = zone
             learner.weekly_email_enabled = bool(form.cleaned_data["weekly"])
-            learner.save(
-                update_fields=[
-                    "reminder_enabled",
-                    "reminder_time",
-                    "timezone",
-                    "weekly_email_enabled",
-                ]
-            )
+            fields = [
+                "reminder_enabled",
+                "reminder_time",
+                "timezone",
+                "weekly_email_enabled",
+            ]
+            if friday_packet_offered():
+                # Left alone while the packet is off, so a save here cannot undo a choice
+                learner.friday_packet_enabled = bool(form.cleaned_data["friday"])
+                fields.append("friday_packet_enabled")
+            learner.save(update_fields=fields)
             return redirect("/accounts/reminders/?saved=1")
     else:
         form = ReminderForm(
             initial={
                 "enabled": learner.reminder_enabled,
                 "weekly": learner.weekly_email_enabled,
+                "friday": learner.friday_packet_enabled,
                 "time": learner.reminder_time.strftime("%H:%M"),
             }
         )
@@ -118,6 +135,8 @@ def reminder_settings(request: HttpRequest) -> HttpResponse:
         "selected_time": str(form["time"].value()),
         "enabled": bool(form["enabled"].value()),
         "weekly": bool(form["weekly"].value()),
+        "friday_offered": friday_packet_offered(),
+        "friday": bool(form["friday"].value()),
         "saved": saved,
         **whatsapp_context(request, learner),
     }
@@ -145,19 +164,31 @@ def unsubscribe(request: HttpRequest, token: uuid.UUID) -> HttpResponse:
         return render(
             request, "learner/unsubscribe.html", {"unknown": True}, status=404
         )
-    # The weekly email's link carries ?list=weekly and stops only that email
-    weekly = request.GET.get("list") == "weekly"
-    on = learner.weekly_email_enabled if weekly else learner.reminder_enabled
+    # The weekly email's link carries ?list=weekly and stops only that email; the
+    # Friday packet's carries ?list=friday
+    which = request.GET.get("list", "")
+    field = LISTS.get(which, "reminder_enabled")
+    weekly = which == "weekly"
+    friday = which == "friday"
+    name = "Friday packet" if friday else "weekly" if weekly else "daily"
+    on = bool(getattr(learner, field))
     if request.method == "POST":
         if on:
-            field = "weekly_email_enabled" if weekly else "reminder_enabled"
             setattr(learner, field, False)
             learner.save(update_fields=[field])
         return render(
-            request, "learner/unsubscribe.html", {"done": True, "weekly": weekly}
+            request,
+            "learner/unsubscribe.html",
+            {"done": True, "weekly": weekly, "friday": friday, "list_name": name},
         )
     return render(
         request,
         "learner/unsubscribe.html",
-        {"email": learner.user.email, "enabled": on, "weekly": weekly},
+        {
+            "email": learner.user.email,
+            "enabled": on,
+            "weekly": weekly,
+            "friday": friday,
+            "list_name": name,
+        },
     )
