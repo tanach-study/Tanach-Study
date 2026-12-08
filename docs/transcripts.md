@@ -98,3 +98,46 @@ ever served or offered (C-3).
 - Not done: a `<track kind="captions">` on video. The site has no `<video>` of its
   own, only YouTube embeds, which take no outside captions. The VTT is there
   for the podcast feeds (b-05) and any later player.
+
+## The transcription pipeline (N5, spec 47 first half)
+
+`tssite/transcripts/pipeline.py` puts every transcriber behind one interface,
+`Transcriber.transcribe(job) -> Result`, and `store()` writes the result as a
+hidden machine draft (`status=machine`). Nothing here publishes; a person does
+that from the review screen (C-3). `store()` never replaces a transcript that
+is in review or published, and replaces a machine draft only with `--replace`.
+
+| `--pipeline` | What runs | Needs | Cost |
+|---|---|---|---|
+| `ivrit` (default) | ivrit.ai's Hebrew Whisper (`whisper-large-v3-turbo-ct2`, Apache-2.0) through faster-whisper, on our own machine | `TRANSCRIBE_WHISPER_MODEL_DIR` (a model folder already on disk; never downloaded by the code) and `faster-whisper` installed on the job host | $0 (CPU time) |
+| `whisper` | the same code with OpenAI's Whisper weights | the same | $0 |
+| `sofer` | Sofer.ai's API (`https://api.sofer.ai/v1/transcriptions/`) | `SOFER_API_KEY` **and** `SOFER_DATA_TERMS_APPROVED=True` (D-4, D-5) | $1.50 per audio hour (model v1) |
+| `fake` | three fixed lines | nothing | $0 |
+
+Without its key or model folder a transcriber refuses with `NotConfigured`
+before it fetches anything, so no outside call happens by accident. There is
+no AI drafting here and no other vendor (D-18).
+
+```
+python manage.py transcribe --sefer shofetim --dry-run      # hours and outside cost, nothing run
+python manage.py transcribe --recording 31 --pipeline ivrit
+python manage.py transcribe --sefer yeshayahu --skip-existing --limit 20
+```
+
+Settings: `TRANSCRIBE_WHISPER_MODEL_DIR`, `TRANSCRIBE_THREADS` (4),
+`SOFER_API_KEY`, `SOFER_DATA_TERMS_APPROVED` (off). The command runs on a job
+host, never in a web request.
+
+Notes from running it for real on this box (Dec 8, 2026): ישעיהו ו (11.7
+minutes) took 2 minutes on 4 CPU threads and matched the pilot's text. The
+adapter decodes audio with ffmpeg when it is installed, because faster-whisper
+1.2.1's own decoder fails with PyAV 19. Leave `--prompt` empty unless it has
+been tested on that teacher: an English-heavy prompt turned that class into
+mixed-script nonsense.
+
+Pilot comparison (spec 47's question): ivrit turbo on CPU did 74 classes (24.9
+hours of audio) in 242 CPU-minutes, about 0.15 of real time, for $0. Sofer.ai
+has not been run: it waits for Jesse's D-4/D-5 approval and a key. The
+estimate is $1.50 an hour, about $7.50 for Shofetim's 5 hours. Word error
+rate has not been measured for either one. That needs a few reviewed
+transcripts to compare against.
