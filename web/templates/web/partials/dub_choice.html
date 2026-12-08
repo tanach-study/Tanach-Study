@@ -1,0 +1,11 @@
+{# Spec 79: the class in other languages, AI-dubbed in the teacher's own voice (only published, reviewed dubs). #}
+{# English only for now: adding these to the Hebrew catalog (locale/he) is left for the merge, to avoid conflicts with other tracks. #}
+<details class="rail-dubs">
+  <summary>Listen in another language: {% for d in part.dubs %}<span lang="{{ d.language }}"{% if d.rtl %} dir="rtl"{% endif %}>{{ d.label }}</span>{% if not forloop.last %} · {% endif %}{% endfor %}</summary>
+  {% for d in part.dubs %}
+  <div class="rail-dub" lang="{{ d.language }}">
+    <p class="rail-label"><span{% if d.rtl %} dir="rtl"{% endif %}>{{ d.label }}</span> <span class="rail-dub-note" dir="ltr">AI-dubbed ({{ d.label_en }}) · reviewed by <bdi>{{ d.reviewed_by }}</bdi></span></p>
+    <audio src="{{ d.src }}" controls preload="none"></audio>
+  </div>
+  {% endfor %}
+</details>

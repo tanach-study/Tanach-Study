@@ -25,8 +25,14 @@ from tssite.media.models import (
     Video,
     VideoLink,
 )
-from tssite.media.playlists import PLAYLISTS, Playlist
-from tssite.media.schemas import KnownBroken, known_broken
+from tssite.media.playlists import (
+    PLAYLISTS,
+    Playlist,
+)
+from tssite.media.schemas import (
+    KnownBroken,
+    known_broken,
+)
 from tssite.media.stats import (
     STATS_ZONE,
     count_event,
@@ -48,8 +54,14 @@ from tssite.media.status import (
     mark_known_broken,
     tally,
 )
-from tssite.media.topics import TOPIC_HEBREW, normalize_topics, topic_hebrew
-from tssite.media.transcoder import create_transcoder_job
+from tssite.media.topics import (
+    TOPIC_HEBREW,
+    normalize_topics,
+    topic_hebrew,
+)
+from tssite.media.transcoder import (
+    create_transcoder_job,
+)
 from tssite.media.video_mapping import (
     MapReport,
     Suggester,
@@ -78,6 +90,28 @@ from tssite.media.youtube import (
     http_fetch,
     sync_videos,
     youtube_id_of,
+)
+from tssite.media.dubbing import (
+    Dub,
+    DubLanguage,
+    TeacherDubConsent,
+)
+from tssite.media.dubbing_service import (
+    DubError,
+    DubProvider,
+    DubResult,
+    DubView,
+    FakeDubProvider,
+    default_dub_provider,
+    dub_glossary,
+    dub_languages,
+    dub_recording,
+    has_dub_consent,
+    mark_dub_reviewed,
+    publish_dub,
+    published_dubs,
+    revoke_dub_consent,
+    withdraw_dub,
 )
 
 __all__ = [
@@ -108,8 +142,6 @@ __all__ = [
     "SyncReport",
     "Tally",
     "Target",
-    "Target",
-    "TeamimReading",
     "TeamimReading",
     "TitleSuggester",
     "Video",
@@ -127,7 +159,6 @@ __all__ = [
     "collect_targets",
     "confirmed_videos",
     "count_event",
-    "create_transcoder_job",
     "create_transcoder_job",
     "estimate_quota",
     "event_groups",
@@ -153,4 +184,22 @@ __all__ = [
     "videos_for_unit",
     "videos_for_units",
     "youtube_id_of",
+    "Dub",
+    "DubError",
+    "DubLanguage",
+    "DubProvider",
+    "DubResult",
+    "DubView",
+    "FakeDubProvider",
+    "TeacherDubConsent",
+    "default_dub_provider",
+    "dub_glossary",
+    "dub_languages",
+    "dub_recording",
+    "has_dub_consent",
+    "mark_dub_reviewed",
+    "publish_dub",
+    "published_dubs",
+    "revoke_dub_consent",
+    "withdraw_dub",
 ]

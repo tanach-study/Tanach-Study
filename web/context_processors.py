@@ -26,6 +26,7 @@ def site_chrome(request: HttpRequest) -> dict[str, object]:
         "pasuk_follow_enabled": settings.PASUK_FOLLOW_ENABLED,
         # Word by word with the טעמים (spec 50)
         "teamim_word_follow_enabled": settings.TEAMIM_WORD_FOLLOW_ENABLED,
+        "offline_downloads_enabled": settings.OFFLINE_DOWNLOADS_ENABLED,
     }
 
 

@@ -1,0 +1,32 @@
+{% extends "learner/base.html" %}
+{# Spec 72: the learner's groups, and starting one (GROUPS_ENABLED). #}
+{% block learner %}
+<header class="learner-head">
+  <p class="eyebrow">My learning</p>
+  <h1>Learning together</h1>
+  <p class="muted">Learn with a chavruta, your family, your shul or a class: one schedule, everyone's progress, a goal to reach together.</p>
+</header>
+{% if error %}<p class="panel quiet" role="alert">{{ error }}</p>{% endif %}
+{% if groups %}
+<ul class="group-list">
+  {% for g in groups %}<li><a href="{{ g.url }}"><bdi>{{ g.name }}</bdi></a> <span class="muted small">{{ g.kind }} · {{ g.size }} member{{ g.size|pluralize }}{% if g.schedule %} · {{ g.schedule }}{% endif %}</span></li>{% endfor %}
+</ul>
+{% else %}
+<p class="muted">You're not in a group yet. Start one, or open an invite link someone sent you.</p>
+{% endif %}
+<section class="panel">
+  <h2 class="section-title">Start a group</h2>
+  <form method="post" action="/accounts/groups/new/" class="schedule-form">
+    {% csrf_token %}
+    <label>Name <input type="text" name="name" maxlength="120" required dir="auto" placeholder="Shul Navi group"></label>
+    <fieldset>
+      <legend>Who is it for?</legend>
+      {% for value, label in kinds %}<label class="choice"><input type="radio" name="kind" value="{{ value }}"{% if forloop.first %} checked{% endif %}> {{ label }}</label>{% endfor %}
+    </fieldset>
+    {% if schedules %}
+    <label>Learn on <select name="schedule"><option value="">Everyone's own schedule</option>{% for id, name in schedules %}<option value="{{ id }}">{{ name }}</option>{% endfor %}</select></label>
+    {% endif %}
+    <p class="actions"><button type="submit" class="button">Start the group</button></p>
+  </form>
+</section>
+{% endblock %}

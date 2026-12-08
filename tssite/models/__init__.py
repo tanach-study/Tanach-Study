@@ -7,7 +7,12 @@ Django registers them, and so the old paths the migrations name (`tssite.models.
 working. Application code does not import from here: use the packages' `api`.
 """
 
-from tssite.ask.models import Answer, Question, TeacherQuestion, TranscriptChunk
+from tssite.ask.models import (
+    Answer,
+    Question,
+    TeacherQuestion,
+    TranscriptChunk,
+)
 from tssite.content.models import (
     BookIntro,
     DailyPost,
@@ -28,7 +33,13 @@ from tssite.content.models import (
     ReaderWeek,
     StructureOverlay,
 )
-from tssite.images.models import Image, ImageSuggestion, ImageUse, Place, PlaceMention
+from tssite.images.models import (
+    Image,
+    ImageSuggestion,
+    ImageUse,
+    Place,
+    PlaceMention,
+)
 from tssite.library.models import (
     Book,
     BookGroup,
@@ -46,7 +57,9 @@ from tssite.media.models import (
     Video,
     VideoLink,
 )
-from tssite.people.models import Teacher
+from tssite.people.models import (
+    Teacher,
+)
 from tssite.progress.models import (
     ContinuousPlayback,
     Highlight,
@@ -70,7 +83,11 @@ from tssite.retired import (
     get_talmud_audio_location,
     get_teamim_audio_location,
 )
-from tssite.schedules.models import Schedule, ScheduleFollow, SchedulePause
+from tssite.schedules.models import (
+    Schedule,
+    ScheduleFollow,
+    SchedulePause,
+)
 from tssite.transcripts.models import (
     PasukMarker,
     RecordingChapter,
@@ -78,6 +95,24 @@ from tssite.transcripts.models import (
     Transcript,
     TranscriptSegment,
     WordTiming,
+)
+from tssite.media.dubbing import (
+    Dub,
+    TeacherDubConsent,
+)
+from tssite.progress.practice_models import (
+    Badge,
+    ChallengeLevel,
+    PendingAudioDeletion,
+    ReadingAttempt,
+)
+from tssite.progress.together import (
+    ChildLearned,
+    Device,
+    GroupMember,
+    LearningGroup,
+    Siyum,
+    WeeklyGoal,
 )
 
 __all__ = [
@@ -147,4 +182,16 @@ __all__ = [
     "get_class_audio_location",
     "get_talmud_audio_location",
     "get_teamim_audio_location",
+    "Badge",
+    "ChallengeLevel",
+    "ChildLearned",
+    "Device",
+    "Dub",
+    "GroupMember",
+    "LearningGroup",
+    "PendingAudioDeletion",
+    "ReadingAttempt",
+    "Siyum",
+    "TeacherDubConsent",
+    "WeeklyGoal",
 ]

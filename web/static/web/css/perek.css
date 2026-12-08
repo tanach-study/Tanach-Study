@@ -40,3 +40,8 @@
 
 /* A link to a moment in this class (seek.js) */
 .rail-item.seek-target { outline: 2px solid #1565c0; outline-offset: 4px; border-radius: 4px; }
+/* AI-dubbed versions in the Listen rail (spec 79) */
+.perek-hub .rail-dubs { margin-top: .5rem; font-size: .9rem; }
+.perek-hub .rail-dubs summary { cursor: pointer; color: #6b6257; }
+.perek-hub .rail-dub { margin-top: .5rem; }
+.perek-hub .rail-dub-note { color: #6b6257; font-size: .8rem; }

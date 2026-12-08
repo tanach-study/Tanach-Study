@@ -12,12 +12,16 @@ from .views import (
     accounts,
     ask,
     dedications,
+    challenge,
+    devices,
     follows,
+    groups,
     me,
     my_schedule,
     oauth,
     playlists,
     notes,
+    practice,
     private,
     progress,
     quizzes,
@@ -25,8 +29,12 @@ from .views import (
     reminders,
     review,
     schedule_tools,
+    siyum,
+    sms,
     teamim,
+    telegram,
     today,
+    voice,
     whatsapp,
     year,
 )
@@ -62,6 +70,44 @@ urlpatterns = [
     path("today/", today.today, name="today"),
     # Streak, totals and the map of what they have learned
     path("me/", me.me, name="my_learning"),
+    # Siyum certificates and the weekly goal (spec 71; off until D-21)
+    path("siyum/", siyum.siyum_list, name="siyum_list"),
+    path("siyum/<int:siyum_id>/", siyum.certificate, name="siyum_certificate"),
+    path("goals/", siyum.goals, name="weekly_goals"),
+    # The app and push reminders (spec 70; off until D-19)
+    path("devices/", devices.register, name="devices"),
+    path("devices/remove/", devices.remove, name="devices_remove"),
+    path("push/latest/", devices.latest, name="push_latest"),
+    # Learning together (spec 72; off until D-21)
+    path("groups/", groups.group_list, name="groups"),
+    path("groups/new/", groups.group_new, name="group_new"),
+    path("groups/join/<uuid:token>/", groups.group_join, name="group_join"),
+    path("groups/<uuid:group_id>/", groups.group_detail, name="group_detail"),
+    path("groups/<uuid:group_id>/leave/", groups.group_leave, name="group_leave"),
+    path("groups/<uuid:group_id>/hide/", groups.group_hide, name="group_hide"),
+    path("groups/<uuid:group_id>/invite/", groups.group_invite, name="group_invite"),
+    path("groups/<uuid:group_id>/goal/", groups.group_goal, name="group_goal"),
+    path(
+        "groups/<uuid:group_id>/leaderboard/",
+        groups.group_leaderboard,
+        name="group_leaderboard",
+    ),
+    path("groups/<uuid:group_id>/children/", groups.child_add, name="child_add"),
+    path(
+        "groups/<uuid:group_id>/children/<int:child_id>/learned/",
+        groups.child_learned,
+        name="child_learned",
+    ),
+    path(
+        "groups/<uuid:group_id>/children/<int:child_id>/remove/",
+        groups.child_remove,
+        name="child_remove",
+    ),
+    path(
+        "groups/<uuid:group_id>/remove/<int:member_id>/",
+        groups.group_remove,
+        name="group_remove",
+    ),
     # The daily email
     path("reminders/", reminders.reminder_settings, name="reminders"),
     path(
@@ -105,6 +151,18 @@ urlpatterns = [
     path("reminders/whatsapp/", whatsapp.start, name="whatsapp_start"),
     path("reminders/whatsapp/verify/", whatsapp.verify, name="whatsapp_verify"),
     path("reminders/whatsapp/settings/", whatsapp.update, name="whatsapp_settings"),
+    # SMS: link a number with a code, set the time, switch off (spec 75)
+    path("reminders/sms/", sms.start, name="sms_start"),
+    path("reminders/sms/verify/", sms.verify, name="sms_verify"),
+    path("reminders/sms/settings/", sms.update, name="sms_settings"),
+    path("reminders/telegram/", telegram.update, name="telegram_settings"),
+    # Reading practice (spec 74; 404 until READING_PRACTICE_ENABLED, D-20)
+    path("practice/attempt/", practice.attempt, name="practice_attempt"),
+    # The car's browse tree for CarPlay / Android Auto (spec 78; CAR_ENABLED, D-19)
+    path("car/browse/", voice.car_browse, name="car_browse"),
+    # 'Take the challenge' (spec 74; 404 until CHALLENGE_ENABLED, D-20)
+    path("challenge/", challenge.page, name="challenge"),
+    path("practice/<slug:sefer>/<int:perek>/", practice.page, name="practice"),
     # The learner's own schedule
     path("schedule/", my_schedule.schedule_home, name="my_schedule"),
     path("schedule/new/", my_schedule.schedule_new, name="my_schedule_new"),

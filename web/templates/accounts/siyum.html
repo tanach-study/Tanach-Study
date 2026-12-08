@@ -1,0 +1,40 @@
+{% extends "learner/base.html" %}
+{% load static %}
+{# Spec 71: the celebration and the certificate. Prints on one page (siyum.css). #}
+{% block head_extra %}{{ block.super }}<link rel="stylesheet" href="{% static 'web/css/siyum.css' %}">{% endblock %}
+{% block learner %}
+<header class="learner-head siyum-head no-print">
+  <p class="eyebrow">Siyum</p>
+  <h1><span lang="he" dir="rtl">מזל טוב</span>, you finished {{ siyum.english }}{% if siyum.hebrew %} <bdi lang="he" dir="rtl">{{ siyum.hebrew }}</bdi>{% endif %}!</h1>
+  <p class="muted">Here is your certificate. Put your name on it, then print it or save it as a PDF.</p>
+</header>
+
+<article class="certificate" aria-label="Certificate">
+  <div class="certificate-mark" aria-hidden="true" lang="he">ת</div>
+  <p class="certificate-dates"><span lang="he" dir="rtl">{{ siyum.hebrew_date }}</span> · {{ siyum.date }}</p>
+  <p class="certificate-intro">This certifies that</p>
+  <p class="certificate-name"><bdi>{% if siyum.name %}{{ siyum.name }}{% else %}&nbsp;{% endif %}</bdi></p>
+  <p class="certificate-intro">completed the learning of</p>
+  {% if siyum.hebrew %}<p class="certificate-sefer" lang="he" dir="rtl">ספר {{ siyum.hebrew }}</p>{% endif %}
+  <p class="certificate-sefer-en">{{ siyum.english }}</p>
+  <p class="certificate-formula" lang="he" dir="rtl">{{ siyum.formula_he }}</p>
+  <p class="certificate-formula-en">{{ siyum.formula_en }}</p>
+  <p class="certificate-end" lang="he" dir="rtl">תם ונשלם</p>
+  <p class="certificate-brand">Tanach Study · tanachstudy.com</p>
+</article>
+
+<section class="panel no-print">
+  <form method="post" class="siyum-form">
+    {% csrf_token %}
+    <label>Name on the certificate <input type="text" name="name" maxlength="120" value="{{ siyum.name }}" dir="auto"></label>
+    <fieldset>
+      <legend>Wording</legend>
+      {% for f in formulas %}<label class="choice"><input type="radio" name="formula" value="{{ f.key }}"{% if f.key == siyum.formula %} checked{% endif %}> <span lang="he" dir="rtl">{{ f.he }}</span> <span class="muted small">({{ f.en }})</span></label>{% endfor %}
+    </fieldset>
+    <button type="submit" class="button">Save</button>
+    <button type="button" class="button button-quiet" onclick="window.print()">Print</button>
+  </form>
+  <p class="muted small">If you would like to dedicate your learning, or the next ספר, in someone's memory or honour, you can <a href="{{ donate_url }}">do that here</a>. Only if you want to.</p>
+  <p class="small"><a href="/accounts/siyum/">All your siyumim</a> · <a href="/accounts/me/">My learning</a></p>
+</section>
+{% endblock %}

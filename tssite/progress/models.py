@@ -173,6 +173,24 @@ class LearnerSettings(models.Model):
     )
     text_prefs = models.JSONField(default=dict, blank=True, db_default={})
 
+    # Release 12 (spec 75): a daily text by SMS (D-37) or Telegram (D-40), both off
+    # until the learner links them. The number is E.164, verified by a code.
+    sms_number = models.CharField(max_length=20, blank=True, default="", db_default="")
+    sms_opt_in_at = models.DateTimeField(null=True, blank=True)
+    sms_enabled = models.BooleanField(default=False, db_default=False)
+    sms_time = models.TimeField(
+        default=datetime.time(7, 30), db_default=datetime.time(7, 30)
+    )
+    last_sms_on = models.DateField(null=True, blank=True)
+    telegram_chat_id = models.CharField(
+        max_length=32, blank=True, default="", db_default=""
+    )
+    telegram_enabled = models.BooleanField(default=False, db_default=False)
+    telegram_time = models.TimeField(
+        default=datetime.time(7, 30), db_default=datetime.time(7, 30)
+    )
+    last_telegram_on = models.DateField(null=True, blank=True)
+
     class Meta:
         verbose_name_plural = "learner settings"
 

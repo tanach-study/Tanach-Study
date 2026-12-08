@@ -252,7 +252,8 @@ CONTENT_SECURITY_POLICY_REPORT_ONLY = "; ".join(
         "img-src 'self' data: https://cdn.tanachstudy.com https://lh3.googleusercontent.com https://i.ytimg.com",
         f"media-src 'self' {_MEDIA_HOSTS}",
         "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://donorbox.org https://www.hatanakh.com https://sketchfab.com",
-        "connect-src 'self' https://donorbox.org https://www.sefaria.org",
+        # cdn.tanachstudy.com: offline downloads fetch the MP3 (spec 70, O-13)
+        "connect-src 'self' https://donorbox.org https://www.sefaria.org https://cdn.tanachstudy.com",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self' https://accounts.google.com",
@@ -742,3 +743,96 @@ ASK_OUTSIDE_TEACHERS = [
     for key in os.environ.get("ASK_OUTSIDE_TEACHERS", "").split(",")
     if key.strip()
 ]
+# Release 11 (specs 69 and 71): a siyum certificate when a learner finishes a ספר,
+# and an optional weekly goal next to the streak. Both OFF until Jesse decides how
+# much of learning together to show (decision D-21); while off, nothing is created
+# or shown and /accounts/siyum/ and /accounts/goals/ are 404s.
+SIYUM_ENABLED = _env_flag("SIYUM_ENABLED")
+WEEKLY_GOALS_ENABLED = _env_flag("WEEKLY_GOALS_ENABLED")
+
+# The app and push reminders (spec 70). OFF until Jesse decides on the app and its
+# store and Firebase accounts (decision D-19): while off /accounts/devices/ is a
+# 404, no page offers notifications and `send_daily_push` refuses to run.
+PUSH_ENABLED = _env_flag("PUSH_ENABLED")
+# Firebase Cloud Messaging (the iOS and Android app): the service account JSON
+FCM_SERVICE_ACCOUNT_JSON = os.getenv("FCM_SERVICE_ACCOUNT_JSON", "")
+# Web Push (the browser): a P-256 private key in PEM, and a contact for the
+# push services (mailto: or https:)
+WEB_PUSH_VAPID_PRIVATE_KEY = os.getenv("WEB_PUSH_VAPID_PRIVATE_KEY", "").replace(
+    "\\n", "\n"
+)
+WEB_PUSH_SUBJECT = os.getenv("WEB_PUSH_SUBJECT", "mailto:info@tanachstudy.com")
+# Cost and safety guard: the most pushes one run may send
+PUSH_DAILY_CAP = int(os.getenv("PUSH_DAILY_CAP") or 5000)
+
+# Offline downloads (spec 70): a "Download" button under each class, kept on the
+# device and played from it, and the /downloads/ page. OFF until the app question
+# is settled (D-19) and, for browsers, the audio CDN sends CORS headers for the
+# site (infra O-13, Joey). While off no page loads offline.js and /downloads/ is a 404.
+OFFLINE_DOWNLOADS_ENABLED = _env_flag("OFFLINE_DOWNLOADS_ENABLED")
+
+# Learning together (spec 72): groups with an invite link (/g/<token>/), members'
+# progress with a hide option, and a group goal. OFF until Jesse decides D-21;
+# while off /g/ and /accounts/groups/ are 404s and no page links to them.
+GROUPS_ENABLED = _env_flag("GROUPS_ENABLED")
+# Spec 72, the parts D-21 is really about. Leaderboards: shown only in a group whose
+# owner opted in, and only among members who did not hide their progress. Family
+# mode: a parent adds children by name and marks their learning (no child accounts).
+GROUP_LEADERBOARDS_ENABLED = _env_flag("GROUP_LEADERBOARDS_ENABLED")
+FAMILY_MODE_ENABLED = _env_flag("FAMILY_MODE_ENABLED")
+
+# SMS (spec 75): a daily text and reply DONE. OFF until Jesse picks the provider and
+# the per-message budget (D-37) and US 10DLC registration is done (O-10). While off
+# the settings section, the webhook (/hooks/sms/) and sending are all off.
+SMS_ENABLED = _env_flag("SMS_ENABLED")
+TWILIO_ACCOUNT_SID = os.getenv("TWILIO_ACCOUNT_SID", "")
+TWILIO_AUTH_TOKEN = os.getenv("TWILIO_AUTH_TOKEN", "")
+SMS_FROM_NUMBER = os.getenv("SMS_FROM_NUMBER", "")
+# The public address Twilio calls (the signature covers the exact URL)
+SMS_WEBHOOK_URL = os.getenv("SMS_WEBHOOK_URL", "https://www.tanachstudy.com/hooks/sms/")
+# Cost guard: the most daily texts one run may send (each is billed)
+SMS_DAILY_CAP = int(os.getenv("SMS_DAILY_CAP") or 200)
+# Cost guard for the Telegram daily message (free, but a guard all the same; spec 75)
+TELEGRAM_DAILY_CAP = int(os.getenv("TELEGRAM_DAILY_CAP") or 5000)
+
+# --- Track F: Telegram daily message (spec 75; off until D-40) ---
+# The reminders-page link, /hooks/telegram/ and the daily message
+TELEGRAM_ENABLED = _env_flag("TELEGRAM_ENABLED")
+# From @BotFather (Parameter Store); never committed
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+# The secret_token given to setWebhook; Telegram echoes it in a header
+TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
+# The bot's username, for the t.me link (D-40)
+TELEGRAM_BOT_NAME = os.getenv("TELEGRAM_BOT_NAME", "TanachStudyBot")
+
+# --- Track F: reading practice and the challenge (spec 74; off until D-20) ---
+# /accounts/practice/ and the challenge
+READING_PRACTICE_ENABLED = _env_flag("READING_PRACTICE_ENABLED")
+# "own" (needs the spec 47 aligner) or "roborebbe" (only if D-20 is yes)
+PRACTICE_SCORER = os.getenv("PRACTICE_SCORER", "own")
+# The private bucket for practice recordings (O-14); empty = score, then discard
+PRACTICE_AUDIO_BUCKET = os.getenv("PRACTICE_AUDIO_BUCKET", "")
+# Recordings are deleted after this many days (prune_practice_audio)
+PRACTICE_AUDIO_DAYS = int(os.getenv("PRACTICE_AUDIO_DAYS") or 30)
+# The largest upload accepted (a pasuk or two is well under 1 MB of Opus)
+PRACTICE_MAX_UPLOAD_BYTES = int(os.getenv("PRACTICE_MAX_UPLOAD_BYTES") or 5_000_000)
+# Attempts one learner may make in a day (a guard on scoring cost)
+PRACTICE_DAILY_LIMIT = int(os.getenv("PRACTICE_DAILY_LIMIT") or 60)
+# 'Take the challenge': levels, badges and group challenges (spec 74, D-20)
+CHALLENGE_ENABLED = _env_flag("CHALLENGE_ENABLED")
+
+# --- Track F: car and smart speakers (spec 78; off until D-19) ---
+# The app's car browse tree (/accounts/car/browse/) for CarPlay and Android Auto
+CAR_ENABLED = _env_flag("CAR_ENABLED")
+# The Alexa skill's endpoint (/hooks/alexa/)
+ALEXA_ENABLED = _env_flag("ALEXA_ENABLED")
+# The skill's applicationId; requests for any other skill are refused
+ALEXA_SKILL_ID = os.getenv("ALEXA_SKILL_ID", "")
+# What an unlinked speaker plays: a featured schedule's slug (שניים ליום)
+VOICE_PUBLIC_SCHEDULE = os.getenv("VOICE_PUBLIC_SCHEDULE", "shnayim-leyom")
+
+# --- Track F: AI-dubbed shiurim (spec 79; off until D-22 and D-18) ---
+# The dub_recording command, the admin actions and the Listen rail's language choice
+DUBBING_ENABLED = _env_flag("DUBBING_ENABLED")
+# The languages offered, in order (Spanish first; D-22)
+DUB_LANGUAGES = os.getenv("DUB_LANGUAGES", "es,he")

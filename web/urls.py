@@ -14,6 +14,7 @@ from .views import (
     ask,
     games,
     dedications,
+    groups,
     images,
     intros,
     library,
@@ -35,6 +36,7 @@ from .views import (
     teamim,
     transcripts,
     videos,
+    voice,
     webhooks,
 )
 from .views import (
@@ -161,6 +163,12 @@ urlpatterns = [
     path("stats/play/", stats.play, name="stats_play"),
     # The WhatsApp Cloud API's callback (never cached; see web/views/webhooks.py)
     path("hooks/whatsapp/", webhooks.whatsapp, name="whatsapp_webhook"),
+    # SMS replies (spec 75; a 404 until SMS_ENABLED; never cached)
+    path("hooks/sms/", webhooks.sms, name="sms_webhook"),
+    # Telegram bot updates (spec 75; a 404 until TELEGRAM_ENABLED; never cached)
+    path("hooks/telegram/", webhooks.telegram, name="telegram_webhook"),
+    # The Alexa skill (spec 78; a 404 until ALEXA_ENABLED, D-19; never cached)
+    path("hooks/alexa/", voice.alexa, name="alexa_webhook"),
     # Printable pages: one perek, and the week's packet (404 until D-17)
     path(
         "print/perek/<str:sefer>/<str:perek>/",
@@ -196,6 +204,10 @@ urlpatterns = [
     # cached long (it sends no-cache itself) so a release reaches everyone
     path("sw.js", pwa.service_worker),
     path("offline/", static_page(pwa.offline)),
+    # A group's invite link (spec 72; a 404 until GROUPS_ENABLED); noindex
+    path("g/<uuid:token>/", db_page(groups.invite_landing), name="group_invite"),
+    # Classes downloaded on this device (spec 70; a 404 until OFFLINE_DOWNLOADS_ENABLED)
+    path("downloads/", static_page(pwa.downloads), name="downloads"),
     path("search/suggest/", db_page(search.suggest), name="search_suggest"),
     # A recording's published transcript, for the live player and captions (spec 48)
     path(

@@ -13,3 +13,5 @@ README.md
 Dockerfile
 .dockerignore
 scripts
+mobile
+voice
