@@ -617,3 +617,43 @@ OAUTH2_PROVIDER = {
     "OAUTH2_PROTECTED_RESOURCE_POLICY_URI": f"{CONNECTOR_SITE_URL}/privacy/",
     "OAUTH2_PROTECTED_RESOURCE_TOS_URI": f"{CONNECTOR_SITE_URL}/terms/",
 }
+# Track D (spec 56): personal notes and highlights on the perek text, saved to the
+# learner's account. OFF until Jesse has tried it on staging: while off the perek
+# page loads no notes script and /accounts/notes/* are 404s. Printing them also
+# needs PRINT_CENTER_ENABLED, which waits on the rav's שמות הקודש table (D-17).
+NOTES_ENABLED = _env_flag("NOTES_ENABLED")
+
+# Track D (spec 64): further-discussion and modern-relevance questions on a perek,
+# family שבת-table questions in the Friday email and the week's printout. OFF until
+# Jesse has seen reviewed questions (C-15): only published ones ever show, and with
+# this off none do. The Friday email never goes out on שבת or a chag.
+DISCUSSION_ENABLED = _env_flag("DISCUSSION_ENABLED")
+# AI drafting of study content (prompts, recaps, flashcards, quiz items) goes
+# through tssite/content/drafting.py. No provider or budget is chosen yet (D-18):
+# "" means none (the drafting commands refuse to run), "fake" is the offline stand-in
+# used in tests and on staging. Drafts are always drafts; a person publishes.
+AI_DRAFTING_PROVIDER = os.getenv("AI_DRAFTING_PROVIDER", "").strip().lower()
+# The most drafts one command run may ask a provider for (a cost guard for D-18)
+AI_DRAFTING_MAX_PER_RUN = int(os.getenv("AI_DRAFTING_MAX_PER_RUN") or 50)
+
+# Track D (spec 62): the "What did I learn" recap after marking a perek learned,
+# flashcards, and review a week and a month later (a card on Today, at most 5 a
+# day, never on שבת or a chag). OFF until D-18 says who writes the cards; only
+# published recaps and cards ever show.
+REVIEW_ENABLED = _env_flag("REVIEW_ENABLED")
+
+# Track D (spec 63): quizzes on a perek, a sefer or a parasha at /quizzes/, with
+# a link from the perek page. OFF until D-26 says who writes the questions (the
+# team, reviewed AI drafts, or R. Nathan Dweck's material with permission); only
+# published quizzes ever show. Nothing prompts for a quiz, on שבת or any day.
+QUIZZES_ENABLED = _env_flag("QUIZZES_ENABLED")
+
+# Track D (spec 77): games built on published quiz questions at /games/ (who
+# said it, put in order, a two-minute speed round), scores kept on the device.
+# OFF until D-26 (who writes the questions). Nothing prompts on שבת.
+GAMES_ENABLED = _env_flag("GAMES_ENABLED")
+# Track D (spec 77): the Chidon HaTanach 2027 prep tracks (middle and high
+# school) from tssite/schedules/data/chidon_2027.json, which is marked unverified
+# until a person checks it against the official syllabus. OFF (D-26: whether to
+# partner with R. Nathan Dweck). The track skips שבת and יום טוב like every track.
+CHIDON_TRACK_ENABLED = _env_flag("CHIDON_TRACK_ENABLED")

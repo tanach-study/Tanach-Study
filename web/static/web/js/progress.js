@@ -187,6 +187,8 @@
           }
           pill.classList.remove('learned-nudge');
           showLearned(pill, result);
+          // Spec 62: the perek's recap and cards (flashcards.js) show now
+          document.dispatchEvent(new CustomEvent('ts:learned', { detail: { recording: id } }));
           toast(pill, function () {
             api.post('/accounts/progress/learned/undo/', { recording: id })
               .then(function (after) {

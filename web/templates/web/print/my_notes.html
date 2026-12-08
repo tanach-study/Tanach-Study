@@ -1,0 +1,22 @@
+{% extends "web/print/base.html" %}
+{% load static %}
+{% block body %}
+{# The perek with the learner's own highlights, and their notes in the margin (spec 56). The Tanach text is print_safe; the notes print as written. #}
+<link rel="stylesheet" href="{% static 'web/css/notes.css' %}">
+<section class="sheet notes-sheet">
+  <header class="sheet-head">
+    <h1>{{ sheet.title }}: my notes</h1>
+    <p class="he" lang="he" dir="rtl">{{ sheet.hebrew_title }}</p>
+  </header>
+  {% if not note_count %}<p class="no-print notes-empty">You have no notes on this perek yet; your highlights print with the text.</p>{% endif %}
+  <div class="noted-verses">
+    {% for verse in verses %}
+    <div class="noted-verse">
+      <p class="he" lang="he" dir="rtl"><b>{{ verse.hebrew_number }}</b> {% for word, colour in verse.words %}{% if colour %}<mark class="hl hl-{{ colour }}">{{ word }}</mark>{% else %}{{ word }}{% endif %} {% endfor %}</p>
+      <div class="margin-notes">{% for note in verse.notes %}<p dir="auto">{{ note }}</p>{% endfor %}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <footer class="sheet-foot"><span>{{ footer_en }}</span><span lang="he" dir="rtl">{{ footer_he }}</span></footer>
+</section>
+{% endblock %}

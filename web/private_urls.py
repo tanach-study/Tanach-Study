@@ -16,9 +16,12 @@ from .views import (
     my_schedule,
     oauth,
     playlists,
+    notes,
     private,
     progress,
+    quizzes,
     reminders,
+    review,
     schedule_tools,
     teamim,
     today,
@@ -65,6 +68,26 @@ urlpatterns = [
     ),
     # The week's printable packet for the schedules the learner keeps (spec 23)
     path("print/week/", print_views.my_week, name="my_print_week"),
+    # The learner's notes and highlights on the text (spec 56; NOTES_ENABLED)
+    path("notes/", notes.notes, name="notes"),
+    path("notes/<int:note_id>/delete/", notes.note_delete, name="note_delete"),
+    path("notes/highlights/", notes.highlight, name="highlights"),
+    path(
+        "notes/highlights/<int:highlight_id>/delete/",
+        notes.highlight_delete,
+        name="highlight_delete",
+    ),
+    path("notes/all/", notes.all_notes_page, name="notes_all"),
+    path(
+        "print/notes/<slug:sefer>/<str:perek>/",
+        print_views.my_notes,
+        name="print_my_notes",
+    ),
+    # Review a week and a month after learning (spec 62; REVIEW_ENABLED)
+    path("review/", review.review_page, name="review"),
+    path("review/<int:unit_id>/", review.review_answer, name="review_answer"),
+    # A signed-in learner's quiz answers (spec 63; QUIZZES_ENABLED)
+    path("quizzes/attempt/", quizzes.attempt, name="quiz_attempt"),
     # WhatsApp: link a number with a code, set the time, switch off (spec 22)
     path("reminders/whatsapp/", whatsapp.start, name="whatsapp_start"),
     path("reminders/whatsapp/verify/", whatsapp.verify, name="whatsapp_verify"),

@@ -3,7 +3,7 @@ perek of Nach the learner has learned."""
 
 import datetime
 
-from django.conf import settings as django_settings
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse
@@ -17,6 +17,7 @@ from tssite.library.api import SEFER_NAMES, gematriya
 from tssite.progress.api import (
     Streak,
     learning_summary,
+    note_count,
     streak_for,
     sunday_of,
     week_of,
@@ -102,6 +103,9 @@ def me(request: HttpRequest) -> HttpResponse:
         ],
         "this_week": week_totals(user, sunday_of(today)),
         "sefarim": sefarim,
+        # My notes (spec 56), while NOTES_ENABLED is on
+        "notes_enabled": settings.NOTES_ENABLED,
+        "note_count": note_count(user) if settings.NOTES_ENABLED else 0,
         "shas": [
             {
                 "title": masechet.title,
@@ -120,7 +124,7 @@ def me(request: HttpRequest) -> HttpResponse:
             for masechet, dapim in talmud.learned_dapim(set(learned))
         ],
         # Links to Playlists (spec 58) and Connected apps (spec 76), when on
-        "playlists_enabled": django_settings.PLAYLISTS_ENABLED,
+        "playlists_enabled": settings.PLAYLISTS_ENABLED,
         "connections_enabled": oauth_enabled(),
     }
     return render_learner(request, "learner/me.html", context, "me")

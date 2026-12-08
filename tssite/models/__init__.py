@@ -11,9 +11,14 @@ from tssite.ask.models import Answer, Question, TeacherQuestion, TranscriptChunk
 from tssite.content.models import (
     BookIntro,
     DailyPost,
+    DiscussionPrompt,
     ExternalLink,
     ExternalResource,
+    Flashcard,
     PerekSummary,
+    Quiz,
+    QuizQuestion,
+    Recap,
 )
 from tssite.images.models import Image, ImageSuggestion, ImageUse, Place, PlaceMention
 from tssite.library.models import (
@@ -35,11 +40,15 @@ from tssite.media.models import (
 from tssite.people.models import Teacher
 from tssite.progress.models import (
     ContinuousPlayback,
+    Highlight,
     LearnerSettings,
     LearningDay,
     Playlist,
     PlaylistItem,
+    Note,
+    QuizAttempt,
     RecordingPosition,
+    ReviewItem,
     UnitCompletion,
 )
 from tssite.reminders.models import InboundMessage, OutboundMessage
@@ -65,8 +74,11 @@ __all__ = [
     "BookIntro",
     "Corpus",
     "DailyPost",
+    "DiscussionPrompt",
     "ExternalLink",
     "ExternalResource",
+    "Flashcard",
+    "Highlight",
     "Image",
     "ImageSuggestion",
     "ImageUse",
@@ -74,6 +86,7 @@ __all__ = [
     "LearnerSettings",
     "LearningDay",
     "MediaStatus",
+    "Note",
     "OutboundMessage",
     "Part",
     "PasukMarker",
@@ -83,9 +96,14 @@ __all__ = [
     "Playlist",
     "PlaylistItem",
     "Question",
+    "Quiz",
+    "QuizAttempt",
+    "QuizQuestion",
+    "Recap",
     "Recording",
     "RecordingChapter",
     "RecordingPosition",
+    "ReviewItem",
     "Schedule",
     "ScheduleFollow",
     "SchedulePause",

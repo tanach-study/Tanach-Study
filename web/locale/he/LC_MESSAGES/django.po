@@ -384,9 +384,6 @@ msgstr "הלמידה שלי"
 msgid "Newest first"
 msgstr "מהחדש לישן"
 
-msgid "Next"
-msgstr "הבא"
-
 msgid "Next page"
 msgstr "העמוד הבא"
 
@@ -784,9 +781,6 @@ msgstr "התחברו כדי שנוכל לשלוח לכם את התשובה במ�
 msgid "Send to the teachers"
 msgstr "שלחו למורים"
 
-msgid "Sign in"
-msgstr "התחברות"
-
 # Share cards (spec 57). DRAFT translations for Jesse's review.
 msgid "Share this pasuk"
 msgstr "שתפו את הפסוק"
@@ -799,3 +793,101 @@ msgstr "שתפו מ־{time}"
 
 msgid "Link copied"
 msgstr "הקישור הועתק"
+msgid "Discuss"
+msgstr "לדיון"
+
+msgid "For further discussion"
+msgstr "לדיון נוסף"
+
+msgid "At the שבת table"
+msgstr "סביב שולחן השבת"
+
+msgid "Show answer"
+msgstr "הצג תשובה"
+
+msgid "Tap to turn over"
+msgstr "הקישו כדי להפוך"
+
+msgid "What did I learn"
+msgstr "מה למדתי"
+
+msgid "These cards come back for a quick review in a week and in a month."
+msgstr "הכרטיסים האלה יחזרו לחזרה קצרה בעוד שבוע ובעוד חודש."
+
+msgid "Quick review: %(n)s cards from %(where)s"
+msgstr "חזרה קצרה: %(n)s כרטיסים מ%(where)s"
+
+msgid "A minute or two, no score."
+msgstr "דקה או שתיים, בלי ציון."
+
+msgid "Quizzes"
+msgstr "חידונים"
+
+msgid "Short quizzes on a perek, a sefer or the parasha. Every answer leads back to the class that explains it."
+msgstr "חידונים קצרים על פרק, ספר או פרשה. כל תשובה מובילה לשיעור שמסביר אותה."
+
+msgid "No quizzes yet."
+msgstr "עדיין אין חידונים."
+
+msgid "Perakim"
+msgstr "פרקים"
+
+msgid "Sefarim"
+msgstr "ספרים"
+
+msgid "Parashot"
+msgstr "פרשות"
+
+msgid "Who said it?"
+msgstr "מי אמר?"
+
+msgid "Put these in order"
+msgstr "סדרו לפי הסדר"
+
+msgid "Move up"
+msgstr "הזזה למעלה"
+
+msgid "Move down"
+msgstr "הזזה למטה"
+
+msgid "Check the order"
+msgstr "בדיקת הסדר"
+
+msgid "Choices"
+msgstr "אפשרויות"
+
+msgid "Answer:"
+msgstr "תשובה:"
+
+msgid "Ashkenazim:"
+msgstr "אשכנזים:"
+
+msgid "Hear it explained: %(who)s"
+msgstr "השמעת ההסבר: %(who)s"
+
+msgid "Back to the perek"
+msgstr "חזרה לפרק"
+
+msgid "Take the quiz on this perek"
+msgstr "לחידון על הפרק"
+
+msgid "Questions: %(n)s"
+msgstr "שאלות: %(n)s"
+
+msgid "Follows the USA Chidon HaTanach syllabus (chidonusa.com)."
+msgstr "לפי תוכנית הלימודים של חידון התנ״ך בארה״ב (chidonusa.com)."
+
+msgid "Games"
+msgstr "משחקים"
+
+msgid "No questions for this game yet."
+msgstr "עדיין אין שאלות למשחק הזה."
+
+msgid "Quick games from our quizzes. Your scores stay on this device."
+msgstr "משחקים קצרים מתוך החידונים שלנו. הניקוד נשמר במכשיר הזה בלבד."
+
+msgid "Start"
+msgstr "התחלה"
+
+msgid "Next"
+msgstr "הבא"

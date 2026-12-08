@@ -25,8 +25,10 @@ from tssite.models import (
     BookIntro,
     Corpus,
     DailyPost,
+    DiscussionPrompt,
     ExternalLink,
     ExternalResource,
+    Flashcard,
     InboundMessage,
     LearnerSettings,
     LearningDay,
@@ -34,6 +36,9 @@ from tssite.models import (
     OutboundMessage,
     Part,
     PerekSummary,
+    Quiz,
+    QuizQuestion,
+    Recap,
     Recording,
     RecordingPosition,
     Schedule,
@@ -708,3 +713,124 @@ class ExternalLinkAdmin(admin.ModelAdmin[ExternalLink]):
 
 
 admin.site.register(SchedulePause)
+
+
+class _ReviewActions[M: models.Model](admin.ModelAdmin[M]):
+    """Draft, review and publish for Track D's study content (C-15): publishing
+    is the review, so it stamps who reviewed it and when. AI drafts (D-18) say
+    so in the list and can be filtered."""
+
+    actions = ["review_and_publish", "back_to_draft"]
+    readonly_fields = ["reviewed_by", "reviewed_at", "ai_drafted", "created_at"]
+
+    @admin.action(description="I reviewed these: publish them")
+    def review_and_publish(self, request: HttpRequest, queryset: QuerySet[M]) -> None:
+        now = timezone.now()
+        count = queryset.exclude(status=Status.PUBLISHED).update(
+            status=Status.PUBLISHED,
+            published_at=now,
+            reviewed_by=request.user,
+            reviewed_at=now,
+        )
+        self.message_user(request, f"Reviewed and published {count}.")
+
+    @admin.action(description="Back to draft (hidden everywhere)")
+    def back_to_draft(self, request: HttpRequest, queryset: QuerySet[M]) -> None:
+        count = queryset.update(status=Status.DRAFT, published_at=None)
+        self.message_user(request, f"Moved {count} back to draft.")
+
+    def save_model(
+        self, request: HttpRequest, obj: M, form: ModelForm[M], change: bool
+    ) -> None:
+        now = timezone.now()
+        if getattr(obj, "created_by_id", None) is None:
+            obj.created_by = request.user  # type: ignore[attr-defined]  # every reviewed model has it
+        if getattr(obj, "status", "") == Status.PUBLISHED:
+            if getattr(obj, "published_at", None) is None:
+                obj.published_at = now  # type: ignore[attr-defined]  # every reviewed model has it
+            obj.reviewed_by = request.user  # type: ignore[attr-defined]  # every reviewed model has it
+            obj.reviewed_at = now  # type: ignore[attr-defined]  # every reviewed model has it
+        super().save_model(request, obj, form, change)
+
+
+class DiscussionPromptForm(ModelForm[DiscussionPrompt]):
+    class Meta:
+        model = DiscussionPrompt
+        fields = "__all__"
+        widgets = {
+            "text_en": _auto_direction(),
+            "text_he": _auto_direction(),
+            "answer_en": _auto_direction(),
+            "answer_he": _auto_direction(),
+        }
+
+
+@admin.register(DiscussionPrompt)
+class DiscussionPromptAdmin(_ReviewActions[DiscussionPrompt]):
+    list_display = [
+        "__str__",
+        "kind",
+        "audience",
+        "status",
+        "ai_drafted",
+        "reviewed_by",
+    ]
+    list_filter = ["status", "kind", "audience", "ai_drafted"]
+    search_fields = ["text_en", "text_he", "parasha_slug"]
+    raw_id_fields = ["unit", "created_by"]
+    form = DiscussionPromptForm
+
+
+@admin.register(Recap)
+class RecapAdmin(_ReviewActions[Recap]):
+    """Three lines per perek, a JSON list: ["Midian oppresses Israel.", ...]."""
+
+    list_display = ["__str__", "language", "status", "ai_drafted", "reviewed_by"]
+    list_filter = ["status", "language", "ai_drafted"]
+    raw_id_fields = ["unit", "created_by"]
+
+
+class FlashcardForm(ModelForm[Flashcard]):
+    class Meta:
+        model = Flashcard
+        fields = "__all__"
+        widgets = {"front": _auto_direction(), "back": _auto_direction()}
+
+
+@admin.register(Flashcard)
+class FlashcardAdmin(_ReviewActions[Flashcard]):
+    list_display = ["__str__", "language", "status", "ai_drafted", "reviewed_by"]
+    list_filter = ["status", "language", "ai_drafted"]
+    search_fields = ["front", "back"]
+    raw_id_fields = ["unit", "recording", "created_by"]
+    form = FlashcardForm
+
+
+class QuizQuestionForm(ModelForm[QuizQuestion]):
+    class Meta:
+        model = QuizQuestion
+        fields = "__all__"
+        widgets = {
+            "prompt": _auto_direction(),
+            "explanation": _auto_direction(),
+            "ashkenazi_note": _auto_direction(),
+        }
+
+
+class QuizQuestionInline(admin.StackedInline[QuizQuestion, Quiz]):
+    """`choices` is a JSON list of strings; `answer` is [index of the right
+    choice], or [] for put-in-order (choices listed in the right order)."""
+
+    model = QuizQuestion
+    form = QuizQuestionForm
+    extra = 0
+    raw_id_fields = ["recording"]
+
+
+@admin.register(Quiz)
+class QuizAdmin(_ReviewActions[Quiz]):
+    list_display = ["__str__", "scope", "status", "ai_drafted", "reviewed_by"]
+    list_filter = ["status", "scope", "ai_drafted"]
+    search_fields = ["title", "title_he", "parasha_slug"]
+    raw_id_fields = ["unit", "book", "created_by"]
+    inlines = [QuizQuestionInline]

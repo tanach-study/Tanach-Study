@@ -25,7 +25,13 @@
           <a href="{{ today_url }}" style="display:inline-block;background:#00748d;color:#ffffff;text-decoration:none;padding:12px 26px;border-radius:999px;font-weight:bold;">&#9654; Listen now</a>
         </div>
         <div style="font-size:13px;color:#6b6257;">Perek {{ number }} of {{ total }}{% if streak %} · {{ streak }}-day streak{% endif %}</div>
+        {% if table %}<div style="margin-top:20px;padding:14px 16px;background:#f6efe0;border-radius:10px;">
+          <div style="font-weight:bold;margin-bottom:6px;">For the Shabbat table</div>
+          <ol style="margin:0;padding-left:20px;font-size:15px;line-height:1.5;">{% for q in table %}<li>{% if q.text_en %}<span dir="auto">{{ q.text_en }}</span>{% endif %}{% if q.text_he %}<div lang="he" dir="rtl">{{ q.text_he }}</div>{% endif %}</li>{% endfor %}</ol>
+          {% if table.0.has_answer or table.1.has_answer %}<div style="margin-top:8px;font-size:12px;color:#6b6257;">Answers at the bottom of this email.</div>{% endif %}
+        </div>{% endif %}
       </td></tr>
+      {% if table %}<tr><td style="padding:10px 26px;font-size:13px;color:#6b6257;">Answers: {% for q in table %}{% if q.has_answer %}{{ forloop.counter }}. {{ q.answer_en }}{% if q.answer_he %} <span lang="he" dir="rtl">{{ q.answer_he }}</span>{% endif %} {% endif %}{% endfor %}</td></tr>{% endif %}
       <tr><td style="padding:16px 26px;border-top:1px solid #e6dcc8;font-size:12px;color:#6b6257;">
         You get this email because you turned on daily reminders at Tanach Study.
         <a href="{{ settings_url }}" style="color:#00748d;">Change the time</a> ·

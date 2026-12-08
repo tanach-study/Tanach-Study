@@ -78,6 +78,13 @@ class Track:
     # tracks are followed instead)
     personal: bool = True
     note: str = ""
+    # A track behind a setting (the Chidon track, CHIDON_TRACK_ENABLED): hidden
+    # from every list and lookup while this returns False
+    enabled: Callable[[], bool] | None = None
+
+    @property
+    def is_enabled(self) -> bool:
+        return self.enabled is None or self.enabled()
 
     @property
     def calendar_driven(self) -> bool:
@@ -172,7 +179,10 @@ def unregister(key: str) -> None:
 
 def all_tracks() -> list[Track]:
     """Every fixed track, in the order the pages list them."""
-    return [*TRACKS, *_CALENDAR_TRACKS.values()]
+    return [
+        *TRACKS,
+        *(track for track in _CALENDAR_TRACKS.values() if track.is_enabled),
+    ]
 
 
 def sefarim() -> list[tuple[str, str]]:
@@ -192,7 +202,7 @@ def get_track(key: str) -> Track | None:
     """The track stored as `key`, or None if there is no such track."""
     track = _BY_KEY.get(key) or _CALENDAR_TRACKS.get(key)
     if track is not None:
-        return track
+        return track if track.is_enabled else None
     if key.startswith(SEFER_PREFIX):
         slug = key.removeprefix(SEFER_PREFIX)
         for sefer, title in sefarim():

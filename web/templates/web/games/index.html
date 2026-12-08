@@ -1,0 +1,16 @@
+{% extends "web/base.html" %}
+{% load i18n static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/quiz.css' %}"><title>{% translate "Games" %} · Tanach Study</title>{% endblock %}
+{% block content %}
+<div class="container games-page">
+  <h1>{% translate "Games" %}</h1>
+  <p class="quiz-lede">{% translate "Quick games from our quizzes. Your scores stay on this device." %}</p>
+  {% for item in games %}
+  <section class="game-card" aria-labelledby="game-{{ item.game.key }}">
+    <h2 id="game-{{ item.game.key }}">{{ item.game.name }} <span lang="he" dir="rtl">{{ item.game.hebrew }}</span></h2>
+    <p>{{ item.game.description }}</p>
+    {% if item.links %}<ul class="game-scopes">{% for link in item.links %}<li><a href="{% url 'game' item.game.key link.scope.key %}">{{ link.scope.name }}</a>{% if link.scope.hebrew %} <span lang="he" dir="rtl">{{ link.scope.hebrew }}</span>{% endif %} <span class="game-count">({{ link.count }})</span></li>{% endfor %}</ul>{% else %}<p class="quiz-lede">{% translate "No questions for this game yet." %}</p>{% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

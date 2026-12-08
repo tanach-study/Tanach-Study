@@ -1,0 +1,10 @@
+/* Discuss (spec 64): questions on a perek and for the שבת table */
+.discussion h5 { font-size: 1.1rem; margin: 18px 0 6px; }
+.prompt-list { padding-inline-start: 1.4em; margin: 0; }
+.prompt { margin: 0 0 12px; line-height: 1.5; }
+.prompt p { margin: 2px 0; }
+.prompt [lang="he"] { font-family: "Frank Ruhl Libre", "Heebo", serif; font-size: 1.15em; }
+.prompt-modern { border-inline-start: 3px solid #00748d; padding-inline-start: 8px; }
+.prompt-tag { display: inline-block; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: #00748d; }
+.prompt-answer summary { cursor: pointer; color: #00748d; min-height: 32px; }
+.prompt-credit { font-size: 0.85rem; color: #6b6257; }

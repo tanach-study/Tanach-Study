@@ -1,0 +1,94 @@
+{
+  "title": "Shofetim 6: Gideon is called",
+  "title_he": "שופטים ו׳: גדעון נקרא",
+  "scope": "perek",
+  "sefer": "shofetim",
+  "perek": "6",
+  "credit": "Test fixture by the Tanach Study team (not reviewed content)",
+  "questions": [
+    {
+      "kind": "mc",
+      "prompt": "Which nation oppressed Israel at the start of the perek?",
+      "choices": ["Midian", "Moav", "The Pelishtim", "Amon"],
+      "answer": 0,
+      "explanation": "Israel did evil, and Hashem gave them into Midian's hand for seven years (6:1).",
+      "recording": 1,
+      "at": "1:05"
+    },
+    {
+      "kind": "mc",
+      "prompt": "Where was Gideon threshing wheat when the angel came?",
+      "choices": ["In the field", "In a winepress", "In a cave", "On the threshing floor"],
+      "answer": 1,
+      "explanation": "In a winepress, to hide it from Midian (6:11).",
+      "recording": 1,
+      "at": "12:40"
+    },
+    {
+      "kind": "who_said",
+      "prompt": "“Hashem is with you, mighty man of valor.”",
+      "choices": ["Gideon", "The angel", "Yoash", "The men of the city"],
+      "answer": 1,
+      "explanation": "The angel's first words to Gideon (6:12)."
+    },
+    {
+      "kind": "who_said",
+      "prompt": "“If Hashem is with us, why has all this befallen us?”",
+      "choices": ["Gideon", "The angel", "Yoash", "A navi"],
+      "answer": 0,
+      "explanation": "Gideon answers the angel with a question (6:13)."
+    },
+    {
+      "kind": "mc",
+      "prompt": "What was the name of Gideon's father?",
+      "choices": ["Manoach", "Yoash", "Elkanah", "Nun"],
+      "answer": 1,
+      "explanation": "Yoash the Aviezri (6:11)."
+    },
+    {
+      "kind": "mc",
+      "prompt": "What did Gideon tear down at night?",
+      "choices": ["The walls of the city", "His father's altar of Baal and the Asherah", "Midian's tents", "A tower"],
+      "answer": 1,
+      "explanation": "With ten of his servants, at night, because he feared his family and the town (6:25–27)."
+    },
+    {
+      "kind": "who_said",
+      "prompt": "“Will you fight Baal's fight? If he is a god, let him fight for himself.”",
+      "choices": ["Gideon", "Yoash", "The angel", "The men of the city"],
+      "answer": 1,
+      "explanation": "Yoash defends his son before the men of the city (6:31)."
+    },
+    {
+      "kind": "mc",
+      "prompt": "What new name was Gideon given that day?",
+      "choices": ["Yerubaal", "Yiftach", "Barak", "Shamgar"],
+      "answer": 0,
+      "explanation": "“Let Baal fight with him”: Yerubaal (6:32)."
+    },
+    {
+      "kind": "order",
+      "prompt": "Earliest first, as they happen in the perek.",
+      "choices": [
+        "The angel finds Gideon at the winepress",
+        "Fire from the rock consumes Gideon's offering",
+        "Gideon tears down the altar of Baal",
+        "Gideon puts out the fleece"
+      ],
+      "explanation": "6:11, 6:21, 6:27 and 6:37."
+    },
+    {
+      "kind": "mc",
+      "prompt": "Gideon did what Hashem told him, but at night, because he was afraid (6:27). What does the perek show?",
+      "choices": [
+        "He waited until he was no longer afraid",
+        "He did the right thing even while he was afraid",
+        "He asked someone else to do it",
+        "He refused"
+      ],
+      "answer": 1,
+      "explanation": "Courage is not the absence of fear: Gideon acts, with ten servants, under cover of night.",
+      "modern_relevance": true
+    }
+  ]
+}

@@ -31,6 +31,12 @@
   <p class="small">{% if this_week.perakim or this_week.listened_seconds >= 60 %}This week: <strong>{{ this_week.perakim }}</strong> {% if this_week.perakim == 1 %}perek{% else %}perakim{% endif %}{% if this_week.minutes %}, <strong>{{ this_week.minutes }}</strong> min listened{% endif %}.{% endif %}</p>
   <p class="muted small">Shabbat and yom tov are rest days: they never break a streak.</p>
 </section>
+{% if notes_enabled %}
+<section class="panel">
+  <strong>My notes</strong>
+  <p class="small">{% if note_count %}{{ note_count }} note{{ note_count|pluralize }} and bookmark{{ note_count|pluralize }} on the text. <a href="/accounts/notes/all/">See them all</a>{% else %}Select words in a perek and choose Add note or Highlight. <a href="/accounts/notes/all/">My notes</a>{% endif %}</p>
+</section>
+{% endif %}
 
 <section>
   <h2 class="section-title">Your map of Nach</h2>

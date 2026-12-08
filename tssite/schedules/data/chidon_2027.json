@@ -1,0 +1,38 @@
+{
+  "year": 2027,
+  "name": "USA Chidon HaTanach 2027",
+  "source": "https://chidonusa.com/syllabus/",
+  "read_on": "2026-12-08",
+  "verified": false,
+  "verify_note": "Copied from the public syllabus page on 2026-12-08. A person should check it against the official syllabus (Rabbi Dovi Nadel, Jewish Agency) before the track is switched on.",
+  "finals": "2027-05-16",
+  "divisions": [
+    {
+      "key": "middle",
+      "name": "Middle school (grades 6-8)",
+      "hebrew": "חטיבת ביניים",
+      "books": [
+        ["shemot", "1-24,30-34,40"],
+        ["melachim1", "all"],
+        ["melachim2", "1-8"],
+        ["yonah", "all"],
+        ["esther", "all"]
+      ]
+    },
+    {
+      "key": "high",
+      "name": "High school (grades 9-12)",
+      "hebrew": "תיכון",
+      "books": [
+        ["shemot", "1-24,30-34,40"],
+        ["melachim1", "all"],
+        ["melachim2", "1-17"],
+        ["yonah", "all"],
+        ["amos", "all"],
+        ["ovadia", "all"],
+        ["michah", "4-7"],
+        ["esther", "all"]
+      ]
+    }
+  ]
+}

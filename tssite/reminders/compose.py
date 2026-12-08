@@ -1,6 +1,7 @@
 """What a reminder says: today's perek, a button to Today, and how to stop."""
 
 import datetime
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from django.conf import settings
@@ -8,7 +9,7 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 
 from tssite.catalog.api import TrackUnit, lessons_by_id
-from tssite.content.api import PostView
+from tssite.content.api import PostView, PromptView
 from tssite.library.api import perek_name
 from tssite.media.api import videos_for_units
 from tssite.progress.api import LearnerSettings, Streak
@@ -67,6 +68,7 @@ def reminder_email(
     day: datetime.date,
     post: PostView | None = None,
     media_pref: str = "listen",
+    table: Sequence[PromptView] = (),
 ) -> EmailMultiAlternatives | None:
     """The day's reminder for a learner, or None if there is nothing to send."""
     found = perakim(plan.steps, watch=media_pref == "watch")
@@ -93,6 +95,8 @@ def reminder_email(
         "post": post,
         # Watch: a video link for each perek that has a confirmed video
         "watching": any(p.watch_url for p in found),
+        # Before Shabbat or a chag: published family questions (spec 64)
+        "table": list(table),
     }
     message = EmailMultiAlternatives(
         subject=subject,

@@ -21,6 +21,7 @@ from tssite.progress.models import (
     UnitCompletion,
 )
 from tssite.progress.prefs import TextPrefs, read_prefs
+from tssite.progress.review import review_enabled, schedule_review
 
 # A save may add at most this much listening (the page saves every 15 seconds,
 # so more than this is a stale tab or a bad client, not listening).
@@ -154,6 +155,9 @@ def mark_learned(
             user=user, unit_id=unit_id, recording_id=recording_id, completed_at=now
         )
         _record_day(user, day, learned=1)
+        if review_enabled():
+            # Spec 62: due again a week and a month from this local day
+            schedule_review(user, unit_id, day)
     return learned_for(user, [recording_id])[recording_id]
 
 

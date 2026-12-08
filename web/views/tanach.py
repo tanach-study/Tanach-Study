@@ -15,10 +15,15 @@ from tssite.catalog.api import catalog
 from tssite.content.api import (
     FurtherLink,
     OutsideLink,
+    PerekPrompts,
+    PerekRecap,
     book_links,
     for_perek,
     intro_for,
     outside_teachers_for_perek,
+    prompts_for_perek,
+    quiz_for_perek,
+    recap_for_perek,
     summaries_for_perek,
 )
 from tssite.core.paths import perek_path
@@ -145,6 +150,7 @@ def _tabs(
     has_audio: bool,
     videos: Sequence[object],
     further: Sequence[object] = (),
+    discuss: bool = False,
 ) -> list[Tab]:
     """The hub's tabs, only those with something in them. Later specs add See it
     and Go deeper by appending here and including their panel in perek.html."""
@@ -155,9 +161,37 @@ def _tabs(
         tabs.append(Tab("listen", gettext("Listen")))
     if videos:
         tabs.append(Tab("watch", gettext("Watch")))
+    if discuss:
+        tabs.append(Tab("discuss", gettext("Discuss")))
     if further:
         tabs.append(Tab("further", gettext("Go further")))
     return tabs
+
+
+def _discussion(sefer: str, perek: str) -> PerekPrompts | None:
+    """The perek's published discussion and שבת-table questions (spec 64), or
+    None while DISCUSSION_ENABLED is off or there are none."""
+    if not settings.DISCUSSION_ENABLED:
+        return None
+    found = prompts_for_perek(sefer, perek)
+    return found or None
+
+
+def _recap(sefer: str, perek: str) -> PerekRecap | None:
+    """The perek's published 'What did I learn' recap and cards (spec 62),
+    shown once the learner marks it learned; None while REVIEW_ENABLED is off.
+    The same HTML for everyone: flashcards.js reveals it after the mark."""
+    if not settings.REVIEW_ENABLED:
+        return None
+    return recap_for_perek(sefer, perek) or None
+
+
+def _quiz_url(sefer: str, perek: str) -> str:
+    """The perek's published quiz (spec 63), or "" while QUIZZES_ENABLED is off."""
+    if not settings.QUIZZES_ENABLED:
+        return ""
+    found = quiz_for_perek(sefer, perek)
+    return found.url if found is not None else ""
 
 
 def _print_url(sefer: str, perek: str) -> str:
@@ -216,6 +250,10 @@ def _text_context(book_text: BookText | None, perek: str, sefer: str) -> Context
         # Tap a word (spec 39): the browser asks Sefaria's lexicon, given this book
         "words_enabled": settings.WORD_MEANINGS_ENABLED,
         "lexicon_book": sefaria_book(sefer) or "",
+        # Notes and highlights (spec 56): notes.js paints the learner's own after
+        # the page loads; the HTML is the same for everyone
+        "notes_enabled": settings.NOTES_ENABLED,
+        "sefer": sefer,
     }
 
 
@@ -248,6 +286,7 @@ def _text_only_perek(
     watch_cards = videos_for_perek(NACH_CORPORA, sefer, str(index + 1))
     number = index + 1
     further = _further(sefer, str(number))
+    discussion = _discussion(sefer, str(number))
     return render_page(
         request,
         "web/tanach/perek.html",
@@ -261,9 +300,15 @@ def _text_only_perek(
             "parts": [],
             "text_only": True,
             "tabs": _tabs(
-                has_text=True, has_audio=False, videos=watch_cards, further=further
+                has_text=True,
+                has_audio=False,
+                videos=watch_cards,
+                further=further,
+                discuss=discussion is not None,
             ),
             "further": further,
+            "discussion": discussion,
+            "quiz_url": _quiz_url(sefer, str(number)),
             "people_places": topics_for(sefer, str(number)),
             "watch_cards": watch_cards,
             "videos": [],
@@ -442,6 +487,8 @@ def _perek_page(
 
     previous_url, next_url = catalog.perek_links(sefer, perek)
     further = _further(sefer, perek)
+    discussion = _discussion(sefer, perek)
+    recap = _recap(sefer, perek) if parts else None
     return render_page(
         request,
         "web/tanach/perek.html",
@@ -459,8 +506,12 @@ def _perek_page(
                 has_audio=bool(parts),
                 videos=[*watch_cards, *links],
                 further=further,
+                discuss=discussion is not None,
             ),
             "further": further,
+            "discussion": discussion,
+            "recap": recap,
+            "quiz_url": _quiz_url(sefer, perek),
             "people_places": topics_for(sefer, perek),
             # Confirmed videos play in the page (a lite embed); a recording's own
             # YouTube link that is not among them stays a plain link
