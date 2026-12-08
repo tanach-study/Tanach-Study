@@ -481,3 +481,8 @@ OFFLINE_DOWNLOADS_ENABLED = _env_flag("OFFLINE_DOWNLOADS_ENABLED")
 # progress with a hide option, and a group goal. OFF until Jesse decides D-21;
 # while off /g/ and /accounts/groups/ are 404s and no page links to them.
 GROUPS_ENABLED = _env_flag("GROUPS_ENABLED")
+# Spec 72, the parts D-21 is really about. Leaderboards: shown only in a group whose
+# owner opted in, and only among members who did not hide their progress. Family
+# mode: a parent adds children by name and marks their learning (no child accounts).
+GROUP_LEADERBOARDS_ENABLED = _env_flag("GROUP_LEADERBOARDS_ENABLED")
+FAMILY_MODE_ENABLED = _env_flag("FAMILY_MODE_ENABLED")

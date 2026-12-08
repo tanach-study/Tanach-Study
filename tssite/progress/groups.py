@@ -230,3 +230,91 @@ def group_progress(
     return GroupProgress(
         members=rows, hidden=hidden, total=total, goal=group.goal_perakim
     )
+
+
+# Leaderboards (S23): only when the owner opted in *and* GROUP_LEADERBOARDS_ENABLED
+# is on (D-21); only adult members who did not hide their progress take part.
+
+
+@dataclass(frozen=True)
+class Standing:
+    rank: int
+    name: str
+    this_week: int
+    is_me: bool
+
+
+def set_leaderboard(group: LearningGroup, on: bool) -> None:
+    group.leaderboard_opt_in = on
+    group.save(update_fields=["leaderboard_opt_in"])
+
+
+def leaderboard(
+    group: LearningGroup, viewer: User, today: datetime.date
+) -> list[Standing] | None:
+    """This week's standings, or None when the group has not opted in."""
+    if not group.leaderboard_opt_in:
+        return None
+    progress = group_progress(group, viewer, today)
+    hidden_ids = set(
+        group.members.filter(hide_progress=True).values_list("pk", flat=True)
+    )
+    entries = sorted(
+        (m for m in progress.members if not m.child and m.member_id not in hidden_ids),
+        key=lambda m: (-m.this_week, m.name),
+    )
+    standings: list[Standing] = []
+    rank = 0
+    previous: int | None = None
+    for position, entry in enumerate(entries, start=1):
+        if entry.this_week != previous:
+            rank = position
+            previous = entry.this_week
+        standings.append(Standing(rank, entry.name, entry.this_week, entry.is_me))
+    return standings
+
+
+# Family mode (S25): a parent adds their children by name (no child accounts in
+# v1, D-21 and COPPA) and marks the perakim they learned.
+
+MAX_CHILDREN = 12
+
+
+def add_child(parent: GroupMember, name: str) -> GroupMember:
+    group = parent.group
+    if group.kind != LearningGroup.Kind.FAMILY or parent.role == Role.CHILD:
+        raise GroupError("Children can be added only in a family group.")
+    name = name.strip()[:80]
+    if not name:
+        raise GroupError("Write the child's name.")
+    children = GroupMember.objects.filter(
+        group=group, user=parent.user, role=Role.CHILD
+    )
+    if children.count() >= MAX_CHILDREN:
+        raise GroupError("That's the most children one parent can add.")
+    if children.filter(display_name=name).exists():
+        raise GroupError("You already added a child with that name.")
+    return GroupMember.objects.create(
+        group=group, user=parent.user, role=Role.CHILD, display_name=name
+    )
+
+
+def child_of(parent: GroupMember, child_id: int) -> GroupMember | None:
+    """One of the parent's own children in this group."""
+    return GroupMember.objects.filter(
+        group=parent.group, user=parent.user, role=Role.CHILD, pk=child_id
+    ).first()
+
+
+def mark_child_learned(
+    child: GroupMember, unit_id: int, day: datetime.date
+) -> ChildLearned:
+    return ChildLearned.objects.create(member=child, unit_id=unit_id, completed_on=day)
+
+
+def child_recent(child: GroupMember, limit: int = 5) -> list[ChildLearned]:
+    return list(
+        ChildLearned.objects.filter(member=child)
+        .select_related("unit", "unit__book")
+        .order_by("-completed_on", "-id")[:limit]
+    )

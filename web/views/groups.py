@@ -23,21 +23,29 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from tssite.catalog.api import nach_units_by_sefer
+from tssite.library.api import SEFER_NAMES
 from tssite.progress.api import (
     GroupError,
     GroupMember,
     LearningGroup,
+    add_child,
+    child_of,
+    child_recent,
     create_group,
     group_by_token,
     group_progress,
     groups_of,
     join,
+    leaderboard,
     leave,
+    mark_child_learned,
     membership,
     new_invite,
     remove_member,
     set_goal,
     set_hidden,
+    set_leaderboard,
 )
 from tssite.schedules.api import Schedule, featured_schedules, local_today
 
@@ -165,7 +173,7 @@ def detail_context(request: HttpRequest, member: GroupMember) -> Context:
     user = member.user
     today = local_today(learner_settings(user).timezone, timezone.now())
     progress = group_progress(group, user, today)
-    return {
+    context: Context = {
         "page_title": group.name,
         "group": {
             "id": str(group.pk),
@@ -183,6 +191,32 @@ def detail_context(request: HttpRequest, member: GroupMember) -> Context:
         "is_owner": group.owner_id == user.pk,
         "invite_url": invite_url(request, group),
     }
+    # Leaderboards (S23): the owner's choice, and only with the flag on (D-21)
+    if settings.GROUP_LEADERBOARDS_ENABLED:
+        context["leaderboards_on"] = True
+        context["leaderboard"] = leaderboard(group, user, today)
+        context["leaderboard_opt_in"] = group.leaderboard_opt_in
+    # Family mode (S25): the parent's children, by name (D-21)
+    if settings.FAMILY_MODE_ENABLED and group.kind == LearningGroup.Kind.FAMILY:
+        children = group.members.filter(user=user, role=GroupMember.Role.CHILD)
+        context["family_on"] = True
+        context["children"] = [
+            {
+                "id": child.pk,
+                "name": child.display_name,
+                "recent": [
+                    f"{row.unit.book.title or row.unit.book.slug} {row.unit.slug}"
+                    for row in child_recent(child)
+                ],
+            }
+            for child in children
+        ]
+        context["sefarim"] = [
+            {"slug": s.slug, "title": s.title, "hebrew": SEFER_NAMES.get(s.slug, "")}
+            for s in nach_units_by_sefer()
+        ]
+        context["family_error"] = request.GET.get("family", "")
+    return context
 
 
 @member_view
@@ -290,3 +324,84 @@ def invite_landing(request: HttpRequest, token: uuid.UUID) -> HttpResponse:
     response = render(request, "web/group_invite.html", context)
     response["X-Robots-Tag"] = "noindex, nofollow"
     return response
+
+
+@member_view
+@require_POST
+def group_leaderboard(request: HttpRequest, member: GroupMember) -> HttpResponse:
+    if not settings.GROUP_LEADERBOARDS_ENABLED:
+        raise Http404
+    set_leaderboard(_owner(member), request.POST.get("on") == "1")
+    return redirect(f"/accounts/groups/{member.group_id}/")
+
+
+def _family_on(member: GroupMember) -> None:
+    if (
+        not settings.FAMILY_MODE_ENABLED
+        or member.group.kind != LearningGroup.Kind.FAMILY
+    ):
+        raise Http404
+
+
+@member_view
+@require_POST
+def child_add(request: HttpRequest, member: GroupMember) -> HttpResponse:
+    _family_on(member)
+    try:
+        add_child(member, request.POST.get("name", ""))
+    except GroupError:
+        return redirect(f"/accounts/groups/{member.group_id}/?family=name")
+    return redirect(f"/accounts/groups/{member.group_id}/")
+
+
+def _unit_id(sefer: str, perek: str) -> int | None:
+    for found in nach_units_by_sefer():
+        if found.slug == sefer:
+            for unit_id, slug in found.units:
+                if slug == perek.strip():
+                    return unit_id
+    return None
+
+
+@login_required
+@require_POST
+def child_learned(
+    request: HttpRequest, group_id: uuid.UUID, child_id: int
+) -> HttpResponse:
+    groups_on()
+    user = signed_in_user(request)
+    if user is None:
+        raise PermissionDenied
+    member = membership(user, group_id)
+    if member is None:
+        raise Http404
+    _family_on(member)
+    child = child_of(member, child_id)
+    if child is None:
+        raise Http404
+    unit_id = _unit_id(request.POST.get("sefer", ""), request.POST.get("perek", ""))
+    if unit_id is None:
+        return redirect(f"/accounts/groups/{group_id}/?family=perek")
+    today = local_today(learner_settings(user).timezone, timezone.now())
+    mark_child_learned(child, unit_id, today)
+    return redirect(f"/accounts/groups/{group_id}/")
+
+
+@login_required
+@require_POST
+def child_remove(
+    request: HttpRequest, group_id: uuid.UUID, child_id: int
+) -> HttpResponse:
+    groups_on()
+    user = signed_in_user(request)
+    if user is None:
+        raise PermissionDenied
+    member = membership(user, group_id)
+    if member is None:
+        raise Http404
+    _family_on(member)
+    child = child_of(member, child_id)
+    if child is None:
+        raise Http404
+    child.delete()
+    return redirect(f"/accounts/groups/{group_id}/")
