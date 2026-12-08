@@ -215,6 +215,10 @@ def _text_context(book_text: BookText | None, perek: str, sefer: str) -> Context
         # Tap a word (spec 39): the browser asks Sefaria's lexicon, given this book
         "words_enabled": settings.WORD_MEANINGS_ENABLED,
         "lexicon_book": sefaria_book(sefer) or "",
+        # Notes and highlights (spec 56): notes.js paints the learner's own after
+        # the page loads; the HTML is the same for everyone
+        "notes_enabled": settings.NOTES_ENABLED,
+        "sefer": sefer,
     }
 
 

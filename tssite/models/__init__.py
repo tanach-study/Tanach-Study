@@ -33,8 +33,10 @@ from tssite.media.models import (
 from tssite.people.models import Teacher
 from tssite.progress.models import (
     ContinuousPlayback,
+    Highlight,
     LearnerSettings,
     LearningDay,
+    Note,
     RecordingPosition,
     UnitCompletion,
 )
@@ -54,6 +56,7 @@ __all__ = [
     "DailyPost",
     "ExternalLink",
     "ExternalResource",
+    "Highlight",
     "Image",
     "ImageSuggestion",
     "ImageUse",
@@ -61,6 +64,7 @@ __all__ = [
     "LearnerSettings",
     "LearningDay",
     "MediaStatus",
+    "Note",
     "OutboundMessage",
     "Part",
     "PerekSummary",

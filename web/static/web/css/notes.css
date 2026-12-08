@@ -1,0 +1,45 @@
+/* Notes and highlights (spec 56): the toolbar on the perek text, painted
+   highlights, the notes under a verse, My notes, and print-my-notes. */
+.hl { border-radius: 2px; padding: 0 1px; color: inherit; }
+.hl-yellow { background: #fff2a8; }
+.hl-green { background: #c9f0c2; }
+.hl-blue { background: #c8e3ff; }
+.hl-pink { background: #ffd0e4; }
+ /* painted by the CSS Custom Highlight API (notes.js); the text is never changed */
+::highlight(ts-hl-yellow) { background-color: #fff2a8; }
+::highlight(ts-hl-green) { background-color: #c9f0c2; }
+::highlight(ts-hl-blue) { background-color: #c8e3ff; }
+::highlight(ts-hl-pink) { background-color: #ffd0e4; }
+.verse.has-highlight > .he-text, .verse .hl-verse { background: #fff8cc; }
+
+.notes-toolbar { position: absolute; z-index: 50; display: flex; gap: 4px; padding: 4px; border-radius: 8px; background: #2b2118; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); }
+.notes-toolbar button { font: inherit; font-size: 14px; border: 0; border-radius: 6px; padding: 6px 10px; background: transparent; color: #fff; cursor: pointer; min-height: 36px; }
+.notes-toolbar button:focus-visible { outline: 2px solid #f4d58a; }
+.notes-toolbar .swatch { width: 28px; padding: 0; }
+.notes-toolbar .swatch.hl-yellow { background: #fff2a8; }
+.notes-toolbar .swatch.hl-green { background: #c9f0c2; }
+.notes-toolbar .swatch.hl-blue { background: #c8e3ff; }
+.notes-toolbar .swatch.hl-pink { background: #ffd0e4; }
+
+.verse-notes { margin: 2px 0 10px; padding: 0; list-style: none; direction: ltr; text-align: left; }
+.verse-note { margin: 4px 0; padding: 6px 10px; border-inline-start: 3px solid #b8893b; background: #fbf6ea; font-size: 0.95rem; }
+.verse-note .note-actions { display: flex; gap: 8px; margin-top: 4px; font-size: 0.85rem; }
+.verse-note .note-actions button { font: inherit; border: 0; background: none; color: #00748d; cursor: pointer; padding: 2px 0; }
+.note-editor textarea { width: 100%; min-height: 70px; font: inherit; padding: 6px; }
+.note-editor .row-buttons { display: flex; gap: 8px; margin-top: 4px; }
+.note-editor label { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
+
+.note-list { list-style: none; padding: 0; margin: 0; }
+.note-item { padding: 10px 0; border-bottom: 1px solid #e6dcc8; }
+.note-item .note-where { font-weight: 600; }
+.note-item .note-body { margin: 4px 0; }
+.note-item .note-play { display: inline-block; margin-inline-end: 10px; }
+
+/* Print my notes: the text on the right, the learner's notes in the margin */
+.noted-verse { display: grid; grid-template-columns: 2.2in 1fr; column-gap: 14pt; margin-bottom: 3pt; break-inside: avoid; }
+.noted-verse .he { margin: 0; font-family: "Frank Ruhl Libre", serif; font-size: 11pt; line-height: 1.35; text-align: right; order: 2; }
+.noted-verse .margin-notes { font-size: 8.5pt; line-height: 1.25; color: #222; border-inline-end: 0.75pt solid #999; padding-inline-end: 6pt; order: 1; }
+.noted-verse .margin-notes p { margin: 0 0 3pt; }
+.notes-empty { font-size: 10pt; color: #444; }
+@media print { .hl { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+.notes-book h2 { font-size: 1.5rem; margin: 0 0 8px; }

@@ -447,3 +447,9 @@ WORD_MEANINGS_ENABLED = os.getenv("WORD_MEANINGS_ENABLED", "") == "1"
 # (tssite/library/data/linear/<book>.json); with no file for a book it is not offered.
 LINEAR_ENGLISH_ENABLED = os.getenv("LINEAR_ENGLISH_ENABLED", "") == "1"
 LINEAR_ENGLISH_DIR = os.getenv("LINEAR_ENGLISH_DIR", "")
+
+# Track D (spec 56): personal notes and highlights on the perek text, saved to the
+# learner's account. OFF until Jesse has tried it on staging: while off the perek
+# page loads no notes script and /accounts/notes/* are 404s. Printing them also
+# needs PRINT_CENTER_ENABLED, which waits on the rav's שמות הקודש table (D-17).
+NOTES_ENABLED = _env_flag("NOTES_ENABLED")
