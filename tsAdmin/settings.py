@@ -305,6 +305,11 @@ PASUK_FOLLOW_ENABLED = _env_flag("PASUK_FOLLOW_ENABLED")
 # podcast feeds, podcast:transcript, podcast:chapters and the note in the description.
 # Published items only; a feed with none is unchanged.
 PODCAST_CHAPTERS_ENABLED = _env_flag("PODCAST_CHAPTERS_ENABLED")
+# Word by word with the טעמים (spec 50, J11a/J31b): while a טעמים reading plays, each
+# word lights up in the perek text and in the תיקון, from checked word timings only
+# (/teamim/<reading>/timings.json). The timings stay empty until an alignment job
+# runs (decisions D-33 and O-9; `manage.py align_teamim`).
+TEAMIM_WORD_FOLLOW_ENABLED = _env_flag("TEAMIM_WORD_FOLLOW_ENABLED")
 # The transcription job (spec 47, `manage.py transcribe`; docs/transcripts.md). Runs
 # on a job host, never in the web container. faster-whisper (ivrit.ai or OpenAI
 # Whisper) needs a model folder already on disk; it never downloads one.

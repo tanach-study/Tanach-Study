@@ -31,7 +31,7 @@
       {% if item.state == "missing" or item.state == "restoring" %}
       {% include "web/partials/media_notice.html" with state=item.state %}
       {% else %}
-      <audio {% if item.src %}src="{{ item.src }}" {% endif %}controls preload="none"></audio>
+      <audio {% if item.src %}src="{{ item.src }}" {% endif %}{% if item.id %}data-teamim-reading="{{ item.id }}" {% endif %}controls preload="none"></audio>
       {% include "web/partials/player_controls.html" %}
       {% endif %}
     </li>

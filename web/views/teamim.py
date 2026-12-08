@@ -1,6 +1,7 @@
 """The continuous טעמים reading (spec 35): the player, the map of what is
 recorded, and the learner's place in it (private, under /accounts/)."""
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.http import (
     Http404,
@@ -14,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from tssite.catalog.api import teamim
 from tssite.library.api import BOOKS, gematriya, texts
 from tssite.progress.api import continuous_state, save_continuous
+from tssite.transcripts.api import checked_timings
 from web.programs import DEFAULT_PROGRAM
 
 from .common import render_page
@@ -169,4 +171,27 @@ def state(request: HttpRequest, user: User) -> HttpResponse:
         return JsonResponse({"error": "no such reading"}, status=404)
     return JsonResponse(
         {"state": _state_json(saved.reading_id, saved.position, saved.scope)}
+    )
+
+
+def timings(request: HttpRequest, reading_id: int) -> HttpResponse:
+    """GET /teamim/<reading id>/timings.json: when each word of the reading is
+    read (spec 50), checked timings only; 404 when there are none. {"reading":
+    id, "chapter": the first perek, "words": [[chapter, verse, word_index,
+    start_ms, end_ms], ...]} in reading order. word_index counts words as
+    tssite.transcripts.text.verse_words does (a maqaf pair is one word)."""
+    if not settings.TEAMIM_WORD_FOLLOW_ENABLED:
+        raise Http404
+    rows = checked_timings(reading_id)
+    if not rows:
+        raise Http404
+    return JsonResponse(
+        {
+            "reading": reading_id,
+            "chapter": rows[0].chapter,
+            "words": [
+                [r.chapter, r.verse, r.word_index, r.start_ms, r.end_ms] for r in rows
+            ],
+        },
+        json_dumps_params={"separators": (",", ":")},
     )

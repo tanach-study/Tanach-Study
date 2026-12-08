@@ -5,10 +5,17 @@ import datetime
 from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 
-from tssite.catalog.api import catalog, lessons_by_id, parasha_plus, torah
+from tssite.catalog.api import (
+    Lesson,
+    catalog,
+    lessons_by_id,
+    parasha_plus,
+    programs,
+    torah,
+)
 from tssite.content.api import three_d_parasha_links
 from tssite.media.api import videos_for_perek
-from tssite.people.api import player_name
+from tssite.people.api import player_name, reader_name
 from tssite.schedules.api import (
     Week,
     hebrew_date,
@@ -156,7 +163,8 @@ def parasha_page(request: HttpRequest, sefer: str, parasha: str) -> HttpResponse
 def tikkun(request: HttpRequest, sefer: str, parasha: str) -> HttpResponse:
     """GET /parasha-study/perakim/<sefer>/<parasha>/tikkun/[?part=N]: the text with
     ניקוד and טעמים beside the same text as a Torah scroll has it (spec 37)."""
-    parts = torah.parasha_records(sefer, parasha)
+    listen = settings.TEAMIM_WORD_FOLLOW_ENABLED
+    parts = torah.parasha_records(sefer, parasha, teamim=listen)
     if not parts:
         raise Http404
     available = torah.tikkun_parts(parts)
@@ -187,6 +195,7 @@ def tikkun(request: HttpRequest, sefer: str, parasha: str) -> HttpResponse:
                 for n, p, _r in available
             ],
             "rows": rows,
+            "readings": _tikkun_readings(parts, part_number) if listen else [],
             "range_label": (
                 f"{rows[0]['chapter']}:{rows[0]['number']} – "
                 f"{rows[-1]['chapter']}:{rows[-1]['number']}"
@@ -196,6 +205,36 @@ def tikkun(request: HttpRequest, sefer: str, parasha: str) -> HttpResponse:
         },
         program=PROGRAM,
     )
+
+
+def _tikkun_readings(parts: list[Lesson], part_number: int | None) -> list[Context]:
+    """The טעמים readings of the chosen part, to follow word by word in the
+    תיקון (spec 50). Sephardic readers first."""
+    if part_number is None:
+        return []
+    found = [
+        item
+        for lesson in parts
+        if lesson.part == str(part_number)
+        for item in lesson.teamim
+        if item.audio_src
+    ]
+    found.sort(key=lambda item: programs.tradition_rank(item.reader))
+    return [
+        {
+            "id": item.id,
+            "src": item.audio_src,
+            "name": reader_name(
+                item.reader.title,
+                item.reader.fname,
+                item.reader.mname,
+                item.reader.lname,
+            )
+            if item.reader
+            else "",
+        }
+        for item in found
+    ]
 
 
 DAY_NAMES = ("Sun", "Mon", "Tue", "Wed", "Thu", "Fri")

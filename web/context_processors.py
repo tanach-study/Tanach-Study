@@ -22,6 +22,8 @@ def site_chrome(request: HttpRequest) -> dict[str, object]:
         "transcript_player_enabled": settings.TRANSCRIPT_PLAYER_ENABLED,
         # Follow the pasuk while a class plays (spec 49)
         "pasuk_follow_enabled": settings.PASUK_FOLLOW_ENABLED,
+        # Word by word with the טעמים (spec 50)
+        "teamim_word_follow_enabled": settings.TEAMIM_WORD_FOLLOW_ENABLED,
     }
 
 

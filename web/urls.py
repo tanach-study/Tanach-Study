@@ -190,6 +190,12 @@ urlpatterns = [
         db_page(transcripts.chapters_json),
         name="transcript_chapters",
     ),
+    # Word by word with the טעמים (spec 50): checked word timings only
+    path(
+        "teamim/<int:reading_id>/timings.json",
+        db_page(teamim.timings),
+        name="teamim_timings",
+    ),
     path(
         "tanach-study/teamim/text/<str:sefer>/<int:perek>/",
         db_page(teamim.text),

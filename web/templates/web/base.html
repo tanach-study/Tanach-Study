@@ -34,6 +34,7 @@
 <script src="{% static 'web/js/pwa.js' %}" defer></script>
 {% if transcript_seek_enabled %}<script src="{% static 'web/js/seek.js' %}" defer></script>{% endif %}
 {% if transcript_player_enabled %}{% include "web/partials/transcript_panel.html" %}{% endif %}
+{% if teamim_word_follow_enabled %}<script src="{% static 'web/js/word-follow.js' %}" defer></script>{% endif %}
 {% if pasuk_follow_enabled %}<script src="{% static 'web/js/pasuk-follow.js' %}" defer data-pasuk-follow data-t-follow="{% translate 'Follow the pasuk' %}"></script>{% endif %}
 {% block scripts %}{% endblock %}
 </body>
