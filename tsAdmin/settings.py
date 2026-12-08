@@ -536,3 +536,9 @@ ALEXA_ENABLED = _env_flag("ALEXA_ENABLED")
 ALEXA_SKILL_ID = os.getenv("ALEXA_SKILL_ID", "")
 # What an unlinked speaker plays: a featured schedule's slug (שניים ליום)
 VOICE_PUBLIC_SCHEDULE = os.getenv("VOICE_PUBLIC_SCHEDULE", "shnayim-leyom")
+
+# --- Track F: AI-dubbed shiurim (spec 79; off until D-22 and D-18) ---
+# The dub_recording command, the admin actions and the Listen rail's language choice
+DUBBING_ENABLED = _env_flag("DUBBING_ENABLED")
+# The languages offered, in order (Spanish first; D-22)
+DUB_LANGUAGES = os.getenv("DUB_LANGUAGES", "es,he")

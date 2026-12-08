@@ -23,6 +23,7 @@ from tssite.library.models import (
     Sponsor,
     Unit,
 )
+from tssite.media.dubbing import Dub, TeacherDubConsent
 from tssite.media.models import (
     MediaStatus,
     Recording,
@@ -70,6 +71,7 @@ __all__ = [
     "Corpus",
     "DailyPost",
     "Device",
+    "Dub",
     "ExternalLink",
     "ExternalResource",
     "GroupMember",
@@ -97,6 +99,7 @@ __all__ = [
     "Siyum",
     "Sponsor",
     "Teacher",
+    "TeacherDubConsent",
     "TeamimReading",
     "Unit",
     "UnitCompletion",
