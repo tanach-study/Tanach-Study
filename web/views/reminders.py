@@ -23,6 +23,7 @@ from .devices import push_context
 from .learner import active_schedule, learner_settings, render_learner
 from .private import signed_in_user
 from .sms import sms_context
+from .telegram import telegram_context
 
 
 def time_choices() -> list[tuple[str, str]]:
@@ -124,6 +125,7 @@ def reminder_settings(request: HttpRequest) -> HttpResponse:
         **whatsapp_context(request, learner),
         **push_context(),
         **sms_context(request, learner),
+        **telegram_context(request, learner),
     }
     status = 400 if form.is_bound else 200
     return render_learner(

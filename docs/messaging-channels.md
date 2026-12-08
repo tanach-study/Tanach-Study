@@ -33,3 +33,24 @@ and answered after havdalah (STOP takes effect at once, silently).
 
 The provider is behind `SmsSender`; tests use `FakeSmsSender`, so nothing reaches
 Twilio from CI.
+
+## Telegram (D-40)
+
+| Setting | Meaning |
+| --- | --- |
+| `TELEGRAM_ENABLED` | the reminders-page section, `/hooks/telegram/`, the daily message |
+| `TELEGRAM_BOT_TOKEN` | from @BotFather (Parameter Store) |
+| `TELEGRAM_WEBHOOK_SECRET` | the `secret_token` given to `setWebhook`; checked on every update |
+| `TELEGRAM_BOT_NAME` | the bot's username, for the `t.me` link |
+| `TELEGRAM_DAILY_CAP` | the most messages one run may send (default 5000) |
+
+- Linking: "Connect Telegram" opens `t.me/<bot>?start=<token>`; the token is a
+  short HMAC of the user id and the day (good for two days). The bot links the
+  private chat that sends it; a chat belongs to one learner.
+- Replies: done, stop, help (and `/stop`, `/help`). Group chats are ignored.
+  Strangers are told how to connect and leave only a hash of the chat id.
+- Scheduler: `manage.py send_daily_messages --channel telegram` every 15 minutes.
+- One-time setup (Joey, once D-40 is yes): create the bot with @BotFather, then
+  call `setWebhook` with `url=https://www.tanachstudy.com/hooks/telegram/`,
+  `secret_token=<TELEGRAM_WEBHOOK_SECRET>` and `allowed_updates=["message"]`.
+  CloudFront must forward `X-Telegram-Bot-Api-Secret-Token` on `/hooks/*`.

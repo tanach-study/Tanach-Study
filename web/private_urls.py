@@ -22,6 +22,7 @@ from .views import (
     siyum,
     sms,
     teamim,
+    telegram,
     today,
     whatsapp,
 )
@@ -100,6 +101,7 @@ urlpatterns = [
     path("reminders/sms/", sms.start, name="sms_start"),
     path("reminders/sms/verify/", sms.verify, name="sms_verify"),
     path("reminders/sms/settings/", sms.update, name="sms_settings"),
+    path("reminders/telegram/", telegram.update, name="telegram_settings"),
     # The learner's own schedule
     path("schedule/", my_schedule.schedule_home, name="my_schedule"),
     path("schedule/new/", my_schedule.schedule_new, name="my_schedule_new"),

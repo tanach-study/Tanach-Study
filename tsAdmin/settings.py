@@ -500,3 +500,13 @@ SMS_WEBHOOK_URL = os.getenv("SMS_WEBHOOK_URL", "https://www.tanachstudy.com/hook
 SMS_DAILY_CAP = int(os.getenv("SMS_DAILY_CAP") or 200)
 # Cost guard for the Telegram daily message (free, but a guard all the same; spec 75)
 TELEGRAM_DAILY_CAP = int(os.getenv("TELEGRAM_DAILY_CAP") or 5000)
+
+# --- Track F: Telegram daily message (spec 75; off until D-40) ---
+# The reminders-page link, /hooks/telegram/ and the daily message
+TELEGRAM_ENABLED = _env_flag("TELEGRAM_ENABLED")
+# From @BotFather (Parameter Store); never committed
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+# The secret_token given to setWebhook; Telegram echoes it in a header
+TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
+# The bot's username, for the t.me link (D-40)
+TELEGRAM_BOT_NAME = os.getenv("TELEGRAM_BOT_NAME", "TanachStudyBot")
