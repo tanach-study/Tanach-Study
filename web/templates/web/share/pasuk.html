@@ -1,0 +1,31 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block head %}
+<title>{{ page_title }}</title>
+<meta name="description" content="{{ description }}">
+<link rel="canonical" href="{{ share_url }}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tanach Study">
+<meta property="og:title" content="{{ label }} · {{ label_he }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ share_url }}">
+<meta property="og:image" content="{{ og_image }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tanach Study">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="{% static 'web/css/share.css' %}">
+{% endblock %}
+{% block content %}
+<div class="container share-page" data-share-landing data-go="{{ perek_url }}">
+  <h3>{{ label }} <span class="share-he" lang="he" dir="rtl">{{ label_he }}</span></h3>
+  <img class="share-card" src="{{ card_url }}" width="1200" height="630" alt="{{ label }}: {{ english }}">
+  <p class="share-hebrew" lang="he" dir="rtl">{{ hebrew }}</p>
+  <p class="share-english">{{ english }}</p>
+  <p class="share-actions">
+    <a class="btn" href="{{ perek_url }}">Open the perek</a>
+    {% if sefaria_url %}<a class="btn-flat" href="{{ sefaria_url }}" target="_blank" rel="noopener">Commentaries on Sefaria</a>{% endif %}
+  </p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'web/js/share.js' %}" defer></script>{% endblock %}

@@ -24,6 +24,7 @@ from .views import (
     pwa,
     schedules,
     search,
+    share,
     talmud,
     tanach,
     teachers,
@@ -178,6 +179,17 @@ urlpatterns = [
     path("ask/report/", ask.report, name="ask_report"),
     # The connector's MCP endpoint (spec 53): never cached, POST only. Both
     # spellings, since a POST cannot follow APPEND_SLASH's redirect.
+    # Share a pasuk as a card (spec 57); 404s until SHARE_CARDS (D-17)
+    path(
+        "p/<str:sefer>/<int:perek>/<int:verse>/",
+        db_page(share.landing),
+        name="share_pasuk",
+    ),
+    path(
+        "p/<str:sefer>/<int:perek>/<int:verse>.svg",
+        db_page(share.card),
+        name="share_card",
+    ),
     path("mcp", mcp.endpoint, name="mcp"),
     path("mcp/", mcp.endpoint),
     # The personal connector (spec 76): a learner's OAuth token required; 404

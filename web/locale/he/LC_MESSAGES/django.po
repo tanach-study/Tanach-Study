@@ -699,3 +699,16 @@ msgstr "שלחו למורים"
 
 msgid "Sign in"
 msgstr "התחברות"
+
+# Share cards (spec 57). DRAFT translations for Jesse's review.
+msgid "Share this pasuk"
+msgstr "שתפו את הפסוק"
+
+msgid "Share this class"
+msgstr "שתפו את השיעור"
+
+msgid "Share from {time}"
+msgstr "שתפו מ־{time}"
+
+msgid "Link copied"
+msgstr "הקישור הועתק"

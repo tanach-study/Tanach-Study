@@ -1,6 +1,6 @@
 {% extends "web/base.html" %}
 {% load static i18n web_tags %}
-{% block head %}<link rel="stylesheet" href="{% static 'web/css/summary.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek.css' %}"><link rel="stylesheet" href="{% static 'web/css/further.css' %}"><link rel="stylesheet" href="{% static 'web/css/text.css' %}">{% if see_it or see_it_staff %}<link rel="stylesheet" href="{% static 'web/css/see-it.css' %}">{% endif %}{% if perek_places or family_chart %}<link rel="stylesheet" href="{% static 'web/css/map.css' %}">{% endif %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/summary.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek.css' %}"><link rel="stylesheet" href="{% static 'web/css/further.css' %}"><link rel="stylesheet" href="{% static 'web/css/text.css' %}">{% if see_it or see_it_staff %}<link rel="stylesheet" href="{% static 'web/css/see-it.css' %}">{% endif %}{% if share_base %}<link rel="stylesheet" href="{% static 'web/css/share.css' %}">{% endif %}{% if perek_places or family_chart %}<link rel="stylesheet" href="{% static 'web/css/map.css' %}">{% endif %}{% endblock %}
 {% block content %}
 <div class="container perek-hub">
   <h3>{{ page_title }}</h3>
@@ -76,6 +76,7 @@
 </div>
 {% include "web/partials/sefaria_linker.html" %}
 <script src="{% static 'web/js/perek.js' %}" defer></script>
+{% if share_base %}<div hidden data-share-base="{{ share_base }}" data-share-title="{{ page_title }}"></div><script src="{% static 'web/js/share.js' %}" defer></script>{% endif %}
 <script src="{% static 'web/js/text-prefs.js' %}" defer></script>
 {% if text.words_enabled %}<script src="{% static 'web/js/lexicon.js' %}" defer></script>
 <script src="{% static 'web/js/word-popup.js' %}" defer></script>{% endif %}
