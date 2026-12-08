@@ -7,6 +7,8 @@
  * - Static files: from the store, refreshed in the background.
  * - Never touches anything personal or private (/accounts/, /admin/, feeds,
  *   API), audio (Range requests), other sites' files, or anything but GET.
+ * - Push (spec 70, only once the learner turned notifications on): a push has
+ *   no payload; the worker asks /accounts/push/latest/ what to show.
  */
 'use strict';
 
@@ -108,5 +110,41 @@ self.addEventListener('fetch', function (event) {
   } else if (url.pathname.indexOf('/static/') === 0) {
     event.respondWith(staticFile(request));
   }
+});
+
+self.addEventListener('push', function (event) {
+  var fallback = { title: 'Tanach Study', body: 'Your learning for today', url: '/accounts/today/?source=push' };
+  event.waitUntil(
+    fetch('/accounts/push/latest/', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (response) { return response.ok ? response.json() : fallback; })
+      .catch(function () { return fallback; })
+      .then(function (message) {
+        return self.registration.showNotification(message.title, {
+          body: message.body,
+          icon: '{{ push_icon }}',
+          tag: 'ts-daily',
+          data: { url: message.url }
+        });
+      })
+  );
+});
+
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var target = (event.notification.data && event.notification.data.url) || '/accounts/today/';
+  if (target.charAt(0) !== '/') {
+    target = '/accounts/today/';
+  }
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (windows) {
+      for (var i = 0; i < windows.length; i++) {
+        if ('focus' in windows[i]) {
+          windows[i].navigate(target);
+          return windows[i].focus();
+        }
+      }
+      return self.clients.openWindow(target);
+    })
+  );
 });
 {% endautoescape %}

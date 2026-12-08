@@ -114,6 +114,7 @@ def service_worker(request: HttpRequest) -> HttpResponse:
         "version": worker_version(),
         "precache": [static(name) for name in PRECACHE_STATIC],
         "never": NEVER_CACHE_PREFIXES,
+        "push_icon": static("web/brand/android-chrome-192x192.png"),
     }
     response = render(
         request, "web/pwa/sw.js", context, content_type="application/javascript"
