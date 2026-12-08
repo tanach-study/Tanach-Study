@@ -494,6 +494,11 @@ if TURNSTILE_SITE_KEY:
         "script-src 'self'", "script-src 'self' https://challenges.cloudflare.com"
     ).replace("frame-src ", "frame-src https://challenges.cloudflare.com ")
 
+# Playlists, a learner's own podcast (spec 58, J8): /accounts/playlists/ and the
+# private feed /feeds/podcast/playlist/<token>. OFF until Joey adds the no-cache
+# behaviour for /feeds/podcast/playlist/* (D-13).
+PLAYLISTS_ENABLED = _env_flag("PLAYLISTS_ENABLED")
+
 # Share a pasuk as a card or link, and a class from a minute (spec 57): /p/...
 # pages, their SVG card, and the share buttons on the perek page. OFF until the
 # שמות הקודש substitution the cards use is confirmed (D-17).

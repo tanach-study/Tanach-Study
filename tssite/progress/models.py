@@ -199,3 +199,57 @@ class ContinuousPlayback(models.Model):
         return (
             f"{self.user_id} at {self.position_seconds}s of reading {self.reading_id}"
         )
+
+
+def _new_feed_token() -> uuid.UUID:
+    return uuid.uuid4()
+
+
+class Playlist(models.Model):
+    """A learner's own podcast (spec 55's model, built with spec 58): recordings
+    in the order they choose, optionally paced N a learning day from a date, in
+    any podcast app through a private feed (/feeds/podcast/playlist/<token>)."""
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="playlists", on_delete=models.CASCADE
+    )
+    title = models.CharField(max_length=120)
+    description = models.TextField(blank=True, default="")
+    # The private feed's secret; replaceable
+    feed_token = models.UUIDField(default=_new_feed_token, unique=True)
+    # None: every item at once; N: N items a learning day from start_date
+    pace_per_day = models.PositiveSmallIntegerField(null=True, blank=True)
+    start_date = models.DateField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class PlaylistItem(models.Model):
+    """One recording in a playlist, at its place (`sort`, from 0)."""
+
+    id = models.BigAutoField(primary_key=True)
+    playlist = models.ForeignKey(
+        Playlist, related_name="items", on_delete=models.CASCADE
+    )
+    recording = models.ForeignKey(
+        Recording, related_name="playlist_items", on_delete=models.CASCADE
+    )
+    sort = models.IntegerField()
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["sort"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["playlist", "sort"], name="one_item_per_playlist_place"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.playlist_id}#{self.sort}"

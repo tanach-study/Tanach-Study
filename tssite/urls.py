@@ -3,6 +3,7 @@ from django.urls import path
 from tssite.feeds import ics_views
 from tssite.feeds.all import AtomAllFeed, RSSAllFeed
 from tssite.feeds.nach import AtomNachFeed, PodcastNachFeed, RSSNachFeed
+from tssite.feeds.playlist import playlist_feed
 from tssite.feeds.podcast import (
     MishnaPodcastFeed,
     ParashaPlusPodcastFeed,
@@ -21,6 +22,12 @@ urlpatterns = [
     path("feeds/podcast/mishna-study", MishnaPodcastFeed()),
     path("feeds/podcast/parasha-study", ParashaPodcastFeed()),
     path("feeds/podcast/parasha-plus-study", ParashaPlusPodcastFeed()),
+    # A learner's playlist as a private podcast (spec 58): secret, never cached
+    path(
+        "feeds/podcast/playlist/<uuid:token>",
+        playlist_feed,
+        name="playlist_feed",
+    ),
     path("feeds/rss/talmud-study", RSSTalmudFeed()),
     path("feeds/atom/talmud-study", AtomTalmudFeed()),
     path("feeds/rss/all", RSSAllFeed()),

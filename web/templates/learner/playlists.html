@@ -1,0 +1,22 @@
+{% extends "learner/base.html" %}
+{% block learner %}
+<header class="learner-head">
+  <p class="eyebrow">Playlists</p>
+  <h1>Your own podcast</h1>
+  <p class="muted">Put classes in the order you want, one a day if you like, and listen in any podcast app.</p>
+</header>
+{% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="schedule-form playlist-new">
+  {% csrf_token %}
+  <label for="id_title">New playlist</label>
+  <input id="id_title" name="title" maxlength="120" dir="auto" placeholder="Shofetim with three teachers" required>
+  <p class="actions"><button class="button" type="submit">Make it</button></p>
+</form>
+{% if playlists %}
+<ul class="playlists">
+  {% for playlist, count in playlists %}
+  <li class="panel"><a href="{% url 'playlist' playlist.id %}"><strong dir="auto">{{ playlist.title }}</strong></a> <span class="muted small">{{ count }} class{{ count|pluralize:"es" }}{% if playlist.pace_per_day %} · {{ playlist.pace_per_day }} a learning day{% endif %}</span></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

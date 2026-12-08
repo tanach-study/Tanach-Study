@@ -12,6 +12,7 @@
   <div class="stat"><span class="stat-value">{{ summary.perakim }}</span><span class="stat-label">Perakim</span></div>
   <div class="stat"><span class="stat-value">{{ summary.hours }}</span><span class="stat-label">Hours listened</span></div>
 </section>
+{% if playlists_enabled or connections_enabled %}<p class="me-links small">{% if playlists_enabled %}<a href="/accounts/playlists/">Playlists: your own podcast</a>{% endif %}{% if playlists_enabled and connections_enabled %} · {% endif %}{% if connections_enabled %}<a href="/accounts/connections/">Connected apps</a>{% endif %}</p>{% endif %}
 
 <section class="panel">
   <div class="week-head">

@@ -3,6 +3,7 @@ perek of Nach the learner has learned."""
 
 import datetime
 
+from django.conf import settings as django_settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse
@@ -10,6 +11,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET
 
 from tssite.catalog.api import nach_units_by_sefer, talmud
+from tssite.connector.api import oauth_enabled
 from tssite.core.paths import perek_path
 from tssite.library.api import SEFER_NAMES, gematriya
 from tssite.progress.api import (
@@ -117,5 +119,8 @@ def me(request: HttpRequest) -> HttpResponse:
             }
             for masechet, dapim in talmud.learned_dapim(set(learned))
         ],
+        # Links to Playlists (spec 58) and Connected apps (spec 76), when on
+        "playlists_enabled": django_settings.PLAYLISTS_ENABLED,
+        "connections_enabled": oauth_enabled(),
     }
     return render_learner(request, "learner/me.html", context, "me")
