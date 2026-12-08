@@ -1,0 +1,163 @@
+{
+ "ruth/1": [
+  {
+   "verse": 1,
+   "en": "Famine, exile, and loss",
+   "he": "רעב, גלות ואבדן"
+  },
+  {
+   "verse": 6,
+   "en": "Naomi sets out for home",
+   "he": "נעמי שבה לביתה"
+  },
+  {
+   "verse": 16,
+   "en": "Ruth's vow",
+   "he": "נדרה של רות"
+  },
+  {
+   "verse": 19,
+   "en": "Back in Bethlehem",
+   "he": "שובן לבית לחם"
+  }
+ ],
+ "ruth/2": [
+  {
+   "verse": 1,
+   "en": "Ruth asks to glean",
+   "he": "רות מבקשת ללקט"
+  },
+  {
+   "verse": 4,
+   "en": "Boaz notices Ruth",
+   "he": "בועז מבחין ברות"
+  },
+  {
+   "verse": 14,
+   "en": "A meal in the field",
+   "he": "ארוחה בשדה"
+  },
+  {
+   "verse": 17,
+   "en": "Ruth tells Naomi",
+   "he": "רות מספרת לנעמי"
+  }
+ ],
+ "ruth/3": [
+  {
+   "verse": 1,
+   "en": "Naomi's plan",
+   "he": "תכניתה של נעמי"
+  },
+  {
+   "verse": 6,
+   "en": "At the threshing floor",
+   "he": "על הגורן"
+  },
+  {
+   "verse": 16,
+   "en": "Ruth returns to Naomi",
+   "he": "רות שבה אל נעמי"
+  }
+ ],
+ "ruth/4": [
+  {
+   "verse": 1,
+   "en": "At the city gate",
+   "he": "בשער העיר"
+  },
+  {
+   "verse": 7,
+   "en": "The custom of the shoe",
+   "he": "מנהג הנעל"
+  },
+  {
+   "verse": 9,
+   "en": "Boaz acquires the field and Ruth",
+   "he": "בועז קונה את השדה ואת רות"
+  },
+  {
+   "verse": 13,
+   "en": "A son is born",
+   "he": "נולד בן"
+  },
+  {
+   "verse": 18,
+   "en": "The line of David",
+   "he": "תולדות פרץ ודוד"
+  }
+ ],
+ "yonah/1": [
+  {
+   "verse": 1,
+   "en": "The call, and the flight",
+   "he": "הקריאה והבריחה"
+  },
+  {
+   "verse": 4,
+   "en": "The storm at sea",
+   "he": "הסערה בים"
+  },
+  {
+   "verse": 7,
+   "en": "Casting lots",
+   "he": "הפלת הגורל"
+  },
+  {
+   "verse": 11,
+   "en": "Into the sea",
+   "he": "אל תוך הים"
+  }
+ ],
+ "yonah/2": [
+  {
+   "verse": 1,
+   "en": "The great fish",
+   "he": "הדג הגדול"
+  },
+  {
+   "verse": 3,
+   "en": "Jonah's prayer",
+   "he": "תפילת יונה"
+  },
+  {
+   "verse": 11,
+   "en": "Back on dry land",
+   "he": "אל היבשה"
+  }
+ ],
+ "yonah/3": [
+  {
+   "verse": 1,
+   "en": "The second call",
+   "he": "הקריאה השנייה"
+  },
+  {
+   "verse": 5,
+   "en": "Nineveh repents",
+   "he": "נינוה שבה"
+  },
+  {
+   "verse": 10,
+   "en": "The decree is lifted",
+   "he": "הגזרה מתבטלת"
+  }
+ ],
+ "yonah/4": [
+  {
+   "verse": 1,
+   "en": "Jonah's anger",
+   "he": "כעסו של יונה"
+  },
+  {
+   "verse": 5,
+   "en": "The gourd",
+   "he": "הקיקיון"
+  },
+  {
+   "verse": 10,
+   "en": "Should I not pity Nineveh?",
+   "he": "האם לא אחוס על נינוה"
+  }
+ ]
+}
