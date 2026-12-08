@@ -35,7 +35,12 @@ from tssite.library.api import (
     texts,
     topics_for,
 )
-from tssite.media.api import topic_hebrew, videos_for_perek, youtube_id_of
+from tssite.media.api import (
+    published_dubs,
+    topic_hebrew,
+    videos_for_perek,
+    youtube_id_of,
+)
 from tssite.people.api import Teacher, player_name, reader_name, teacher_slug
 from web.i18n import book_name_in_language, perek_heading, sefer_heading
 from web.programs import DEFAULT_PROGRAM
@@ -376,6 +381,8 @@ def _perek_page(
     section_label = sefer_heading(sefer, title)
 
     many = len(records) > 1
+    # AI-dubbed versions (spec 79; only published ones, only while DUBBING_ENABLED)
+    dubs = published_dubs([r.id for r in records]) if settings.DUBBING_ENABLED else {}
     parts = []
     for i, record in enumerate(records):
         image, teacher, bio = _teacher_fields(record.teacher)
@@ -415,6 +422,7 @@ def _perek_page(
                 "recording_id": record.id,
                 "video_url": record.video_url or "",
                 "teamim": teamim,
+                "dubs": dubs.get(record.id, []),
             }
         )
 
