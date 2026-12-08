@@ -3,6 +3,7 @@ snapshot test (web/test_tracks.py). `python manage.py shell -c "import
 web.snapshot_schedules as s; s.write()"` on the launch code wrote the files in
 web/test_data/; the test checks that the code still renders them exactly."""
 
+import contextlib
 import datetime
 import types
 from pathlib import Path
@@ -28,14 +29,19 @@ class _Day(datetime.date):
         return cls(DAY.year, DAY.month, DAY.day)
 
 
-def fixed_clock() -> "mock._patch[types.SimpleNamespace]":
+def fixed_clock() -> contextlib.ExitStack:
     clock = types.SimpleNamespace(
         date=_Day,
         timedelta=datetime.timedelta,
         datetime=datetime.datetime,
         UTC=datetime.UTC,
     )
-    return mock.patch("web.views.schedules.datetime", clock)
+    # The RSS feed asks Schedule.get_classes, which reads the date in
+    # tssite.schedules.models; pin it too, or the feed snapshot changes daily.
+    stack = contextlib.ExitStack()
+    stack.enter_context(mock.patch("web.views.schedules.datetime", clock))
+    stack.enter_context(mock.patch("tssite.schedules.models.datetime", clock))
+    return stack
 
 
 def make_data() -> None:
