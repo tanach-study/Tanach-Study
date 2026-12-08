@@ -132,3 +132,25 @@ nothing anyone sees.
 - Learner: `/accounts/reader/` (writers, topics, language, on/off) and the one-click
   unsubscribe `/accounts/reader/unsubscribe/<token>/`; both 404 while the flag is off.
 - AI-drafted synopses (spec): not built; staff write them. No outside calls.
+
+## Later ideas (spec 80; S28, J27d, J11b, J19g) — Track E 07
+
+Each part is off until its decision; together they keep the 'Later' ideas ready.
+
+- **S28, Your year in Tanach** (`YEAR_IN_TANACH_ENABLED`): `/accounts/year/<hebrew year>/`
+  (private, no-store) from Rosh Hashana to Erev Rosh Hashana: perakim learned (and
+  times), minutes, days, best streak, books. `card.svg` is a 1080×1080 share card
+  with numbers only, no name. `recap_ready_on(year)` = the day after Simchat Torah of
+  the next year, moved past Shabbat/yom tov; no message sends it yet.
+- **J27d, pasuk references** (`PASUK_REFERENCES_ENABLED`, `PASUK_REFERENCES_FETCH_ENABLED`):
+  `PasukReference` (migration 0085), link only. `manage.py import_pasuk_references
+  <sefer> <chapters…> --collection "Covenant and Conversation"` reads Sefaria's links
+  API (only with the fetch setting) and loads drafts; publish in admin. Shown in Go
+  deeper as "Discussed elsewhere".
+- **J11b, linear gloss with the טעמים playback** (`LINEAR_FOLLOW_ENABLED`; D-14 and
+  spec 50): `linear-follow.js` listens for `ts:word` events `{verse, word}` from the
+  word-timing player (not in this code yet) and shows the word with its gloss from the
+  page's linear English. Loaded only when linear English exists for the perek.
+- **J19g, Ask over outside teachers** (`ASK_OUTSIDE_TEACHERS`, empty; D-10): Ask
+  (spec 52) is not in this code, so this is the interface it will call
+  (`outside_passages(query, index)`), filtering to teachers with recorded permission.

@@ -41,12 +41,19 @@ from tssite.content.models import (
     Insight,
     Language,
     LearningShare,
+    PasukReference,
     PerekSummary,
     ReaderItem,
     ReaderSource,
     ReaderWeek,
     Status,
     StructureOverlay,
+)
+from tssite.content.outside_teachers import (
+    EmptyIndex,
+    OutsideIndex,
+    OutsidePassage,
+    outside_passages,
 )
 from tssite.content.payments import Checkout, PaymentProvider, payment_provider
 from tssite.content.reader import (
@@ -63,6 +70,11 @@ from tssite.content.reader import (
     published_sources,
     week_of,
     week_ready,
+)
+from tssite.content.references import (
+    ReferenceView,
+    import_references,
+    references_for,
 )
 from tssite.content.structures import (
     OverlayView,
@@ -93,6 +105,7 @@ __all__ = [
     "DailyPost",
     "Dedication",
     "DedicationLine",
+    "EmptyIndex",
     "ExternalLink",
     "ExternalResource",
     "FakeFetcher",
@@ -106,8 +119,11 @@ __all__ = [
     "Language",
     "LearningShare",
     "LinkReport",
+    "OutsideIndex",
     "OutsideLink",
+    "OutsidePassage",
     "OverlayView",
+    "PasukReference",
     "PaymentProvider",
     "PerekInsights",
     "PerekSummary",
@@ -116,6 +132,7 @@ __all__ = [
     "ReaderItem",
     "ReaderSource",
     "ReaderWeek",
+    "ReferenceView",
     "Segment",
     "Status",
     "StructureOverlay",
@@ -136,10 +153,12 @@ __all__ = [
     "import_book_intros",
     "import_csv",
     "import_links",
+    "import_references",
     "insights_for",
     "intro_for",
     "intros_by_sefer",
     "letters",
+    "outside_passages",
     "outside_teachers_for_perek",
     "overlays_for",
     "paragraphs",
@@ -149,6 +168,7 @@ __all__ = [
     "perek_links",
     "post_for",
     "published_sources",
+    "references_for",
     "standard_order",
     "summaries_for_perek",
     "summaries_for_units",

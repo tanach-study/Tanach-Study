@@ -1,0 +1,7 @@
+{% comment %}This pasuk is discussed in … (spec 80, J27d): works indexed by pasuk, link only.{% endcomment %}
+<div class="go-deeper-part pasuk-references">
+  <h5>Discussed elsewhere</h5>
+  <ul>
+    {% for r in pasuk_references %}<li data-verse-start="{{ r.verse }}"><span class="muted">Pasuk {{ r.verse }}{% if r.verse_end and r.verse_end != r.verse %}–{{ r.verse_end }}{% endif %}:</span> discussed in <a href="{{ r.url }}" rel="noopener" target="_blank">{{ r.title }}</a>{% if r.author %} ({{ r.author }}){% endif %}</li>{% endfor %}
+  </ul>
+</div>

@@ -5,7 +5,12 @@ never from who is asking: the perek page stays the same for every visitor."""
 
 from django.conf import settings
 
-from tssite.content.api import PerekInsights, insights_for, overlays_for
+from tssite.content.api import (
+    PerekInsights,
+    insights_for,
+    overlays_for,
+    references_for,
+)
 from tssite.core.paths import perek_path
 from tssite.library.api import parallels, sefaria_url
 
@@ -28,7 +33,12 @@ def go_deeper_context(sefer: str, perek: str) -> Context:
     structures = (
         overlays_for(sefer, perek, NACH) if settings.STRUCTURE_OVERLAYS_ENABLED else []
     )
+    references = (
+        references_for(sefer, perek, NACH) if settings.PASUK_REFERENCES_ENABLED else []
+    )
     return {
+        # This pasuk is discussed in … (spec 80, J27d)
+        "pasuk_references": references,
         # Structure overlays (spec 67): drawn over the text, not in Go deeper
         "structures": structures,
         "structures_data": [
@@ -47,8 +57,10 @@ def go_deeper_context(sefer: str, perek: str) -> Context:
         "other_places_rows": [
             {"p": place, "url": _place_url(place)} for place in other_places.places
         ],
+        # J11b (spec 80): the gloss under the word the טעמים playback highlights
+        "linear_follow_enabled": settings.LINEAR_FOLLOW_ENABLED,
         "alhatorah_lab_url": settings.ALHATORAH_LAB_URL,
-        "go_deeper": bool(insights or other_places),
+        "go_deeper": bool(insights or other_places or references),
     }
 
 

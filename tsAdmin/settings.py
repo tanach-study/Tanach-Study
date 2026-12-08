@@ -515,3 +515,21 @@ SHABBAT_READER_ENABLED = _env_flag("SHABBAT_READER_ENABLED")
 READER_FETCH_ENABLED = _env_flag("READER_FETCH_ENABLED")
 READER_SEND_HOUR = int(os.environ.get("READER_SEND_HOUR", "18"))
 READER_DEFAULT_TIMEZONE = os.environ.get("READER_DEFAULT_TIMEZONE", "America/New_York")
+
+# Later ideas (spec 80, Track E). Each is OFF until its decision.
+# S28: 'Your year in Tanach', /accounts/year/<hebrew year>/ and its share card.
+YEAR_IN_TANACH_ENABLED = _env_flag("YEAR_IN_TANACH_ENABLED")
+# J27d: 'This pasuk is discussed in …' in Go deeper (link only), and whether
+# `import_pasuk_references` may read Sefaria's links API (D-10 for outside works).
+PASUK_REFERENCES_ENABLED = _env_flag("PASUK_REFERENCES_ENABLED")
+PASUK_REFERENCES_FETCH_ENABLED = _env_flag("PASUK_REFERENCES_FETCH_ENABLED")
+# J11b: the linear English gloss under the word the טעמים playback highlights.
+# Needs licensed linear English (D-14) and word timings (spec 50, J11a).
+LINEAR_FOLLOW_ENABLED = _env_flag("LINEAR_FOLLOW_ENABLED")
+# J19g: Ask also searches outside teachers who gave permission (D-10). Keys of
+# teachers whose transcripts may be indexed, comma-separated; empty = none.
+ASK_OUTSIDE_TEACHERS = [
+    key.strip()
+    for key in os.environ.get("ASK_OUTSIDE_TEACHERS", "").split(",")
+    if key.strip()
+]

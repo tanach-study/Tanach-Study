@@ -199,3 +199,84 @@ class DictaNakdan:
                     word = first
             out.append(word.replace("|", ""))
         return "".join(out)
+
+
+# Spec 80, J27d: works indexed by pasuk ('this pasuk is discussed in …'), from
+# the links Sefaria already has from a collection (Covenant and Conversation) to
+# the Tanakh. Link only; staff run `import_pasuk_references`, never a page.
+
+
+@dataclass(frozen=True)
+class WorkLink:
+    sefer: str
+    chapter: int
+    verse: int
+    verse_end: int | None
+    title: str  # Sefaria's ref of the piece, e.g. "Covenant and Conversation, Genesis, Vayeshev, ..."
+    url: str
+
+
+class WorkLinkSource(Protocol):
+    def work_links(
+        self, sefer: str, chapter: int, collection: str
+    ) -> list[WorkLink]: ...
+
+
+def _verse_end(ref: str) -> int | None:
+    _, _, place = ref.rpartition(" ")
+    end = place.partition("-")[2]
+    end = end.rpartition(":")[2] if end else ""
+    return int(end) if end.isdecimal() else None
+
+
+def parse_work_links(
+    answer: Json, sefer: str, chapter: int, collection: str
+) -> list[WorkLink]:
+    """The links of one collection to a chapter, from Sefaria's links API answer.
+    Matched on the collection's English title (`collectiveTitle.en` or
+    `index_title`)."""
+    found: list[WorkLink] = []
+    if not isinstance(answer, list):
+        return found
+    wanted = collection.casefold()
+    for item in answer:
+        if not isinstance(item, dict):
+            continue
+        titles = item.get("collectiveTitle")
+        title_en = titles.get("en") if isinstance(titles, dict) else None
+        names = {str(title_en or ""), str(item.get("index_title") or "")}
+        if wanted not in {n.casefold() for n in names if n}:
+            continue
+        anchor = str(item.get("anchorRef") or "")
+        here = parse_ref(anchor)
+        ref = str(item.get("ref") or "")
+        if here is None or here[:2] != (sefer, chapter) or not ref:
+            continue
+        found.append(
+            WorkLink(
+                sefer=sefer,
+                chapter=chapter,
+                verse=here[2],
+                verse_end=_verse_end(anchor),
+                title=ref,
+                url="https://www.sefaria.org/"
+                + urllib.parse.quote(ref.replace(" ", "_"), safe=",_.:"),
+            )
+        )
+    return found
+
+
+class SefariaWorkLinks:
+    """Sefaria's links API for one chapter, kept to one collection."""
+
+    def __init__(self, base: str = "https://www.sefaria.org/api/links/") -> None:
+        self.base = base
+
+    def work_links(self, sefer: str, chapter: int, collection: str) -> list[WorkLink]:
+        name = SEFARIA_BOOKS.get(sefer) or {v: k for k, v in _SEFARIA_KEYS.items()}.get(
+            sefer
+        )
+        if name is None:
+            return []
+        answer = _request(f"{self.base}{urllib.parse.quote(f'{name} {chapter}')}")
+        return parse_work_links(answer, sefer, chapter, collection)
