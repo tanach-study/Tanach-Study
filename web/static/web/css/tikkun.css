@@ -40,3 +40,7 @@
   .tikkun-marks { font-size: 1.45rem; }
 }
 @media (min-width: 801px) { .tikkun-columns[data-show] [data-col] { display: block; } }
+.tikkun-listen { margin: 12px 0; }
+.tikkun-reading { margin: 6px 0; }
+.tikkun-reader { margin: 0 0 4px; font-weight: 600; }
+.tikkun-reading audio { width: min(520px, 100%); }

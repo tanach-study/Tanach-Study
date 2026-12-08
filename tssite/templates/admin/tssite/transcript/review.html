@@ -1,0 +1,166 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'web/css/transcript-review.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a> &rsaquo;
+    <a href="{% url 'admin:tssite_transcript_changelist' %}">Transcripts</a> &rsaquo;
+    <a href="{{ list_url }}">Review</a> &rsaquo; {{ label }}
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div id="content-main" class="trv">
+    <div class="trv-head">
+      <p class="trv-meta">
+        Status: <strong data-trv-status>{{ transcript.get_status_display }}</strong>
+        &middot; {{ transcript.get_pipeline_display }}{% if transcript.model_version %} ({{ transcript.model_version }}){% endif %}
+        {% if transcript.reviewed_by %}&middot; published by {{ transcript.reviewed_by.get_username }}, {{ transcript.reviewed_at|date:"M j, Y" }}{% endif %}
+        &middot; recording {{ transcript.recording_id }}
+      </p>
+      <div class="trv-decide">
+        {% if can_publish %}
+          {% if transcript.status == "published" %}
+            <form method="post" action="{% url 'admin:transcript_review_decide' transcript.recording_id 'unpublish' %}">{% csrf_token %}<button type="submit" class="button">Unpublish</button></form>
+          {% else %}
+            <form method="post" action="{% url 'admin:transcript_review_decide' transcript.recording_id 'publish' %}" data-trv-publish>{% csrf_token %}<button type="submit" class="button default">Publish</button></form>
+          {% endif %}
+        {% else %}
+          <span class="trv-note">Publishing needs the "Transcript reviewers" group (C-3).</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="trv-player">
+      {% if audio %}
+        <audio controls preload="metadata" src="{{ audio }}" data-trv-audio></audio>
+        <label>Speed
+          <select data-trv-rate>
+            <option value="0.75">0.75&times;</option>
+            <option value="1" selected>1&times;</option>
+            <option value="1.25">1.25&times;</option>
+            <option value="1.5">1.5&times;</option>
+            <option value="2">2&times;</option>
+          </select>
+        </label>
+        <label><input type="checkbox" data-trv-follow checked> Follow the audio</label>
+      {% else %}
+        <p class="trv-note">This recording has no audio file.</p>
+      {% endif %}
+      <span class="trv-spacer"></span>
+      {% if editor.editable %}
+        <button type="button" class="button default" data-trv-save disabled>Save</button>
+      {% endif %}
+      <span class="trv-state" role="status" aria-live="polite" data-trv-state></span>
+    </div>
+
+    <details class="trv-keys">
+      <summary>Keyboard</summary>
+      <ul>
+        <li><kbd>Alt</kbd>+<kbd>K</kbd> play or pause &middot; <kbd>Alt</kbd>+<kbd>J</kbd> / <kbd>L</kbd> back or forward 5 seconds</li>
+        <li><kbd>Alt</kbd>+<kbd>Enter</kbd> play from this line &middot; <kbd>Alt</kbd>+<kbd>&uarr;</kbd> / <kbd>&darr;</kbd> previous or next line</li>
+        <li><kbd>Alt</kbd>+<kbd>T</kbd> this line starts now &middot; <kbd>Alt</kbd>+<kbd>S</kbd> split at the cursor &middot; <kbd>Alt</kbd>+<kbd>M</kbd> merge with the next line</li>
+        <li><kbd>Ctrl</kbd>/<kbd>&#8984;</kbd>+<kbd>S</kbd> save</li>
+      </ul>
+    </details>
+
+    {% if not editor.editable %}
+      <p class="trv-note">This transcript is published. Only a transcript reviewer can change it.</p>
+    {% endif %}
+
+    <section class="trv-sheet" id="trv-markers">
+      <details{% if markers %} open{% endif %}>
+        <summary><h2>Pasuk markers ({{ markers|length }}{% if markers_suggested %}, {{ markers_suggested }} to confirm{% endif %})</h2></summary>
+        <p class="trv-note">From each marker on, the perek page highlights that pasuk while the class plays. Only confirmed markers are shown.</p>
+        <form method="post" action="{% url 'admin:transcript_review_markers' transcript.recording_id %}" class="trv-inline" data-trv-mark>
+          {% csrf_token %}<input type="hidden" name="action" value="add">
+          <label>Perek <input name="chapter" value="{{ perek }}" size="3" inputmode="numeric"></label>
+          <label>Pasuk <input name="verse" size="3" inputmode="numeric" required></label>
+          <label>At <input name="start" size="8" placeholder="m:ss" data-trv-now dir="ltr"></label>
+          <button type="submit" class="button">Mark pasuk here</button>
+        </form>
+        <form method="post" action="{% url 'admin:transcript_review_markers' transcript.recording_id %}" class="trv-inline">
+          {% csrf_token %}
+          <button type="submit" name="action" value="suggest" class="button">Suggest from the transcript</button>
+          {% if can_publish and markers_suggested %}<button type="submit" name="action" value="confirm-all" class="button">Confirm all</button>{% endif %}
+        </form>
+        {% if markers %}
+          <table class="trv-table">
+            <thead><tr><th scope="col">At</th><th scope="col">Pasuk</th><th scope="col">From</th><th scope="col">Status</th><th scope="col"></th></tr></thead>
+            <tbody>
+              {% for row in markers %}
+                <tr>
+                  <td><button type="button" class="trv-seek" data-trv-seek="{{ row.marker.start_ms }}" dir="ltr">{{ row.clock }}</button></td>
+                  <td dir="ltr">{{ row.marker.chapter }}:{{ row.marker.verse }}</td>
+                  <td>{{ row.marker.get_source_display }}</td>
+                  <td>{{ row.marker.get_status_display }}</td>
+                  <td>
+                    <form method="post" action="{% url 'admin:transcript_review_markers' transcript.recording_id %}" class="trv-inline">
+                      {% csrf_token %}<input type="hidden" name="marker" value="{{ row.marker.pk }}">
+                      {% if can_publish and row.marker.status == "suggested" %}<button type="submit" name="action" value="confirm">Confirm</button>{% endif %}
+                      {% if can_publish or row.marker.status == "suggested" %}<button type="submit" name="action" value="delete">Remove</button>{% endif %}
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% endif %}
+      </details>
+    </section>
+
+    <section class="trv-sheet" id="trv-chapters">
+      <details{% if chapters %} open{% endif %}>
+        <summary><h2>Chapters ({{ chapters|length }}{% if chapters_published %}, published{% elif chapters %}, drafts{% endif %})</h2></summary>
+        <p class="trv-note">Topics of the class for podcast apps. Saving makes them drafts again; podcast apps show the English with the Hebrew in parentheses.</p>
+        <form method="post" action="{% url 'admin:transcript_review_chapters' transcript.recording_id %}">
+          {% csrf_token %}
+          <table class="trv-table">
+            <thead><tr><th scope="col">From</th><th scope="col">Title (English)</th><th scope="col">Title (Hebrew)</th></tr></thead>
+            <tbody>
+              {% for row in chapters %}
+                <tr><td><input name="start" value="{{ row.clock }}" size="8" dir="ltr" aria-label="From"></td><td><input name="title_en" value="{{ row.chapter.title_en }}" size="40" aria-label="Title (English)"></td><td><input name="title_he" value="{{ row.chapter.title_he }}" size="30" dir="rtl" lang="he" aria-label="Title (Hebrew)"></td></tr>
+              {% endfor %}
+              {% for _ in blank_chapters %}
+                <tr><td><input name="start" size="8" dir="ltr" placeholder="m:ss" data-trv-now aria-label="From"></td><td><input name="title_en" size="40" aria-label="Title (English)"></td><td><input name="title_he" size="30" dir="rtl" lang="he" aria-label="Title (Hebrew)"></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <button type="submit" name="action" value="save" class="button">Save chapters</button>
+          {% if can_publish and chapters %}
+            {% if chapters_published %}<button type="submit" name="action" value="unpublish" class="button">Unpublish chapters</button>{% else %}<button type="submit" name="action" value="publish" class="button default">Publish chapters</button>{% endif %}
+          {% endif %}
+        </form>
+      </details>
+    </section>
+
+    <section class="trv-sheet" id="trv-note">
+      <details{% if note %} open{% endif %}>
+        <summary><h2>Note sheet{% if note %} ({{ note.get_status_display|lower }}{% if note.drafted_by %}, drafted by {{ note.drafted_by }}{% endif %}){% endif %}</h2></summary>
+        <p class="trv-note">Five short lines, one point each. It goes into the podcast description once published. "Draft from chapters" uses the chapters and confirmed markers only (no AI, D-18).</p>
+        <form method="post" action="{% url 'admin:transcript_review_note' transcript.recording_id %}">
+          {% csrf_token %}
+          <textarea name="body" rows="5" cols="80" dir="auto" aria-label="Note sheet">{{ note.body|default:"" }}</textarea>
+          <div>
+            <button type="submit" name="action" value="save" class="button">Save note</button>
+            <button type="submit" name="action" value="draft" class="button">Draft from chapters</button>
+            {% if can_publish and note %}
+              {% if note.status == "published" %}<button type="submit" name="action" value="unpublish" class="button">Unpublish note</button>{% else %}<button type="submit" name="action" value="publish" class="button default">Publish note</button>{% endif %}
+            {% endif %}
+          </div>
+        </form>
+      </details>
+    </section>
+
+    <h2 class="trv-lines-head">Lines</h2>
+    <ol class="trv-lines" data-trv-lines></ol>
+    <form hidden>{% csrf_token %}</form>
+    {{ editor|json_script:"trv-data" }}
+  </div>
+  <script src="{% static 'web/js/transcript-review.js' %}" defer></script>
+{% endblock %}

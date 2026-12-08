@@ -1,0 +1,67 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    .tr-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+    .tr-tabs a { padding: 6px 12px; border: 1px solid var(--border-color, #ccc); border-radius: 16px; text-decoration: none; }
+    .tr-tabs a.is-on { background: var(--primary, #417690); color: #fff; border-color: transparent; }
+    .tr-filter { margin: 0 0 12px; display: flex; gap: 8px; align-items: center; }
+    .tr-note { color: var(--body-quiet-color, #666); }
+    table.tr-list { width: 100%; }
+    table.tr-list td.num { text-align: end; font-variant-numeric: tabular-nums; }
+  </style>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a> &rsaquo;
+    <a href="{% url 'admin:tssite_transcript_changelist' %}">Transcripts</a> &rsaquo; Review
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div id="content-main">
+    <nav class="tr-tabs" aria-label="Which transcripts">
+      {% for value, name in statuses %}
+        <a href="?status={{ value }}{% if sefer %}&amp;sefer={{ sefer|urlencode }}{% endif %}" {% if status == value %}class="is-on" aria-current="page"{% endif %}>{{ name }}</a>
+      {% endfor %}
+    </nav>
+    <form class="tr-filter" method="get">
+      <input type="hidden" name="status" value="{{ status }}">
+      <label for="tr-sefer">Sefer (slug)</label>
+      <input id="tr-sefer" name="sefer" value="{{ sefer }}" placeholder="shofetim" size="16">
+      <button type="submit" class="button">Filter</button>
+    </form>
+    {% if not can_publish %}
+      <p class="tr-note">You can correct drafts. Publishing needs the "Transcript reviewers" group (decision C-3).</p>
+    {% endif %}
+    {% if rows %}
+      <table class="tr-list">
+        <thead><tr><th scope="col">Class</th><th scope="col">Status</th><th scope="col">Made by</th><th scope="col" class="num">Lines</th><th scope="col" class="num">Length</th><th scope="col">Reviewed</th><th scope="col">Updated</th></tr></thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td><a href="{{ row.url }}">{{ row.label }}</a></td>
+              <td>{{ row.transcript.get_status_display }}</td>
+              <td>{{ row.transcript.get_pipeline_display }}{% if row.transcript.model_version %} ({{ row.transcript.model_version }}){% endif %}</td>
+              <td class="num">{{ row.lines }}</td>
+              <td class="num">{{ row.length }}</td>
+              <td>{% if row.transcript.reviewed_by %}{{ row.transcript.reviewed_by.get_username }}, {{ row.transcript.reviewed_at|date:"M j, Y" }}{% endif %}</td>
+              <td>{{ row.transcript.updated_at|date:"M j, Y" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if page.has_other_pages %}
+        <p class="paginator">
+          {% if page.has_previous %}<a href="?status={{ status }}&amp;sefer={{ sefer|urlencode }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+          Page {{ page.number }} of {{ page.paginator.num_pages }}
+          {% if page.has_next %}<a href="?status={{ status }}&amp;sefer={{ sefer|urlencode }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+        </p>
+      {% endif %}
+    {% else %}
+      <p>No transcripts here.</p>
+    {% endif %}
+  </div>
+{% endblock %}

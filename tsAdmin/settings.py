@@ -283,6 +283,41 @@ THREE_D_ENABLED = _env_flag("THREE_D_ENABLED")
 # person (a reviewer, for an AI picture) approves it. No AI service is ever called by
 # default (see docs/architecture.md and decision D-27).
 PICTURE_SUGGESTIONS_ENABLED = _env_flag("PICTURE_SUGGESTIONS_ENABLED")
+# Release 7 (Track B): transcripts of the classes and the timings that tie audio
+# to the text. Everything is off by default; see docs/transcripts.md.
+# Search inside the classes (GAP-CHECK G2): "In the classes" on /search/, with
+# links to the moment in the audio. Searches published transcripts only.
+TRANSCRIPT_SEARCH_ENABLED = _env_flag("TRANSCRIPT_SEARCH_ENABLED")
+# Also search the unreviewed machine drafts, marked as such (decision C-3: may the
+# public see a machine transcript before a person has checked it?).
+TRANSCRIPT_SEARCH_DRAFTS_ENABLED = _env_flag("TRANSCRIPT_SEARCH_DRAFTS_ENABLED")
+# The live transcript player (spec 48): a Transcript button on every player whose
+# recording has a published transcript, and /transcripts/<id>.json and .vtt.
+TRANSCRIPT_PLAYER_ENABLED = _env_flag("TRANSCRIPT_PLAYER_ENABLED")
+# The transcript review screen for staff (spec 47, second half): Admin > Transcripts
+# > Review. Correcting a machine draft is open to staff; publishing needs the
+# "Transcript reviewers" group or a superuser (decision C-3: who reviews).
+TRANSCRIPT_REVIEW_ENABLED = _env_flag("TRANSCRIPT_REVIEW_ENABLED")
+# Follow the pasuk (spec 49, J12): while a class plays, the perek page highlights the
+# pasuk the teacher is on, from the confirmed pasuk markers (/transcripts/<id>/markers.json).
+PASUK_FOLLOW_ENABLED = _env_flag("PASUK_FOLLOW_ENABLED")
+# Chapters and note sheets (spec 49, J38d): /transcripts/<id>/chapters.json and, in the
+# podcast feeds, podcast:transcript, podcast:chapters and the note in the description.
+# Published items only; a feed with none is unchanged.
+PODCAST_CHAPTERS_ENABLED = _env_flag("PODCAST_CHAPTERS_ENABLED")
+# Word by word with the טעמים (spec 50, J11a/J31b): while a טעמים reading plays, each
+# word lights up in the perek text and in the תיקון, from checked word timings only
+# (/teamim/<reading>/timings.json). The timings stay empty until an alignment job
+# runs (decisions D-33 and O-9; `manage.py align_teamim`).
+TEAMIM_WORD_FOLLOW_ENABLED = _env_flag("TEAMIM_WORD_FOLLOW_ENABLED")
+# The transcription job (spec 47, `manage.py transcribe`; docs/transcripts.md). Runs
+# on a job host, never in the web container. faster-whisper (ivrit.ai or OpenAI
+# Whisper) needs a model folder already on disk; it never downloads one.
+TRANSCRIBE_WHISPER_MODEL_DIR = os.getenv("TRANSCRIBE_WHISPER_MODEL_DIR", "").strip()
+TRANSCRIBE_THREADS = int(os.getenv("TRANSCRIBE_THREADS") or 4)
+# Sofer.ai: a key (D-4) AND Jesse's yes on their data-use terms (D-5), or it refuses.
+SOFER_API_KEY = os.getenv("SOFER_API_KEY", "").strip()
+SOFER_DATA_TERMS_APPROVED = _env_flag("SOFER_DATA_TERMS_APPROVED")
 # How long a CDN may cache the public pages (s-maxage), in seconds; 0 means do
 # not cache. Pages built only from JSON files get the longer time, pages that
 # read the database the shorter one. Browsers keep a page BROWSER_CACHE_SECONDS.

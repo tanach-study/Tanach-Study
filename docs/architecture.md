@@ -1154,6 +1154,13 @@ prompt that mentions the Mikdash and its vessels or a prophet or forefather for 
 (`rav_flag_type` "ai-policy") as a safety net while D-27 is undecided; it is not the
 policy. The upload reads PNG/JPEG sizes from the header (no image library is installed).
 
+## Release 7: transcripts (Track B)
+
+Specs 46 to 50, built in launch week as stacked draft PRs, all off by default.
+The tables, the pilot import, search inside the classes and every flag are in
+[docs/transcripts.md](transcripts.md). One migration, `0050_release_7_transcripts`
+(Track B's range is 0050 to 0059).
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic
@@ -1193,6 +1200,7 @@ tssite.reminders                           the daily email reminder
 tssite.progress                            each learner's positions, perakim learned, learning days, settings
 tssite.schedules                           Schedule, SchedulePause, ScheduleFollow, tracks, holiday skip days
 tssite.catalog | tssite.content            what the pages ask (Lesson objects) | perek summaries and daily posts
+tssite.transcripts                         transcripts of the classes, word timings, pasuk markers, chapters, note sheets (docs/transcripts.md)
 tssite.media | tssite.images               Recording, TeamimReading, the transcoder, media status and the link checks | the image library: Image, ImageUse, review rules, credit lines, the importer
 tssite.library                             the structure: Corpus, BookGroup, Book, Unit, Part, Series, Sponsor; texts
 tssite.people                              Teacher and how names are written

@@ -26,6 +26,7 @@ from .views import (
     tanach,
     teachers,
     teamim,
+    transcripts,
     videos,
     webhooks,
 )
@@ -167,6 +168,34 @@ urlpatterns = [
     path("sw.js", pwa.service_worker),
     path("offline/", static_page(pwa.offline)),
     path("search/suggest/", db_page(search.suggest), name="search_suggest"),
+    # A recording's published transcript, for the live player and captions (spec 48)
+    path(
+        "transcripts/<int:recording_id>.json",
+        db_page(transcripts.segments_json),
+        name="transcript_json",
+    ),
+    path(
+        "transcripts/<int:recording_id>.vtt",
+        db_page(transcripts.segments_vtt),
+        name="transcript_vtt",
+    ),
+    # Follow the pasuk and podcast chapters (spec 49): published/confirmed only
+    path(
+        "transcripts/<int:recording_id>/markers.json",
+        db_page(transcripts.markers_json),
+        name="transcript_markers",
+    ),
+    path(
+        "transcripts/<int:recording_id>/chapters.json",
+        db_page(transcripts.chapters_json),
+        name="transcript_chapters",
+    ),
+    # Word by word with the טעמים (spec 50): checked word timings only
+    path(
+        "teamim/<int:reading_id>/timings.json",
+        db_page(teamim.timings),
+        name="teamim_timings",
+    ),
     path(
         "tanach-study/teamim/text/<str:sefer>/<int:perek>/",
         db_page(teamim.text),

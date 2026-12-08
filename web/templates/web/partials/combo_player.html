@@ -1,4 +1,4 @@
-{# The audio/video player of one mishna. Both versions are in the page; the page script shows the one that is picked, for every mishna at once. #}
+{% load transcript_tags %}{# The audio/video player of one mishna. Both versions are in the page; the page script shows the one that is picked, for every mishna at once. #}
 <div class="col l6 m6 s12"{% if player.hidden %} hidden{% endif %} data-part="{{ player.index }}">
   <div class="card">
     <div class="card-tabs">
@@ -24,7 +24,7 @@
           {% if player.audio_state == "missing" or player.audio_state == "restoring" %}
           {% include "web/partials/media_notice.html" with state=player.audio_state %}
           {% else %}
-          <audio src="{{ player.audio }}"{% if player.recording_id %} data-recording-id="{{ player.recording_id }}"{% endif %} controls preload="none" class="col l12 m12 s12"></audio>
+          <audio src="{{ player.audio }}"{% if player.recording_id %} data-recording-id="{{ player.recording_id }}"{% endif %}{% transcript_attr player.recording_id %} controls preload="none" class="col l12 m12 s12"></audio>
           {% endif %}
         </div>
         {% if player.audio_state != "missing" and player.audio_state != "restoring" %}{% include "web/partials/player_controls.html" %}{% endif %}

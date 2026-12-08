@@ -48,6 +48,7 @@ from tssite.models import (
     VideoLink,
 )
 from tssite.schedules.api import DayKind, local_today, schedule_day
+from tssite.transcripts import admin as _transcripts_admin  # noqa: F401  (registers it)
 
 
 @admin.register(Sponsor)

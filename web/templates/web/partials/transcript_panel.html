@@ -1,0 +1,14 @@
+{% load static i18n %}{% comment %}The live transcript (spec 48): one panel for the page, opened from the Transcript button transcript.js puts under each player with a published transcript (data-transcript). A side panel on a wide screen, a bottom sheet on a phone that opens to full screen. The lines are fetched only when it is opened. The same for everyone (no request.user).{% endcomment %}
+<link rel="stylesheet" href="{% static 'web/css/transcript.css' %}">
+<aside class="transcript-panel" id="transcript-panel" data-transcript-panel hidden aria-labelledby="transcript-title" data-t-open="{% translate 'Transcript' %}" data-t-loading="{% translate 'Loading the transcript…' %}" data-t-error="{% translate "Couldn't load the transcript. Try again in a moment." %}" data-t-jumped="{% translate 'Playing from' %}">
+  <div class="transcript-head">
+    <h4 id="transcript-title">{% translate "Transcript" %}</h4>
+    <button type="button" class="transcript-full" data-transcript-full aria-pressed="false">{% translate "Full screen" %}</button>
+    <button type="button" class="transcript-close" data-transcript-close aria-label="{% translate 'Close the transcript' %}">×</button>
+  </div>
+  <p class="transcript-note">{% translate "Checked by a person. Tap a line to hear it." %}</p>
+  <ol class="transcript-lines" data-transcript-lines></ol>
+  <button type="button" class="transcript-now" data-transcript-now hidden>{% translate "Back to now" %}</button>
+  <p class="visually-hidden" aria-live="polite" data-transcript-live></p>
+</aside>
+<script src="{% static 'web/js/transcript.js' %}" defer></script>

@@ -17,6 +17,15 @@ def site_chrome(request: HttpRequest) -> dict[str, object]:
         **chrome(request),
         **door_context(),
         "see_it_enabled": settings.SEE_IT_ENABLED,
+        # A link to a moment in a class (#t=..&r=..) seeks its player (seek.js)
+        "transcript_seek_enabled": settings.TRANSCRIPT_SEARCH_ENABLED
+        or settings.TRANSCRIPT_PLAYER_ENABLED,
+        # The live transcript panel (spec 48): its script and styles
+        "transcript_player_enabled": settings.TRANSCRIPT_PLAYER_ENABLED,
+        # Follow the pasuk while a class plays (spec 49)
+        "pasuk_follow_enabled": settings.PASUK_FOLLOW_ENABLED,
+        # Word by word with the טעמים (spec 50)
+        "teamim_word_follow_enabled": settings.TEAMIM_WORD_FOLLOW_ENABLED,
     }
 
 
