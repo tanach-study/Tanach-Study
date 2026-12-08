@@ -10,6 +10,7 @@ from tssite.reminders.channels import (
     channel_reply,
     daily_text,
     handle_text,
+    link_telegram,
     send_due_texts,
     stop_channel,
 )
@@ -26,6 +27,7 @@ from tssite.reminders.inbound import (
     handle_message,
     parse_intent,
     prune_bodies,
+    resting,
 )
 from tssite.reminders.models import Channel, InboundMessage, OutboundMessage
 from tssite.reminders.push import (
@@ -48,6 +50,19 @@ from tssite.reminders.sms import (
     twilio_signature,
     twilio_signature_ok,
 )
+from tssite.reminders.telegram import (
+    BotApiSender,
+    FakeTelegramSender,
+    TelegramSender,
+    TelegramUpdate,
+    command_text,
+    default_telegram_sender,
+    link_token,
+    link_url,
+    parse_update,
+    read_link_token,
+    secret_ok,
+)
 from tssite.reminders.weekly import listened, send_day, send_due_weekly, weekly_email
 from tssite.reminders.whatsapp import (
     CloudApiSender,
@@ -64,6 +79,7 @@ from tssite.reminders.whatsapp import (
 from tssite.reminders.whatsapp_daily import apply_status, send_due_whatsapp
 
 __all__ = [
+    "BotApiSender",
     "Channel",
     "CloudApiSender",
     "DeviceGone",
@@ -72,6 +88,7 @@ __all__ = [
     "FakePushSender",
     "FakeSender",
     "FakeSmsSender",
+    "FakeTelegramSender",
     "FcmSender",
     "InboundMessage",
     "Incoming",
@@ -83,6 +100,8 @@ __all__ = [
     "SesSender",
     "SmsSender",
     "StatusUpdate",
+    "TelegramSender",
+    "TelegramUpdate",
     "TwilioSmsSender",
     "WebPushSender",
     "WhatsAppSender",
@@ -91,21 +110,30 @@ __all__ = [
     "apply_status",
     "can_email",
     "channel_reply",
+    "command_text",
     "daily_text",
     "default_push_sender",
     "default_sms_sender",
+    "default_telegram_sender",
     "default_whatsapp_sender",
     "handle_message",
     "handle_text",
     "has_verified_email",
     "hash_number",
     "latest_for",
+    "link_telegram",
+    "link_token",
+    "link_url",
     "listened",
     "normalize_number",
     "parse_intent",
+    "parse_update",
     "parse_webhook",
     "prune_bodies",
+    "read_link_token",
     "reminder_email",
+    "resting",
+    "secret_ok",
     "send_day",
     "send_due_push",
     "send_due_reminders",

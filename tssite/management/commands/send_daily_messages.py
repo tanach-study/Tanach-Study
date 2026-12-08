@@ -21,6 +21,7 @@ from tssite.reminders.api import (
     Send,
     answer_waiting,
     default_sms_sender,
+    default_telegram_sender,
     send_due_texts,
 )
 
@@ -28,13 +29,13 @@ from tssite.reminders.api import (
 def _enabled(channel: str) -> bool:
     if channel == Channel.SMS:
         return bool(settings.SMS_ENABLED)
-    return bool(getattr(settings, "TELEGRAM_ENABLED", False))
+    return bool(settings.TELEGRAM_ENABLED)
 
 
 def real_sender(channel: str) -> Send:
     if channel == Channel.SMS:
         return default_sms_sender().send_text
-    raise CommandError(f"no sender for {channel} yet")
+    return default_telegram_sender().send_text
 
 
 class Command(BaseCommand):

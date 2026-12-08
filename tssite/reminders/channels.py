@@ -265,3 +265,20 @@ def answer_waiting(channel: str, now: datetime.datetime, send: Send) -> int:
         InboundMessage.objects.filter(pk=message.pk).update(handled_at=now)
         answered += 1
     return answered
+
+
+def link_telegram(user_id: int, chat_id: str) -> LearnerSettings | None:
+    """Link a Telegram chat to a learner (from a verified /start token). A chat
+    belongs to one learner: any earlier owner of it is unlinked."""
+    learner = LearnerSettings.objects.filter(
+        user_id=user_id, user__is_active=True
+    ).first()
+    if learner is None:
+        return None
+    LearnerSettings.objects.filter(telegram_chat_id=chat_id).exclude(
+        pk=learner.pk
+    ).update(telegram_chat_id="", telegram_enabled=False)
+    learner.telegram_chat_id = chat_id
+    learner.telegram_enabled = True
+    learner.save(update_fields=["telegram_chat_id", "telegram_enabled"])
+    return learner
