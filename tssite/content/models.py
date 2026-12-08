@@ -9,10 +9,10 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.db.models.functions import Now
 from django.utils import timezone
 
 from tssite.library.api import Book, Unit
-from django.db.models.functions import Now
 from tssite.media.api import Recording
 
 

@@ -176,7 +176,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "tssite.reminders is used through tssite.reminders.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.connector", "tssite.ask"]
 forbidden_modules = ["tssite.reminders"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -190,7 +190,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "tssite.progress is used through tssite.progress.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.connector", "tssite.ask", "tssite.reminders"]
 forbidden_modules = ["tssite.progress"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -204,7 +204,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "tssite.catalog is used through tssite.catalog.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress", "tssite.schedules"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.connector", "tssite.ask", "tssite.reminders", "tssite.progress", "tssite.schedules"]
 forbidden_modules = ["tssite.catalog"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -219,7 +219,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "tssite.content is used through tssite.content.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.connector", "tssite.ask", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog"]
 forbidden_modules = ["tssite.content"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -234,7 +234,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "tssite.transcripts is used through tssite.transcripts.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.content"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.connector", "tssite.ask", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.content"]
 forbidden_modules = ["tssite.transcripts"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -249,7 +249,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "tssite.media is used through tssite.media.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.transcripts"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.connector", "tssite.ask", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.transcripts"]
 forbidden_modules = ["tssite.media"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -264,7 +264,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "tssite.images is used through tssite.images.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.transcripts"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.connector", "tssite.ask", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.transcripts"]
 forbidden_modules = ["tssite.images"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -279,7 +279,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "tssite.library is used through tssite.library.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.media", "tssite.images", "tssite.transcripts"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.connector", "tssite.ask", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.media", "tssite.images", "tssite.transcripts"]
 forbidden_modules = ["tssite.library"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -294,7 +294,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "tssite.people is used through tssite.people.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.media", "tssite.library", "tssite.images", "tssite.transcripts"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.connector", "tssite.ask", "tssite.reminders", "tssite.progress", "tssite.schedules", "tssite.catalog", "tssite.media", "tssite.library", "tssite.images", "tssite.transcripts"]
 forbidden_modules = ["tssite.people"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"
@@ -309,7 +309,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "tssite.schedules is used through tssite.schedules.api"
 type = "forbidden"
-source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.reminders", "tssite.progress"]
+source_modules = ["web", "tssite.urls", "tssite.views", "tssite.feeds", "tssite.connector", "tssite.ask", "tssite.reminders", "tssite.progress"]
 forbidden_modules = ["tssite.schedules"]
 allow_indirect_imports = true
 unmatched_ignore_imports_alerting = "none"

@@ -278,6 +278,8 @@ class PlaylistItem(models.Model):
 
     def __str__(self) -> str:
         return f"{self.playlist_id}#{self.sort}"
+
+
 class HighlightColour(models.TextChoices):
     YELLOW = "yellow", "Yellow"
     GREEN = "green", "Green"

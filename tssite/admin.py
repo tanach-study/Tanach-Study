@@ -16,7 +16,7 @@ from django.utils.html import format_html
 
 import tssite.ask.admin
 import tssite.content.admin
-import tssite.images.admin  # noqa: F401  (registers the picture admin)
+import tssite.images.admin
 import tssite.media.dubbing_admin
 import tssite.progress.admin  # noqa: F401  (registers Release 11 admin, spec 69)
 from tssite.catalog.api import lesson_label, lesson_path, lessons_by_id

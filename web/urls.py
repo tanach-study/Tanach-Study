@@ -12,8 +12,8 @@ from web.schemas import TodayBlock, marketing_pages
 
 from .views import (
     ask,
-    games,
     dedications,
+    games,
     groups,
     images,
     intros,
