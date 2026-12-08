@@ -239,3 +239,10 @@
 .leaderboard .rank { display: inline-block; min-width: 1.5rem; }
 .family .child { padding: .5rem 0; border-bottom: 1px solid #eee; }
 .inline-form { display: inline-flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin: .25rem .5rem .25rem 0; }
+
+/* Reading practice (spec 74) */
+.practice-text { font-family: var(--font-hebrew, "SBL Hebrew", "Taamey Frank CLM", serif); font-size: 1.4rem; line-height: 2.1; padding-inline-start: 2rem; }
+.practice-text li::marker { font-size: 0.8rem; color: var(--muted, #666); }
+.practice audio { display: block; width: 100%; max-width: 28rem; margin: 0.25rem 0 0.75rem; }
+.practice-words { font-family: var(--font-hebrew, "SBL Hebrew", serif); font-size: 1.5rem; }
+.practice-result [data-headline] { font-size: 1.6rem; }

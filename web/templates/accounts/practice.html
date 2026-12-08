@@ -1,0 +1,66 @@
+{% extends "learner/base.html" %}
+{% load static %}
+{# Spec 74: read a pasuk aloud and get an encouraging score (READING_PRACTICE_ENABLED, D-20). #}
+{% block learner %}
+<header class="learner-head">
+  <p class="eyebrow">Reading practice</p>
+  <h1>{{ book.english }} {{ perek }} <bdi lang="he" dir="rtl">{{ book.hebrew }}</bdi></h1>
+  <p class="muted">Listen to the reading, then record yourself. You'll hear what went well and up to three words to work on.</p>
+</header>
+
+<form class="panel practice" id="practice" data-practice data-max-bytes="{{ max_bytes }}" data-sefer="{{ book.key }}" data-perek="{{ perek }}" action="{% url 'practice_attempt' %}">
+  {% csrf_token %}
+  {% if readings %}
+  <fieldset>
+    <legend>Reading to follow</legend>
+    {% for r in readings %}
+    <label class="choice"><input type="radio" name="reference" value="{% if r.tradition == 'ashkenazic' %}ashkenazi{% else %}sephardi{% endif %}"{% if forloop.first %} checked{% endif %}> {{ r.reader }}{% if r.tradition == "sephardic" %} <span class="muted small">(Sephardic)</span>{% elif r.tradition == "ashkenazic" %} <span class="muted small">(Ashkenazic)</span>{% endif %}</label>
+    <audio controls preload="none" src="{{ r.url }}"></audio>
+    {% endfor %}
+  </fieldset>
+  {% else %}
+  <input type="hidden" name="reference" value="sephardi">
+  <p class="muted small">There's no טעמים reading for this perek yet; you can still practise.</p>
+  {% endif %}
+
+  <fieldset>
+    <legend>Which pesukim?</legend>
+    <label>From <select name="verse_start">{% for v in verses %}<option value="{{ v.number }}">{{ v.number }}</option>{% endfor %}</select></label>
+    <label>to <select name="verse_end">{% for v in verses %}<option value="{{ v.number }}">{{ v.number }}</option>{% endfor %}</select></label>
+  </fieldset>
+
+  <ol class="practice-text" lang="he" dir="rtl">
+    {% for v in verses %}<li value="{{ v.number }}" data-verse="{{ v.number }}">{{ v.text }}</li>{% endfor %}
+  </ol>
+
+  {% if scorer_ready %}
+  <p class="actions">
+    <button type="button" class="button" data-record>Record</button>
+    <button type="button" class="button button-quiet" data-stop hidden>Stop</button>
+    <button type="submit" class="button" data-send hidden>Get my score</button>
+  </p>
+  <audio controls data-preview hidden></audio>
+  <p class="muted small" data-status role="status" aria-live="polite"></p>
+  {% else %}
+  <p class="panel quiet" role="status">Scoring isn't switched on yet. Listening works; recording comes soon.</p>
+  {% endif %}
+  <p class="muted small">Your recording is private: {% if keeps_audio %}only you and the scorer hear it, and it is deleted after {{ audio_days }} days.{% else %}it is scored and then thrown away.{% endif %}</p>
+</form>
+
+<section class="panel practice-result" data-result hidden aria-live="polite">
+  <h2 class="section-title" data-headline></h2>
+  <ul data-good></ul>
+  <div data-work hidden>
+    <p>Words to work on:</p>
+    <ul class="practice-words" lang="he" dir="rtl" data-words></ul>
+  </div>
+</section>
+
+{% if attempts %}
+<section class="panel">
+  <h2 class="section-title">Your recent tries</h2>
+  <ul>{% for a in attempts %}<li>Pesukim {{ a.verse_start }}{% if a.verse_end != a.verse_start %}–{{ a.verse_end }}{% endif %}: {% if a.score is not None %}{{ a.score }}{% else %}not scored{% endif %} <span class="muted small">{{ a.created_at|date:"M j" }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+<script src="{% static 'web/js/recorder.js' %}" defer></script>
+{% endblock %}
