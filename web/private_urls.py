@@ -13,6 +13,7 @@ from .views import (
     follows,
     me,
     my_schedule,
+    notes,
     private,
     progress,
     reminders,
@@ -50,6 +51,21 @@ urlpatterns = [
     ),
     # The week's printable packet for the schedules the learner keeps (spec 23)
     path("print/week/", print_views.my_week, name="my_print_week"),
+    # The learner's notes and highlights on the text (spec 56; NOTES_ENABLED)
+    path("notes/", notes.notes, name="notes"),
+    path("notes/<int:note_id>/delete/", notes.note_delete, name="note_delete"),
+    path("notes/highlights/", notes.highlight, name="highlights"),
+    path(
+        "notes/highlights/<int:highlight_id>/delete/",
+        notes.highlight_delete,
+        name="highlight_delete",
+    ),
+    path("notes/all/", notes.all_notes_page, name="notes_all"),
+    path(
+        "print/notes/<slug:sefer>/<str:perek>/",
+        print_views.my_notes,
+        name="print_my_notes",
+    ),
     # WhatsApp: link a number with a code, set the time, switch off (spec 22)
     path("reminders/whatsapp/", whatsapp.start, name="whatsapp_start"),
     path("reminders/whatsapp/verify/", whatsapp.verify, name="whatsapp_verify"),

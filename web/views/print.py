@@ -30,10 +30,19 @@ from tssite.content.api import intro_for, summaries_for_perek
 from tssite.library.api import (
     gematriya,
     hebrew_book_name,
+    mam,
     perek_name,
     print_safe,
     print_safe_english,
     texts,
+)
+from tssite.progress.api import (
+    HighlightView,
+    book_for,
+    by_verse,
+    highlights_for,
+    marked_words,
+    notes_for,
 )
 from tssite.schedules.api import (
     DayKind,
@@ -464,3 +473,80 @@ def my_week(request: HttpRequest) -> HttpResponse:
         }
     )
     return render(request, "web/print/week.html", context)
+
+
+@dataclass(frozen=True)
+class NotedVerse:
+    number: int
+    hebrew_number: str
+    words: list[tuple[str, str]]
+    english: str
+    notes: list[str]
+    highlighted: bool
+
+
+@login_required
+def my_notes(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
+    """/accounts/print/notes/<sefer>/<perek>/: the perek with the learner's own
+    highlights and notes in the margin (spec 56). The Tanach text goes through
+    `print_safe` like every print page; the learner's note text prints as they
+    wrote it. Needs NOTES_ENABLED and the print center (D-17)."""
+    _enabled()
+    if not settings.NOTES_ENABLED:
+        raise Http404
+    user = signed_in_user(request)
+    if user is None:
+        raise PermissionDenied
+    book = book_for(sefer)
+    sheet = build_sheet(sefer, perek) if perek.isdecimal() else None
+    if book is None or sheet is None:
+        raise Http404
+    chapter = int(perek)
+    screen = _screen_hebrew(sefer, perek, len(sheet.verses))
+    notes = by_verse(notes_for(user, book, chapter))
+    marks: dict[int, list[HighlightView]] = {}
+    for mark in highlights_for(user, book, chapter):
+        marks.setdefault(mark.verse, []).append(mark)
+    verses = [
+        NotedVerse(
+            number=v.number,
+            hebrew_number=v.hebrew_number,
+            words=marked_words(
+                screen[v.number - 1] if screen else v.hebrew, marks.get(v.number, [])
+            ),
+            english=v.english,
+            notes=[
+                f"{_range(n.verse_start, n.verse_end)} {n.body}".strip()
+                for n in notes.get(v.number, [])
+                if n.body.strip()
+            ],
+            highlighted=v.number in marks,
+        )
+        for v in sheet.verses
+    ]
+    context: Context = {
+        "page_title": f"Print my notes: {sheet.title}",
+        "sheet": sheet,
+        "verses": verses,
+        "note_count": sum(len(v.notes) for v in verses),
+        "footer_en": FOOTER_EN,
+        "footer_he": FOOTER_HE,
+        "back_url": "/accounts/notes/all/",
+        "modes": [],
+    }
+    return render(request, "web/print/my_notes.html", context)
+
+
+def _screen_hebrew(sefer: str, perek: str, count: int) -> list[str]:
+    """The perek's Hebrew as the perek page shows it (Miqra according to the
+    Masorah, with the טעמים taken off, the Names changed), so the word indexes
+    notes.js saved mark the same words here. Empty if the page uses the plain
+    text too."""
+    found = texts.teamim_chapter(sefer, perek)
+    if found is None or len(found[0]) != count:
+        return []
+    return [print_safe(mam.strip_teamim(line)) for line in found[0]]
+
+
+def _range(start: int, end: int) -> str:
+    return f"{start}–{end}:" if start != end else f"{start}:"

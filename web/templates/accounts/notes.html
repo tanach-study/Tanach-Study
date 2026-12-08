@@ -1,0 +1,27 @@
+{% extends "learner/base.html" %}
+{% load static %}
+{% block learner %}
+<link rel="stylesheet" href="{% static 'web/css/notes.css' %}">
+<header class="learner-head">
+  <p class="eyebrow">My learning</p>
+  <h1>My notes</h1>
+  <p class="muted">{% if books %}Your notes and bookmarks, by sefer. Only you can see them.{% else %}Select words in a perek and choose Add note or Highlight; your notes show up here. Only you can see them.{% endif %}</p>
+</header>
+{% for book in books %}
+<section class="panel notes-book">
+  <h2>{{ book.title }}{% if book.hebrew %} <span class="he" lang="he" dir="rtl">{{ book.hebrew }}</span>{% endif %}</h2>
+  <ul class="note-list">
+    {% for item in book.notes %}
+    <li class="note-item{% if item.note.is_bookmark %} bookmark{% endif %}">
+      <a class="note-where" href="{{ item.url }}">{{ book.title }} {{ item.label }}</a>
+      {% if item.note.is_bookmark %}<span class="muted small">Bookmark</span>{% else %}<p class="note-body" dir="auto">{{ item.note.body|linebreaksbr }}</p>{% endif %}
+      {% if item.play_url %}<a class="note-play" href="{{ item.play_url }}">&#9654; Play from {{ item.at }}</a>{% endif %}
+      <time class="muted small" datetime="{{ item.note.updated_at }}" data-local-time>{{ item.note.updated_at|slice:":10" }}</time>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if print_enabled %}<p class="small">Print with my notes: {% for perek in book.perakim %}<a href="/accounts/print/notes/{{ book.sefer }}/{{ perek }}/">{{ perek }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+</section>
+{% endfor %}
+<script src="{% static 'web/js/notes-list.js' %}" defer></script>
+{% endblock %}

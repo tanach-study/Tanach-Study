@@ -10,8 +10,10 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.db.models.functions import Now
+from django.utils import timezone
 
-from tssite.library.api import Unit
+from tssite.library.api import Book, Unit
 from tssite.media.api import Recording, TeamimReading
 from tssite.schedules.api import Calendar
 
@@ -199,3 +201,85 @@ class ContinuousPlayback(models.Model):
         return (
             f"{self.user_id} at {self.position_seconds}s of reading {self.reading_id}"
         )
+
+
+class HighlightColour(models.TextChoices):
+    YELLOW = "yellow", "Yellow"
+    GREEN = "green", "Green"
+    BLUE = "blue", "Blue"
+    PINK = "pink", "Pink"
+
+
+class Note(models.Model):
+    """A learner's own note on a passage of a perek (spec 56).
+
+    The passage is `verse_start`..`verse_end` of `chapter`, optionally narrowed
+    to words (0-based word indexes of the first and last verse). A note may also
+    pin a moment in a class (`recording`, `at_ms`). An empty body is a bookmark
+    (S6). Private: shown only under /accounts/ and deleted with the user.
+    """
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="notes", on_delete=models.CASCADE
+    )
+    book = models.ForeignKey(Book, related_name="+", on_delete=models.CASCADE)
+    chapter = models.PositiveSmallIntegerField()
+    verse_start = models.PositiveSmallIntegerField()
+    verse_end = models.PositiveSmallIntegerField()
+    word_start = models.PositiveSmallIntegerField(null=True, blank=True)
+    word_end = models.PositiveSmallIntegerField(null=True, blank=True)
+    recording = models.ForeignKey(
+        Recording,
+        related_name="+",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    at_ms = models.PositiveIntegerField(null=True, blank=True)
+    body = models.TextField(blank=True, default="", db_default="")
+    created_at = models.DateTimeField(default=timezone.now, db_default=Now())
+    updated_at = models.DateTimeField(default=timezone.now, db_default=Now())
+
+    class Meta:
+        ordering = ["book_id", "chapter", "verse_start", "word_start", "id"]
+        indexes = [
+            models.Index(fields=["user", "book", "chapter"], name="note_user_perek")
+        ]
+
+    def __str__(self) -> str:
+        return f"Note {self.pk} of {self.user_id} on {self.book_id} {self.chapter}"
+
+
+class Highlight(models.Model):
+    """A learner's highlight of one verse, or of words in it (spec 56). A
+    selection across verses is saved as one row per verse. Private."""
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, related_name="highlights", on_delete=models.CASCADE
+    )
+    book = models.ForeignKey(Book, related_name="+", on_delete=models.CASCADE)
+    chapter = models.PositiveSmallIntegerField()
+    verse = models.PositiveSmallIntegerField()
+    # 0-based word indexes in the verse; both null is the whole verse
+    word_start = models.PositiveSmallIntegerField(null=True, blank=True)
+    word_end = models.PositiveSmallIntegerField(null=True, blank=True)
+    colour = models.CharField(
+        max_length=8,
+        choices=HighlightColour.choices,
+        default=HighlightColour.YELLOW,
+        db_default=HighlightColour.YELLOW,
+    )
+    created_at = models.DateTimeField(default=timezone.now, db_default=Now())
+
+    class Meta:
+        ordering = ["book_id", "chapter", "verse", "word_start", "id"]
+        indexes = [
+            models.Index(
+                fields=["user", "book", "chapter"], name="highlight_user_perek"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"Highlight {self.pk} of {self.user_id} on {self.book_id} {self.chapter}:{self.verse}"
