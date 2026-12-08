@@ -1,0 +1,36 @@
+/* Spec 71: the siyum certificate. One printed page, landscape-friendly. */
+.certificate {
+  border: 6px double #8a6d3b;
+  border-radius: 6px;
+  padding: 2rem 1.5rem;
+  margin: 1.5rem 0;
+  text-align: center;
+  background: #fffdf7;
+  position: relative;
+}
+.certificate-mark {
+  font-family: "Frank Ruhl Libre", "SBL Hebrew", serif;
+  font-size: 3rem;
+  line-height: 1;
+  color: #8a6d3b;
+}
+.certificate-dates { color: #555; margin: .5rem 0 1.25rem; }
+.certificate-intro { margin: .25rem 0; color: #555; }
+.certificate-name { font-size: 2rem; font-weight: 600; margin: .5rem 0; border-bottom: 1px solid #ccc; display: inline-block; min-width: 60%; }
+.certificate-sefer { font-size: 2.2rem; font-family: "Frank Ruhl Libre", "SBL Hebrew", serif; margin: .5rem 0 0; }
+.certificate-sefer-en { font-size: 1.25rem; margin: 0 0 1rem; }
+.certificate-formula { font-size: 1.5rem; margin: .5rem 0 0; }
+.certificate-formula-en { color: #555; margin: 0 0 1rem; }
+.certificate-end { font-size: 1.1rem; }
+.certificate-brand { font-size: .85rem; color: #777; margin-top: 1rem; }
+.siyum-form label { display: block; margin: .5rem 0; }
+.siyum-form .choice { display: inline-block; margin-inline-end: 1rem; }
+.siyum-list { list-style: none; padding: 0; }
+.siyum-list li { padding: .5rem 0; border-bottom: 1px solid #eee; }
+.goal-card .goal-bar { height: 8px; border-radius: 4px; background: #eee; overflow: hidden; }
+.goal-card .goal-bar span { display: block; height: 100%; background: #2e7d32; }
+@media print {
+  @page { size: auto; margin: 12mm; }
+  .learner-tabs, .no-print, .install, header.site-header, footer, nav { display: none !important; }
+  .certificate { margin: 0; page-break-inside: avoid; break-inside: avoid; }
+}

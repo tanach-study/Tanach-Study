@@ -17,6 +17,7 @@ from .views import (
     progress,
     reminders,
     schedule_tools,
+    siyum,
     teamim,
     today,
     whatsapp,
@@ -41,6 +42,10 @@ urlpatterns = [
     path("today/", today.today, name="today"),
     # Streak, totals and the map of what they have learned
     path("me/", me.me, name="my_learning"),
+    # Siyum certificates and the weekly goal (spec 71; off until D-21)
+    path("siyum/", siyum.siyum_list, name="siyum_list"),
+    path("siyum/<int:siyum_id>/", siyum.certificate, name="siyum_certificate"),
+    path("goals/", siyum.goals, name="weekly_goals"),
     # The daily email
     path("reminders/", reminders.reminder_settings, name="reminders"),
     path(
