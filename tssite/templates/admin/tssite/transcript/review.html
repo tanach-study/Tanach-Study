@@ -1,0 +1,81 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'web/css/transcript-review.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a> &rsaquo;
+    <a href="{% url 'admin:tssite_transcript_changelist' %}">Transcripts</a> &rsaquo;
+    <a href="{{ list_url }}">Review</a> &rsaquo; {{ label }}
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div id="content-main" class="trv">
+    <div class="trv-head">
+      <p class="trv-meta">
+        Status: <strong data-trv-status>{{ transcript.get_status_display }}</strong>
+        &middot; {{ transcript.get_pipeline_display }}{% if transcript.model_version %} ({{ transcript.model_version }}){% endif %}
+        {% if transcript.reviewed_by %}&middot; published by {{ transcript.reviewed_by.get_username }}, {{ transcript.reviewed_at|date:"M j, Y" }}{% endif %}
+        &middot; recording {{ transcript.recording_id }}
+      </p>
+      <div class="trv-decide">
+        {% if can_publish %}
+          {% if transcript.status == "published" %}
+            <form method="post" action="{% url 'admin:transcript_review_decide' transcript.recording_id 'unpublish' %}">{% csrf_token %}<button type="submit" class="button">Unpublish</button></form>
+          {% else %}
+            <form method="post" action="{% url 'admin:transcript_review_decide' transcript.recording_id 'publish' %}" data-trv-publish>{% csrf_token %}<button type="submit" class="button default">Publish</button></form>
+          {% endif %}
+        {% else %}
+          <span class="trv-note">Publishing needs the "Transcript reviewers" group (C-3).</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="trv-player">
+      {% if audio %}
+        <audio controls preload="metadata" src="{{ audio }}" data-trv-audio></audio>
+        <label>Speed
+          <select data-trv-rate>
+            <option value="0.75">0.75&times;</option>
+            <option value="1" selected>1&times;</option>
+            <option value="1.25">1.25&times;</option>
+            <option value="1.5">1.5&times;</option>
+            <option value="2">2&times;</option>
+          </select>
+        </label>
+        <label><input type="checkbox" data-trv-follow checked> Follow the audio</label>
+      {% else %}
+        <p class="trv-note">This recording has no audio file.</p>
+      {% endif %}
+      <span class="trv-spacer"></span>
+      {% if editor.editable %}
+        <button type="button" class="button default" data-trv-save disabled>Save</button>
+      {% endif %}
+      <span class="trv-state" role="status" aria-live="polite" data-trv-state></span>
+    </div>
+
+    <details class="trv-keys">
+      <summary>Keyboard</summary>
+      <ul>
+        <li><kbd>Alt</kbd>+<kbd>K</kbd> play or pause &middot; <kbd>Alt</kbd>+<kbd>J</kbd> / <kbd>L</kbd> back or forward 5 seconds</li>
+        <li><kbd>Alt</kbd>+<kbd>Enter</kbd> play from this line &middot; <kbd>Alt</kbd>+<kbd>&uarr;</kbd> / <kbd>&darr;</kbd> previous or next line</li>
+        <li><kbd>Alt</kbd>+<kbd>T</kbd> this line starts now &middot; <kbd>Alt</kbd>+<kbd>S</kbd> split at the cursor &middot; <kbd>Alt</kbd>+<kbd>M</kbd> merge with the next line</li>
+        <li><kbd>Ctrl</kbd>/<kbd>&#8984;</kbd>+<kbd>S</kbd> save</li>
+      </ul>
+    </details>
+
+    {% if not editor.editable %}
+      <p class="trv-note">This transcript is published. Only a transcript reviewer can change it.</p>
+    {% endif %}
+
+    <ol class="trv-lines" data-trv-lines></ol>
+    <form hidden>{% csrf_token %}</form>
+    {{ editor|json_script:"trv-data" }}
+  </div>
+  <script src="{% static 'web/js/transcript-review.js' %}" defer></script>
+{% endblock %}
