@@ -322,5 +322,25 @@
       });
     }
     applySpeed(storedSpeed());
+    startAt();
   });
+
+  // ?t=740&r=<recording id> (an Ask "Listen" link, a shared class clip): cue
+  // that recording at that second and bring it into view. Nothing plays until
+  // the learner presses play (browsers block autoplay anyway).
+  function startAt() {
+    var params = new URLSearchParams(window.location.search);
+    var seconds = parseInt(params.get('t') || '', 10);
+    if (!(seconds > 0)) { return; }
+    var id = (params.get('r') || '').replace(/[^0-9]/g, '');
+    var audio = (id && document.querySelector('audio[data-recording-id="' + id + '"]')) ||
+      document.querySelector('audio[data-recording-id]');
+    if (!audio) { return; }
+    var cue = function () { audio.currentTime = seconds; };
+    audio.setAttribute('preload', 'metadata');
+    if (audio.readyState >= 1) { cue(); } else { audio.addEventListener('loadedmetadata', cue, { once: true }); audio.load(); }
+    var item = audio.closest('li, .listen-item, section') || audio;
+    item.classList.add('is-picked');
+    if (item.scrollIntoView) { item.scrollIntoView({ block: 'center' }); }
+  }
 })();

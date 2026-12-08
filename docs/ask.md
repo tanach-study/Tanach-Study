@@ -54,3 +54,26 @@ removes the link and wipes the text (`wipe_question_texts`).
 
 Questions (with their answers), Answers (reported ones to review), the teachers'
 queue (`TeacherQuestion`) and the passages (publish or hide).
+
+## The page and Ask a teacher (`web/views/ask.py`)
+
+- `GET /ask/`: the same page for everyone (`static_page`), noindex. `ask.js` posts
+  the question and draws the answer, the Listen links and the pesukim.
+- `POST /ask/query/` and `POST /ask/report/`: JSON, `Cache-Control: no-store`. No
+  session is read. They accept only a JSON body and only our own Origin, so
+  another site's page cannot use them. The question and answer ids come back
+  signed, so only the asker can report or forward them. Rate limit by visitor
+  address: set `CLIENT_ADDRESS_HEADER=HTTP_CLOUDFRONT_VIEWER_ADDRESS` in
+  production (CloudFront must forward `CloudFront-Viewer-Address`), or every
+  visitor looks like CloudFront.
+- `POST /accounts/ask/teacher/` (signed in): forwards the question to the
+  teachers' queue (S24). `manage.py send_teacher_answers` (every 15 minutes, with
+  the reminders) emails the learner once staff link the class and minute; it
+  waits out שבת and יום טוב, and the afternoon before them.
+- Listen links open the class page at the second: `?t=<seconds>&r=<recording>`
+  (`player.js` cues that recording; nothing autoplays).
+- **Captcha (O-5):** Cloudflare Turnstile through `tssite/core/captcha.py`. Off
+  until `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are set; then the Ask a
+  teacher form needs it, and the Ask box too with `ASK_QUERY_CAPTCHA=1`.
+- **WhatsApp:** `whatsapp_reply(result)` formats an answer with its Listen link.
+  It is not wired into the WhatsApp webhook yet (WhatsApp itself waits on D-6).
