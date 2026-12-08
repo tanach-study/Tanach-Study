@@ -13,7 +13,7 @@ from django.urls import reverse
 from tssite.library.api import texts
 from tssite.media.api import TeamimReading
 from tssite.people.api import Teacher
-from tssite.testing import make_recording
+from tssite.testing import CDN_STORAGE, make_recording
 from tssite.transcripts.api import (
     StubAligner,
     Timing,
@@ -158,6 +158,7 @@ class WriteTests(TestCase):
             call_command("align_teamim", "--sefer", "shofetim")
 
 
+@override_settings(**CDN_STORAGE)
 class PageTests(TestCase):
     def test_timings_json_checked_only_and_off_by_default(self) -> None:
         reading = nach_reading()
