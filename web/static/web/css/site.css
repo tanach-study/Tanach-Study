@@ -504,3 +504,17 @@ footer {
   box-shadow: 0 6px 24px rgba(0, 0, 0, .18);
   z-index: 1000;
 }
+
+/* Spec 70: offline downloads (OFFLINE_DOWNLOADS_ENABLED) */
+.offline-button {
+  font: inherit;
+  font-size: .85rem;
+  margin: .25rem 0;
+  padding: .2rem .6rem;
+  border: 1px solid #c9d1d9;
+  border-radius: 999px;
+  background: #fff;
+  cursor: pointer;
+}
+.offline-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem 0; border-bottom: 1px solid #eee; }
+.offline-row a { flex: 1 1 12rem; }

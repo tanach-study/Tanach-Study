@@ -166,6 +166,8 @@ urlpatterns = [
     # cached long (it sends no-cache itself) so a release reaches everyone
     path("sw.js", pwa.service_worker),
     path("offline/", static_page(pwa.offline)),
+    # Classes downloaded on this device (spec 70; a 404 until OFFLINE_DOWNLOADS_ENABLED)
+    path("downloads/", static_page(pwa.downloads), name="downloads"),
     path("search/suggest/", db_page(search.suggest), name="search_suggest"),
     path(
         "tanach-study/teamim/text/<str:sefer>/<int:perek>/",

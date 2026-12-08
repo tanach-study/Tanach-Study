@@ -247,7 +247,8 @@ CONTENT_SECURITY_POLICY_REPORT_ONLY = "; ".join(
         "img-src 'self' data: https://cdn.tanachstudy.com https://lh3.googleusercontent.com https://i.ytimg.com",
         f"media-src 'self' {_MEDIA_HOSTS}",
         "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://donorbox.org https://www.hatanakh.com https://sketchfab.com",
-        "connect-src 'self' https://donorbox.org https://www.sefaria.org",
+        # cdn.tanachstudy.com: offline downloads fetch the MP3 (spec 70, O-13)
+        "connect-src 'self' https://donorbox.org https://www.sefaria.org https://cdn.tanachstudy.com",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self' https://accounts.google.com",
@@ -469,3 +470,9 @@ WEB_PUSH_VAPID_PRIVATE_KEY = os.getenv("WEB_PUSH_VAPID_PRIVATE_KEY", "").replace
 WEB_PUSH_SUBJECT = os.getenv("WEB_PUSH_SUBJECT", "mailto:info@tanachstudy.com")
 # Cost and safety guard: the most pushes one run may send
 PUSH_DAILY_CAP = int(os.getenv("PUSH_DAILY_CAP") or 5000)
+
+# Offline downloads (spec 70): a "Download" button under each class, kept on the
+# device and played from it, and the /downloads/ page. OFF until the app question
+# is settled (D-19) and, for browsers, the audio CDN sends CORS headers for the
+# site (infra O-13, Joey). While off no page loads offline.js and /downloads/ is a 404.
+OFFLINE_DOWNLOADS_ENABLED = _env_flag("OFFLINE_DOWNLOADS_ENABLED")
