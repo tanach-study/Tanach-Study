@@ -223,3 +223,7 @@
 /* A player that cannot play: not recorded yet, or the file is being restored */
 .media-notice { margin: 0; padding: 0.75rem 1rem; border-radius: 10px; background: #f6f3ec; color: #444; border-left: 4px solid #9aa3ad; font-size: 0.95rem; }
 .media-notice.media-restoring { border-left-color: var(--ts-gold, #c8902e); }
+
+/* Dedication line on Today (spec 59) */
+.dedication-line { font-style: italic; margin: 0.25rem 0; }
+.dedication-note { font-style: normal; font-size: 0.85em; }

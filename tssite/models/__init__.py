@@ -9,8 +9,10 @@ working. Application code does not import from here: use the packages' `api`.
 from tssite.content.models import (
     BookIntro,
     DailyPost,
+    Dedication,
     ExternalLink,
     ExternalResource,
+    LearningShare,
     PerekSummary,
 )
 from tssite.images.models import Image, ImageSuggestion, ImageUse, Place, PlaceMention
@@ -52,6 +54,7 @@ __all__ = [
     "BookIntro",
     "Corpus",
     "DailyPost",
+    "Dedication",
     "ExternalLink",
     "ExternalResource",
     "Image",
@@ -60,6 +63,7 @@ __all__ = [
     "InboundMessage",
     "LearnerSettings",
     "LearningDay",
+    "LearningShare",
     "MediaStatus",
     "OutboundMessage",
     "Part",

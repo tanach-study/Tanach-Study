@@ -5,8 +5,11 @@ published. Neither belongs to a learner: deleting the user who wrote one keeps
 it (`created_by` becomes null).
 """
 
+import uuid
+
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 from tssite.library.api import Book, Unit
 
@@ -231,3 +234,177 @@ class ExternalLink(models.Model):
 
     def __str__(self) -> str:
         return self.title or self.url
+
+
+class Dedication(models.Model):
+    """A dedication of the learning (spec 59; decision D-28).
+
+    Two kinds of rows:
+
+    - A sponsorship (`personal` False): "Today's learning is dedicated to…" on a
+      day, a schedule's day, a perek or a sefer. Requested by a sponsor and shown
+      only once staff set it `approved` in the admin. No payment is taken here;
+      `payment_ref` is the reference the payment provider was given.
+    - A personal dedication (`personal` True): a learner dedicates their own
+      learning, or splits a sefer among family for a yahrzeit or שלושים (S26).
+      It is shown only on its own unlisted share page (/d/<public_id>/), never
+      on the perek pages or Today.
+
+    Deleting the user who asked for one keeps the public text (`created_by`
+    becomes null).
+    """
+
+    class Kind(models.TextChoices):
+        SPONSOR = "sponsor", "Sponsored"
+        LEILUI_NISHMAT = "leilui_nishmat", "לעילוי נשמת"
+        REFUAH = "refuah", "לרפואה שלמה"
+        ZECHUT = "zechut", "לזכות"
+
+    class Scope(models.TextChoices):
+        DAY = "day", "A day (every page that day)"
+        SCHEDULE_DAY = "schedule_day", "A day of one schedule"
+        PEREK = "perek", "A perek"
+        SEFER = "sefer", "A sefer"
+
+    class Approval(models.TextChoices):
+        PENDING = "pending", "Pending"
+        APPROVED = "approved", "Approved"
+        DECLINED = "declined", "Declined"
+
+    class Payment(models.TextChoices):
+        NONE = "none", "No payment (free or to be confirmed)"
+        STARTED = "started", "Sent to the payment page"
+        PAID = "paid", "Paid (confirmed by staff)"
+
+    id = models.BigAutoField(primary_key=True)
+    public_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    kind = models.CharField(
+        max_length=16,
+        choices=Kind.choices,
+        default=Kind.LEILUI_NISHMAT,
+        db_default=Kind.LEILUI_NISHMAT,
+    )
+    personal = models.BooleanField(default=False, db_default=False)
+    # The whole line as it shows, when staff want to word it themselves
+    text = models.TextField(blank=True, default="", db_default="")
+    honoree_name = models.CharField(
+        max_length=256, blank=True, default="", db_default=""
+    )
+    # "פלוני בן פלונית", as entered
+    honoree_hebrew_name = models.CharField(
+        max_length=256, blank=True, default="", db_default=""
+    )
+    # נ״ע, ע״ה, ז״ל... as chosen (Sephardic forms are offered first)
+    honorific = models.CharField(max_length=16, blank=True, default="", db_default="")
+    # Who dedicates it, as it shows ("by the Cohen family"); never an email
+    dedicated_by = models.CharField(
+        max_length=256, blank=True, default="", db_default=""
+    )
+    scope = models.CharField(
+        max_length=16, choices=Scope.choices, default=Scope.SEFER, db_default="sefer"
+    )
+    book = models.ForeignKey(
+        Book,
+        related_name="dedications",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
+    unit = models.ForeignKey(
+        Unit,
+        related_name="dedications",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
+    # A date in the schedule's time zone (scope schedule_day) or New York's (day)
+    day = models.DateField(null=True, blank=True)
+    schedule = models.ForeignKey(
+        "tssite.Schedule",
+        related_name="dedications",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
+    status = models.CharField(
+        max_length=16,
+        choices=Approval.choices,
+        default=Approval.PENDING,
+        db_default=Approval.PENDING,
+    )
+    payment = models.CharField(
+        max_length=16,
+        choices=Payment.choices,
+        default=Payment.NONE,
+        db_default=Payment.NONE,
+    )
+    amount_dollars = models.PositiveIntegerField(null=True, blank=True)
+    payment_ref = models.CharField(max_length=64, blank=True, default="", db_default="")
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="+",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    created_at = models.DateTimeField(default=timezone.now)
+    approved_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        indexes = [
+            models.Index(fields=["status", "scope", "day"], name="dedication_lookup")
+        ]
+
+    def __str__(self) -> str:
+        return self.line()
+
+    def line(self) -> str:
+        """The dedication as one plain line (the template draws it with <bdi>)."""
+        if self.text:
+            return self.text
+        name = " ".join(
+            part for part in (self.honoree_hebrew_name, self.honorific) if part
+        )
+        who = self.honoree_name or name
+        if self.honoree_name and name:
+            who = f"{self.honoree_name} ({name})"
+        return f"{self.get_kind_display()} {who}".strip()
+
+
+class LearningShare(models.Model):
+    """One perek of a personal dedication, taken by one person (S26).
+
+    `taken_by_name` is the first name they typed, the only thing the public share
+    page shows. Done means that learner marked the perek learned (a launch
+    `UnitCompletion`) after taking it.
+    """
+
+    id = models.BigAutoField(primary_key=True)
+    dedication = models.ForeignKey(
+        Dedication, related_name="shares", on_delete=models.CASCADE
+    )
+    unit = models.ForeignKey(Unit, related_name="+", on_delete=models.CASCADE)
+    taken_by_name = models.CharField(
+        max_length=64, blank=True, default="", db_default=""
+    )
+    taken_by_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="+",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    taken_at = models.DateTimeField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["unit__sequence", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["dedication", "unit"], name="one_share_per_dedication_unit"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.dedication_id}: {self.unit} ({self.taken_by_name or 'open'})"
