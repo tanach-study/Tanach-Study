@@ -14,6 +14,7 @@ from .views import (
     follows,
     me,
     my_schedule,
+    oauth,
     private,
     progress,
     reminders,
@@ -28,6 +29,8 @@ from .views import (
 
 urlpatterns = [
     path("whoami/", private.whoami, name="whoami"),
+    # The AI apps connected to my account, and disconnecting them (spec 76)
+    path("connections/", oauth.connections, name="connections"),
     # Ask a teacher (spec 52, S24): send my unanswered question to the teachers
     path("ask/teacher/", ask.ask_teacher, name="ask_teacher"),
     path("delete/", accounts.delete_account, name="account_delete"),

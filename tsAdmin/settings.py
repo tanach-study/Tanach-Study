@@ -83,6 +83,10 @@ INSTALLED_APPS = [
     "allauth.account",
     "allauth.socialaccount",
     "allauth.socialaccount.providers.google",
+    # OAuth for the connector's personal tools (spec 76; spec 73 adopts it). Its
+    # tables come from its own migrations; every endpoint is a 404 while
+    # CONNECTOR_OAUTH_ENABLED is off (D-23).
+    "oauth2_provider",
 ]
 
 MIDDLEWARE = [
@@ -506,3 +510,56 @@ CONNECTOR_ALLOWED_ORIGINS = [
     if o.strip()
 ]
 CONNECTOR_RATE_LIMIT_PER_HOUR = int(os.getenv("CONNECTOR_RATE_LIMIT_PER_HOUR") or 600)
+
+# The connector's personal tools (spec 76): a learner connects their account to
+# ChatGPT or Claude with OAuth 2.1 (authorization code + PKCE, dynamic client
+# registration) and the connector at /mcp/me gains my_today, my_progress,
+# my_resume_point, mark_done and set_reminder. OFF until Jesse allows sign-in
+# from AI tools (D-23): /o/*, /accounts/oauth/*, /accounts/connections/, the
+# .well-known documents and /mcp/me are 404s, and Bearer tokens are ignored.
+CONNECTOR_OAUTH_ENABLED = _env_flag("CONNECTOR_OAUTH_ENABLED")
+# New client registrations per visitor per hour (RFC 7591 is open by design)
+CONNECTOR_REGISTER_PER_HOUR = int(os.getenv("CONNECTOR_REGISTER_PER_HOUR") or 10)
+CONNECTOR_SCOPES = {
+    "read:progress": "See your schedule, what you have learned, your streak and where you stopped",
+    "write:progress": "Mark a perek learned for you",
+    "write:reminders": "Turn your daily email on or off and change its time",
+}
+OAUTH2_PROVIDER = {
+    "SCOPES": CONNECTOR_SCOPES,
+    "DEFAULT_SCOPES": ["read:progress"],
+    "PKCE_REQUIRED": True,
+    "ACCESS_TOKEN_EXPIRE_SECONDS": 60 * 60,
+    "REFRESH_TOKEN_EXPIRE_SECONDS": 60 * 60 * 24 * 90,
+    "AUTHORIZATION_CODE_EXPIRE_SECONDS": 60,
+    "ROTATE_REFRESH_TOKEN": True,
+    "REFRESH_TOKEN_REUSE_PROTECTION": True,
+    "ALLOWED_REDIRECT_URI_SCHEMES": ["https"] + (["http"] if DEBUG else []),
+    # RFC 9700 (OAuth security BCP): S256 only, tokens stored as checksums,
+    # exact redirect URIs, no implicit or password grants, `iss` on the redirect
+    "COMPLIANT_BCP_RFC9700_IMPLICIT_GRANT": True,
+    "COMPLIANT_BCP_RFC9700_PASSWORD_GRANT": True,
+    "COMPLIANT_BCP_RFC9700_PKCE_METHOD": True,
+    "COMPLIANT_BCP_RFC9700_ACCESS_TOKEN_TRANSPORT": True,
+    "COMPLIANT_BCP_RFC9700_AUTHZ_RESPONSE_ISS": True,
+    "COMPLIANT_BCP_RFC9700_TOKEN_STORAGE": True,
+    "COMPLIANT_BCP_RFC9700_REFRESH_TOKEN": True,
+    "COMPLIANT_BCP_RFC9700_REDIRECT_URI_MATCHING": True,
+    "COMPLIANT_BCP_RFC9700_PKCE_REQUIRED": True,
+    "DCR_ENABLED": True,
+    "DCR_REGISTRATION_PERMISSION_CLASSES": (
+        "oauth2_provider.dcr.AllowAllDCRPermission",
+    ),
+    "OAUTH2_RESPONSE_TYPES_SUPPORTED": ["code"],
+    "OAUTH2_GRANT_TYPES_SUPPORTED": ["authorization_code", "refresh_token"],
+    "OAUTH2_TOKEN_ENDPOINT_AUTH_METHODS_SUPPORTED": [
+        "none",
+        "client_secret_post",
+        "client_secret_basic",
+    ],
+    "OAUTH2_PROTECTED_RESOURCE_AUTHORIZATION_SERVERS": [CONNECTOR_SITE_URL],
+    "OAUTH2_PROTECTED_RESOURCE_NAME": "Tanach Study",
+    "OAUTH2_PROTECTED_RESOURCE_DOCUMENTATION": f"{CONNECTOR_SITE_URL}/connector/",
+    "OAUTH2_PROTECTED_RESOURCE_POLICY_URI": f"{CONNECTOR_SITE_URL}/privacy/",
+    "OAUTH2_PROTECTED_RESOURCE_TOS_URI": f"{CONNECTOR_SITE_URL}/terms/",
+}
