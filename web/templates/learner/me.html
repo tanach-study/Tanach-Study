@@ -13,6 +13,7 @@
   <div class="stat"><span class="stat-value">{{ summary.hours }}</span><span class="stat-label">Hours listened</span></div>
 </section>
 
+{% if groups_on %}<p class="small"><a href="/accounts/groups/">Learning together: your chavruta, family, shul or class →</a></p>{% endif %}
 {% if goals_on %}
 <section class="panel goal-card">
   <div class="week-head"><strong>Weekly goal</strong>{% if goal %}<span class="muted small">{% if goal.reached %}Reached this week ✓{% else %}{{ goal.perakim_done }} of {{ goal.perakim_goal }} perakim this week{% endif %}</span>{% endif %}</div>

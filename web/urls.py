@@ -11,6 +11,7 @@ from django.views.generic import RedirectView, TemplateView
 from web.schemas import marketing_pages
 
 from .views import (
+    groups,
     images,
     intros,
     library,
@@ -166,6 +167,8 @@ urlpatterns = [
     # cached long (it sends no-cache itself) so a release reaches everyone
     path("sw.js", pwa.service_worker),
     path("offline/", static_page(pwa.offline)),
+    # A group's invite link (spec 72; a 404 until GROUPS_ENABLED); noindex
+    path("g/<uuid:token>/", db_page(groups.invite_landing), name="group_invite"),
     # Classes downloaded on this device (spec 70; a 404 until OFFLINE_DOWNLOADS_ENABLED)
     path("downloads/", static_page(pwa.downloads), name="downloads"),
     path("search/suggest/", db_page(search.suggest), name="search_suggest"),

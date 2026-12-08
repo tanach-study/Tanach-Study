@@ -476,3 +476,8 @@ PUSH_DAILY_CAP = int(os.getenv("PUSH_DAILY_CAP") or 5000)
 # is settled (D-19) and, for browsers, the audio CDN sends CORS headers for the
 # site (infra O-13, Joey). While off no page loads offline.js and /downloads/ is a 404.
 OFFLINE_DOWNLOADS_ENABLED = _env_flag("OFFLINE_DOWNLOADS_ENABLED")
+
+# Learning together (spec 72): groups with an invite link (/g/<token>/), members'
+# progress with a hide option, and a group goal. OFF until Jesse decides D-21;
+# while off /g/ and /accounts/groups/ are 404s and no page links to them.
+GROUPS_ENABLED = _env_flag("GROUPS_ENABLED")

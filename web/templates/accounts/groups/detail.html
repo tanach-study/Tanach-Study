@@ -1,0 +1,59 @@
+{% extends "learner/base.html" %}
+{% load static %}
+{# Spec 72: one group: progress, the invite link, the goal (GROUPS_ENABLED). #}
+{% block learner %}
+<header class="learner-head">
+  <p class="eyebrow">{{ group.kind_label }}</p>
+  <h1><bdi>{{ group.name }}</bdi></h1>
+  {% if group.schedule %}<p class="muted">Learning on {% if group.schedule_url %}<a href="{{ group.schedule_url }}">{{ group.schedule }}</a>{% else %}{{ group.schedule }}{% endif %}</p>{% endif %}
+</header>
+
+<section class="panel">
+  <div class="week-head"><strong>Together</strong><span class="muted small">{{ progress.total }} perakim since joining</span></div>
+  {% if progress.goal %}
+  <p class="small">{% if group.goal_label %}<bdi>{{ group.goal_label }}</bdi>: {% endif %}{{ progress.total }} of {{ progress.goal }} perakim</p>
+  <div class="goal-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ progress.goal_percent }}"><span style="width: {{ progress.goal_percent }}%"></span></div>
+  {% endif %}
+  <table class="group-table">
+    <thead><tr><th scope="col">Member</th><th scope="col">This week</th><th scope="col">Since joining</th></tr></thead>
+    <tbody>
+      {% for m in progress.members %}<tr{% if m.is_me %} class="me"{% endif %}><td><bdi>{{ m.name }}</bdi>{% if m.is_me %} <span class="muted small">(you{% if me.hide_progress %}, hidden from others{% endif %})</span>{% endif %}</td><td>{{ m.this_week }}</td><td>{{ m.perakim }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if progress.hidden %}<p class="muted small">{{ progress.hidden }} member{{ progress.hidden|pluralize }} keep{{ progress.hidden|pluralize:"s," }} their progress private.</p>{% endif %}
+  <p class="muted small">Shabbat and yom tov are rest days for everyone.</p>
+</section>
+
+<section class="panel">
+  <h2 class="section-title">Invite</h2>
+  <p class="small">Share this link (on WhatsApp, by email). Anyone with it can ask to join after signing in.</p>
+  <p class="invite"><input type="text" readonly value="{{ invite_url }}" data-invite-url aria-label="Invite link"> <button type="button" class="button secondary" data-copy-invite>Copy</button></p>
+  {% if is_owner %}<form method="post" action="/accounts/groups/{{ group.id }}/invite/">{% csrf_token %}<button type="submit" class="button button-quiet">Make a new link (the old one stops working)</button></form>{% endif %}
+</section>
+
+{% if is_owner %}
+<section class="panel">
+  <h2 class="section-title">Group goal</h2>
+  <form method="post" action="/accounts/groups/{{ group.id }}/goal/" class="schedule-form">
+    {% csrf_token %}
+    <label>What <input type="text" name="label" maxlength="120" dir="auto" value="{{ group.goal_label }}" placeholder="Finish נביאים together"></label>
+    <label>Perakim <input type="number" name="perakim" min="1" max="100000" value="{{ progress.goal|default_if_none:'' }}"></label>
+    <p class="actions"><button type="submit" class="button">Save the goal</button></p>
+  </form>
+</section>
+{% endif %}
+
+<section class="panel">
+  <form method="post" action="/accounts/groups/{{ group.id }}/hide/">
+    {% csrf_token %}
+    <input type="hidden" name="hide" value="{% if me.hide_progress %}0{% else %}1{% endif %}">
+    <button type="submit" class="button secondary">{% if me.hide_progress %}Show my progress to the group{% else %}Hide my progress from the group{% endif %}</button>
+  </form>
+  <form method="post" action="/accounts/groups/{{ group.id }}/leave/" class="leave">
+    {% csrf_token %}
+    <button type="submit" class="button button-quiet">Leave the group</button>
+  </form>
+</section>
+<p class="small"><a href="/accounts/groups/">All your groups</a></p>
+{% endblock %}
+{% block learner_scripts %}<script src="{% static 'web/js/groups.js' %}" defer></script>{% endblock %}

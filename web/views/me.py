@@ -121,6 +121,8 @@ def me(request: HttpRequest) -> HttpResponse:
             for masechet, dapim in talmud.learned_dapim(set(learned))
         ],
     }
+    # Spec 72 (off until D-21): a link to the learner's groups
+    context["groups_on"] = settings.GROUPS_ENABLED
     # Spec 71 (off until D-21): the weekly goal next to the streak, and siyumim
     if settings.WEEKLY_GOALS_ENABLED:
         context["goals_on"] = True

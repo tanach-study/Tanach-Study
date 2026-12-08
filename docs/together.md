@@ -34,3 +34,24 @@ Admin shows them read-only, for support.
   minutes, the same numbers as the weekly email. A goal is never shown as failed.
 - Not done: a siyum for finishing a whole *schedule* (the `Siyum.schedule` column is
   there for it).
+
+## Groups and chavruta (spec 72)
+
+Behind **`GROUPS_ENABLED`** (off). `tssite/progress/groups.py` holds the rules;
+`web/views/groups.py` the pages.
+
+- `/accounts/groups/`: the learner's groups and "Start a group" (chavruta, family,
+  shul, class; optionally on a featured schedule). My learning links here.
+- `/accounts/groups/<id>/`: each member's perakim this week and since joining, the
+  group total and goal, the invite link, "Hide my progress", "Leave". The owner can
+  set a goal ("Finish נביאים together"), make a new invite link (the old one stops
+  working) and remove members.
+- `/g/<token>/`: the public invite landing. Same for everyone (it never reads
+  `request.user`), cached like other database pages, `noindex`. Its button goes to
+  `/accounts/groups/join/<token>/`, which needs sign-in and asks to confirm.
+- **Privacy:** a member who hides their progress is left out of the list *and* the
+  totals (so a chavruta of two cannot work out the other's numbers); they still see
+  their own row. When the owner leaves, the longest-standing member takes over; an
+  empty group is deleted.
+- Progress counts perakim marked learned since joining, on any schedule (not yet
+  limited to the group's schedule).
