@@ -1,0 +1,9 @@
+/* The Hebrew text and its ניקוד / טעמים switches (text-prefs.js) */
+.text-toolbar { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: center; margin: 0 0 1rem; }
+.text-toolbar[hidden] { display: none; }
+.text-toolbar-switch { color: #111; font-size: 1rem; cursor: pointer; }
+.text-toolbar-switch input[type="checkbox"] + span { padding-inline-start: 28px; }
+/* Hold the Hebrew back for a moment so marks the reader switched off never flash */
+html.js [data-text-prefs]:not([data-ready]) .he-text { visibility: hidden; }
+/* Hebrew with ניקוד and טעמים needs a font that stacks the marks properly */
+.he-text { font-family: "Frank Ruhl Libre", "SBL Hebrew", "Ezra SIL", "Times New Roman", serif; font-size: 1.25em; line-height: 1.9; }

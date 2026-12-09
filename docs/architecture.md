@@ -111,6 +111,18 @@ A test fails a year before the file runs out: raise `LAST_YEAR` in
   `web/templates/marketing/page.html` with its own stylesheet (`marketing.css`).
   Their images are on the CDN under `assets/marketing/`.
 
+## Hebrew text: ניקוד and טעמים
+
+The Tanach text with vowels and cantillation is "Miqra according to the Masorah"
+(CC BY-SA 4.0, credit in `tssite/library/data/tanach_teamim/LICENSE.md` and the
+footer), one file per division beside the Sefaria text. `texts.load_text_file`
+swaps it in for the Hebrew when the two editions have the same verse counts in
+every chapter, and keeps Sefaria's otherwise. Pages are cached and the same for
+everyone, so they carry both sets of marks; `web/static/web/js/text-prefs.js`
+removes the ones the reader switched off (default: ניקוד on, טעמים off; saved in
+`localStorage` key `ts.text`). Hebrew in templates goes in `<span class="he-text">`.
+Mishna text is unchanged.
+
 ## Caching
 
 Views are wrapped with `cache_control` helpers in `web/urls.py`:

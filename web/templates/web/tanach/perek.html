@@ -1,4 +1,7 @@
 {% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/text.css' %}"><script>document.documentElement.classList.add("js")</script>{% endblock %}
+{% block scripts %}<script src="{% static 'web/js/text-prefs.js' %}" defer></script>{% endblock %}
 {% block content %}
 <div class="container">
   <h3>{{ page_title }}</h3>
@@ -17,8 +20,9 @@
   </div>
   <div class="divider hide-on-med-and-down"></div>
   <br class="hide-on-med-and-down">
-  <div data-text-viewer>
+  <div data-text-viewer data-text-prefs>
     {% include "web/partials/language_selector.html" with button_class=program.background_class %}
+    {% include "web/partials/text_toolbar.html" %}
     <div class="row">
       <div class="card">
         <div class="card-content">
