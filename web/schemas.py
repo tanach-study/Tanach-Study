@@ -125,6 +125,12 @@ class SocialBlock(_Model):
     type: Literal["social"]
 
 
+class TodayBlock(_Model):
+    """Today's class and a one-tap start; filled from the database by web/views/today.py."""
+
+    type: Literal["today"]
+
+
 Block = Annotated[
     TextBlock
     | ButtonBlock
@@ -139,7 +145,8 @@ Block = Annotated[
     | FormBlock
     | IframeBlock
     | DonorboxBlock
-    | SocialBlock,
+    | SocialBlock
+    | TodayBlock,
     Field(discriminator="type"),
 ]
 
