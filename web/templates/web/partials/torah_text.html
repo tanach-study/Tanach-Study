@@ -30,10 +30,12 @@
   </div>
   {% endfor %}
   {% endfor %}
+  <p class="text-credit"><small>English: <i>The Holy Scriptures</i> (Jewish Publication Society, 1917), public domain.</small></p>
 </div>
 <div class="left-align" id="engText" data-language-variant="eng" hidden>
   {% for chapter in chapters %}
   <b data-chapter="{{ chapter.number }}"{% if not chapter.visible %} hidden{% endif %}>Perek {{ chapter.number }}</b>
   {% for verse in chapter.verses %}<p data-chapter="{{ chapter.number }}" data-verse="{{ verse.number }}"{% if not verse.visible %} hidden{% endif %}><b>{{ verse.number }}. </b>{{ verse.english }}</p>{% endfor %}
   {% endfor %}
+  <p class="text-credit"><small>English: <i>The Holy Scriptures</i> (Jewish Publication Society, 1917), public domain.</small></p>
 </div>

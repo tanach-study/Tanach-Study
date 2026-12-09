@@ -102,7 +102,7 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
     book_text = texts.load_text_file("tanach", selected.division).get(sefer)
     index = texts.chapter_index(perek)
     hebrew = texts.chapter_lines(book_text, index)
-    english = texts.english_chapter_lines(book_text, index)
+    english = texts.jps_chapter_lines(book_text, index)
     hebrew_verses, english_verses, parallel_verses = texts.verse_rows(hebrew, english)
 
     previous_url, next_url = catalog.perek_links(sefer, perek)
@@ -117,6 +117,7 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
             "next_url": next_url,
             "parts": parts,
             "text": {
+                "credit": texts.english_credit(sefer, perek),
                 "hebrew": hebrew_verses,
                 "english": english_verses,
                 "parallel": parallel_verses,
