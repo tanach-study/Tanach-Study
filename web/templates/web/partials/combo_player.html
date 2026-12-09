@@ -39,7 +39,7 @@
         </div>
         <div class="row">
           {# The video is only loaded when it is shown (data-src becomes src), so the page does not load every video of the perek #}
-          <iframe width="560" height="315" {% if player.video is not None %}data-src="{{ player.video }}" {% endif %}allow="autoplay; encrypted-media" allowfullscreen {% if player.title is not None %}title="{{ player.title }}" {% endif %}class="col l12 m12 s12"></iframe>
+          <iframe width="560" height="315" {% if player.video is not None %}data-src="{{ player.video }}" {% endif %}allow="encrypted-media" allowfullscreen {% if player.title is not None %}title="{{ player.title }}" {% endif %}class="col l12 m12 s12"></iframe>
         </div>
       </div>
     </div>

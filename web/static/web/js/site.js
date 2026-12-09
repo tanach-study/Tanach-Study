@@ -214,7 +214,28 @@
     }
   });
 
+  // Never autoplay with sound: nothing on the site starts playing until the
+  // learner presses play. Templates carry no autoplay attribute (and the video
+  // iframes do not grant it); this removes one if a future edit adds it, and
+  // stops an iframe address from asking for it.
+  function blockAutoplay(root) {
+    each(root.querySelectorAll('audio[autoplay], video[autoplay]'), function (media) {
+      media.removeAttribute('autoplay');
+      media.autoplay = false;
+      media.pause();
+    });
+    each(root.querySelectorAll('iframe[data-src], iframe[src]'), function (frame) {
+      ['data-src', 'src'].forEach(function (name) {
+        var value = frame.getAttribute(name);
+        if (value && /[?&]autoplay=1(&|$)/.test(value)) {
+          frame.setAttribute(name, value.replace(/([?&])autoplay=1(&|$)/, '$1autoplay=0$2'));
+        }
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    blockAutoplay(document);
     initMobileNav();
   });
 })();
