@@ -1,5 +1,8 @@
-from django.contrib import admin
-from django.forms import BaseModelFormSet, ModelForm
+import logging
+
+from django.contrib import admin, messages
+from django.db.models import Count, Q, QuerySet
+from django.forms import BaseModelFormSet, ModelForm, ValidationError
 from django.http import HttpRequest
 
 from tssite.media.api import create_transcoder_job
@@ -17,6 +20,8 @@ from tssite.models import (
     TeamimReading,
     Unit,
 )
+
+logger = logging.getLogger(__name__)
 
 
 @admin.register(Sponsor)
@@ -79,9 +84,54 @@ class TeamimReadingInline(admin.TabularInline[TeamimReading, Recording]):
     raw_id_fields = ["reader"]
 
 
+class RecordingForm(ModelForm[Recording]):
+    def clean(self) -> dict[str, object]:
+        cleaned = super().clean() or {}
+        # The audio's S3 path is built from the teacher, so an upload without one
+        # would fail after the form was accepted.
+        if cleaned.get("audio") and not cleaned.get("teacher"):
+            raise ValidationError("Choose the teacher before uploading audio.")
+        return cleaned
+
+
+class HasAudioFilter(admin.SimpleListFilter):
+    title = "audio"
+    parameter_name = "audio"
+
+    def lookups(
+        self, request: HttpRequest, model_admin: admin.ModelAdmin[Recording]
+    ) -> list[tuple[str, str]]:
+        return [("yes", "Has audio"), ("no", "No audio")]
+
+    def queryset(
+        self, request: HttpRequest, queryset: QuerySet[Recording]
+    ) -> QuerySet[Recording]:
+        no_audio = Q(audio__isnull=True) | Q(audio="")
+        no_url = Q(audio_url__isnull=True) | Q(audio_url="")
+        if self.value() == "yes":
+            return queryset.exclude(no_audio & no_url)
+        if self.value() == "no":
+            return queryset.filter(no_audio & no_url)
+        return queryset
+
+
+def _transcode(request: HttpRequest, label: str, audio: object) -> None:
+    """Ask the transcoder to re-encode an upload; never lose the upload if it fails."""
+    try:
+        create_transcoder_job(audio)  # type: ignore[arg-type]  # FieldFile
+    except Exception as error:
+        logger.warning("transcoder job for %s failed: %s", label, error)
+        messages.warning(
+            request,
+            f"Saved {label}, but re-encoding could not be started ({error}). "
+            "The audio is uploaded and can be played as is.",
+        )
+
+
 @admin.register(Recording)
 class RecordingAdmin(admin.ModelAdmin[Recording]):
-    list_display = ["__str__", "series", "teacher", "date"]
+    form = RecordingForm
+    list_display = ["__str__", "series", "teacher", "date", "has_audio"]
     list_select_related = [
         "part",
         "part__unit",
@@ -89,15 +139,28 @@ class RecordingAdmin(admin.ModelAdmin[Recording]):
         "series",
         "teacher",
     ]
-    list_filter = ["part__unit__book__group__corpus"]
+    list_filter = [
+        HasAudioFilter,
+        "part__unit__book__group__corpus",
+        "series",
+        "teacher",
+    ]
+    date_hierarchy = "date"
     search_fields = [
         "part__unit__book__slug",
         "part__unit__slug",
         "part__slug",
         "part__unit__book__group__slug",
+        "teacher__fname",
+        "teacher__lname",
     ]
-    raw_id_fields = ["part", "teacher"]
+    raw_id_fields = ["part"]
+    autocomplete_fields = ["teacher"]
     inlines = [TeamimReadingInline]
+
+    @admin.display(boolean=True, description="Audio")
+    def has_audio(self, obj: Recording) -> bool:
+        return bool(obj.audio or obj.audio_url)
 
     def save_model(
         self,
@@ -108,8 +171,7 @@ class RecordingAdmin(admin.ModelAdmin[Recording]):
     ) -> None:
         super().save_model(request, obj, form, change)
         if "audio" in form.changed_data and obj.audio:
-            print("creating encoder job for", str(obj))
-            create_transcoder_job(obj.audio)
+            _transcode(request, str(obj), obj.audio)
 
     def save_formset(
         self,
@@ -121,8 +183,22 @@ class RecordingAdmin(admin.ModelAdmin[Recording]):
         super().save_formset(request, form, formset, change)
         for reading_form in formset.forms:
             if "audio" in reading_form.changed_data and reading_form.instance.audio:
-                print("creating encoder job for", str(reading_form.instance))
-                create_transcoder_job(reading_form.instance.audio)
+                _transcode(
+                    request, str(reading_form.instance), reading_form.instance.audio
+                )
+
+
+@admin.register(Teacher)
+class TeacherAdmin(admin.ModelAdmin[Teacher]):
+    list_display = ["__str__", "short_bio", "recording_count"]
+    search_fields = ["fname", "lname", "mname"]
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[Teacher]:
+        return super().get_queryset(request).annotate(_recordings=Count("recordings"))
+
+    @admin.display(ordering="_recordings", description="Recordings")
+    def recording_count(self, obj: Teacher) -> int:
+        return int(getattr(obj, "_recordings", 0))
 
 
 class SchedulePauseInline(admin.TabularInline[SchedulePause, Schedule]):
@@ -131,8 +207,16 @@ class SchedulePauseInline(admin.TabularInline[SchedulePause, Schedule]):
 
 @admin.register(Schedule)
 class ScheduleAdmin(admin.ModelAdmin[Schedule]):
+    list_display = ["name", "start_date", "pause_count"]
+    search_fields = ["name"]
     inlines = [SchedulePauseInline]
 
+    def get_queryset(self, request: HttpRequest) -> QuerySet[Schedule]:
+        return super().get_queryset(request).annotate(_pauses=Count("schedulepause"))
 
-admin.site.register(Teacher)
+    @admin.display(ordering="_pauses", description="Pauses")
+    def pause_count(self, obj: Schedule) -> int:
+        return int(getattr(obj, "_pauses", 0))
+
+
 admin.site.register(SchedulePause)
