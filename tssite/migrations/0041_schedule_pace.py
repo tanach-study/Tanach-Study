@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("tssite", "0038_remove_legacy_models"),
+        ("tssite", "0040_recording_position"),
     ]
 
     operations = [

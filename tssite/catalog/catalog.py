@@ -264,5 +264,9 @@ def perek_links(sefer: str, perek: str) -> tuple[str | None, str | None]:
 def schedule_perakim() -> list[tuple[str, str]]:
     """The (sefer, perek) slugs a schedule walks through, in order, once each
     (a perek with several recordings counts once)."""
-    rows = _schedule_recordings().values_list(f"{_BOOK}__slug", f"{_UNIT}__slug")
+    rows = (
+        _schedule_recordings()
+        .exclude(**{f"{_UNIT}__slug": "0"})  # an introduction is not a perek
+        .values_list(f"{_BOOK}__slug", f"{_UNIT}__slug")
+    )
     return list(dict.fromkeys(rows))
