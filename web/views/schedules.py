@@ -47,7 +47,10 @@ def _label(records: list[Lesson]) -> str:
                 books[-1][1].append(record.unit)
         else:
             books.append((record.section_title, [record.unit]))
-    return " · ".join(f"{title} {', '.join(units)}" for title, units in books)
+    return " · ".join(
+        f"{title} {', '.join('intro' if u == '0' else u for u in units)}"
+        for title, units in books
+    )
 
 
 def _pace(pace: int) -> str:
