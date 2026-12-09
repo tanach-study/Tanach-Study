@@ -84,7 +84,7 @@ enclosure length is 0 (the database does not store sizes). The `itunes:owner` em
 
 ## Schedules and holidays
 
-The proposed rework (units, inclusive pauses, per-learner pace and time zone) is
+The proposed rework (lessons, inclusive pauses, per-learner pace, a fixed release clock) is
 specified in [design/schedule-model.md](design/schedule-model.md); what follows is
 how it works today.
 
