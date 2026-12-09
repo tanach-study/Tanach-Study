@@ -10,7 +10,7 @@ class Command(BaseCommand):
     help = (
         "Count the recordings library's media afresh (read-only): MP3s with no "
         "teacher or date (unlabeled), MP3s in the bucket that no recording uses "
-        "(unused) and YouTube videos. The unused count needs a bucket listing: "
+        "(unused) and YouTube videos not linked to a class. The unused count needs a bucket listing: "
         "--bucket-keys FILE (one key per line, or `aws s3 ls --recursive` output) "
         "or --s3 (lists the bucket; needs AWS credentials)."
     )
@@ -20,6 +20,12 @@ class Command(BaseCommand):
         source.add_argument("--bucket-keys", help="file listing the bucket's keys")
         source.add_argument(
             "--s3", action="store_true", help="list the bucket (read-only)"
+        )
+        parser.add_argument(
+            "--channel-videos",
+            help="file listing the YouTube channel's videos (ids, addresses or "
+            "`yt-dlp --flat-playlist -j` lines); works out which are linked "
+            "to a recording and which are not",
         )
         parser.add_argument(
             "--prefix",
@@ -33,7 +39,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--list",
             dest="which",
-            choices=["unlabeled", "unused", "youtube"],
+            choices=["unlabeled", "unused", "youtube", "unlinked-youtube"],
             help="print that list as CSV instead of the summary",
         )
 
@@ -42,6 +48,7 @@ class Command(BaseCommand):
         *args: object,
         bucket_keys: str | None,
         s3: bool,
+        channel_videos: str | None,
         prefix: str,
         output: str,
         which: str | None,
@@ -61,7 +68,17 @@ class Command(BaseCommand):
             keys = [k for k in keys if k.startswith(prefix)]
         if which == "unused" and keys is None:
             raise CommandError("--list unused needs --bucket-keys or --s3")
-        inv = media.build_inventory(keys)
+        channel: list[str] | None = None
+        if channel_videos:
+            cpath = Path(channel_videos)
+            if not cpath.is_file():
+                raise CommandError(f"{channel_videos} is not a file")
+            channel = media.channel_ids_from_lines(
+                cpath.read_text(encoding="utf-8").splitlines()
+            )
+        if which == "unlinked-youtube" and channel is None:
+            raise CommandError("--list unlinked-youtube needs --channel-videos")
+        inv = media.build_inventory(keys, channel)
         if which:
             self._csv(inv, which)
         elif output == "json":
@@ -79,6 +96,10 @@ class Command(BaseCommand):
             w.writerow(["key"])
             for key in inv.unused or []:
                 w.writerow([key])
+        elif which == "unlinked-youtube":
+            w.writerow(["video_id"])
+            for video_id in inv.youtube.unlinked_channel_videos or []:
+                w.writerow([video_id])
         else:
             w.writerow(["video_id", "recording_ids", "has_audio"])
             for v in inv.youtube.videos:
@@ -104,6 +125,14 @@ class Command(BaseCommand):
             out(f"Unused MP3s                    {len(inv.unused):>7}")
             for folder, n in media.top_folder_counts(inv.unused).items():
                 out(f"  {folder:<28} {n:>7}")
+        if yt.channel_videos is None:
+            out("Channel videos                 not checked (give --channel-videos)")
+        else:
+            out(f"Channel videos                 {yt.channel_videos:>7}")
+            out(f"  linked to a recording        {yt.linked_channel_videos:>7}")
+            out(
+                f"  not linked to any class      {len(yt.unlinked_channel_videos or []):>7}"
+            )
         out(f"Recordings with a video        {yt.recordings_with_video:>7}")
         out(f"  YouTube recordings           {yt.youtube_recordings:>7}")
         out(f"  distinct YouTube videos      {yt.distinct_videos:>7}")

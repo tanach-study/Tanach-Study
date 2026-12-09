@@ -3,12 +3,17 @@ unused and what lives on YouTube. Read-only: nothing here writes to the database
 or to S3.
 
 * An **unlabeled MP3** is a recording that has an MP3 (an uploaded file or an
-  `audio_url`) but no teacher or no date, so a page or a feed cannot say who
+  `audio_url`) but is not properly labeled as a class: no teacher (or the
+  placeholder teacher "Testing"), or no date. A page or a feed cannot say who
   taught it or when.
 * An **unused MP3** is a file in the bucket that no recording points to: not as
   `Recording.audio`, not as `Recording.audio_url`, not as `TeamimReading.audio`.
   This needs a listing of the bucket (a file of keys, or S3 itself).
-* A **YouTube video** is a recording whose `video_url` is a YouTube address.
+* **YouTube videos** are the channel's videos (the audit counted 2,120): given a
+  list of the channel's video ids (`channel_video_ids`), each is *linked* when
+  some recording's `video_url` points to it, so a page can show it, and
+  *unlinked* otherwise. Without that list, only the recordings' own
+  `video_url`s are counted.
 """
 
 import json
@@ -23,6 +28,7 @@ from django.conf import settings
 from tssite.media.models import Recording, TeamimReading
 
 MP3_SUFFIX = ".mp3"
+PLACEHOLDER_TEACHER = "Testing"  # the last name of the empty test rows
 YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"}
 YOUTUBE_SHORT_HOSTS = {"youtu.be", "www.youtu.be"}
 YOUTUBE_NOCOOKIE_HOSTS = {"youtube-nocookie.com", "www.youtube-nocookie.com"}
@@ -104,6 +110,9 @@ class YoutubeSummary:
     other_video_urls: int = 0
     youtube_without_audio: int = 0
     videos: list[YoutubeVideo] = field(default_factory=list)
+    channel_videos: int | None = None  # None: no list of the channel's videos
+    linked_channel_videos: int = 0
+    unlinked_channel_videos: list[str] | None = None
 
 
 @dataclass
@@ -125,7 +134,9 @@ class Inventory:
             "referenced_mp3s": self.referenced_mp3s,
             "bucket_mp3s": self.bucket_mp3s,
             "unused_mp3s": None if self.unused is None else len(self.unused),
-            "youtube_videos": self.youtube.distinct_videos,
+            "youtube_videos": self.youtube.channel_videos
+            if self.youtube.channel_videos is not None
+            else self.youtube.distinct_videos,
             "youtube": asdict(self.youtube),
             "unlabeled": [asdict(u) for u in self.unlabeled],
             "unused": self.unused,
@@ -193,9 +204,39 @@ def list_bucket_keys(prefix: str = "") -> list[str]:  # pragma: no cover - needs
     return keys
 
 
-def build_inventory(bucket_keys: Iterable[str] | None = None) -> Inventory:
+def channel_ids_from_lines(lines: Iterable[str]) -> list[str]:
+    """Video ids from a file listing the channel's videos.
+
+    Each line is a bare id, a YouTube address, or a JSON object with an `id` or
+    `url` (the lines of `yt-dlp --flat-playlist -j`).
+    """
+    ids: list[str] = []
+    for raw in lines:
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("{"):
+            try:
+                obj = json.loads(line)
+            except ValueError:
+                continue
+            line = str(obj.get("id") or obj.get("url") or "")
+        found = youtube_video_id(line) or (
+            line if len(line) == _VIDEO_ID_LENGTH and "/" not in line else None
+        )
+        if found:
+            ids.append(found)
+    return ids
+
+
+def build_inventory(
+    bucket_keys: Iterable[str] | None = None,
+    channel_video_ids: Iterable[str] | None = None,
+) -> Inventory:
     """Count the library's media. `bucket_keys` is every key in the bucket (or the
-    part of it to look at); without it the unused MP3s are not worked out."""
+    part of it to look at); without it the unused MP3s are not worked out.
+    `channel_video_ids` is every video on the YouTube channel; without it the
+    channel's videos are not counted."""
     recordings = Recording.objects.select_related(
         "teacher", "part__unit__book__group"
     ).order_by("id")
@@ -223,7 +264,11 @@ def build_inventory(bucket_keys: Iterable[str] | None = None) -> Inventory:
             missing = tuple(
                 label
                 for label, absent in (
-                    ("teacher", recording.teacher_id is None),
+                    (
+                        "teacher",
+                        recording.teacher is None
+                        or recording.teacher.lname == PLACEHOLDER_TEACHER,
+                    ),
                     ("date", recording.date is None),
                 )
                 if absent
@@ -264,6 +309,11 @@ def build_inventory(bucket_keys: Iterable[str] | None = None) -> Inventory:
         if not has_audio:
             youtube.youtube_without_audio += len(rows)
     youtube.distinct_videos = len(by_video)
+    if channel_video_ids is not None:
+        channel = set(channel_video_ids)
+        youtube.channel_videos = len(channel)
+        youtube.linked_channel_videos = len(channel & by_video.keys())
+        youtube.unlinked_channel_videos = sorted(channel - by_video.keys())
 
     referenced_mp3s = {k for k in referenced if _is_mp3(k)}
     unused: list[str] | None = None

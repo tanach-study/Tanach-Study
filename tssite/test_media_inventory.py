@@ -8,6 +8,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from tssite.media.api import (
     bucket_keys_from_lines,
     build_inventory,
+    channel_ids_from_lines,
     storage_key,
     youtube_video_id,
 )
@@ -99,6 +100,34 @@ class InventoryTests(TestCase):
         self.assertEqual(yt.distinct_videos, 1)
         self.assertEqual(yt.shared_videos, 1)
         self.assertEqual(yt.youtube_without_audio, 2)
+
+    def test_channel_videos(self) -> None:
+        inv = build_inventory(
+            channel_video_ids=["dQw4w9WgXcQ", "AAAAAAAAAAA", "BBBBBBBBBBB"]
+        )
+        yt = inv.youtube
+        self.assertEqual(yt.channel_videos, 3)
+        self.assertEqual(yt.linked_channel_videos, 1)
+        self.assertEqual(yt.unlinked_channel_videos, ["AAAAAAAAAAA", "BBBBBBBBBBB"])
+        self.assertEqual(
+            channel_ids_from_lines(
+                [
+                    '{"id": "AAAAAAAAAAA"}',
+                    "https://youtu.be/BBBBBBBBBBB",
+                    "CCCCCCCCCCC",
+                    "",
+                ]
+            ),
+            ["AAAAAAAAAAA", "BBBBBBBBBBB", "CCCCCCCCCCC"],
+        )
+
+    def test_placeholder_teacher_is_unlabeled(self) -> None:
+        fake = Teacher.objects.create(
+            title="Test", fname="Test", lname="Testing", short_bio="", long_bio=""
+        )
+        rec = make_recording(unit="9", teacher=fake, date=WHEN, audio="archives/x.mp3")
+        found = {u.recording_id: u.missing for u in build_inventory().unlabeled}
+        self.assertEqual(found[rec.pk], ("teacher",))
 
     def test_command(self) -> None:
         out = StringIO()
