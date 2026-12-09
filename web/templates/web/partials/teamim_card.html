@@ -1,5 +1,5 @@
 {% if part.teamim %}
-<div class="col l6 m12 s12"{% if part.hidden %} hidden{% endif %} data-part="{{ part.index }}">
+<div class="{{ columns|default:'col l6 m12 s12' }}"{% if part.hidden %} hidden{% endif %} data-part="{{ part.index }}">
   <div class="card">
     <div class="card-content">
       {% for item in part.teamim %}

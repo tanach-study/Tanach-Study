@@ -112,6 +112,7 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
         {
             "page_title": f"{section_label} {unit_label}",
             "section_label": section_label,
+            "unit_label": unit_label,
             "sefer_url": catalog.sefer_path(sefer),
             "previous_url": previous_url,
             "next_url": next_url,

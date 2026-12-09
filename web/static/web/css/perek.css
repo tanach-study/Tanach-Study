@@ -1,0 +1,41 @@
+/* The perek page. Desktop: the text on the left (about 60%), a Listen rail that
+   stays in view on the right. Phone: one panel at a time, Listen first, chosen
+   by the tabs under the title (perek.js); without script both panels show. */
+.perek-page { --perek-teal: #00748d; --perek-line: #e6dcc8; --perek-muted: #6b6257; --perek-bg: #faf7f0; }
+.perek-head { margin: 1.25rem 0 .5rem; }
+.perek-back { color: var(--perek-muted); font-size: .95rem; }
+.perek-title { font-size: 2.4rem; line-height: 1.15; margin: .25rem 0 0; }
+.perek-steps { display: flex; justify-content: space-between; gap: 1rem; margin: .75rem 0 1rem; }
+.perek-step { display: inline-block; padding: .55rem 1rem; border: 1px solid var(--perek-line); border-radius: 999px; color: var(--perek-teal); font-weight: 600; text-decoration: none; }
+.perek-step:hover, .perek-step:focus-visible { background: var(--perek-bg); }
+.perek-section-title { font-size: 1.25rem; margin: 0 0 .5rem; }
+.perek-hub { display: flex; gap: 1.5rem; align-items: flex-start; }
+.perek-read { flex: 0 0 60%; max-width: 60%; min-width: 0; }
+.perek-listen { flex: 1 1 0; min-width: 0; position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; background: var(--perek-bg); border-radius: 12px; padding: .75rem 1rem 1rem; }
+.perek-listen .card { box-shadow: none; border: 1px solid var(--perek-line); }
+.perek-listen img { max-width: 72px; }
+.perek-listen audio { width: 100%; }
+.perek-listen h4 { font-size: 1.1rem; margin: 0 0 .25rem; }
+.perek-listen h5 { font-size: 1rem; margin: .25rem 0; }
+.perek-text .card { margin-top: 0; }
+.perek-text [data-language-variant="heb"] { font-size: 1.35rem; line-height: 1.9; }
+.perek-read .row > .center { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.perek-read .row > .center .btn { float: none; width: auto; margin: 0; padding: 0 1rem; }
+.perek-tabs { display: none; }
+.perek-tabs button { flex: 1; padding: .8rem 1rem; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; font: inherit; font-weight: 600; min-height: 44px; cursor: pointer; }
+.perek-tabs button[aria-selected="true"] { border-bottom-color: var(--perek-teal); color: var(--perek-teal); }
+.perek-tabs button:focus-visible { outline: 3px solid var(--perek-teal); outline-offset: -3px; }
+@media (max-width: 992px) {
+  .perek-title { font-size: 1.9rem; }
+  .perek-step { padding: .6rem .9rem; font-size: .95rem; }
+  .perek-tabs { display: flex; position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--perek-line); margin: 0 -.75rem 1rem; padding: 0 .75rem; }
+  .perek-tabs[hidden] { display: none !important; }
+  .perek-hub { flex-direction: column; gap: 1rem; }
+  .perek-read { flex-basis: auto; max-width: 100%; width: 100%; order: 2; }
+  .perek-listen { order: 1; position: static; max-height: none; overflow: visible; width: 100%; box-sizing: border-box; }
+  .perek-section-title { display: none; }
+  .perek-hub[data-view="listen"] .perek-read { display: none; }
+  .perek-hub[data-view="read"] .perek-listen { display: none; }
+  .perek-text [data-language-variant="heb"] { font-size: 1.25rem; }
+  .perek-read .row > .center .btn { flex: 1 1 100%; }
+}
