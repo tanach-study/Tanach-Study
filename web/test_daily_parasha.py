@@ -135,15 +135,23 @@ class DailyParashaPageTests(TestCase):
         self.assertIn('href="/parasha-study/daily/israel/"', outside)
         self.assertIn('href="/parasha-study/daily/"', israel)
 
-    def test_today_follows_the_calendars_own_time_zone(self) -> None:
-        # 23:30 on Wednesday in New York is already Thursday in Jerusalem
+    def test_a_class_is_released_at_0500_utc_minus_4_all_year(self) -> None:
         from web.views import daily_parasha
 
-        moment = datetime.datetime(2026, 12, 10, 4, 30, tzinfo=datetime.UTC)
-        with mock.patch("web.views.daily_parasha.datetime") as fake:
-            fake.datetime.now.side_effect = lambda zone: moment.astimezone(zone)
-            self.assertEqual(daily_parasha.today_in("diaspora"), D(2026, 12, 9))
-            self.assertEqual(daily_parasha.today_in("israel"), D(2026, 12, 10))
+        def day(month: int, d: int, hour: int, minute: int) -> D:
+            moment = datetime.datetime(
+                2026, month, d, hour, minute, tzinfo=datetime.UTC
+            )
+            return daily_parasha.today_in("diaspora", now=moment)
+
+        # 09:00 UTC is 05:00 at UTC-4, in winter and in summer alike
+        self.assertEqual(day(12, 10, 8, 59), D(2026, 12, 9))
+        self.assertEqual(day(12, 10, 9, 0), D(2026, 12, 10))
+        self.assertEqual(day(7, 10, 8, 59), D(2026, 7, 9))
+        self.assertEqual(day(7, 10, 9, 0), D(2026, 7, 10))
+        # the calendar does not move the day
+        moment = datetime.datetime(2026, 12, 10, 9, 0, tzinfo=datetime.UTC)
+        self.assertEqual(daily_parasha.today_in("israel", now=moment), D(2026, 12, 10))
 
     def test_beyond_the_calendar_it_says_so(self) -> None:
         html = self.get(D(2040, 1, 1))

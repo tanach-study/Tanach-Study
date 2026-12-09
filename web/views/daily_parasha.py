@@ -2,14 +2,16 @@
 Shabbat for review (rule and edge cases in `tssite.schedules.parasha`).
 
 Two pages, one for the diaspora calendar and one for Israel's (the two differ
-on yom tov, and on the weeks around it). "Today" is the day in the calendar's
-own zone: New York for the diaspora, Jerusalem for Israel. The page reads the
+on yom tov, and on the weeks around it). A day's class is released at 05:00 New
+York time without daylight saving, i.e. at a fixed UTC-4 offset (09:00 UTC), for
+everyone; the calendar is chosen by the page, not by the offset. There are no
+per-user time zones yet (the page is public and cached): `RELEASE_UTC_OFFSET`
+is the default a user setting would override. The page reads the
 database (the recordings), so it is a `db_page`: CloudFront may show a visitor
 yesterday's page for the first minutes after midnight.
 """
 
 import datetime
-from zoneinfo import ZoneInfo
 
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
@@ -30,12 +32,23 @@ from .common import Context
 from .marketing import base_context
 
 PATH = {"diaspora": "/parasha-study/daily/", "israel": "/parasha-study/daily/israel/"}
-ZONE = {"diaspora": "America/New_York", "israel": "Asia/Jerusalem"}
+# Local time is UTC-4 all year; a day begins at 05:00 local, which is 09:00 UTC
+RELEASE_UTC_OFFSET = datetime.timedelta(hours=-4)
+RELEASE_HOUR = 5
 WEEKDAY = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Shabbat")
 
 
-def today_in(calendar: str) -> datetime.date:
-    return datetime.datetime.now(ZoneInfo(ZONE[calendar])).date()
+def today_in(
+    calendar: str = "diaspora",
+    now: datetime.datetime | None = None,
+    utc_offset: datetime.timedelta = RELEASE_UTC_OFFSET,
+) -> datetime.date:
+    """The day whose class is out now: the local day, starting at 05:00.
+
+    `calendar` does not change the day, only which holidays apply."""
+    moment = now or datetime.datetime.now(datetime.UTC)
+    local = moment.astimezone(datetime.timezone(utc_offset))
+    return (local - datetime.timedelta(hours=RELEASE_HOUR)).date()
 
 
 def _day_label(day: datetime.date) -> str:

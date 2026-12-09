@@ -114,9 +114,11 @@ start date, pace or pauses and nothing stored.
   The page finds the recording (`torah.daily_parts`: the first series, one recording
   a part, so a second teacher or series never adds a day). A part with no recording
   shows the aliyot to read instead (`Week.aliyot_for`: 1+2, 3, 4, 5, 6, 7).
-- "Today" is the date in New York for the diaspora page and in Jerusalem for the
-  Israel page. Both are `db_page`s, so CloudFront may show yesterday's page for a few
-  minutes after midnight.
+- A day's class is released at 05:00 New York time **without** daylight saving: a
+  fixed UTC-4 offset, so 09:00 UTC all year, for everyone. The calendar (diaspora or
+  Israel) is chosen by the page, not by the offset. Per-user time zones are not built
+  yet (default UTC-4 until a user setting exists). Both pages are `db_page`s, so
+  CloudFront may show yesterday's page for up to five minutes after the release.
 - Each Shabbat's reading is in `tssite/schedules/data/parasha_weeks.json` (2020 to
   2036, both calendars), written by `manage.py generate_parasha_weeks` from
   [Hebcal](https://www.hebcal.com/) (CC BY 4.0, credited on the page). It is the only
