@@ -19,13 +19,16 @@
   <link rel="stylesheet" href="{% static 'web/css/materialize.min.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/icons.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/site.css' %}">
+  <link rel="stylesheet" href="{% static 'web/css/dock.css' %}">
   {% block head %}{% endblock %}
 </head>
-<body>
+<body data-layout="study">
 {% include "web/partials/nav.html" %}
 <div class="body"><main>{% block content %}{% endblock %}</main></div>
 {% include "web/partials/footer.html" %}
+{% include "web/partials/dock.html" %}
 <script src="{% static 'web/js/site.js' %}" defer></script>
+<script src="{% static 'web/js/dock.js' %}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,48 @@
+import datetime
+
+from django.test import TestCase
+
+from tssite.models import Teacher
+from tssite.testing import make_recording
+
+
+class DockTests(TestCase):
+    @classmethod
+    def setUpTestData(cls) -> None:
+        teacher = Teacher.objects.create(
+            title="Mr.", fname="Eli", lname="Cabasso", short_bio="x", long_bio="x"
+        )
+        for unit in ("1", "2"):
+            make_recording(
+                unit=unit,
+                teacher=teacher,
+                date=datetime.datetime(2020, 1, int(unit)),
+                audio=f"archives/Yehoshua/yehoshua-{unit}.mp3",
+            )
+
+    def test_study_and_marketing_pages_carry_the_dock(self) -> None:
+        for path, layout in (
+            ("/tanach-study/perakim/yehoshua/1/", "study"),
+            ("/about/", "marketing"),
+        ):
+            with self.subTest(path=path):
+                html = self.client.get(path).content.decode()
+                self.assertIn(f'data-layout="{layout}"', html)
+                self.assertIn("data-dock-audio", html)
+                self.assertIn("web/js/dock.js", html)
+                self.assertIn("web/css/dock.css", html)
+
+    def test_dock_is_outside_main(self) -> None:
+        # Only <main> is swapped on a soft navigation; the dock must survive it
+        html = self.client.get("/tanach-study/perakim/yehoshua/1/").content.decode()
+        main = html.split("<main>")[1].split("</main>")[0]
+        self.assertNotIn("data-dock", main)
+
+    def test_recording_carries_what_the_dock_shows(self) -> None:
+        html = self.client.get("/tanach-study/perakim/yehoshua/1/").content.decode()
+        self.assertIn('data-title="Sefer Yehoshua Perek 1"', html)
+        self.assertIn('data-teacher="Mr. Eli', html)
+
+    def test_next_perek_link_is_marked_for_autoplay(self) -> None:
+        html = self.client.get("/tanach-study/perakim/yehoshua/1/").content.decode()
+        self.assertIn('href="/tanach-study/perakim/yehoshua/2/" rel="next"', html)

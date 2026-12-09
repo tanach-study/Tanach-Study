@@ -6,8 +6,8 @@
     <a class="left" href="{{ sefer_url }}"><i>Back to {{ section_label }}</i></a>
   </div>
   <div class="row">
-    <div class="col l6 m6 s6 left-align">{% if previous_url %}<a href="{{ previous_url }}">Previous Perek</a>{% endif %}</div>
-    <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Perek</a>{% endif %}</div>
+    <div class="col l6 m6 s6 left-align">{% if previous_url %}<a href="{{ previous_url }}" rel="prev">Previous Perek</a>{% endif %}</div>
+    <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}" rel="next">Next Perek</a>{% endif %}</div>
   </div>
   <div class="row" data-part-group>
     {% for part in parts %}
