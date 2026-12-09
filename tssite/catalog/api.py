@@ -7,6 +7,7 @@ they return `Lesson` and `TalmudLesson` objects, never ORM rows.
 
 from tssite.catalog import (
     catalog,
+    library,
     mishna,
     parasha_plus,
     talmud,
@@ -31,6 +32,7 @@ __all__ = [
     "TeamimItem",
     "catalog",
     "lessons",
+    "library",
     "mishna",
     "parasha_plus",
     "schedule_lesson_count",
