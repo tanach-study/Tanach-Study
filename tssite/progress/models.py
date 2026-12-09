@@ -43,6 +43,29 @@ class UnitCompletion(models.Model):
         return f"{self.user_id} learned unit {self.unit_id} at {self.completed_at}"
 
 
+class RecordingPosition(models.Model):
+    """The second a learner reached in a recording (one row per learner and
+    recording), for the Today page's "continue" card."""
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    recording = models.ForeignKey(Recording, on_delete=models.CASCADE)
+    position_seconds = models.PositiveIntegerField()
+    duration_seconds = models.PositiveIntegerField()
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "recording"], name="one_position_per_recording"
+            )
+        ]
+        indexes = [models.Index(fields=["user", "-updated_at"])]
+
+    def __str__(self) -> str:
+        return f"{self.user_id}: recording {self.recording_id} at {self.position_seconds}s"
+
+
 class LearningDay(models.Model):
     """A day (in the learner's own time zone) on which they learned.
 

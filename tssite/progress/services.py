@@ -14,7 +14,7 @@ from django.db import transaction
 from django.db.models import Count, F, Max
 
 from tssite.media.api import Recording
-from tssite.progress.models import LearningDay, UnitCompletion
+from tssite.progress.models import LearningDay, RecordingPosition, UnitCompletion
 
 # The most recordings one request may ask about (a perek page has a handful).
 MAX_RECORDINGS_PER_REQUEST = 50
@@ -91,3 +91,66 @@ def undo_learned(user: User, recording_id: int) -> Learned | None:
         if latest is not None:
             latest.delete()
     return learned_for(user, [recording_id])[recording_id]
+
+
+# --- where the learner stopped in a recording ---------------------------------
+
+# A recording this far heard, or with this little left, counts as finished, so the
+# "continue" card does not offer its last few seconds
+FINISHED_FRACTION = 0.95
+FINISHED_SECONDS_LEFT = 20
+# Too early to be worth resuming
+MIN_SECONDS = 10
+
+
+@dataclass(frozen=True)
+class Position:
+    recording_id: int
+    position_seconds: int
+    duration_seconds: int
+
+    @property
+    def seconds_left(self) -> int:
+        return max(0, self.duration_seconds - self.position_seconds)
+
+
+def is_finished(position_seconds: int, duration_seconds: int) -> bool:
+    return duration_seconds > 0 and (
+        position_seconds >= duration_seconds * FINISHED_FRACTION
+        or duration_seconds - position_seconds <= FINISHED_SECONDS_LEFT
+    )
+
+
+def save_position(
+    user: User, recording_id: int, position_seconds: int, duration_seconds: int
+) -> bool:
+    """Remember where `user` is in a recording; a finished one is forgotten.
+
+    Returns False when the recording does not exist.
+    """
+    if position_seconds < 0 or duration_seconds <= 0:
+        return False
+    if not Recording.objects.filter(id=recording_id).exists():
+        return False
+    if is_finished(position_seconds, duration_seconds):
+        RecordingPosition.objects.filter(user=user, recording_id=recording_id).delete()
+        return True
+    if position_seconds < MIN_SECONDS:
+        return True
+    RecordingPosition.objects.update_or_create(
+        user=user,
+        recording_id=recording_id,
+        defaults={
+            "position_seconds": position_seconds,
+            "duration_seconds": duration_seconds,
+        },
+    )
+    return True
+
+
+def latest_unfinished(user: User) -> Position | None:
+    """The recording the learner stopped partway through most recently."""
+    row = RecordingPosition.objects.filter(user=user).order_by("-updated_at").first()
+    if row is None:
+        return None
+    return Position(row.recording_id, row.position_seconds, row.duration_seconds)
