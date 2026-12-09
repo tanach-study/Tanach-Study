@@ -93,6 +93,7 @@ A test fails a year before the file runs out: raise `LAST_YEAR` in
 
 ## Public pages (`web/`)
 
+- **Player controls**: every audio player card (`partials/audio_player.html`, `speed_select.html`) has skip back/forward 15 seconds, a playback speed remembered in `localStorage` and applied to every player on the page, and a sleep timer (5 to 60 minutes, or end of recording), all in `web/static/web/js/player.js`. Without script only the speed selector shows.
 - The schedule pages are cached like the other database pages. Schedules belong
   to nobody yet, so every visitor sees the same page. The "Add a pause" and "New
   schedule" forms are only shown: their submit buttons are disabled until login

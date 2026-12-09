@@ -1,11 +1,32 @@
-<select class="speed-selector" data-action="change-speed">
-  <option value="0.5">0.5x</option>
-  <option value="0.75">0.75x</option>
-  <option value="0.9">0.9x</option>
-  <option value="1" selected>1x</option>
-  <option value="1.1">1.1x</option>
-  <option value="1.25">1.25x</option>
-  <option value="1.5">1.5x</option>
-  <option value="1.75">1.75x</option>
-  <option value="2">2x</option>
-</select>
+<div class="player-controls" data-player-controls>
+  <span class="player-skip" data-player-js hidden>
+    <button type="button" class="btn-flat player-btn" data-action="skip-audio" data-seconds="-15" aria-label="Back 15 seconds">&minus;15s</button>
+    <button type="button" class="btn-flat player-btn" data-action="skip-audio" data-seconds="15" aria-label="Forward 15 seconds">+15s</button>
+  </span>
+  <label class="player-label">Speed
+    <select class="speed-selector" data-action="change-speed">
+      <option value="0.5">0.5x</option>
+      <option value="0.75">0.75x</option>
+      <option value="0.9">0.9x</option>
+      <option value="1" selected>1x</option>
+      <option value="1.1">1.1x</option>
+      <option value="1.25">1.25x</option>
+      <option value="1.5">1.5x</option>
+      <option value="1.75">1.75x</option>
+      <option value="2">2x</option>
+    </select>
+  </label>
+  <label class="player-label" data-player-js hidden>Sleep timer
+    <select class="speed-selector" data-action="sleep-timer">
+      <option value="0" selected>Off</option>
+      <option value="5">5 min</option>
+      <option value="10">10 min</option>
+      <option value="15">15 min</option>
+      <option value="30">30 min</option>
+      <option value="45">45 min</option>
+      <option value="60">60 min</option>
+      <option value="end">End of recording</option>
+    </select>
+    <span class="player-sleep-left" data-sleep-left aria-live="polite"></span>
+  </label>
+</div>
