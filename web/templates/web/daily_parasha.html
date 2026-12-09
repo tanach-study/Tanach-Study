@@ -1,0 +1,54 @@
+{% extends "marketing/base.html" %}
+{% load static %}
+{% block head_extra %}<link rel="stylesheet" href="{% static 'web/css/schedules.css' %}">{% endblock %}
+{% block content %}
+<div class="sched daily">
+  <p class="crumbs"><a href="/parasha-study/">‹ Parasha Study</a></p>
+  <h1>Daily Parasha{% if calendar == "israel" %} <span class="muted small">(Israel)</span>{% endif %}</h1>
+  <p class="muted">This week's parasha in six parts: Sunday to Friday, one part a day. Shabbat is for review.</p>
+  <div class="app">
+    <div class="rail">
+      <div class="card2" data-kind="{{ kind }}">
+        <span class="small muted">TODAY · {{ today|date:"D M j"|upper }}</span>
+        <div class="tp">{{ headline }}{% if week and week.name_he and kind != "finished" %} <span class="he" lang="he" dir="rtl">{{ week.name_he }}</span>{% endif %}</div>
+        {% if plan.note %}<p class="small muted">{{ plan.note }}</p>{% endif %}
+        {% for s in steps %}
+        <div class="part">
+          <b>{{ s.parasha }}, part {{ s.number }}</b>{% if s.title %} <span class="muted small">{{ s.title }}</span>{% endif %}
+          {% if s.audio %}
+          <audio controls preload="none" src="{{ s.audio }}"></audio>
+          {% if s.teacher %}<span class="small muted">{{ s.teacher }}</span>{% endif %}
+          {% else %}
+          <p class="small">No recording of this part yet.{% if s.aliyot %} Read the aliyot: {{ s.aliyot }}.{% endif %}</p>
+          {% endif %}
+          {% if s.recorded %}<p><a class="btn block" href="{{ s.url }}">Open part {{ s.number }} →</a></p>{% endif %}
+        </div>
+        {% endfor %}
+        {% if review %}
+        <p class="small muted">The six parts again, in order.</p>
+        <ol class="review">
+          {% for s in review %}
+          <li>{% if s.recorded %}<a href="{{ s.url }}">{{ s.parasha }}, part {{ s.number }}</a>{% else %}{{ s.parasha }}, part {{ s.number }} <span class="small muted">(no recording yet)</span>{% endif %}</li>
+          {% endfor %}
+        </ol>
+        {% endif %}
+        {% if next_day %}<p class="small muted">Next class: {{ next_day }}</p>{% endif %}
+      </div>
+      <p class="small">{% if calendar == "israel" %}Following the calendar in Israel (one day of yom tov).{% else %}Following the calendar outside Israel (two days of yom tov).{% endif %} <a href="{{ other_url }}">In {{ other_name }}?</a></p>
+    </div>
+    <div>
+      <div class="main-h"><h2>This week</h2></div>
+      <table class="list week">
+        {% for r in rows %}
+        <tr class="{{ r.kind }}{% if r.today %} now{% endif %}{% if r.past %} past{% endif %}"{% if r.today %} aria-current="date"{% endif %}>
+          <td>{{ r.weekday }}</td><td class="muted">{{ r.date }}</td><td>{{ r.text }}</td>
+        </tr>
+        {% empty %}
+        <tr><td class="muted">The calendar has no reading for this week.</td></tr>
+        {% endfor %}
+      </table>
+      <p class="small muted">{{ credit }}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

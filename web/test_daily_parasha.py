@@ -1,0 +1,170 @@
+"""The daily parasha pages: today's part, the week, and the two calendars."""
+
+import datetime
+from unittest import mock
+
+from django.test import TestCase, override_settings
+
+from tssite.people.api import Teacher
+from tssite.testing import make_recording
+
+D = datetime.date
+
+
+def record_miketz(
+    parts: range = range(1, 7), series: str = "first", teacher: Teacher | None = None
+) -> None:
+    for part in parts:
+        make_recording(
+            division="torah",
+            section="bereshit",
+            section_title="Bereshit",
+            unit="miketz",
+            unit_title="Miketz",
+            part=str(part),
+            series=series,
+            teacher=teacher,
+            audio=f"archives/Torah/Bereshit/miketz-{part}-{series}.mp3",
+        )
+
+
+# Audio URLs come from the file storage, which is S3 in production and needs a
+# bucket; the tests only need a name to link to.
+LOCAL_FILES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
+
+
+@override_settings(STORAGES=LOCAL_FILES)
+class DailyParashaPageTests(TestCase):
+    def get(self, day: D, path: str = "/parasha-study/daily/") -> str:
+        with mock.patch("web.views.daily_parasha.today_in", return_value=day):
+            response = self.client.get(path)
+        self.assertEqual(response.status_code, 200)
+        return response.content.decode()
+
+    def test_today_is_part_k_of_this_weeks_parasha(self) -> None:
+        record_miketz()
+        html = self.get(D(2026, 12, 9))  # Wednesday: part 4
+        self.assertIn("Parashat Miketz", html)
+        self.assertIn("Miketz, part 4", html)
+        self.assertIn("miketz-4-first.mp3", html)
+        self.assertNotIn("miketz-3-first.mp3", html)
+        self.assertIn("/parasha-study/perakim/bereshit/miketz/?part=4", html)
+
+    def test_the_week_lists_sunday_to_shabbat_with_today_marked(self) -> None:
+        record_miketz()
+        html = self.get(D(2026, 12, 9))
+        for text in ("Sunday", "Friday", "Shabbat", "Miketz part 1", "Miketz part 6"):
+            self.assertIn(text, html)
+        self.assertIn("Review the six parts", html)
+        self.assertEqual(html.count('aria-current="date"'), 1)
+        self.assertIn('class="learn now"', html)
+
+    def test_shabbat_is_a_review_of_all_six_parts(self) -> None:
+        record_miketz()
+        html = self.get(D(2026, 12, 12))
+        self.assertIn("Shabbat: review Parashat Miketz", html)
+        for k in range(1, 7):
+            self.assertIn(f"Miketz, part {k}</a>", html)
+        self.assertIn("Next class: Dec 13", html)
+        self.assertNotIn("<audio", html)
+
+    def test_a_part_without_a_recording_shows_the_aliyot(self) -> None:
+        record_miketz(parts=range(1, 4))  # parts 4 to 6 are not recorded
+        html = self.get(D(2026, 12, 9))
+        self.assertIn("No recording of this part yet.", html)
+        self.assertIn("Read the aliyot: Genesis 42:19-43:15", html)
+        self.assertNotIn("<audio", html)
+        self.assertNotIn("Open part 4", html)  # no page to open for it
+
+    def test_a_second_series_or_teacher_does_not_add_a_day(self) -> None:
+        teacher = Teacher.objects.create(
+            title="Rabbi", fname="Dan", lname="Levi", short_bio="", long_bio=""
+        )
+        record_miketz()
+        record_miketz(series="second", teacher=teacher)
+        html = self.get(D(2026, 12, 9))
+        self.assertEqual(html.count("Miketz, part 4"), 1)
+        self.assertEqual(html.count("<audio"), 1)
+        self.assertIn("miketz-4-first.mp3", html)
+        self.assertNotIn("second.mp3", html)
+
+    def test_a_double_parasha_has_two_parts_today(self) -> None:
+        for slug, title in (("aharei-mot", "Acharei Mot"), ("kedoshim", "Kedoshim")):
+            make_recording(
+                division="torah",
+                section="vayikra",
+                section_title="Vayikra",
+                unit=slug,
+                unit_title=title,
+                part="4",
+                audio=f"archives/Torah/Vayikra/{slug}-4.mp3",
+            )
+        html = self.get(D(2026, 4, 22))
+        self.assertIn("Double parasha: two parts today.", html)
+        self.assertIn("Aharei Mot, part 4", html)
+        self.assertIn("Kedoshim, part 4", html)
+        self.assertEqual(html.count("<audio"), 2)
+
+    def test_a_holiday_week_rests(self) -> None:
+        html = self.get(D(2026, 9, 8))
+        self.assertIn("Rosh Hashana", html)
+        self.assertIn("No weekly parasha this Shabbat", html)
+        self.assertIn("Next class: Sep 14", html)
+        self.assertNotIn("<audio", html)
+
+    def test_the_two_calendars_differ_on_the_eighth_day_of_pesach(self) -> None:
+        make_recording(
+            division="torah",
+            section="vayikra",
+            section_title="Vayikra",
+            unit="shemini",
+            unit_title="Shemini",
+            part="5",
+            audio="archives/Torah/Vayikra/shemini-5.mp3",
+        )
+        outside = self.get(D(2026, 4, 9))
+        israel = self.get(D(2026, 4, 9), "/parasha-study/daily/israel/")
+        self.assertIn("Catch up on Shabbat.", outside)
+        self.assertNotIn("<audio", outside)
+        self.assertIn("Shemini, part 5", israel)
+        self.assertIn("shemini-5.mp3", israel)
+        self.assertIn("(Israel)", israel)
+        self.assertIn('href="/parasha-study/daily/israel/"', outside)
+        self.assertIn('href="/parasha-study/daily/"', israel)
+
+    def test_today_follows_the_calendars_own_time_zone(self) -> None:
+        # 23:30 on Wednesday in New York is already Thursday in Jerusalem
+        from web.views import daily_parasha
+
+        moment = datetime.datetime(2026, 12, 10, 4, 30, tzinfo=datetime.UTC)
+        with mock.patch("web.views.daily_parasha.datetime") as fake:
+            fake.datetime.now.side_effect = lambda zone: moment.astimezone(zone)
+            self.assertEqual(daily_parasha.today_in("diaspora"), D(2026, 12, 9))
+            self.assertEqual(daily_parasha.today_in("israel"), D(2026, 12, 10))
+
+    def test_beyond_the_calendar_it_says_so(self) -> None:
+        html = self.get(D(2040, 1, 1))
+        self.assertIn("The calendar ends here", html)
+
+    def test_credits_hebcal(self) -> None:
+        self.assertIn("Hebcal.com (CC BY 4.0)", self.get(D(2026, 12, 9)))
+
+    def test_cached_like_the_other_database_pages(self) -> None:
+        response = self.client.get("/parasha-study/daily/")
+        self.assertIn("s-maxage=300", response["Cache-Control"])
+        self.assertNotIn("Set-Cookie", response)
+
+    def test_the_parasha_study_page_links_to_it(self) -> None:
+        response = self.client.get("/parasha-study/")
+        self.assertContains(response, 'href="/parasha-study/daily/"')
+
+    def test_slashless_url_redirects(self) -> None:
+        self.assertRedirects(
+            self.client.get("/parasha-study/daily"),
+            "/parasha-study/daily/",
+            status_code=301,
+            fetch_redirect_response=False,
+        )
