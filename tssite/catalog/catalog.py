@@ -15,7 +15,6 @@ from tssite.catalog.lessons import (
     lesson_of,
     talmud_lesson_of,
 )
-from tssite.core.paths import perek_path
 from tssite.media.api import Recording, TeamimReading
 from tssite.people.api import display_name, teacher_slug
 
@@ -244,10 +243,32 @@ def nach_perek_order(sefer: str) -> list[str]:
     return js_key_order(units)
 
 
-def perek_links(sefer: str, perek: str) -> tuple[str | None, str | None]:
-    """(previous, next) paths of the perakim around a perek of a sefer."""
-    previous, following = neighbors(nach_perek_order(sefer), perek)
-    return (
-        perek_path(sefer, previous) if previous is not None else None,
-        perek_path(sefer, following) if following is not None else None,
-    )
+def perek_steps(
+    sefer: str, perek: str
+) -> tuple[tuple[str, str] | None, tuple[str, str] | None]:
+    """(previous, next) as (sefer, perek) pairs around a perek.
+
+    Unlike `neighbors`, this crosses sefer boundaries: the step back from the
+    first perek is the last perek of the previous sefer, and the step forward
+    from the last one is the first perek of the next sefer. None at either end
+    of Nach.
+    """
+    perakim = nach_perek_order(sefer)
+    previous, following = neighbors(perakim, perek)
+    seferim = nach_sefer_order()
+    before, after = neighbors(seferim, sefer) if sefer in seferim else (None, None)
+    back = (sefer, previous) if previous is not None else None
+    forward = (sefer, following) if following is not None else None
+    if back is None and before is not None:
+        order = nach_perek_order(before)
+        back = (before, order[-1]) if order else None
+    if forward is None and after is not None:
+        order = nach_perek_order(after)
+        forward = (after, order[0]) if order else None
+    return back, forward
+
+
+def sefer_title(sefer: str) -> str:
+    """The display title of a sefer (its slug when it has none)."""
+    records = nach_sefer_records(sefer)
+    return (records[0].section_title if records else None) or sefer

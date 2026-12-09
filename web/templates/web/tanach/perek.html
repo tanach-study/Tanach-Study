@@ -1,14 +1,9 @@
 {% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/perek_nav.css' %}">{% endblock %}
 {% block content %}
 <div class="container">
-  <h3>{{ page_title }}</h3>
-  <div class="section row">
-    <a class="left" href="{{ sefer_url }}"><i>Back to {{ section_label }}</i></a>
-  </div>
-  <div class="row">
-    <div class="col l6 m6 s6 left-align">{% if previous_url %}<a href="{{ previous_url }}">Previous Perek</a>{% endif %}</div>
-    <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Perek</a>{% endif %}</div>
-  </div>
+  {% include "web/partials/perek_nav.html" %}
   <div class="row" data-part-group>
     {% for part in parts %}
     {% include "web/partials/audio_player.html" with player=part %}

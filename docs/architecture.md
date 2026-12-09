@@ -64,6 +64,8 @@ Terraform and sends no security headers.
 | `/robots.txt` | Crawler file: allows everything, the same on every host |
 | `/manifest.webmanifest` | Web app manifest |
 
+The Tanach perek page (`web/templates/web/partials/perek_nav.html`) shows breadcrumbs (Tanach Study › sefer › perek) and Previous/Next links. `catalog.perek_steps` makes the steps cross sefer boundaries: Next from a sefer's last perek is the first perek of the next sefer, and Previous from the first perek is the last of the previous one, labelled with the sefer's name (none at the ends of Nach). Use `div role="navigation"` for such bars, not `<nav>`, which Materialize paints as the red top bar.
+
 Public page URLs end in a slash; a request without one is redirected
 (`APPEND_SLASH`).
 

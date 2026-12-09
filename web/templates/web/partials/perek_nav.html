@@ -1,0 +1,13 @@
+{# Breadcrumbs, the title, and Previous/Next (which cross into the next or previous sefer). #}
+<div class="crumbs" role="navigation" aria-label="Breadcrumb">
+  <ol>
+    {% for crumb in breadcrumbs %}
+    <li>{% if crumb.url %}<a href="{{ crumb.url }}">{{ crumb.label }}</a>{% else %}<span aria-current="page">{{ crumb.label }}</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</div>
+<h3>{{ page_title }}</h3>
+<div class="perek-steps" role="navigation" aria-label="Previous and next perek">
+  {% if previous_step %}<a class="perek-step perek-step-prev" href="{{ previous_step.url }}" rel="prev"><small>&larr; Previous</small><span>{{ previous_step.label }}</span></a>{% else %}<span></span>{% endif %}
+  {% if next_step %}<a class="perek-step perek-step-next" href="{{ next_step.url }}" rel="next"><small>Next &rarr;</small><span>{{ next_step.label }}</span></a>{% endif %}
+</div>
