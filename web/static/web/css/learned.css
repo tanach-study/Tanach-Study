@@ -1,0 +1,38 @@
+/* "Mark learned" on the perek page (learned.js). Hidden until the script shows it. */
+.learned {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  position: relative;
+}
+.learned-button {
+  border: 2px solid #00748d;
+  border-radius: 999px;
+  background: #fff;
+  color: #00748d;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.35rem 1rem;
+  cursor: pointer;
+}
+.learned-button:disabled { opacity: 0.6; cursor: default; }
+.learned.is-learned .learned-button { background: #00748d; color: #fff; }
+.learned-count { color: #555; }
+.learned-toast {
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  background: #1f2d33;
+  color: #fff;
+}
+.learned-toast button {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: #f4d58a;
+  cursor: pointer;
+  text-decoration: underline;
+}

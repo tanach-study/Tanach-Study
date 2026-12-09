@@ -84,6 +84,31 @@ class AccountsMiddleware:
             )
         else:
             response = self.get_response(request)
+            self._set_signed_in_hint(request, response)
         add_never_cache_headers(response)
         response["X-Robots-Tag"] = "noindex"
         return response
+
+    @staticmethod
+    def _set_signed_in_hint(request: HttpRequest, response: HttpResponse) -> None:
+        """Keep a script-readable "someone is signed in" cookie in step.
+
+        The session cookie is HttpOnly, so the public pages' scripts cannot tell
+        whether to ask /accounts/ for anything personal. This cookie (no secret
+        in it, set only on /accounts/ responses, never on a cached page) lets
+        them skip the request for the visitors who are not signed in.
+        """
+        user = getattr(request, "user", None)
+        name = settings.SIGNED_IN_HINT_COOKIE
+        signed_in = user is not None and user.is_authenticated
+        if signed_in and request.COOKIES.get(name) != "1":
+            response.set_cookie(
+                name,
+                "1",
+                max_age=settings.SESSION_COOKIE_AGE,
+                secure=settings.SESSION_COOKIE_SECURE,
+                httponly=False,
+                samesite="Lax",
+            )
+        elif not signed_in and name in request.COOKIES:
+            response.delete_cookie(name, samesite="Lax")
