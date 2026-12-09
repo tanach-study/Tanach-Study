@@ -146,56 +146,37 @@ def talmud_lessons(queryset: QuerySet[Recording]) -> list[TalmudLesson]:
     return [talmud_lesson_of(recording) for recording in queryset]
 
 
+def _canonical(queryset: QuerySet[Recording]) -> QuerySet[Recording]:
+    """Keep only the recordings that count toward a schedule: the ones Tanach Study
+    made, not another teacher's or a later series on the same perek.
+
+    TODO: nothing in the data model marks a recording as canonical yet, so this
+    keeps all of them (what schedules always did). Decide the marker (a series, a
+    teacher flag) and filter here, in one place.
+    """
+    return queryset
+
+
 def _schedule_recordings() -> QuerySet[Recording]:
-    """Every recording a schedule walks through, a perek's recordings together
-    and in the perek's place, so the walk follows the order of the Tanach."""
-    return (
+    """Every recording a schedule walks through, in order: one day each, a perek
+    split into parts takes a day per part, and an introduction is a day."""
+    return _canonical(
         with_nodes(Recording.objects.all())
         # show perakim starting with neviim rishonim (sequence 2)...
         .filter(**{f"{_CORPUS}__sequence__gte": 2})
         # ...through ketuvim (sequence 5), inclusive
         .filter(**{f"{_CORPUS}__sequence__lte": 5})
-        # TODO(joey): introductions should be counted on the same day as chapter 1
-        .exclude(**{f"{_UNIT}__slug": "0"})
-        .order_by(
-            f"{_CORPUS}__sequence",
-            f"{_GROUP}__sequence",
-            f"{_BOOK}__sequence",
-            f"{_UNIT}__sequence",
-            "series__sequence",
-            f"{_PART}__sequence",
-            "-date",
-            "id",
-        )
-    )
-
-
-def _schedule_perek_ids() -> list[int]:
-    """One recording id for each perek a schedule walks through, in order: the
-    first listed (the first series, the first part). A perek with several parts
-    or teachers is still one perek."""
-    first: dict[int, int] = {}
-    for unit_id, recording_id in _schedule_recordings().values_list(
-        f"{_UNIT}_id", "id"
-    ):
-        first.setdefault(unit_id, recording_id)
-    return list(first.values())
+    ).order_by(*LISTING_ORDERING)
 
 
 def schedule_lessons(limit: int) -> list[Lesson]:
-    """The first `limit` perakim a schedule walks through, each as its first
-    recording."""
-    ids = _schedule_perek_ids()[:limit]
-    by_id = {
-        record.id: record
-        for record in lessons(_schedule_recordings().filter(id__in=ids))
-    }
-    return [by_id[i] for i in ids]
+    """The first `limit` classes a schedule walks through."""
+    return lessons(_schedule_recordings()[:limit])
 
 
 def schedule_lesson_count() -> int:
-    """How many perakim a schedule walks through in all."""
-    return len(_schedule_perek_ids())
+    """How many classes a schedule walks through in all."""
+    return _schedule_recordings().count()
 
 
 _INTEGER_KEY = re.compile(r"0|[1-9][0-9]{0,8}")

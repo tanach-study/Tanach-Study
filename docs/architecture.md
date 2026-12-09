@@ -86,10 +86,12 @@ enclosure length is 0 (the database does not store sizes). The `itunes:owner` em
 
 ## Schedules and holidays
 
-`Schedule.get_classes` gives each learning day `Schedule.pace` perakim (1 by default; 2 is
+`Schedule.get_classes` gives each learning day `Schedule.pace` classes (1 by default; 2 is
 "Daily Tanach", the WhatsApp group's pace, set in the admin) and skips Shabbat, yom tov,
-Purim and Tisha B'Av. The walk is over perakim, not recordings: a perek with several
-parts or teachers counts once (`catalog.schedule_lessons`), shown as its first recording. The holiday
+Purim and Tisha B'Av. A class is one canonical recording: a perek split into parts takes a
+day per part and an introduction is a day (`catalog._canonical` is where recordings by
+other teachers will be left out). The schedule's day rolls over at 05:00 New York time without
+daylight saving, i.e. 09:00 UTC all year (`holidays.schedule_today`). The holiday
 dates are in `tssite/data/skip_days.json` (2020 to 2036), read once per process by
 `tssite/holidays.py`; asking `hdate` per day took about 10 ms each and made a
 long-running schedule take seconds. Dates outside the file fall back to `hdate`.

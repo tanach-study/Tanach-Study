@@ -1,5 +1,5 @@
 """Schedules: a list of them, and a page for each with today's perek, a
-calendar and list of what is coming (`pace` perakim a day), and its pauses.
+calendar and list of what is coming (`pace` classes a day), and its pauses.
 
 Adding a pause or a schedule needs login, which does not exist yet, so those
 forms are shown but cannot be saved (see schedules.js).
@@ -19,7 +19,7 @@ from django.shortcuts import get_object_or_404, render
 from tssite.catalog.api import Lesson, schedule_lesson_count
 from tssite.core.files import cdn_url, file_url
 from tssite.core.paths import perek_path
-from tssite.schedules.api import Schedule, SchedulePause
+from tssite.schedules.api import Schedule, SchedulePause, schedule_today
 
 from .common import Context
 from .marketing import base_context
@@ -43,14 +43,15 @@ def _label(records: list[Lesson]) -> str:
     books: list[tuple[str | None, list[str]]] = []
     for record in records:
         if books and books[-1][0] == record.section_title:
-            books[-1][1].append(record.unit)
+            if books[-1][1][-1] != record.unit:  # the parts of one perek
+                books[-1][1].append(record.unit)
         else:
             books.append((record.section_title, [record.unit]))
     return " · ".join(f"{title} {', '.join(units)}" for title, units in books)
 
 
 def _pace(pace: int) -> str:
-    return "1 perek a day" if pace == 1 else f"{pace} perakim a day"
+    return "1 class a day" if pace == 1 else f"{pace} classes a day"
 
 
 def _paused_days(pause: SchedulePause) -> tuple[datetime.date, datetime.date]:
@@ -83,7 +84,7 @@ def _next_up(schedule: Schedule, today: datetime.date) -> tuple[list[Lesson], st
 
 
 def schedule_list(request: HttpRequest) -> HttpResponse:
-    today = datetime.date.today()
+    today = schedule_today()
     total = schedule_lesson_count()
     rows: list[Context] = []
     for schedule in Schedule.objects.all():
@@ -107,7 +108,7 @@ def schedule_list(request: HttpRequest) -> HttpResponse:
 
 def schedule_detail(request: HttpRequest, schedule_id: uuid.UUID) -> HttpResponse:
     schedule = get_object_or_404(Schedule, id=schedule_id)
-    today = datetime.date.today()
+    today = schedule_today()
     pauses = list(schedule.schedulepause_set.all())
 
     # Show the month of today (or of the start date, if it has not come), and
@@ -217,9 +218,10 @@ def schedule_detail(request: HttpRequest, schedule_id: uuid.UUID) -> HttpRespons
             "schedule": schedule,
             "today": today,
             "headline": headline,
-            "today_perakim": [
+            "today_classes": [
                 {
-                    "label": _label([record]),
+                    "label": _label([record])
+                    + (f" (part {record.part})" if record.part else ""),
                     "link": perek_path(record.section, record.unit),
                     "audio": _audio(record),
                 }

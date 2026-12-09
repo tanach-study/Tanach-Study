@@ -7,14 +7,15 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from tssite.catalog.api import Lesson, schedule_lessons
-from tssite.schedules.holidays import is_holiday_skip
+from tssite.schedules.holidays import is_holiday_skip, schedule_today
 
 
 class Schedule(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     name = models.CharField(max_length=256)
     start_date = models.DateField()
-    # Perakim a day: 1 is one a day, 2 is "Daily Tanach" (the WhatsApp group's pace)
+    # Days' worth of classes per learning day: 1 is one class a day, 2 is "Daily
+    # Tanach" (the WhatsApp group's pace)
     pace = models.PositiveSmallIntegerField(
         default=1,
         db_default=1,
@@ -30,18 +31,18 @@ class Schedule(models.Model):
     def get_classes(
         self, until: datetime.date | None = None
     ) -> list[tuple[datetime.date, list[Lesson]]]:
-        """The [date, perakim] pairs from the start date through `until`: `pace`
-        perakim a day (fewer on the last day of the schedule).
+        """The [date, classes] pairs from the start date through `until`: `pace`
+        classes a day (fewer on the last day of the schedule).
 
         `until` defaults to today; pass a later date to see what is coming.
         """
         start_date = self.start_date
-        today = until or datetime.date.today()
+        today = until or schedule_today()
         diff = today - start_date
         if diff.days < 0:
             return []
 
-        # only get the perakim between the start date and today
+        # only get the classes between the start date and today
         # (at most `pace` per day, the start date included)
         classes = schedule_lessons((diff.days + 1) * self.pace)
 

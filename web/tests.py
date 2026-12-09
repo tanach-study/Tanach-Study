@@ -224,11 +224,11 @@ class ScheduleTests(TestCase):
             name="Daily Tanach", start_date=self.today, pace=2
         )
         response = self.client.get(f"/schedules/{daily.id}/")
-        self.assertContains(response, "2 perakim a day")
-        # the first learning day (in the list of what is coming) is perakim 1 and 2
+        self.assertContains(response, "2 classes a day")
+        # the first learning days (in the list of what is coming)
         self.assertContains(response, "Yehoshua 1, 2")
         self.assertContains(response, "Yehoshua 3, 4")
-        self.assertContains(self.client.get("/schedules/"), "2 perakim a day")
+        self.assertContains(self.client.get("/schedules/"), "2 classes a day")
         feed = self.client.get(f"/feeds/rss/schedule/{daily.id}")
         self.assertEqual(feed.status_code, 200)
 

@@ -1,5 +1,4 @@
 import datetime
-from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
@@ -8,6 +7,7 @@ from hdate import HDate
 from tssite.library.schemas import DATA_DIR, book_texts
 from tssite.models import Schedule, Teacher
 from tssite.schedules import holidays
+from tssite.schedules.holidays import schedule_today
 from tssite.testing import make_recording
 
 
@@ -88,57 +88,64 @@ class GetClassesTests(TestCase):
         schedule = Schedule.objects.create(
             name="Pesach", start_date=datetime.date(2025, 4, 10)
         )
-        with mock.patch("tssite.schedules.models.datetime") as fake:
-            fake.date.today.return_value = datetime.date(2025, 4, 22)
-            fake.timedelta = datetime.timedelta
-            items = schedule.get_classes()
+        items = schedule.get_classes(datetime.date(2025, 4, 22))
         # Shabbat is Apr 12 and 19; Pesach's yom tov days are Apr 13, 14, 19, 20
         self.assertEqual([d.day for d, _ in items], [10, 11, 15, 16, 17, 18, 21, 22])
 
 
 class PaceTests(TestCase):
-    """Daily Tanach: `pace` perakim a day, a perek counted once however many
-    recordings it has."""
+    """`pace` classes a day; one day per recording, introductions included."""
+
+    MONDAY = datetime.date(2026, 11, 23)
 
     def setUp(self) -> None:
-        for n in range(1, 11):
+        make_recording(unit="0")  # the introduction
+        for n in range(1, 8):
             make_recording(unit=str(n))
-        # a second teacher's class on perek 2 and a second part of perek 3
-        make_recording(unit="2", series="second")
-        make_recording(unit="3", part="b")
+        make_recording(unit="3", part="b")  # a second part of perek 3
 
-    def units(self, schedule: Schedule, until: datetime.date) -> list[list[str]]:
+    def units(self, schedule: Schedule, days: int) -> list[list[str]]:
+        until = self.MONDAY + datetime.timedelta(days=days)
         return [
-            [r.unit for r in records] for _d, records in schedule.get_classes(until)
+            [f"{r.unit}{r.part or ''}" for r in records]
+            for _d, records in schedule.get_classes(until)
         ]
 
-    def test_one_perek_a_day_counts_each_perek_once(self) -> None:
-        monday = datetime.date(2026, 11, 23)
-        schedule = Schedule.objects.create(name="One", start_date=monday)
-        days = self.units(schedule, monday + datetime.timedelta(days=3))
-        self.assertEqual(days, [["1"], ["2"], ["3"], ["4"]])
+    def test_pace_one_is_a_class_a_day_with_intro_and_parts(self) -> None:
+        schedule = Schedule.objects.create(name="One", start_date=self.MONDAY)
+        self.assertEqual(
+            self.units(schedule, 6),
+            [["0"], ["1"], ["2"], ["3"], ["3b"], ["4"]],
+        )
 
-    def test_two_a_day_takes_the_next_two_perakim(self) -> None:
-        monday = datetime.date(2026, 11, 23)
-        schedule = Schedule.objects.create(name="Daily", start_date=monday, pace=2)
-        days = self.units(schedule, monday + datetime.timedelta(days=3))
-        self.assertEqual(days, [["1", "2"], ["3", "4"], ["5", "6"], ["7", "8"]])
+    def test_two_a_day_takes_the_next_two_classes(self) -> None:
+        schedule = Schedule.objects.create(name="Daily", start_date=self.MONDAY, pace=2)
+        self.assertEqual(
+            self.units(schedule, 3), [["0", "1"], ["2", "3"], ["3b", "4"], ["5", "6"]]
+        )
 
     def test_the_last_day_holds_what_is_left(self) -> None:
-        monday = datetime.date(2026, 11, 23)
-        schedule = Schedule.objects.create(name="Daily", start_date=monday, pace=4)
-        days = self.units(schedule, monday + datetime.timedelta(days=4))
-        self.assertEqual([len(d) for d in days], [4, 4, 2])
+        schedule = Schedule.objects.create(name="Daily", start_date=self.MONDAY, pace=4)
+        self.assertEqual([len(d) for d in self.units(schedule, 4)], [4, 4, 1])
 
-    def test_shabbat_and_pauses_do_not_lose_perakim(self) -> None:
+    def test_shabbat_does_not_lose_classes(self) -> None:
         friday = datetime.date(2026, 11, 20)
         schedule = Schedule.objects.create(name="Daily", start_date=friday, pace=2)
         days = schedule.get_classes(friday + datetime.timedelta(days=3))
         self.assertEqual([d.weekday() for d, _ in days], [4, 6, 0])
-        self.assertEqual(
-            [[r.unit for r in rs] for _d, rs in days],
-            [["1", "2"], ["3", "4"], ["5", "6"]],
-        )
+        self.assertEqual(sum(len(rs) for _d, rs in days), 6)
+
+
+class ScheduleTodayTests(TestCase):
+    """A class is released at 05:00 New York without daylight saving: 09:00 UTC."""
+
+    def test_the_day_rolls_over_at_nine_utc_all_year(self) -> None:
+        utc = datetime.UTC
+        for month in (1, 7):  # winter and summer: no daylight-saving shift
+            before = datetime.datetime(2026, month, 10, 8, 59, tzinfo=utc)
+            at = datetime.datetime(2026, month, 10, 9, 0, tzinfo=utc)
+            self.assertEqual(schedule_today(before), datetime.date(2026, month, 9))
+            self.assertEqual(schedule_today(at), datetime.date(2026, month, 10))
 
 
 class AllEndpointTests(TestCase):
