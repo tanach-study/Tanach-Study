@@ -257,3 +257,34 @@ class ParashaSponsorTests(TestCase):
         self.make("In Memory of A")
         response = self.client.get("/parasha-study/perakim/bereshit/noah/")
         self.assertContains(response, '<h4 class="center">In Memory of A</h4>')
+
+
+@override_settings(
+    STORAGES={
+        "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        },
+    }
+)
+class NoRecordingNoticeTests(TestCase):
+    """A perek whose recording or te'amim reading has no file says so, in place of
+    a player with nothing to play."""
+
+    def test_perek_without_audio_shows_a_notice_and_no_player(self) -> None:
+        make_recording(unit="1", audio=None)
+        response = self.client.get("/tanach-study/perakim/yehoshua/1/")
+        self.assertContains(response, "No recording yet.")
+        self.assertNotContains(response, "<audio")
+        self.assertNotContains(response, "speed-selector")
+
+    def test_perek_with_audio_keeps_its_player(self) -> None:
+        make_recording(unit="2", audio="archives/Nach/yehoshua-2.mp3")
+        response = self.client.get("/tanach-study/perakim/yehoshua/2/")
+        self.assertContains(response, "<audio src=")
+        self.assertNotContains(response, "No recording yet.")
+
+    def test_a_missing_perek_is_still_a_404_not_a_neighbour(self) -> None:
+        make_recording(unit="1", audio=None)
+        response = self.client.get("/tanach-study/perakim/yehoshua/9/")
+        self.assertEqual(response.status_code, 404)
