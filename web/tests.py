@@ -219,6 +219,19 @@ class ScheduleTests(TestCase):
         items = started.get_classes(until=monday)
         self.assertEqual([d for d, _ in items], [monday])
 
+    def test_daily_tanach_shows_two_perakim_a_day(self) -> None:
+        daily = Schedule.objects.create(
+            name="Daily Tanach", start_date=self.today, pace=2
+        )
+        response = self.client.get(f"/schedules/{daily.id}/")
+        self.assertContains(response, "2 perakim a day")
+        # the first learning day (in the list of what is coming) is perakim 1 and 2
+        self.assertContains(response, "Yehoshua 1, 2")
+        self.assertContains(response, "Yehoshua 3, 4")
+        self.assertContains(self.client.get("/schedules/"), "2 perakim a day")
+        feed = self.client.get(f"/feeds/rss/schedule/{daily.id}")
+        self.assertEqual(feed.status_code, 200)
+
     def test_a_schedule_that_has_not_started_has_no_classes(self) -> None:
         later = Schedule.objects.create(
             name="Later", start_date=self.today + datetime.timedelta(days=3)

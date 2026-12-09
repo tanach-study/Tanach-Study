@@ -132,6 +132,7 @@ class SchedulePauseInline(admin.TabularInline[SchedulePause, Schedule]):
 @admin.register(Schedule)
 class ScheduleAdmin(admin.ModelAdmin[Schedule]):
     inlines = [SchedulePauseInline]
+    list_display = ("name", "start_date", "pace")
 
 
 admin.site.register(Teacher)

@@ -96,6 +96,51 @@ class GetClassesTests(TestCase):
         self.assertEqual([d.day for d, _ in items], [10, 11, 15, 16, 17, 18, 21, 22])
 
 
+class PaceTests(TestCase):
+    """Daily Tanach: `pace` perakim a day, a perek counted once however many
+    recordings it has."""
+
+    def setUp(self) -> None:
+        for n in range(1, 11):
+            make_recording(unit=str(n))
+        # a second teacher's class on perek 2 and a second part of perek 3
+        make_recording(unit="2", series="second")
+        make_recording(unit="3", part="b")
+
+    def units(self, schedule: Schedule, until: datetime.date) -> list[list[str]]:
+        return [
+            [r.unit for r in records] for _d, records in schedule.get_classes(until)
+        ]
+
+    def test_one_perek_a_day_counts_each_perek_once(self) -> None:
+        monday = datetime.date(2026, 11, 23)
+        schedule = Schedule.objects.create(name="One", start_date=monday)
+        days = self.units(schedule, monday + datetime.timedelta(days=3))
+        self.assertEqual(days, [["1"], ["2"], ["3"], ["4"]])
+
+    def test_two_a_day_takes_the_next_two_perakim(self) -> None:
+        monday = datetime.date(2026, 11, 23)
+        schedule = Schedule.objects.create(name="Daily", start_date=monday, pace=2)
+        days = self.units(schedule, monday + datetime.timedelta(days=3))
+        self.assertEqual(days, [["1", "2"], ["3", "4"], ["5", "6"], ["7", "8"]])
+
+    def test_the_last_day_holds_what_is_left(self) -> None:
+        monday = datetime.date(2026, 11, 23)
+        schedule = Schedule.objects.create(name="Daily", start_date=monday, pace=4)
+        days = self.units(schedule, monday + datetime.timedelta(days=4))
+        self.assertEqual([len(d) for d in days], [4, 4, 2])
+
+    def test_shabbat_and_pauses_do_not_lose_perakim(self) -> None:
+        friday = datetime.date(2026, 11, 20)
+        schedule = Schedule.objects.create(name="Daily", start_date=friday, pace=2)
+        days = schedule.get_classes(friday + datetime.timedelta(days=3))
+        self.assertEqual([d.weekday() for d, _ in days], [4, 6, 0])
+        self.assertEqual(
+            [[r.unit for r in rs] for _d, rs in days],
+            [["1", "2"], ["3", "4"], ["5", "6"]],
+        )
+
+
 class AllEndpointTests(TestCase):
     def test_all_lists_classes_without_their_empty_fields(self) -> None:
         teacher = Teacher.objects.create(

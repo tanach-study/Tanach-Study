@@ -5,16 +5,20 @@
 <div class="sched">
   <p class="crumbs"><a href="/schedules/">‹ Your schedules</a></p>
   <h1>{{ schedule.name }}</h1>
+  <p class="muted">{{ pace }}</p>
   <div class="app">
     <div class="rail">
       <div class="card2">
         <span class="small muted">TODAY · {{ today|date:"D M j"|upper }}</span>
         <div class="tp">{{ headline }}</div>
-        {% if today_audio %}<audio controls preload="none" src="{{ today_audio }}"></audio>{% endif %}
-        {% if today_link %}<p><a class="btn block" href="{{ today_link }}">Open perek →</a></p>{% endif %}
+        {% for p in today_perakim %}
+        <p class="small"><b>{{ p.label }}</b></p>
+        {% if p.audio %}<audio controls preload="none" src="{{ p.audio }}"></audio>{% endif %}
+        <p><a class="btn block" href="{{ p.link }}">Open {{ p.label }} →</a></p>
+        {% endfor %}
       </div>
       <div class="stat">
-        <div><b>{{ classes_so_far }}</b><span class="small muted">classes</span></div>
+        <div><b>{{ classes_so_far }}</b><span class="small muted">perakim</span></div>
         <div><b>{{ pauses|length }}</b><span class="small muted">pauses</span></div>
       </div>
       <div>

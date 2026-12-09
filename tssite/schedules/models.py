@@ -3,6 +3,7 @@
 import datetime
 import uuid
 
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from tssite.catalog.api import Lesson, schedule_lessons
@@ -13,6 +14,12 @@ class Schedule(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     name = models.CharField(max_length=256)
     start_date = models.DateField()
+    # Perakim a day: 1 is one a day, 2 is "Daily Tanach" (the WhatsApp group's pace)
+    pace = models.PositiveSmallIntegerField(
+        default=1,
+        db_default=1,
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+    )
 
     class Meta:
         ordering = ["start_date", "name"]
@@ -22,8 +29,9 @@ class Schedule(models.Model):
 
     def get_classes(
         self, until: datetime.date | None = None
-    ) -> list[tuple[datetime.date, Lesson]]:
-        """The [date, class] pairs from the start date through `until`.
+    ) -> list[tuple[datetime.date, list[Lesson]]]:
+        """The [date, perakim] pairs from the start date through `until`: `pace`
+        perakim a day (fewer on the last day of the schedule).
 
         `until` defaults to today; pass a later date to see what is coming.
         """
@@ -33,9 +41,9 @@ class Schedule(models.Model):
         if diff.days < 0:
             return []
 
-        # only get the number of classes between the start date and today
-        # (at most one per day, the start date included)
-        classes = schedule_lessons(diff.days + 1)
+        # only get the perakim between the start date and today
+        # (at most `pace` per day, the start date included)
+        classes = schedule_lessons((diff.days + 1) * self.pace)
 
         date_iterator = 0
         class_iterator = 0
@@ -43,7 +51,7 @@ class Schedule(models.Model):
 
         schedule_pauses = self.schedulepause_set.all()
 
-        to_return: list[tuple[datetime.date, Lesson]] = []
+        to_return: list[tuple[datetime.date, list[Lesson]]] = []
         while curr_date <= today and class_iterator < len(classes):
             # get the next date to display
 
@@ -70,10 +78,12 @@ class Schedule(models.Model):
                 continue
 
             # output the class with the date
-            to_return.append((curr_date, classes[class_iterator]))
+            to_return.append(
+                (curr_date, classes[class_iterator : class_iterator + self.pace])
+            )
 
             date_iterator += 1
-            class_iterator += 1
+            class_iterator += self.pace
             curr_date = start_date + datetime.timedelta(days=date_iterator)
 
         return to_return
