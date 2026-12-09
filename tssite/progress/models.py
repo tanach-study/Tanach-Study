@@ -63,7 +63,9 @@ class RecordingPosition(models.Model):
         indexes = [models.Index(fields=["user", "-updated_at"])]
 
     def __str__(self) -> str:
-        return f"{self.user_id}: recording {self.recording_id} at {self.position_seconds}s"
+        return (
+            f"{self.user_id}: recording {self.recording_id} at {self.position_seconds}s"
+        )
 
 
 class LearningDay(models.Model):
