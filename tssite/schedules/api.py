@@ -2,10 +2,14 @@
 
 from tssite.schedules.holidays import compute_skip_days, is_holiday_skip
 from tssite.schedules.models import Schedule, SchedulePause
+from tssite.schedules.weekly import PARASHOT, WeeklyParasha, parasha_of_week
 
 __all__ = [
+    "PARASHOT",
     "Schedule",
     "SchedulePause",
+    "WeeklyParasha",
     "compute_skip_days",
     "is_holiday_skip",
+    "parasha_of_week",
 ]
