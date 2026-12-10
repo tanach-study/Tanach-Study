@@ -1,0 +1,94 @@
+"""The private, per-learner pages and endpoints, all under /accounts/.
+
+Included from tsAdmin/urls.py before allauth's URLs. None of these is wrapped in
+static_page or db_page: they are different for every learner and must never be
+cached (CloudFront does not cache /accounts/*, and AccountsMiddleware sends
+no-store). Each feature adds its routes here.
+"""
+
+from django.urls import path
+
+from .views import (
+    accounts,
+    follows,
+    me,
+    my_schedule,
+    private,
+    progress,
+    reminders,
+    schedule_tools,
+    today,
+    whatsapp,
+)
+from .views import (
+    print as print_views,
+)
+
+urlpatterns = [
+    path("whoami/", private.whoami, name="whoami"),
+    path("delete/", accounts.delete_account, name="account_delete"),
+    # Resume where you stopped, and mark learned (web/static/web/js/progress.js)
+    path("progress/", progress.progress, name="progress"),
+    path("progress/position/", progress.position, name="progress_position"),
+    path("progress/learned/", progress.learned, name="progress_learned"),
+    path("progress/learned/undo/", progress.learned_undo, name="progress_undo"),
+    # Where a learner lands after signing in
+    path("today/", today.today, name="today"),
+    # Streak, totals and the map of what they have learned
+    path("me/", me.me, name="my_learning"),
+    # The daily email
+    path("reminders/", reminders.reminder_settings, name="reminders"),
+    path(
+        "reminders/unsubscribe/<uuid:token>/",
+        reminders.unsubscribe,
+        name="reminders_unsubscribe",
+    ),
+    # The week's printable packet for the schedules the learner keeps (spec 23)
+    path("print/week/", print_views.my_week, name="my_print_week"),
+    # WhatsApp: link a number with a code, set the time, switch off (spec 22)
+    path("reminders/whatsapp/", whatsapp.start, name="whatsapp_start"),
+    path("reminders/whatsapp/verify/", whatsapp.verify, name="whatsapp_verify"),
+    path("reminders/whatsapp/settings/", whatsapp.update, name="whatsapp_settings"),
+    # The learner's own schedule
+    path("schedule/", my_schedule.schedule_home, name="my_schedule"),
+    path("schedule/new/", my_schedule.schedule_new, name="my_schedule_new"),
+    path(
+        "schedule/<uuid:schedule_id>/media/",
+        my_schedule.schedule_media,
+        name="my_schedule_media",
+    ),
+    # Pause it, add it to a calendar, catch up (spec 24)
+    path(
+        "schedule/<uuid:schedule_id>/pauses/",
+        schedule_tools.pause_add,
+        name="schedule_pause_add",
+    ),
+    path(
+        "schedule/<uuid:schedule_id>/pauses/<uuid:pause_id>/delete/",
+        schedule_tools.pause_delete,
+        name="schedule_pause_delete",
+    ),
+    path(
+        "schedule/<uuid:schedule_id>/calendar/",
+        schedule_tools.calendar_feed,
+        name="schedule_calendar",
+    ),
+    path(
+        "schedule/<uuid:schedule_id>/catch-up/shift/",
+        schedule_tools.catch_up_shift,
+        name="schedule_catch_up_shift",
+    ),
+    path("schedule/preview/", my_schedule.schedule_preview, name="my_schedule_preview"),
+    # Following a featured schedule (web/static/web/js/follow.js)
+    path("schedules/following/", follows.following, name="schedules_following"),
+    path(
+        "schedules/<uuid:schedule_id>/follow/",
+        follows.follow_schedule,
+        name="schedule_follow",
+    ),
+    path(
+        "schedules/<uuid:schedule_id>/unfollow/",
+        follows.unfollow_schedule,
+        name="schedule_unfollow",
+    ),
+]

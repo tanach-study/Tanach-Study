@@ -88,6 +88,10 @@ def marketing_page(request: HttpRequest, key: str) -> HttpResponse:
             else f"{page.title} — Tanach Study",
             "canonical_url": f"{request.scheme}://{request.get_host()}{page.path}",
             "cdn_base_url": settings.CDN_BASE_URL,
+            # Layer 1 of WhatsApp: the button, on the sign-up page only
+            "whatsapp_group_url": settings.WHATSAPP_GROUP_URL
+            if page.path == "/signup/"
+            else "",
             "nav": nav(),
             "nav_current": page.path,
             "listing": collections().get(listed, []) if listed else [],

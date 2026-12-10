@@ -1,6 +1,6 @@
 /* The marketing pages (home, About, program landings, Emunah Study, ...).
    Separate from the study pages' Materialize styles. */
-:root { --navy: #253551; }
+:root { --navy: var(--ts-ink); --accent: var(--ts-teal); }
 * { box-sizing: border-box; }
 body { margin: 0; font: 300 15.7px/1.6 Poppins, sans-serif; color: #000; background: #fff; }
 a { color: var(--navy); }
@@ -11,7 +11,7 @@ h1 { font-size: 2.8rem; } h2 { font-size: 2.5rem; } h3 { font-size: 2rem; } h4 {
 
 .site-header { display: flex; align-items: center; gap: 1.5rem; padding: 1.8rem 4vw; }
 .site-header a { color: #000; text-decoration: none; }
-.logo { width: 141px; display: block; }
+.logo { height: 52px; width: auto; display: block; }
 .site-header nav { display: flex; gap: 1.4rem; margin-left: auto; }
 .site-header nav a[aria-current] { text-decoration: underline; text-underline-offset: 4px; }
 .social { display: inline-flex; gap: 1.2rem; font-size: 1.3rem; }
@@ -25,8 +25,8 @@ main.wide { max-width: 1320px; }
 .text > :first-child { margin-top: 0; }
 .text { overflow-wrap: anywhere; } /* long URLs in descriptions */
 hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
-.button { display: inline-block; padding: 14px 23px; border: 2px solid var(--navy); background: var(--navy); color: #fff; font-size: 12.3px; text-decoration: none; }
-.button:hover { background: #fff; color: var(--navy); }
+.button { display: inline-block; padding: 14px 23px; border: 2px solid var(--accent); background: var(--accent); color: #fff; font-size: 12.3px; text-decoration: none; }
+.button:hover { background: #fff; color: var(--accent); }
 .video { position: relative; padding-bottom: 56.25%; margin: 1.5rem 0; }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .image { margin: 1.5rem 0; text-align: center; }
@@ -35,10 +35,8 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 
 .program { display: flex; flex-direction: column; align-items: center; gap: 1rem; margin: 1.5rem 0; }
 .program img { width: 100%; max-width: 330px; }
-/* Home logo: the SVG and its animation are inline in marketing/logo.svg.html. */
-.logo-draw { width: 100%; max-width: 330px; }
-.logo-draw svg { display: block; }
-@media (prefers-reduced-motion: reduce) { .logo-draw path, .logo-draw polygon { animation: none; } }
+/* Home logo: the logo package lockup (web/static/web/brand/logo-horizontal.svg). */
+.program img.brand-logo { max-width: 420px; }
 
 .podcasts { display: flex; justify-content: space-around; width: min(100%, 260px); font-size: 28px; }
 .podcasts a { color: #000; }
@@ -60,7 +58,7 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 .form small { color: #666; }
 .form input[type=text], .form input[type=email], .form textarea { display: block; width: 100%; padding: 0.6rem 0; border: 0; border-bottom: 1px solid #000; font: inherit; }
 .form .button { background: none; color: var(--navy); font: 500 15px "Inter Tight", sans-serif; }
-.form .button:hover { background: var(--navy); color: #fff; }
+.form .button:hover { background: var(--accent); color: #fff; }
 .form.centered .button { display: block; margin: 0 auto; }
 .form fieldset { margin: 0 0 1.5rem; padding: 0; border: 0; }
 .form .check { display: block; margin-bottom: 0.4rem; }
@@ -78,7 +76,7 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 @media (max-width: 767px) {
   .menu-button { display: block; }
   .site-header { padding: 6vw; }
-  .logo { width: 94px; }
+  .logo { height: 38px; }
   .site-header nav { display: none; }
   /* The open menu fills the screen: black, links centred, social icons at the bottom. */
   .site-header.open { position: fixed; inset: 0; z-index: 100; align-items: flex-start; background: #000; }
@@ -108,3 +106,9 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 .account-card dl { margin: 0; }
 .account-card dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #666; }
 .account-card dd { margin: 0 0 0.8rem; overflow-wrap: anywhere; }
+.account .button.danger { border-color: #9b2c2c; background: #9b2c2c; }
+.account .button.danger:hover { background: #fff; color: #9b2c2c; }
+.account-delete { margin-top: 2.5rem; font-size: 13px; }
+.account-delete a { color: #666; }
+.offline { max-width: 560px; margin: 3rem auto; text-align: center; }
+.video-unavailable { margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: 10px; background: #f6f3ec; border-left: 4px solid #c8902e; }

@@ -1,15 +1,18 @@
 {% extends "marketing/base.html" %}
+{% load static %}
 {% block content %}
 {% if page.collection %}<h1>{{ page.title }}</h1>{% endif %}
+{% if whatsapp_group_url %}<p class="center"><a class="button" href="{{ whatsapp_group_url }}" rel="noopener">Join the WhatsApp group</a></p>{% endif %}
 {% for b in page.blocks %}
 {% if b.type == "text" %}<div class="text">{{ b.html|safe }}</div>
 {% elif b.type == "button" %}<p class="center"><a class="button" href="{{ b.href }}">{{ b.label }}</a></p>
 {% elif b.type == "rule" %}<hr>
 {% elif b.type == "image" %}<figure class="image"><img src="{{ cdn_base_url }}/{{ b.src }}" alt="{{ b.alt }}">{% if b.caption %}<figcaption>{{ b.caption|safe }}</figcaption>{% endif %}</figure>
+{% elif b.type == "video" and b.unavailable %}<p class="video-unavailable" role="status"><strong>This video is being restored.</strong> Please check back soon.</p>
 {% elif b.type == "video" %}<div class="video"><iframe src="https://www.youtube.com/embed/{{ b.id }}{% if b.start %}?start={{ b.start }}{% endif %}" title="Video" loading="lazy" allowfullscreen></iframe></div>
 {% elif b.type == "program" %}
 <div class="program{% if b.button %} row{% endif %}">
-  {% if b.animated %}{% include "marketing/logo.svg.html" %}{% else %}<img src="{{ cdn_base_url }}/{{ b.image }}" alt="{{ b.alt }}">{% endif %}
+  {% if b.brand_logo %}<img class="brand-logo" src="{% static b.brand_logo %}" alt="{{ b.alt }}">{% else %}<img src="{{ cdn_base_url }}/{{ b.image }}" alt="{{ b.alt }}">{% endif %}
   {% if b.links %}<span class="podcasts">
     <a href="{{ b.links.0 }}" aria-label="Apple Podcasts"><i class="fas fa-podcast"></i></a>
     <a href="{{ b.links.1 }}" aria-label="Spotify"><i class="fab fa-spotify"></i></a>

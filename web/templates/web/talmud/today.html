@@ -1,0 +1,38 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/talmud_today.css' %}">{% endblock %}
+{% block content %}
+<div class="container talmud-today">
+  <div class="section">
+    <p class="tt-eyebrow">Daf Yomi · {{ day }}</p>
+    <h2>{{ label }} <bdi class="tt-he" lang="he" dir="rtl">{{ hebrew }}</bdi></h2>
+    <p class="tt-note">The Daf Yomi cycle goes on every day, Shabbat and Yom Tov included{% if is_shabbat %} (today too){% endif %}.</p>
+    <nav class="tt-days" aria-label="Other days">
+      <a href="?date={{ previous }}">← Yesterday's daf</a>
+      <a href="?date={{ next }}">Tomorrow's daf →</a>
+    </nav>
+  </div>
+  {% if players %}
+  <section class="row">
+    {% for player in players %}
+    {% include "web/partials/audio_player.html" with columns="col l6 m12 s12" %}
+    {% endfor %}
+  </section>
+  {% if has_salem %}<p class="small">R. Joseph Salem's Sephardic reading first; then the other Talmud Study classes on this daf.</p>{% endif %}
+  {% else %}
+  <div class="section tt-missing">
+    {% if after_archive %}
+    <p><b>Not in the archive yet.</b> R. Joseph Salem's archive runs from Berachot 2 to Menachot 110; his newer shiurim are on <a href="{{ salem_show }}" rel="noopener">his show on Spotify</a>.</p>
+    {% else %}
+    <p><b>No recording of this daf yet.</b></p>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% if watch_cards %}<section class="video-group" id="watch"><h3>Watch</h3>{% include "web/partials/watch_tab.html" with cards=watch_cards %}</section>{% endif %}
+  <p class="tt-links">
+    <a class="btn" href="{{ sefaria_url }}" target="_blank" rel="noopener">Read {{ label }} on Sefaria</a>
+    {% if daf_url %}<a href="{{ daf_url }}">The daf's page →</a>{% endif %}
+    <a href="/schedules/daf-yomi/">Follow Daf Yomi</a>
+  </p>
+</div>
+{% endblock %}

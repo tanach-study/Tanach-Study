@@ -217,16 +217,22 @@ CONTENT_SECURITY_POLICY = (
     # "Continue with Google" is a post that redirects to accounts.google.com
     "form-action 'self' https://accounts.google.com"
 )
+# archive.org: R. Joseph Salem's Daf Yomi archive (spec 16). SoundCloud only
+# once R. Joey Soffer's feed is allowed (IMPORT_SOFFER, decision D-10).
+_MEDIA_HOSTS = "https://cdn.tanachstudy.com https://archive.org https://*.archive.org"
+if os.getenv("IMPORT_SOFFER", "") == "1":
+    _MEDIA_HOSTS += " https://feeds.soundcloud.com https://*.sndcdn.com"
 CONTENT_SECURITY_POLICY_REPORT_ONLY = "; ".join(
     [
         "default-src 'self'",
         "script-src 'self' https://donorbox.org",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.tanachstudy.com",
         "font-src 'self' https://fonts.gstatic.com https://cdn.tanachstudy.com",
-        # lh3.googleusercontent.com: Google profile pictures on the account page
-        "img-src 'self' data: https://cdn.tanachstudy.com https://lh3.googleusercontent.com",
-        "media-src 'self' https://cdn.tanachstudy.com",
-        "frame-src https://www.youtube.com https://donorbox.org https://www.hatanakh.com",
+        # lh3.googleusercontent.com: Google profile pictures on the account page;
+        # i.ytimg.com: video thumbnails (the player itself loads only on a click)
+        "img-src 'self' data: https://cdn.tanachstudy.com https://lh3.googleusercontent.com https://i.ytimg.com",
+        f"media-src 'self' {_MEDIA_HOSTS}",
+        "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://donorbox.org https://www.hatanakh.com",
         "connect-src 'self' https://donorbox.org",
         "object-src 'none'",
         "base-uri 'self'",
@@ -266,7 +272,11 @@ AUTHENTICATION_BACKENDS = [
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
 LOGIN_URL = "/accounts/login/"
-LOGIN_REDIRECT_URL = "/accounts/profile/"
+# A cookie scripts may read, "1" while someone is signed in (set and cleared by
+# web.middleware.AccountsMiddleware on /accounts/ responses only), so the public
+# pages ask /accounts/ for personal data only when there may be some.
+SIGNED_IN_HINT_COOKIE = "ts_signed_in"
+LOGIN_REDIRECT_URL = "/accounts/today/"
 ACCOUNT_LOGOUT_REDIRECT_URL = "/"
 # No local sign-up or passwords: Google is the only way in. One account per
 # Google identity (allauth matches on Google's own user id, never on the email).
@@ -286,3 +296,94 @@ SOCIALACCOUNT_PROVIDERS = {
         "SCOPE": ["openid", "profile", "email"],
     }
 }
+
+# Daily email reminders (tssite.reminders; `manage.py send_daily_reminders`,
+# run every 15 minutes by a scheduler). Nothing is sent until
+# REMINDERS_ENABLED is set, and a learner gets one only after turning it on at
+# /accounts/reminders/. See docs/architecture.md, "Daily email reminders".
+REMINDERS_ENABLED = os.getenv("REMINDERS_ENABLED", "").lower() in ("1", "true", "yes")
+# "django": send through EMAIL_BACKEND; "ses": Amazon SES (v2 API) in
+# REMINDER_SES_REGION, with the instance role's credentials.
+REMINDER_SENDER = os.getenv("REMINDER_SENDER", "django")
+REMINDER_SES_REGION = os.getenv("REMINDER_SES_REGION", "us-east-1")
+REMINDER_SES_CONFIGURATION_SET = os.getenv("REMINDER_SES_CONFIGURATION_SET", "")
+REMINDER_FROM_EMAIL = os.getenv(
+    "REMINDER_FROM_EMAIL", "Tanach Study <reminders@tanachstudy.com>"
+)
+# Links in the email point here (the host that serves /accounts/)
+REMINDER_SITE_URL = os.getenv(
+    "REMINDER_SITE_URL", "https://www.tanachstudy.com"
+).rstrip("/")
+# Only email an address Google says is verified (see ACCOUNT_UNIQUE_EMAIL above)
+REMINDERS_REQUIRE_VERIFIED_EMAIL = os.getenv(
+    "REMINDERS_REQUIRE_VERIFIED_EMAIL", "true"
+).lower() not in ("0", "false", "no")
+# A reminder goes out from the learner's chosen time until this many hours after
+# it (so a scheduler that was down does not send one late at night)
+REMINDER_WINDOW_HOURS = int(os.getenv("REMINDER_WINDOW_HOURS") or 3)
+# The weekly "Your week in Tanach" email goes out at this local hour on Sunday
+WEEKLY_EMAIL_HOUR = int(os.getenv("WEEKLY_EMAIL_HOUR") or 8)
+# On the day before Shabbat or yom tov a reminder set later than this goes out
+# at this hour instead (local time), well before the day begins
+REMINDER_EREV_LATEST_HOUR = int(os.getenv("REMINDER_EREV_LATEST_HOUR") or 12)
+# Development and tests print mail instead of sending it
+EMAIL_BACKEND = os.getenv(
+    "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
+)
+
+# Release 2 (week 2). Everything that waits on a decision is OFF by default.
+# D-11: the date the WhatsApp group's שניים ליום schedule started. Until Jesse
+# confirms it, `seed_featured_schedules` uses this placeholder (the Sunday after
+# Simchat Torah 5787); change it and run the command again.
+SHNAYIM_START_DATE = os.getenv("SHNAYIM_START_DATE", "2026-10-18")
+# D-10: importing a teacher's own feed waits on his permission. OFF by default;
+# `import_podcast_feed --source dana|soffer --dry-run` works either way.
+IMPORT_DANA = os.getenv("IMPORT_DANA", "") == "1"
+IMPORT_SOFFER = os.getenv("IMPORT_SOFFER", "") == "1"
+# D-12: Mishna in a year: start mid-5787 now or wait for Rosh Hashana 5788? Until
+# decided, /mishna-study/year/ is a 404 and the mishna-5787 schedule is not seeded.
+MISHNA_YEAR_PUBLISHED = os.getenv("MISHNA_YEAR_PUBLISHED", "") == "1"
+# D-7: republishing Yeshivat Har Etzion's שניים ליום summaries in full waits on
+# their permission. OFF by default: their summaries show a one-line excerpt and
+# the link (our own summary is shown instead when there is one).
+SHNAYIM_FULL_TEXT = os.getenv("SHNAYIM_FULL_TEXT", "") == "1"
+
+# Release 3 (week 3). Keys come from the environment and are never committed.
+# YOUTUBE_API_KEY: YouTube Data API v3 (`sync_youtube`); without it the command
+# stops with a clear message (or reads a yt-dlp export with --from-file).
+YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")
+YOUTUBE_CHANNEL_ID = os.getenv("YOUTUBE_CHANNEL_ID", "UC0b52aDc7f8VTtxT-Ktfb6Q")
+# AI_API_KEY: for an AI suggester of Nach video links. No provider is built in yet
+# (decision D-18), so `suggest_video_links --provider ai` stops with a message.
+AI_API_KEY = os.getenv("AI_API_KEY", "")
+# D-31: when "1", rule-matched video links are only *suggested* on Shabbat and
+# yom tov, so nothing is published automatically then. OFF by default.
+VIDEOS_PAUSE_ON_SHABBAT = os.getenv("VIDEOS_PAUSE_ON_SHABBAT", "") == "1"
+
+# WhatsApp (spec 22). Everything here is OFF until Jesse decides (D-6: the phone
+# number, the approved message templates and a monthly cost cap).
+# Layer 1: the free WhatsApp group. Set the invite link and the pages show a
+# "Join the WhatsApp group" button; empty means no button.
+WHATSAPP_GROUP_URL = os.getenv("WHATSAPP_GROUP_URL", "")
+# Layers 2 and 3 (a personal daily message, reply "done"): the Cloud API of the
+# WhatsApp Business Platform. Off by default: no settings section, no sending, and
+# the webhook answers 404.
+WHATSAPP_ENABLED = os.getenv("WHATSAPP_ENABLED", "") == "1"
+WHATSAPP_PHONE_NUMBER_ID = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "")
+WHATSAPP_ACCESS_TOKEN = os.getenv("WHATSAPP_ACCESS_TOKEN", "")
+# Signs the webhook's POSTs (X-Hub-Signature-256) and the GET verification
+WHATSAPP_APP_SECRET = os.getenv("WHATSAPP_APP_SECRET", "")
+WHATSAPP_VERIFY_TOKEN = os.getenv("WHATSAPP_VERIFY_TOKEN", "")
+# The pre-approved templates (Meta must approve their text; drafts are in the
+# README): the daily message, and the 6-digit code that checks a number
+WHATSAPP_DAILY_TEMPLATE = os.getenv("WHATSAPP_DAILY_TEMPLATE", "tanach_daily")
+WHATSAPP_CODE_TEMPLATE = os.getenv("WHATSAPP_CODE_TEMPLATE", "tanach_code")
+# Cost guard: the most daily messages one run may send (each is billed)
+WHATSAPP_DAILY_CAP = int(os.getenv("WHATSAPP_DAILY_CAP") or 500)
+# How long inbound message bodies are kept
+MESSAGE_RETENTION_DAYS = int(os.getenv("MESSAGE_RETENTION_DAYS") or 90)
+
+# The print center (spec 23): /print/perek/…, /print/week/ and /accounts/print/week/.
+# OFF until a rav approves the שמות הקודש substitution table (decision D-17); while
+# off these addresses are 404s and no page links to them.
+PRINT_CENTER_ENABLED = os.getenv("PRINT_CENTER_ENABLED", "") == "1"

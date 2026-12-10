@@ -1,0 +1,15 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="container video-library">
+  <h2>Videos</h2>
+  <p>Classes from Tanach Study on YouTube, by what they teach. Press play and the video loads then; nothing is requested from YouTube before that. <a href="/videos/events/">Events and siyumim →</a></p>
+  {% for group in groups %}
+  <section class="video-group" id="{{ group.kind }}">
+    <h2>{{ group.title }} <span class="video-group-count">{{ group.videos|length }} video{{ group.videos|length|pluralize }}</span></h2>
+    {% include "web/partials/watch_tab.html" with cards=group.videos %}
+  </section>
+  {% empty %}
+  <p>No videos are on the site yet; they appear here once a person has confirmed them.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "learner/base.html" %}
+{% block learner %}
+<header class="learner-head">
+  <p class="eyebrow">Your schedule</p>
+  <h1>{{ track.name }}{% if track.hebrew %} <span class="he" lang="he" dir="rtl">{{ track.hebrew }}</span>{% endif %}</h1>
+  <p class="muted">{{ schedule.per_day }} {{ per_day_label }} a day · started {{ started }}{% if finish %} · finishes {{ finish }}{% endif %}</p>
+</header>
+
+<section class="panel">
+  <div class="progress-line">
+    <span>{{ plan.done_before }} of {{ plan.total }} perakim by the schedule</span>
+    <span>{{ plan.percent }}%</span>
+  </div>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ plan.percent }}"><span style="width: {{ plan.percent }}%"></span></div>
+  <p class="muted small">No class on Shabbat, yom tov, Purim or Tisha B'Av (as kept outside Israel); the schedule simply picks up the next day.</p>
+</section>
+
+<section>
+  <h2 class="section-title">Coming up</h2>
+  {% if print_enabled %}<p class="actions"><a class="button secondary" href="{% url 'my_print_week' %}">Print this week</a></p>{% endif %}
+  <ol class="day-list">
+    {% for day in coming %}
+    <li class="{% if day.today %}is-today{% endif %}">
+      <span class="day-date">{% if day.today %}Today{% else %}{{ day.date }}{% endif %}</span>
+      <span class="day-steps">
+        {% for step in day.steps %}<a href="{{ step.url }}">{{ step.label }}</a>{% if step.hebrew %} <span class="he" lang="he" dir="rtl">{{ step.hebrew }}</span>{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}
+      </span>
+    </li>
+    {% empty %}
+    <li>Nothing left: you have finished this schedule.</li>
+    {% endfor %}
+  </ol>
+</section>
+
+{% if note %}<p class="panel quiet" role="status">{{ note }}</p>{% endif %}
+
+{% if waiting_count %}
+<section class="panel catch-up-panel" id="catch-up">
+  <h2 class="section-title">Catch up</h2>
+  <p>You have {{ waiting_count }} {% if track.unit_kind == "daf" %}{% if waiting_count == 1 %}daf{% else %}dapim{% endif %}{% elif waiting_count == 1 %}perek{% else %}perakim{% endif %} waiting. No rush: they're yours whenever you're ready.</p>
+  <ol class="day-list">
+    {% for step in waiting %}
+    <li><span class="day-steps"><a href="{{ step.url }}">{{ step.label }}</a>{% if step.hebrew %} <span class="he" lang="he" dir="rtl">{{ step.hebrew }}</span>{% endif %}</span></li>
+    {% endfor %}
+    {% if waiting_more %}<li class="muted">and {{ waiting_more }} more</li>{% endif %}
+  </ol>
+  <p class="muted small">Learn them at your own pace (Today and each perek's page mark them learned), or let the schedule wait for you instead: it takes a pause for the days you missed and carries on from the first perek you haven't learned.</p>
+  <form method="post" action="{% url 'schedule_catch_up_shift' schedule.id %}">
+    {% csrf_token %}
+    <button class="button secondary" type="submit">Shift my schedule instead</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="panel pauses" id="pauses">
+  <h2 class="section-title">Pause my schedule</h2>
+  <p class="muted small">Away for a few days, or a busy week? Pick the days; your lessons move forward and nothing is lost. Shabbat and yom tov are skipped anyway, so a pause that ends on Shabbat resumes on Sunday. Up to {{ max_pause_days }} days at a time.</p>
+  {% if pause_error %}<p class="form-error" role="alert">{{ pause_error }}</p>{% endif %}
+  {% if pauses %}
+  <ul class="pause-list">
+    {% for pause in pauses %}
+    <li>
+      <span{% if pause.over %} class="muted"{% endif %}>{{ pause.label }}{% if pause.over %} (over){% endif %}</span>
+      <form method="post" action="{% url 'schedule_pause_delete' schedule.id pause.id %}">{% csrf_token %}<button class="button secondary small" type="submit">Remove</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <form method="post" action="{% url 'schedule_pause_add' schedule.id %}" class="schedule-form pause-form">
+    {% csrf_token %}
+    <label>From <input type="date" name="first" value="{{ today_iso }}" required></label>
+    <label>Through <input type="date" name="last" value="{{ today_iso }}" required></label>
+    <button class="button" type="submit">Pause</button>
+  </form>
+</section>
+
+<section class="panel calendar-feed" id="calendar">
+  <h2 class="section-title">Add to my calendar</h2>
+  {% if feed_url %}
+  <p class="muted small">Your next 60 days of learning, one all-day event each, in Google Calendar, Apple Calendar or Outlook. The link is private to you: anyone who has it can see your schedule.</p>
+  <p><input class="feed-url" type="text" readonly value="{{ feed_url }}" aria-label="Your calendar link" data-select-all></p>
+  <p class="actions"><a class="button" href="{{ webcal_url }}">Open in my calendar app</a> <a class="button secondary" href="{{ google_url }}" target="_blank" rel="noopener">Add to Google Calendar</a></p>
+  <form method="post" action="{% url 'schedule_calendar' schedule.id %}" class="inline-actions">
+    {% csrf_token %}
+    <button class="button secondary small" name="action" value="new" type="submit">Make a new link</button>
+    <button class="button secondary small" name="action" value="off" type="submit">Turn it off</button>
+  </form>
+  <p class="muted small">A new link stops the old one working, in case you shared it by mistake.</p>
+  {% else %}
+  <p class="muted small">See tomorrow's perek in your calendar. We'll make a private link you can add to Google Calendar, Apple Calendar or Outlook.</p>
+  <form method="post" action="{% url 'schedule_calendar' schedule.id %}">{% csrf_token %}<button class="button" name="action" value="on" type="submit">Make my calendar link</button></form>
+  {% endif %}
+</section>
+
+<section class="panel media-pref">
+  <h2 class="section-title">Listen or watch</h2>
+  <p class="muted small">Today and your daily message can lead with the audio or with the video of each perek (where Tanach Study has one).</p>
+  <form method="post" action="{% url 'my_schedule_media' schedule.id %}">
+    {% csrf_token %}
+    <button class="button{% if schedule.media_pref == "listen" %} is-on{% endif %}" name="media" value="listen" type="submit"{% if schedule.media_pref == "listen" %} aria-pressed="true"{% endif %}>Listen</button>
+    <button class="button{% if schedule.media_pref == "watch" %} is-on{% endif %}" name="media" value="watch" type="submit"{% if schedule.media_pref == "watch" %} aria-pressed="true"{% endif %}>Watch</button>
+  </form>
+</section>
+
+<p class="actions"><a class="button" href="{% url 'my_schedule_new' %}">Start a new schedule</a></p>
+<p class="muted small">Starting a new schedule keeps everything you have learned; only the plan changes.</p>
+{% endblock %}
+{% block learner_scripts %}{% load static %}<script src="{% static 'web/js/schedule_tools.js' %}" defer></script>{% endblock %}

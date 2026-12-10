@@ -1,0 +1,22 @@
+{% autoescape off %}{{ day }}
+
+Good morning, {{ name }}.
+{% if post %}{% if post.title %}
+{{ post.title }}{% endif %}{% for paragraph in post.body_en %}
+{{ paragraph }}
+{% endfor %}{% for paragraph in post.body_he %}
+{{ paragraph }}
+{% endfor %}{% endif %}
+Today's {% if perakim|length == 1 %}perek{% else %}perakim{% endif %} in {{ track.name }}:
+{% for perek in perakim %}  {{ perek.label }}{% if perek.hebrew %} ({{ perek.hebrew }}){% endif %}{% if perek.teacher %} with {{ perek.teacher }}{% endif %}{% if perek.watch_url %}
+    Watch: {{ perek.watch_url }}{% endif %}
+{% endfor %}
+{% if watching %}Listen instead{% else %}Listen now{% endif %}: {{ today_url }}
+
+Perek {{ number }} of {{ total }}{% if streak %} · {{ streak }}-day streak{% endif %}
+
+--
+You get this email because you turned on daily reminders at Tanach Study.
+Change the time or turn them off: {{ settings_url }}
+Unsubscribe: {{ unsubscribe_url }}
+{% endautoescape %}

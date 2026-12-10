@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>West Deal Torah Center</title>
+    <item>
+      <title>Daily Mishna #91 Peah 5:4</title>
+      <description>R. Joseph Dana's Daily Mishna</description>
+      <pubDate>Tue, 17 Nov 2026 06:00:00 GMT</pubDate>
+      <enclosure url="https://anchor.fm/s/1101dde48/podcast/play/91.m4a" type="audio/x-m4a" length="1"/>
+    </item>
+    <item>
+      <title>Daily Mishna #92 - Peah 5:5</title>
+      <description>Rabbi Joseph Dana</description>
+      <pubDate>Wed, 18 Nov 2026 06:00:00 GMT</pubDate>
+      <enclosure url="https://anchor.fm/s/1101dde48/podcast/play/92.m4a" type="audio/x-m4a" length="1"/>
+    </item>
+    <item>
+      <title>Parashat Vayeshev: a shiur for the week</title>
+      <description>Rabbi Cohen at the Center</description>
+      <enclosure url="https://anchor.fm/s/1101dde48/podcast/play/vayeshev.m4a" type="audio/x-m4a" length="1"/>
+    </item>
+    <item>
+      <title>Motzei Shabbat learning with R. Dana</title>
+      <description>Dana</description>
+      <enclosure url="https://anchor.fm/s/1101dde48/podcast/play/ms.m4a" type="audio/x-m4a" length="1"/>
+    </item>
+  </channel>
+</rss>

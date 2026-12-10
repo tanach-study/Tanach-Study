@@ -19,7 +19,7 @@ features (own schedules, notification settings), which come later.
 | Identity | One account per Google user, matched on Google's `sub`, never on email |
 | Email conflicts | Emails need not be unique; accounts are never merged by email |
 | Stored | Name, email, picture URL. No Google tokens |
-| Pages | `/accounts/login/`, `/accounts/profile/` (name, email, picture, sign out), `/privacy/`, `/terms/` |
+| Pages | `/accounts/login/`, `/accounts/today/` (where sign-in lands; see architecture.md), `/accounts/profile/` (name, email, picture, sign out), `/privacy/`, `/terms/` |
 | Menu | One "Sign In" link, the same for every visitor |
 | Host | Served only on `ACCOUNTS_HOST` (`www.tanachstudy.com`); other hosts redirect there |
 | Off switch | No `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`: every `/accounts/` URL is a 404 and there is no menu link |
@@ -68,13 +68,19 @@ Tests for 1, 2 and 4 are in `web/test_accounts.py`.
 6. Check on `www.`: sign in, account page, sign out; `curl -I` on
    `/accounts/login/` shows `no-store` and a CloudFront `Miss`.
 
+## Since v1
+
+- **Account deletion** (`/accounts/delete/`, linked from the account page)
+  arrived with the first per-learner data. It deletes the user and, by
+  `CASCADE`, their progress, learning days, settings and own schedules.
+- **`Schedule.owner`**: a nullable FK, so existing public schedules and feed URLs
+  keep working; a learner's own schedules have an owner.
+
 ## Not in v1
 
 | Item | Notes |
 |---|---|
 | Apple sign-in | Add the allauth provider once there is a developer account; Apple also requires in-app account deletion |
-| Account deletion | Button on the account page; do it with the first feature that stores user data |
-| `Schedule.owner` | Nullable FK so existing public schedules and feed URLs keep working |
 | Notifications | Needs a mail sender (SES), a scheduled job, unsubscribe links |
 | Unique emails | Decide before sending any email: today two accounts can share one |
 | Session cleanup | Run `clearsessions` periodically; no job runner exists yet |

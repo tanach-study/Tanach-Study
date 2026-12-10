@@ -6,8 +6,9 @@ only fetch the rows a page needs.
 
 import re
 from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
 
-from django.db.models import Prefetch, QuerySet
+from django.db.models import Prefetch, Q, QuerySet
 
 from tssite.catalog.lessons import (
     Lesson,
@@ -16,6 +17,7 @@ from tssite.catalog.lessons import (
     talmud_lesson_of,
 )
 from tssite.core.paths import perek_path
+from tssite.library.api import Book
 from tssite.media.api import Recording, TeamimReading
 from tssite.people.api import display_name, teacher_slug
 
@@ -92,6 +94,19 @@ def recordings() -> QuerySet[Recording]:
     )
 
 
+def without_placeholders(queryset: QuerySet[Recording]) -> QuerySet[Recording]:
+    """Leave out the empty placeholder rows: a "Test Testing" teacher and no
+    audio, no audio address and no video (the library audit found 2,302, all in
+    the Mishna). The pages already skip every test class (`recordings()`); the
+    listings that do not (`/all`, the all-classes feed) use this."""
+    nothing = (
+        (Q(audio__isnull=True) | Q(audio=""))
+        & (Q(audio_url__isnull=True) | Q(audio_url=""))
+        & (Q(video_url__isnull=True) | Q(video_url=""))
+    )
+    return queryset.exclude(Q(teacher__lname="Testing") & nothing)
+
+
 def where(
     queryset: QuerySet[Recording],
     *,
@@ -133,12 +148,21 @@ def lessons(queryset: QuerySet[Recording], teamim: bool = False) -> list[Lesson]
     return [lesson_of(recording, teamim) for recording in queryset]
 
 
-def talmud_recordings(include_tests: bool = False) -> QuerySet[Recording]:
+# Recordings imported from a teacher's own archive or feed: on the pages, never
+# in the site's own Talmud feeds (they have no file on the CDN)
+IMPORTED_TALMUD_SERIES = ("salem-archive", "soffer")
+
+
+def talmud_recordings(
+    include_tests: bool = False, include_imported: bool = False
+) -> QuerySet[Recording]:
     """Recordings of the Talmud in the order they were made (the pages leave out
     test classes; the feeds never did)."""
     queryset = with_nodes(Recording.objects.all()).filter(**{f"{_CORPUS}__key": TALMUD})
     if not include_tests:
         queryset = queryset.exclude(teacher__lname="Testing")
+    if not include_imported:
+        queryset = queryset.exclude(series__slug__in=IMPORTED_TALMUD_SERIES)
     return queryset.order_by("id")
 
 
@@ -169,6 +193,99 @@ def schedule_lessons(limit: int) -> list[Lesson]:
 def schedule_lesson_count() -> int:
     """How many classes a schedule walks through in all."""
     return _schedule_recordings().count()
+
+
+@dataclass(frozen=True)
+class TrackUnit:
+    """One step of a learner's track: a perek, and the recordings to play for
+    it (every part of its first series, in order)."""
+
+    unit_id: int
+    recording_ids: tuple[int, ...]
+
+
+# Tanach order: the corpus, the group (e.g. Tere Asar), the sefer, the perek
+_TRACK_ORDERING = (
+    f"{_CORPUS}__sequence",
+    f"{_GROUP}__sequence",
+    f"{_BOOK}__sequence",
+    f"{_UNIT}__sequence",
+    "series__sequence",
+    f"{_PART}__sequence",
+    "date",
+    "id",
+)
+
+
+def track_units(
+    divisions: Sequence[str], book: str | None = None, group: str | None = None
+) -> list[TrackUnit]:
+    """The perakim of these corpora (or one sefer of them) in order, one step
+    each, for a learner's personal schedule.
+
+    Unlike `schedule_lessons` (which walks every recording, so a perek with two
+    parts or a second series takes two days), each perek is one step: the parts
+    of its first series. Introductions (unit "0") and test classes are left out;
+    a perek with no recording has no step.
+    """
+    queryset = Recording.objects.filter(**{f"{_CORPUS}__key__in": divisions})
+    if book is not None:
+        queryset = queryset.filter(**{f"{_BOOK}__slug": book})
+    if group is not None:
+        queryset = queryset.filter(**{f"{_GROUP}__slug": group})
+    rows = (
+        queryset.exclude(**{f"{_UNIT}__slug": "0"})
+        .exclude(teacher__lname="Testing")
+        .order_by(*_TRACK_ORDERING)
+        .values_list("id", _UNIT, "series", _PART)
+    )
+    steps: dict[int, tuple[int | None, list[int], set[int]]] = {}
+    for recording_id, unit_id, series_id, part_id in rows:
+        step = steps.setdefault(unit_id, (series_id, [], set()))
+        primary_series, recording_ids, parts = step
+        # the first series only, and one recording per part
+        if series_id == primary_series and part_id not in parts:
+            recording_ids.append(recording_id)
+            parts.add(part_id)
+    return [
+        TrackUnit(unit_id=unit_id, recording_ids=tuple(ids))
+        for unit_id, (_series, ids, _parts) in steps.items()
+    ]
+
+
+@dataclass(frozen=True)
+class SeferUnits:
+    """A sefer of Nach and its perakim that have classes (for a progress map)."""
+
+    slug: str
+    title: str
+    units: tuple[tuple[int, str], ...]  # (unit id, perek slug), in order
+
+
+def nach_units_by_sefer() -> list[SeferUnits]:
+    """Every sefer of Nach with its perakim that have classes, in Tanach order
+    (introductions and test classes left out)."""
+    rows = (
+        where(Recording.objects.all(), divisions=NACH_DIVISIONS)
+        .exclude(**{f"{_UNIT}__slug": "0"})
+        .exclude(teacher__lname="Testing")
+        .order_by(*_TRACK_ORDERING)
+        .values_list(f"{_BOOK}__slug", f"{_BOOK}__title", _UNIT, f"{_UNIT}__slug")
+    )
+    books: dict[str, tuple[str, dict[int, str]]] = {}
+    for slug, title, unit_id, unit_slug in rows:
+        book = books.setdefault(slug, (title or slug, {}))
+        book[1].setdefault(unit_id, unit_slug)
+    return [
+        SeferUnits(slug=slug, title=title, units=tuple(units.items()))
+        for slug, (title, units) in books.items()
+    ]
+
+
+def lessons_by_id(recording_ids: Iterable[int]) -> dict[int, Lesson]:
+    """The lessons for these recordings, by recording id."""
+    queryset = with_nodes(Recording.objects.filter(pk__in=list(recording_ids)))
+    return {lesson.id: lesson for lesson in lessons(queryset)}
 
 
 _INTEGER_KEY = re.compile(r"0|[1-9][0-9]{0,8}")
@@ -220,6 +337,43 @@ def teachers_of(records: Iterable[Lesson | TalmudLesson]) -> list[dict[str, str]
 
 def sefer_path(sefer: str) -> str:
     return f"/tanach-study/sefarim/{sefer}/"
+
+
+def nach_sefer_titles() -> list[tuple[str, str | None]]:
+    """(slug, title) of every sefer of Nach with a class, in Tanach order."""
+    rows = (
+        where(Recording.objects.all(), divisions=NACH_DIVISIONS)
+        .exclude(teacher__lname="Testing")
+        .order_by(f"{_CORPUS}__sequence", f"{_GROUP}__sequence", f"{_BOOK}__sequence")
+        .values_list(f"{_BOOK}__slug", f"{_BOOK}__title")
+    )
+    return list(dict.fromkeys(rows))
+
+
+def group_titles(division: str) -> list[tuple[str, str]]:
+    """(slug, title) of every group of a corpus with a class (the Parasha Plus
+    tracks: Rashi, Ramban...), in order."""
+    rows = (
+        where(Recording.objects.all(), division=division)
+        .exclude(teacher__lname="Testing")
+        .exclude(**{f"{_GROUP}__slug": ""})
+        .order_by(f"{_GROUP}__sequence", f"{_GROUP}__slug")
+        .values_list(f"{_GROUP}__slug", f"{_GROUP}__title")
+    )
+    return [
+        (slug, title or slug.replace("_", " ").title())
+        for slug, title in dict.fromkeys(rows)
+    ]
+
+
+def sefer_title(sefer: str) -> str | None:
+    """The title of a sefer of Nach (also when one of its perakim has no class)."""
+    return (
+        Book.objects.filter(slug=sefer, group__corpus__key__in=NACH_DIVISIONS)
+        .exclude(title=None)
+        .values_list("title", flat=True)
+        .first()
+    )
 
 
 def nach_sefer_order() -> list[str]:

@@ -1,15 +1,20 @@
 """Tanach Study: the sefarim of Neviim and Ketuvim and their perakim."""
 
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import catalog
-from tssite.core.files import file_url
+from tssite.content.api import summaries_for_perek
 from tssite.core.paths import perek_path
-from tssite.library.api import texts
+from tssite.library.api import BookText, perek_name, sefaria_url, texts
+from tssite.media.api import videos_for_perek, youtube_id_of
 from tssite.people.api import Teacher, player_name, reader_name
 from web.programs import DEFAULT_PROGRAM
 
-from .common import render_page
+from .common import Context, render_page
 
 
 def sefer(request: HttpRequest, sefer: str) -> HttpResponse:
@@ -46,10 +51,99 @@ def _teacher_fields(teacher: Teacher | None) -> tuple[str | None, str, str]:
     return teacher.image_url, player_name(*names), teacher.short_bio
 
 
+NACH_TEXT_FILES = ("neviim_rishonim", "neviim_aharonim", "tere_assar", "ketuvim")
+
+
+def nach_book_text(sefer: str, division: str | None = None) -> BookText | None:
+    """The sefer's Hebrew and English text (from its division's file, or found
+    in any of Nach's when the division is not known)."""
+    for name in (division,) if division else NACH_TEXT_FILES:
+        found = texts.load_text_file("tanach", name).get(sefer)
+        if found is not None:
+            return found
+    return None
+
+
+NACH_CORPORA = ("neviim_rishonim", "neviim_aharonim", "tere_assar", "ketuvim")
+
+
+@dataclass(frozen=True)
+class Tab:
+    key: str
+    label: str
+
+
+def _tabs(*, has_text: bool, has_audio: bool, videos: Sequence[object]) -> list[Tab]:
+    """The hub's tabs, only those with something in them. Later specs add See it
+    and Go deeper by appending here and including their panel in perek.html."""
+    tabs: list[Tab] = []
+    if has_text:
+        tabs.append(Tab("read", "Read"))
+    if has_audio:
+        tabs.append(Tab("listen", "Listen"))
+    if videos:
+        tabs.append(Tab("watch", "Watch"))
+    return tabs
+
+
+def _print_url(sefer: str, perek: str) -> str:
+    """The perek's printable page, once the print center is on (D-17)."""
+    return f"/print/perek/{sefer}/{perek}/" if settings.PRINT_CENTER_ENABLED else ""
+
+
+def _text_context(book_text: BookText | None, perek: str) -> Context:
+    index = texts.chapter_index(perek)
+    hebrew = texts.chapter_lines(book_text, index)
+    english = texts.english_chapter_lines(book_text, index)
+    hebrew_verses, english_verses, parallel_verses = texts.verse_rows(hebrew, english)
+    return {
+        "hebrew": hebrew_verses,
+        "english": english_verses,
+        "parallel": parallel_verses,
+    }
+
+
+def _text_only_perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
+    """A perek with no class yet: its text, and where to hear or read more.
+
+    Only for a real perek (one the sefer's text has); anything else is a 404.
+    """
+    book_text = nach_book_text(sefer)
+    index = texts.chapter_index(perek)
+    if book_text is None or index is None or index >= len(book_text.hebrew):
+        raise Http404
+    title = catalog.sefer_title(sefer) or sefer.replace("-", " ").title()
+    count = len(book_text.hebrew)
+    watch_cards = videos_for_perek(NACH_CORPORA, sefer, str(index + 1))
+    number = index + 1
+    return render_page(
+        request,
+        "web/tanach/perek.html",
+        {
+            "page_title": f"Sefer {title} Perek {number}",
+            "hebrew_title": perek_name(sefer, str(number)),
+            "section_label": f"Sefer {title}",
+            "sefer_url": catalog.sefer_path(sefer),
+            "previous_url": perek_path(sefer, str(number - 1)) if number > 1 else None,
+            "next_url": perek_path(sefer, str(number + 1)) if number < count else None,
+            "parts": [],
+            "text_only": True,
+            "tabs": _tabs(has_text=True, has_audio=False, videos=watch_cards),
+            "watch_cards": watch_cards,
+            "videos": [],
+            "summaries": summaries_for_perek(sefer, str(number)),
+            "sefaria_url": sefaria_url(sefer, str(number)),
+            "print_url": _print_url(sefer, str(number)),
+            "text": _text_context(book_text, str(number)),
+        },
+        program=DEFAULT_PROGRAM,
+    )
+
+
 def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
     records = catalog.nach_perek_records(sefer, perek)
     if not records:
-        raise Http404
+        return _text_only_perek(request, sefer, perek)
     selected = records[0]
 
     section_label = (
@@ -69,8 +163,8 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
                     item.reader.mname,
                     item.reader.lname,
                 ),
-                "tab": f"{item.reader.title} {item.reader.lname}",
-                "src": file_url(item.audio),
+                "src": item.audio_src,
+                "state": item.audio_state,
             }
             for item in record.teamim
             if item.reader is not None
@@ -78,32 +172,30 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
         parts.append(
             {
                 "index": i,
-                "hidden": i != 0,
-                "now_playing": f"Perek {record.unit}",
+                "label": f"Part {(record.part or '').upper()}" if many else "",
+                # ?part=b on the page's address picks this part (perek.js)
+                "part": record.part or "",
                 "title": record.unit_title,
                 "image": image,
                 "teacher": teacher,
                 "bio": bio,
-                "audio": file_url(record.audio),
-                "tabs": [
-                    {
-                        "index": j,
-                        "label": f"Part {(other.part or '').upper()}",
-                        "active": j == i,
-                    }
-                    for j, other in enumerate(records)
-                ]
-                if many
-                else None,
+                "audio": record.audio_src,
+                "audio_state": record.audio_state,
+                "recording_id": record.id,
+                "video_url": record.video_url or "",
                 "teamim": teamim,
             }
         )
 
-    book_text = texts.load_text_file("tanach", selected.division).get(sefer)
-    index = texts.chapter_index(perek)
-    hebrew = texts.chapter_lines(book_text, index)
-    english = texts.english_chapter_lines(book_text, index)
-    hebrew_verses, english_verses, parallel_verses = texts.verse_rows(hebrew, english)
+    watch_cards = videos_for_perek((selected.division,), sefer, perek)
+    shown = {card.youtube_id for card in watch_cards}
+    links = [
+        p
+        for p in parts
+        if p["video_url"] and youtube_id_of(str(p["video_url"])) not in shown
+    ]
+
+    text = _text_context(nach_book_text(sefer, selected.division), perek)
 
     previous_url, next_url = catalog.perek_links(sefer, perek)
     return render_page(
@@ -111,16 +203,27 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
         "web/tanach/perek.html",
         {
             "page_title": f"{section_label} {unit_label}",
+            "hebrew_title": perek_name(sefer, perek),
             "section_label": section_label,
             "sefer_url": catalog.sefer_path(sefer),
             "previous_url": previous_url,
             "next_url": next_url,
             "parts": parts,
-            "text": {
-                "hebrew": hebrew_verses,
-                "english": english_verses,
-                "parallel": parallel_verses,
-            },
+            "tabs": _tabs(
+                has_text=bool(text["hebrew"]),
+                has_audio=bool(parts),
+                videos=[*watch_cards, *links],
+            ),
+            # Confirmed videos play in the page (a lite embed); a recording's own
+            # YouTube link that is not among them stays a plain link
+            "watch_cards": watch_cards,
+            "videos": links,
+            "text": text,
+            # Published summaries only, the same for everyone (this page is cached
+            # for PAGE_CACHE_SECONDS, so a new one shows up within that time)
+            "summaries": summaries_for_perek(sefer, perek),
+            "sefaria_url": sefaria_url(sefer, perek),
+            "print_url": _print_url(sefer, perek),
         },
         program=DEFAULT_PROGRAM,
     )

@@ -6,7 +6,12 @@
   <title>{% block title %}{{ page_title }}{% endblock %}</title>
   {% if page.description %}<meta name="description" content="{{ page.description }}">{% endif %}
   {% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
-  <link rel="icon" href="{{ cdn_base_url }}/assets/marketing/f2c1c93c-favicon.ico">
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="anonymous">
+  <link rel="icon" href="{% static 'web/brand/favicon.ico' %}" sizes="48x48">
+  <link rel="icon" href="{% static 'web/brand/favicon.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'web/brand/apple-touch-icon.png' %}">
+  <meta name="theme-color" content="#00748d">
+  <link rel="stylesheet" href="{% static 'web/css/brand.css' %}">
   <meta property="og:site_name" content="Tanach Study">
   <meta property="og:title" content="{{ page_title }}">
   <meta property="og:url" content="{{ canonical_url }}">
@@ -18,7 +23,7 @@
 </head>
 <body>
 <header class="site-header">
-  <a href="/"><img class="logo" src="{{ cdn_base_url }}/assets/marketing/ee718a68-Tanach-Study-Logo-CLEAN.png" alt="Tanach Study"></a>
+  <a href="/"><img class="logo" src="{% static 'web/brand/logo-horizontal.svg' %}" alt="Tanach Study תנ״ך" width="234" height="52"></a>
   <nav id="site-nav">
     {% for label, url in nav %}<a href="{{ url }}"{% if url == nav_current %} aria-current="page"{% endif %}>{{ label }}</a>
     {% endfor %}
@@ -38,6 +43,7 @@
   </div>
 </footer>
 <script src="{% static 'web/js/marketing.js' %}" defer></script>
+<script src="{% static 'web/js/pwa.js' %}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -4,21 +4,17 @@
   <meta charset="utf-8">
   <meta http-equiv="x-ua-compatible" content="ie=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <meta name="theme-color" content="#009fc1">
-  <link rel="icon" href="{% static 'web/icons/favicon-32x32.png' %}" type="image/png">
   <link rel="manifest" href="/manifest.webmanifest" crossorigin="anonymous">
-  <link rel="apple-touch-icon" sizes="48x48" href="{% static 'web/icons/icon-48x48.png' %}">
-  <link rel="apple-touch-icon" sizes="72x72" href="{% static 'web/icons/icon-72x72.png' %}">
-  <link rel="apple-touch-icon" sizes="96x96" href="{% static 'web/icons/icon-96x96.png' %}">
-  <link rel="apple-touch-icon" sizes="144x144" href="{% static 'web/icons/icon-144x144.png' %}">
-  <link rel="apple-touch-icon" sizes="192x192" href="{% static 'web/icons/icon-192x192.png' %}">
-  <link rel="apple-touch-icon" sizes="256x256" href="{% static 'web/icons/icon-256x256.png' %}">
-  <link rel="apple-touch-icon" sizes="384x384" href="{% static 'web/icons/icon-384x384.png' %}">
-  <link rel="apple-touch-icon" sizes="512x512" href="{% static 'web/icons/icon-512x512.png' %}">
+  <link rel="icon" href="{% static 'web/brand/favicon.ico' %}" sizes="48x48">
+  <link rel="icon" href="{% static 'web/brand/favicon.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'web/brand/apple-touch-icon.png' %}">
+  <meta name="theme-color" content="#00748d">
+  <link rel="stylesheet" href="{% static 'web/css/brand.css' %}">
   <link href="https://fonts.googleapis.com/css?family=Material+Icons|Muli:400,700|Thasadith:400,700" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'web/css/materialize.min.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/icons.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/site.css' %}">
+  <link rel="stylesheet" href="{% static 'web/css/player.css' %}">
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -26,6 +22,10 @@
 <div class="body"><main>{% block content %}{% endblock %}</main></div>
 {% include "web/partials/footer.html" %}
 <script src="{% static 'web/js/site.js' %}" defer></script>
+<script src="{% static 'web/js/player.js' %}" defer></script>
+<script src="{% static 'web/js/private.js' %}" defer></script>
+<script src="{% static 'web/js/progress.js' %}" defer></script>
+<script src="{% static 'web/js/pwa.js' %}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

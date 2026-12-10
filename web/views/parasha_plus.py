@@ -1,9 +1,8 @@
-"""Parasha Study Plus: one sefer of one study track."""
+"""Parasha Plus: one sefer of one study track."""
 
 from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import parasha_plus
-from tssite.core.files import file_url
 from tssite.people.api import player_name
 
 from .common import render_page
@@ -46,7 +45,9 @@ def sefer(request: HttpRequest, track: str, sefer: str) -> HttpResponse:
                 "image": teacher.image_url if teacher else None,
                 "teacher": player_name(*names),
                 "bio": teacher.short_bio if teacher else "",
-                "audio": file_url(record.audio),
+                "audio": record.audio_src,
+                "audio_state": record.audio_state,
+                "recording_id": record.id,
                 "video": record.video_url,
                 "tabs": None,
             }

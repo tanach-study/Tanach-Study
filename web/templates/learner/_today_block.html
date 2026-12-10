@@ -1,0 +1,75 @@
+<section class="panel hero today-{{ block.kind }}{% if block.followed %} followed{% endif %}" style="--program: {{ block.colour }}">
+  <p class="eyebrow light">{% if block.followed %}{{ block.schedule.name }} · following{% else %}{{ block.track.name }}{% endif %}{% if block.track.hebrew %} · <span class="he" lang="he" dir="rtl">{{ block.track.hebrew }}</span>{% endif %}</p>
+  <h2>{{ block.headline.title }}{% if block.headline.hebrew %} <span class="he" lang="he" dir="rtl">{{ block.headline.hebrew }}</span>{% endif %}</h2>
+  {% if block.headline.note %}<p>{{ block.headline.note }}</p>{% endif %}
+
+  {% if block.post %}
+  <div class="daily-post" data-daily-post>
+    {% if block.post.title %}<h3>{{ block.post.title }}</h3>{% endif %}
+    {% for paragraph in block.post.body_en %}<p dir="auto">{{ paragraph }}</p>{% endfor %}
+    {% for paragraph in block.post.body_he %}<p lang="he" dir="rtl">{{ paragraph }}</p>{% endfor %}
+  </div>
+  {% endif %}
+  {% if block.kind == "learn" or block.kind == "review" %}
+    {% for card in block.cards %}
+    <article class="step">
+      {% include "web/partials/summary_card.html" with summaries=card.summaries %}
+      <div class="step-title">
+        <a href="{{ card.step.url }}"><strong>{{ card.step.label }}</strong></a>
+        {% if card.step.hebrew %}<span class="he" lang="he" dir="rtl">{{ card.step.hebrew }}</span>{% endif %}
+      </div>
+      {% if card.videos %}
+      <div class="today-watch">
+        {% include "web/partials/watch_tab.html" with cards=card.videos %}
+        <p class="small">Prefer to listen? Press play on the audio below or <a href="{{ card.step.url }}">open the perek</a>.</p>
+      </div>
+      {% endif %}
+      {% for listen in card.step.listens %}
+      <div class="listen">
+        <p class="small listen-by">{% if listen.part %}Part {{ listen.part }} · {% endif %}{{ listen.teacher }}</p>
+        {% if listen.state == "missing" or listen.state == "restoring" %}
+        {% include "web/partials/media_notice.html" with state=listen.state %}
+        {% else %}
+        <audio controls preload="none" src="{{ listen.audio }}" data-recording-id="{{ listen.recording_id }}"></audio>
+        {% include "web/partials/player_controls.html" %}
+        {% endif %}
+      </div>
+      {% endfor %}
+      <div class="step-actions">
+        <div class="learned{% if card.times %} is-learned{% endif %}" data-learned data-recording-id="{{ card.step.first_recording_id }}">
+          <button type="button" class="learned-button" data-learned-button>{% if card.times %}Learned again{% else %}Mark learned{% endif %}</button>
+          <span class="learned-count" data-learned-count>{% if card.times %}Learned {{ card.times }}×{% endif %}</span>
+        </div>
+        <a class="text-link" href="{{ card.step.url }}">Text and all classes →</a>
+      </div>
+    </article>
+    {% endfor %}
+  {% elif block.kind == "rest" or block.kind == "not_started" %}
+    {% for card in block.cards %}
+    <p class="next-up">Next{% if block.next_day %}, {{ block.next_day }}{% endif %}: <a href="{{ card.step.url }}">{{ card.step.label }}</a>{% if card.step.hebrew %} <span class="he" lang="he" dir="rtl">{{ card.step.hebrew }}</span>{% endif %}</p>
+    {% endfor %}
+    {% if block.cards and block.kind == "rest" %}<p class="small">Want to learn ahead? The perek is ready whenever you are.</p>{% endif %}
+  {% elif block.kind == "finished" and not block.followed %}
+    <p class="actions"><a class="button light" href="{% url 'my_schedule_new' %}">Choose what's next</a></p>
+  {% endif %}
+
+  {% if block.show_progress %}
+  <div class="hero-progress">
+    <div class="bar light" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ block.plan.percent }}"><span style="width: {{ block.plan.percent }}%"></span></div>
+    <span class="small">{{ block.plan.done_before }} of {{ block.plan.total }} {{ block.unit_word }} · {{ block.plan.percent }}%</span>
+  </div>
+  {% endif %}
+</section>
+
+{% if block.catch_up %}
+<section class="catch-up">
+  <h2 class="section-title">Catch up</h2>
+  <p class="muted small">You have {{ block.behind }} {% if block.unit_word == "dapim" %}{% if block.behind == 1 %}daf{% else %}dapim{% endif %}{% elif block.behind == 1 %}perek{% else %}perakim{% endif %} waiting. They're yours whenever you're ready{% if block.more_behind %}; here are the first {{ block.catch_up|length }}{% endif %}.</p>
+  <ol class="day-list">
+    {% for step in block.catch_up %}
+    <li><span class="day-steps"><a href="{{ step.url }}">{{ step.label }}</a>{% if step.hebrew %} <span class="he" lang="he" dir="rtl">{{ step.hebrew }}</span>{% endif %}</span></li>
+    {% endfor %}
+  </ol>
+  <p class="actions"><a class="button secondary" href="{% url 'my_schedule' %}#catch-up">Catch up at your pace</a></p>
+</section>
+{% endif %}

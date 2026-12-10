@@ -1,0 +1,34 @@
+{% extends "marketing/base.html" %}
+{% load static %}
+{# The learner's own pages, all under /accounts/ (never cached). #}
+{% block title %}{{ page_title }} — Tanach Study{% endblock %}
+{% block canonical %}{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{% static 'web/css/player.css' %}">
+<link rel="stylesheet" href="{% static 'web/css/summary.css' %}">
+  <meta name="robots" content="noindex">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'web/css/learner.css' %}">
+{% endblock %}
+{% block content %}
+<div class="learner">
+  <nav class="learner-tabs" aria-label="Your learning">
+    {% for tab in tabs %}<a href="{{ tab.url }}"{% if tab.current %} aria-current="page"{% endif %}>{{ tab.label }}</a>{% endfor %}
+  </nav>
+  {% block learner %}{% endblock %}
+  <aside class="install" data-install hidden>
+    <img src="{% static 'web/brand/icon.svg' %}" alt="" width="40" height="40">
+    <div>
+      <strong>Tanach Study on your home screen</strong>
+      <span class="small" data-install-ios hidden>Tap <span aria-label="Share">Share</span>, then “Add to Home Screen”.</span>
+    </div>
+    <button type="button" class="button" data-install-button hidden>Install</button>
+    <button type="button" class="install-close" data-install-close aria-label="Not now">×</button>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'web/js/private.js' %}" defer></script>
+<script src="{% static 'web/js/player.js' %}" defer></script>
+{% block learner_scripts %}{% endblock %}
+{% endblock %}

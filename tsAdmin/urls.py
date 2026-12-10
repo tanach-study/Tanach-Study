@@ -25,8 +25,10 @@ urlpatterns = [
     path("", include("web.urls")),
     # Sign in with Google. Not wrapped in static_page/db_page, so never cached;
     # web.middleware.AccountsMiddleware also sends no-store and gates the lot.
-    path("accounts/", RedirectView.as_view(url="/accounts/profile/")),
+    path("accounts/", RedirectView.as_view(url="/accounts/today/")),
     path("accounts/profile/", accounts.profile, name="account_profile"),
+    # The learner's own pages and endpoints (web/private_urls.py)
+    path("accounts/", include("web.private_urls")),
     path("accounts/", include("allauth.urls")),
     path("admin/", admin.site.urls),
 ]

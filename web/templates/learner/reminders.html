@@ -1,0 +1,86 @@
+{% extends "learner/base.html" %}
+{% block learner %}
+<header class="learner-head">
+  <p class="eyebrow">Daily email</p>
+  <h1>Today's perek in your inbox</h1>
+  <p class="muted">One short email on each learning day, with a button straight to Today. None on Shabbat or yom tov.</p>
+</header>
+
+{% if saved %}<p class="panel quiet" role="status">Saved.{% if enabled %} Your first email comes at your chosen time on your next learning day.{% endif %}</p>{% endif %}
+{% if not has_schedule %}<p class="panel quiet">The email follows your schedule. <a href="{% url 'my_schedule_new' %}">Choose a schedule</a> first.</p>{% endif %}
+{% if not can_email %}<p class="panel quiet">We can only email an address Google has verified, and {{ email|default:"your account" }} isn't one yet.</p>{% endif %}
+
+<form method="post" class="schedule-form" data-reminder-form>
+  {% csrf_token %}
+  {% if form.errors %}<div class="form-error">Please choose a time from the list.</div>{% endif %}
+  <fieldset>
+    <label class="switch"><input type="checkbox" name="enabled"{% if enabled %} checked{% endif %}> Send me the daily email{% if email %} at <strong>{{ email }}</strong>{% endif %}</label>
+  </fieldset>
+  <fieldset>
+    <legend><label for="id_time">Time</label></legend>
+    <select name="time" id="id_time" class="time-select">
+      {% for value, label in times %}<option value="{{ value }}"{% if value == selected_time %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <p class="muted small">In your time zone ({{ learner.timezone }}). On Fridays and before yom tov it comes by noon.</p>
+    <input type="hidden" name="timezone" value="" data-timezone>
+  </fieldset>
+  <fieldset>
+    <label class="switch"><input type="checkbox" name="weekly"{% if weekly %} checked{% endif %}> Send me <strong>Your week in Tanach</strong>, a short email on Sunday morning</label>
+    <p class="muted small">What you learned last week, your streak and what's next. It never comes on Shabbat or yom tov, and we won't write for weeks you were away, only once to say we saved your place.</p>
+  </fieldset>
+  <p class="actions"><button class="button" type="submit">Save</button></p>
+</form>
+
+<section class="whatsapp" id="whatsapp" aria-labelledby="wa-title">
+  <h2 id="wa-title">WhatsApp</h2>
+  {% if whatsapp_note %}<p class="panel quiet" role="status">{{ whatsapp_note }}</p>{% endif %}
+  {% if whatsapp_group_url %}
+  <p>Learn alongside others in the Tanach Study WhatsApp group: today's perek, posted once a day.</p>
+  <p class="actions"><a class="button secondary" href="{{ whatsapp_group_url }}" rel="noopener">Join the WhatsApp group</a></p>
+  {% endif %}
+  {% if whatsapp_enabled %}
+    {% if whatsapp_linked %}
+    <p>Your daily message goes to the number ending <strong>{{ whatsapp_last4 }}</strong>. Reply <strong>done</strong> (or <span lang="he" dir="rtl">סיימתי</span>) after you learn and we'll mark it for you; reply <strong>stop</strong> to turn it off.</p>
+    <form method="post" action="{% url 'whatsapp_settings' %}" class="schedule-form">
+      {% csrf_token %}
+      <fieldset>
+        <label class="switch"><input type="checkbox" name="enabled"{% if learner.whatsapp_enabled %} checked{% endif %}> Send me the daily WhatsApp message</label>
+      </fieldset>
+      <fieldset>
+        <legend><label for="id_wa_time">Time</label></legend>
+        <select name="time" id="id_wa_time" class="time-select">
+          {% for value, label in whatsapp_times %}<option value="{{ value }}"{% if value == whatsapp_selected_time %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <p class="muted small">In your time zone ({{ learner.timezone }}). None on Shabbat or yom tov.</p>
+      </fieldset>
+      <p class="actions">
+        <button class="button" type="submit" name="action" value="save">Save</button>
+        <button class="button secondary" type="submit" name="action" value="remove">Remove my number</button>
+      </p>
+    </form>
+    {% else %}
+    <p>Get today's perek as a personal WhatsApp message and reply <strong>done</strong> to mark it learned. We'll send a code to check the number.</p>
+    <form method="post" action="{% url 'whatsapp_start' %}" class="schedule-form">
+      {% csrf_token %}
+      <fieldset>
+        <legend><label for="id_wa_number">Your WhatsApp number</label></legend>
+        <input type="tel" name="number" id="id_wa_number" placeholder="+1 415 555 0123" autocomplete="tel" required>
+        <p class="muted small">With the country code. We only use it for this message; remove it any time.</p>
+      </fieldset>
+      <p class="actions"><button class="button" type="submit">Send me a code</button></p>
+    </form>
+    {% if whatsapp_code_sent %}
+    <form method="post" action="{% url 'whatsapp_verify' %}" class="schedule-form">
+      {% csrf_token %}
+      <fieldset>
+        <legend><label for="id_wa_code">The 6-digit code</label></legend>
+        <input type="text" name="code" id="id_wa_code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+      </fieldset>
+      <p class="actions"><button class="button" type="submit">Check the code</button></p>
+    </form>
+    {% endif %}
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}
+{% block learner_scripts %}{% load static %}<script src="{% static 'web/js/my_schedule.js' %}" defer></script>{% endblock %}

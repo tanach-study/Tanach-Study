@@ -20,16 +20,16 @@ h1, h2, h3, h4, h5 {
 }
 
 .tsblue {
-  background-color: #009FC1 !important;
+  background-color: var(--ts-teal) !important;
 }
 
 .tsblue-text {
-  color: #009FC1 !important;
+  color: var(--ts-teal) !important;
 }
 
 .tsblue-form input:focus {
-  border-bottom: 1px solid #009FC1 !important;
-  box-shadow: 0 1px 0 0 #009FC1 !important;
+  border-bottom: 1px solid var(--ts-teal) !important;
+  box-shadow: 0 1px 0 0 var(--ts-teal) !important;
 }
 
 .body {
@@ -168,7 +168,7 @@ h1, h2, h3, h4, h5 {
   }
 
   .nav-image {
-    height: 75px;
+    height: 56px;
     width: auto;
     margin-left: 5vw;
     margin-top: 5vh;
@@ -191,11 +191,12 @@ h1, h2, h3, h4, h5 {
 
   .nav-image-link {
     margin-left: 5%;
-    width: 10%;
   }
 
   .nav-image {
-    height: 50px;
+    height: 40px;
+    width: auto;
+    margin-top: 8px;
   }
 
   .nav-list:not(.is-active) {
@@ -226,7 +227,7 @@ h1, h2, h3, h4, h5 {
 /* Footer (Footer.module.css) */
 footer {
   padding: 1%;
-  background-color: #253551;
+  background-color: var(--ts-ink);
 }
 
 .footer-wrapper {
@@ -354,3 +355,74 @@ footer {
 [hidden] {
   display: none !important;
 }
+
+/* Resume and mark learned (web/static/web/js/progress.js): only ever shown to
+   a signed-in learner, after the page loads */
+.resume-banner {
+  margin: 0 0.75rem 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: #e8f3f6;
+  color: var(--ts-ink);
+}
+.resume-banner button,
+.learned-toast button {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ts-teal);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.learned {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  position: relative;
+}
+.learned[hidden] {
+  display: none;
+}
+.learned-button {
+  border: 2px solid var(--ts-teal);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ts-teal);
+  font: inherit;
+  font-weight: 700;
+  padding: 0.35rem 1rem;
+  cursor: pointer;
+}
+.learned.is-learned .learned-button {
+  background: #00748d;
+  color: #fff;
+}
+.learned.learned-nudge .learned-button {
+  box-shadow: 0 0 0 4px rgba(184, 137, 59, 0.45);
+}
+.learned-count {
+  color: #555;
+}
+.learned-toast {
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  background: var(--ts-ink);
+  color: #fff;
+}
+.learned-toast button {
+  color: #f4d58a;
+}
+
+/* Perek page: the Hebrew name, the note on a perek without a class, Sefaria */
+.perek-hebrew { margin-top: 0; font-family: Heebo, "Times New Roman", serif; color: var(--ts-gold); }
+.text-only-note { border-left: 4px solid var(--ts-gold); }
+.sefaria-link { text-align: center; }
+
+
+/* A player that cannot play: not recorded yet, or the file is being restored */
+.media-notice { margin: 0; padding: 0.75rem 1rem; border-radius: 10px; background: #f6f3ec; color: #444; border-left: 4px solid #9aa3ad; font-size: 0.95rem; }
+.media-notice.media-restoring { border-left-color: var(--ts-gold, #c8902e); }

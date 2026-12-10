@@ -11,6 +11,7 @@ from tssite.catalog.api import (
     talmud_lessons,
     talmud_recordings,
     with_nodes,
+    without_placeholders,
 )
 from tssite.media.api import Recording
 
@@ -37,7 +38,7 @@ class RSSAllFeed(Feed[AllItem, None]):
         items: list[AllItem] = []
         for corpus in CORPORA:
             recordings = (
-                with_nodes(Recording.objects.all())
+                without_placeholders(with_nodes(Recording.objects.all()))
                 .exclude(date__isnull=True)
                 .filter(
                     part__unit__book__group__corpus__key=corpus,
@@ -157,6 +158,10 @@ class RSSAllFeed(Feed[AllItem, None]):
 
     def item_enclosure_url(self, item: AllItem) -> str:
         return f"https://cdn.tanachstudy.com/{item[1].audio}"
+
+    def item_enclosure_length(self, item: AllItem) -> int:
+        # The size the last `check_media` found; 0 until then.
+        return item[1].audio_bytes or 0
 
     item_enclosure_mime_type = "audio/mpeg"
 

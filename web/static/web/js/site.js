@@ -201,20 +201,23 @@
     }
   });
 
-  // The playback speed selector changes the speed of the audio in its card.
-  document.addEventListener('change', function (event) {
-    var el = event.target;
-    if (!el.matches || !el.matches('[data-action="change-speed"]')) {
+  // Playback speed, skipping and the sleep timer are in player.js.
+
+  // ?part=b in the address (the feeds link parts this way) picks that part
+  function selectPartFromAddress() {
+    var part = new URLSearchParams(window.location.search).get('part');
+    if (!part) {
       return;
     }
-    var content = el.closest('.card-content');
-    var audio = content && content.querySelector('audio');
-    if (audio) {
-      audio.playbackRate = parseFloat(el.value);
+    var tab = document.querySelector(
+      '[data-action="select-part"][data-part-name="' + part.replace(/[^\w-]/g, '') + '"]');
+    if (tab) {
+      actions['select-part'](tab);
     }
-  });
+  }
 
   document.addEventListener('DOMContentLoaded', function () {
     initMobileNav();
+    selectPartFromAddress();
   });
 })();

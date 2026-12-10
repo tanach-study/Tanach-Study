@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Today's perek</title></head>
+<body style="margin:0;padding:0;background:#f6efe0;font-family:Helvetica,Arial,sans-serif;color:#2b2118;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6efe0;">
+  <tr><td align="center" style="padding:24px 12px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden;">
+      <tr><td style="background:#00748d;padding:22px 26px;color:#ffffff;">
+        <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#f4d58a;">{{ day }}</div>
+        <div style="font-size:22px;margin-top:6px;">Good morning, {{ name }}</div>
+      </td></tr>
+      <tr><td style="padding:22px 26px;">
+        {% if post %}<div style="background:#fff6dc;border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:15px;line-height:1.5;">
+          {% if post.title %}<div style="font-weight:bold;margin-bottom:4px;">{{ post.title }}</div>{% endif %}
+          {% for paragraph in post.body_en %}<p style="margin:6px 0;" dir="auto">{{ paragraph }}</p>{% endfor %}
+          {% for paragraph in post.body_he %}<p style="margin:6px 0;" lang="he" dir="rtl">{{ paragraph }}</p>{% endfor %}
+        </div>{% endif %}
+        <div style="font-size:13px;color:#6b6257;">Today's {% if perakim|length == 1 %}perek{% else %}perakim{% endif %} in {{ track.name }}</div>
+        {% for perek in perakim %}
+        <div style="margin:10px 0 2px;font-size:22px;font-weight:bold;">{{ perek.label }}{% if perek.hebrew %} <span dir="rtl" lang="he" style="color:#b8893b;">{{ perek.hebrew }}</span>{% endif %}</div>
+        {% if perek.teacher %}<div style="font-size:14px;color:#6b6257;">with {{ perek.teacher }}</div>{% endif %}
+        {% if perek.watch_url %}<div style="margin:4px 0;"><a href="{{ perek.watch_url }}" style="color:#00748d;font-weight:bold;">&#9654; Watch the video</a></div>{% endif %}
+        {% endfor %}
+        <div style="margin:22px 0 8px;">
+          <a href="{{ today_url }}" style="display:inline-block;background:#00748d;color:#ffffff;text-decoration:none;padding:12px 26px;border-radius:999px;font-weight:bold;">&#9654; Listen now</a>
+        </div>
+        <div style="font-size:13px;color:#6b6257;">Perek {{ number }} of {{ total }}{% if streak %} · {{ streak }}-day streak{% endif %}</div>
+      </td></tr>
+      <tr><td style="padding:16px 26px;border-top:1px solid #e6dcc8;font-size:12px;color:#6b6257;">
+        You get this email because you turned on daily reminders at Tanach Study.
+        <a href="{{ settings_url }}" style="color:#00748d;">Change the time</a> ·
+        <a href="{{ unsubscribe_url }}" style="color:#00748d;">Unsubscribe</a>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

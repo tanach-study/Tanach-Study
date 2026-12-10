@@ -1,5 +1,6 @@
 from django.urls import path
 
+from tssite.feeds import ics_views
 from tssite.feeds.all import AtomAllFeed, RSSAllFeed
 from tssite.feeds.nach import AtomNachFeed, PodcastNachFeed, RSSNachFeed
 from tssite.feeds.podcast import (
@@ -25,4 +26,10 @@ urlpatterns = [
     path("feeds/rss/all", RSSAllFeed()),
     path("feeds/atom/all", AtomAllFeed()),
     path("feeds/rss/schedule/<uuid:schedule_id>", ScheduleFeed()),
+    path("feeds/rss/schedule/<slug:slug>", ScheduleFeed()),
+    # Calendars (spec 24): a learner's own is secret and never cached
+    path(
+        "feeds/ics/schedule/<uuid:token>.ics", ics_views.personal, name="ics_personal"
+    ),
+    path("feeds/ics/featured/<slug:slug>.ics", ics_views.featured, name="ics_featured"),
 ]

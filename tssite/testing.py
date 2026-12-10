@@ -2,6 +2,8 @@
 
 import datetime
 
+from django.contrib.auth.models import User
+
 from tssite.models import (
     Book,
     BookGroup,
@@ -39,6 +41,10 @@ def make_recording(
     teacher: Teacher | None = None,
     date: datetime.datetime | None = None,
     audio: str | None = None,
+    audio_url: str | None = None,
+    video_url: str | None = None,
+    media_status: str = "unchecked",
+    audio_bytes: int | None = None,
 ) -> Recording:
     corpus, _ = Corpus.objects.get_or_create(
         key=division, defaults={"sequence": CORPUS_SEQUENCE.get(division)}
@@ -58,5 +64,55 @@ def make_recording(
     part_row, _ = Part.objects.get_or_create(unit=unit_row, slug=part)
     series_row, _ = Series.objects.get_or_create(corpus=corpus, slug=series)
     return Recording.objects.create(
-        part=part_row, series=series_row, teacher=teacher, date=date, audio=audio
+        part=part_row,
+        series=series_row,
+        teacher=teacher,
+        date=date,
+        audio=audio,
+        audio_url=audio_url,
+        video_url=video_url,
+        media_status=media_status,
+        audio_bytes=audio_bytes,
     )
+
+
+# Google sign-in switched on for a test, without real credentials: /accounts/ is
+# a 404 while it is off. Use with override_settings(**GOOGLE_ON).
+GOOGLE_ON: dict[str, object] = {
+    "GOOGLE_LOGIN_ENABLED": True,
+    "ACCOUNTS_HOST": "",
+    "SOCIALACCOUNT_PROVIDERS": {
+        "google": {
+            "APPS": [{"client_id": "test-id", "secret": "test-secret"}],
+            "SCOPE": ["openid", "profile", "email"],
+        }
+    },
+}
+
+
+def make_learner(username: str = "dina", **extra: object) -> User:
+    """A signed-up learner (no password, like a Google account)."""
+    user = User.objects.create_user(
+        username,
+        email=f"{username}@example.com",
+        first_name=username.title(),
+        **extra,  # type: ignore[arg-type]  # create_user's extra fields are model fields
+    )
+    user.set_unusable_password()
+    user.save()
+    return user
+
+
+# File storage that builds CDN URLs without any AWS access, for tests of pages
+# that print audio URLs. Use with override_settings(**CDN_STORAGE).
+CDN_STORAGE: dict[str, object] = {
+    "STORAGES": {
+        "default": {
+            "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+            "OPTIONS": {"bucket_name": "test", "custom_domain": "cdn.example.com"},
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        },
+    }
+}

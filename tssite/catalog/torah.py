@@ -11,7 +11,7 @@ from django.db.models import QuerySet
 from tssite.library.api import BookText, gematriya, texts
 from tssite.media.api import Recording
 
-from .catalog import lessons, recordings, slugs, where
+from .catalog import TrackUnit, lessons, recordings, slugs, where
 from .lessons import Lesson
 
 TORAH_DIVISION = "torah"
@@ -183,3 +183,31 @@ def torah_text(
             }
         )
     return chapters
+
+
+def parasha_parts(sefer: str, parasha: str) -> list[TrackUnit]:
+    """The numbered parts (1 to 6) of a parasha's first series, in order: one
+    step each, one recording each."""
+    rows = (
+        where(torah_classes(), section=sefer, unit=parasha)
+        .exclude(teacher__lname="Testing")
+        .order_by(
+            "series__sequence",
+            "series__slug",
+            "part__sequence",
+            "part__slug",
+            "date",
+            "id",
+        )
+        .values_list("id", "part__unit_id", "series_id", "part__slug")
+    )
+    series: int | None = None
+    parts: dict[str, TrackUnit] = {}
+    for recording_id, unit_id, series_id, part in rows:
+        if not part.isdigit():
+            continue
+        if series is None:
+            series = series_id
+        if series_id == series and part not in parts:
+            parts[part] = TrackUnit(unit_id=unit_id, recording_ids=(recording_id,))
+    return [parts[k] for k in sorted(parts, key=int)]

@@ -1,5 +1,6 @@
 """Recordings: audio (and video) of a class on one part of the library."""
 
+from django.conf import settings
 from django.db import models
 
 from tssite.core.audio_paths import (
@@ -8,7 +9,7 @@ from tssite.core.audio_paths import (
     talmud_audio_path,
     teamim_audio_path,
 )
-from tssite.library.api import Part, Series
+from tssite.library.api import Part, Series, Unit
 from tssite.people.api import Teacher
 from tssite.validators import validate_file_extension
 
@@ -50,6 +51,18 @@ def teamim_reading_audio_location(instance: "TeamimReading", filename: str) -> s
     return teamim_audio_path(_audio_key(instance.recording), reader.teacher_string)
 
 
+class MediaStatus(models.TextChoices):
+    """What the last link check found for a recording's audio.
+
+    "Nothing recorded" is not a status: it is a recording with no audio address
+    (see `tssite.media.status.audio_state`), so it can never go stale.
+    """
+
+    UNCHECKED = "unchecked", "Not checked yet"
+    OK = "ok", "Loads"
+    BROKEN = "broken", "Missing from the CDN (404)"
+
+
 class Recording(models.Model):
     id = models.BigAutoField(primary_key=True)
     part = models.ForeignKey(Part, related_name="recordings", on_delete=models.PROTECT)
@@ -75,6 +88,18 @@ class Recording(models.Model):
     audio_url = models.CharField(max_length=1024, null=True, blank=True)
     video_url = models.CharField(max_length=1024, null=True, blank=True)
     date = models.DateTimeField(null=True, blank=True)
+    # Written by `manage.py check_media` (and `seed_known_broken`); nothing else
+    # sets them. `db_default` keeps INSERTs from the previous release's code valid.
+    media_status = models.CharField(
+        max_length=16,
+        choices=MediaStatus,
+        default=MediaStatus.UNCHECKED,
+        db_default=MediaStatus.UNCHECKED,
+    )
+    media_checked_at = models.DateTimeField(null=True, blank=True)
+    # The audio file's size in bytes (Content-Length of the last check): the
+    # podcast feeds' <enclosure length>.
+    audio_bytes = models.PositiveBigIntegerField(null=True, blank=True)
 
     class Meta:
         ordering = ["part", "series", "-date", "id"]
@@ -104,9 +129,120 @@ class TeamimReading(models.Model):
         blank=True,
         max_length=500,
     )
+    media_status = models.CharField(
+        max_length=16,
+        choices=MediaStatus,
+        default=MediaStatus.UNCHECKED,
+        db_default=MediaStatus.UNCHECKED,
+    )
+    media_checked_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["id"]
 
     def __str__(self) -> str:
         return f"{self.recording} read by {self.reader}"
+
+
+class Video(models.Model):
+    """One of Tanach Study's own YouTube videos. Written by the YouTube sync
+    (spec 20); the site only embeds videos that are `embeddable` and linked."""
+
+    id = models.BigAutoField(primary_key=True)
+    youtube_id = models.CharField(max_length=32, unique=True)
+    # Hebrew titles are stored exactly as YouTube gives them
+    title = models.CharField(max_length=512, blank=True, default="", db_default="")
+    description = models.TextField(blank=True, default="", db_default="")
+    published_at = models.DateTimeField(null=True, blank=True)
+    duration_seconds = models.PositiveIntegerField(null=True, blank=True)
+    # A list of YouTube playlist ids (strings)
+    playlist_ids = models.JSONField(default=list, blank=True, db_default=[])
+    channel = models.CharField(max_length=128, blank=True, default="", db_default="")
+    embeddable = models.BooleanField(default=True, db_default=True)
+    last_synced_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-published_at", "id"]
+
+    def __str__(self) -> str:
+        return self.title or self.youtube_id
+
+
+class VideoLink(models.Model):
+    """A video tied to a perek, a part, or a teacher. Only `confirmed` links are
+    shown on the site; `suggested` ones wait in the admin for a person."""
+
+    class Kind(models.TextChoices):
+        PEREK = "perek", "Perek"
+        PARASHA = "parasha", "Parasha"
+        MISHNA = "mishna", "Mishna"
+        DAF = "daf", "Daf"
+        EVENT = "event", "Event"
+        TEACHER = "teacher", "Teacher"
+        OTHER = "other", "Other"
+
+    class Status(models.TextChoices):
+        SUGGESTED = "suggested", "Suggested"
+        CONFIRMED = "confirmed", "Confirmed"
+        REJECTED = "rejected", "Rejected"
+
+    class SuggestedBy(models.TextChoices):
+        AI = "ai", "AI"
+        TITLE_RULE = "title-rule", "Title rule"
+        STAFF = "staff", "Staff"
+
+    id = models.BigAutoField(primary_key=True)
+    video = models.ForeignKey(Video, related_name="links", on_delete=models.CASCADE)
+    unit = models.ForeignKey(
+        Unit,
+        related_name="video_links",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
+    part = models.ForeignKey(
+        Part,
+        related_name="video_links",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
+    teacher = models.ForeignKey(
+        Teacher,
+        related_name="video_links",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
+    kind = models.CharField(
+        max_length=16, choices=Kind.choices, default=Kind.PEREK, db_default=Kind.PEREK
+    )
+    status = models.CharField(
+        max_length=16,
+        choices=Status.choices,
+        default=Status.SUGGESTED,
+        db_default=Status.SUGGESTED,
+    )
+    confidence = models.FloatField(null=True, blank=True)
+    suggested_by = models.CharField(
+        max_length=16,
+        choices=SuggestedBy.choices,
+        default=SuggestedBy.STAFF,
+        db_default=SuggestedBy.STAFF,
+    )
+    confirmed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="+",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["unit", "status"], name="videolink_unit_status")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.video_id} -> {self.kind} ({self.status})"

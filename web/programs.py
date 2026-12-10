@@ -5,7 +5,7 @@ Ported from src/app-context.js in the Gatsby site.
 
 PROGRAMS: dict[str, dict[str, str]] = {
     "tanachstudy": {
-        "main_color": "#009FC1",
+        "main_color": "#00748D",
         "secondary_color": "#E5F3F7",
         "tertiary_color": "#039BE5",
         "complementary_color": "#FFB023",

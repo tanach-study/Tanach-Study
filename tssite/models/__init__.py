@@ -1,11 +1,12 @@
 """Where Django looks for the app's models.
 
 The models live in the domain packages (`tssite.people`, `tssite.library`,
-`tssite.media`, `tssite.schedules`); they are imported here so Django registers them, and so the
-old paths the migrations name (`tssite.models.get_class_audio_location`...) keep
+`tssite.media`, `tssite.schedules`, `tssite.progress`, `tssite.content`); they are imported here so
+Django registers them, and so the old paths the migrations name (`tssite.models.get_class_audio_location`...) keep
 working. Application code does not import from here: use the packages' `api`.
 """
 
+from tssite.content.models import DailyPost, PerekSummary
 from tssite.library.models import (
     Book,
     BookGroup,
@@ -15,28 +16,53 @@ from tssite.library.models import (
     Sponsor,
     Unit,
 )
-from tssite.media.models import Recording, TeamimReading
+from tssite.media.models import (
+    MediaStatus,
+    Recording,
+    TeamimReading,
+    Video,
+    VideoLink,
+)
 from tssite.people.models import Teacher
+from tssite.progress.models import (
+    LearnerSettings,
+    LearningDay,
+    RecordingPosition,
+    UnitCompletion,
+)
+from tssite.reminders.models import InboundMessage, OutboundMessage
 from tssite.retired import (
     get_class_audio_location,
     get_talmud_audio_location,
     get_teamim_audio_location,
 )
-from tssite.schedules.models import Schedule, SchedulePause
+from tssite.schedules.models import Schedule, ScheduleFollow, SchedulePause
 
 __all__ = [
     "Book",
     "BookGroup",
     "Corpus",
+    "DailyPost",
+    "InboundMessage",
+    "LearnerSettings",
+    "LearningDay",
+    "MediaStatus",
+    "OutboundMessage",
     "Part",
+    "PerekSummary",
     "Recording",
+    "RecordingPosition",
     "Schedule",
+    "ScheduleFollow",
     "SchedulePause",
     "Series",
     "Sponsor",
     "Teacher",
     "TeamimReading",
     "Unit",
+    "UnitCompletion",
+    "Video",
+    "VideoLink",
     "get_class_audio_location",
     "get_talmud_audio_location",
     "get_teamim_audio_location",

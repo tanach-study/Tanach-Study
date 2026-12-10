@@ -59,8 +59,8 @@ class RSSNachFeed(Feed[Lesson, None]):
         return f"{host}{item.get_location()}"
 
     def item_enclosure_length(self, item: Lesson) -> int:
-        # TODO(joey): figure out how to set this properly
-        return 0
+        # The size the last `check_media` found; 0 until then.
+        return item.audio_bytes or 0
 
     def item_enclosure_url(self, item: Lesson) -> str:
         return "https://cdn.tanachstudy.com/" + str(item.audio)
