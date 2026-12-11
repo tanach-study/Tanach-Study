@@ -1,0 +1,148 @@
+import datetime
+from io import StringIO
+
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from django.test import SimpleTestCase, TestCase, override_settings
+
+from tssite.media.api import (
+    bucket_keys_from_lines,
+    build_inventory,
+    channel_ids_from_lines,
+    storage_key,
+    youtube_video_id,
+)
+from tssite.models import Teacher
+from tssite.testing import make_recording
+
+WHEN = datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC)
+
+
+class HelperTests(SimpleTestCase):
+    def test_storage_key_forms_agree(self) -> None:
+        a = "archives/Torah/x y.mp3"
+        self.assertEqual(storage_key("/archives/Torah/x y.mp3"), a)
+        self.assertEqual(
+            storage_key("https://cdn.tanachstudy.com/archives/Torah/x%20y.mp3"), a
+        )
+        self.assertIsNone(storage_key("https://example.com/archives/a.mp3"))
+        self.assertIsNone(storage_key(""))
+
+    def test_youtube_ids(self) -> None:
+        vid = "dQw4w9WgXcQ"
+        for url in (
+            f"https://www.youtube.com/watch?v={vid}&t=3",
+            f"https://youtu.be/{vid}",
+            f"https://www.youtube.com/embed/{vid}",
+            f"https://www.youtube-nocookie.com/embed/{vid}",
+        ):
+            self.assertEqual(youtube_video_id(url), vid, url)
+        self.assertIsNone(youtube_video_id("https://vimeo.com/123"))
+        self.assertIsNone(youtube_video_id("https://www.youtube.com/@channel"))
+
+    def test_bucket_lines(self) -> None:
+        keys = bucket_keys_from_lines(
+            ["archives/a.mp3", "2024-01-02 10:00:00  123 archives/b c.mp3", ""]
+        )
+        self.assertEqual(keys, ["archives/a.mp3", "archives/b c.mp3"])
+
+
+class InventoryTests(TestCase):
+    def setUp(self) -> None:
+        self.teacher = Teacher.objects.create(
+            title="Rabbi", fname="A", lname="B", short_bio="", long_bio=""
+        )
+        self.good = make_recording(
+            unit="1", teacher=self.teacher, date=WHEN, audio="archives/Torah/a.mp3"
+        )
+        self.no_teacher = make_recording(
+            unit="2", date=WHEN, audio="archives/Torah/b.mp3"
+        )
+        self.no_both = make_recording(unit="3")
+        self.no_both.audio_url = "https://cdn.tanachstudy.com/archives/Torah/c.mp3"
+        self.no_both.save()
+        self.video = make_recording(unit="4", teacher=self.teacher, date=WHEN)
+        self.video.video_url = "https://youtu.be/dQw4w9WgXcQ"
+        self.video.save()
+        self.video2 = make_recording(unit="5", teacher=self.teacher, date=WHEN)
+        self.video2.video_url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+        self.video2.save()
+
+    def test_unlabeled(self) -> None:
+        inv = build_inventory()
+        self.assertEqual(inv.recordings, 5)
+        self.assertEqual(inv.recordings_with_mp3, 3)
+        found = {u.recording_id: u.missing for u in inv.unlabeled}
+        self.assertEqual(
+            found,
+            {
+                self.no_teacher.pk: ("teacher",),
+                self.no_both.pk: ("teacher", "date"),
+            },
+        )
+        self.assertIsNone(inv.unused)
+
+    def test_unused(self) -> None:
+        inv = build_inventory(
+            [
+                "archives/Torah/a.mp3",
+                "archives/Torah/c.mp3",
+                "archives/Torah/orphan.mp3",
+                "archives/Torah/cover.jpg",
+            ]
+        )
+        self.assertEqual(inv.bucket_mp3s, 3)
+        self.assertEqual(inv.unused, ["archives/Torah/orphan.mp3"])
+
+    def test_youtube(self) -> None:
+        yt = build_inventory().youtube
+        self.assertEqual(yt.youtube_recordings, 2)
+        self.assertEqual(yt.distinct_videos, 1)
+        self.assertEqual(yt.shared_videos, 1)
+        self.assertEqual(yt.youtube_without_audio, 2)
+
+    def test_channel_videos(self) -> None:
+        inv = build_inventory(
+            channel_video_ids=["dQw4w9WgXcQ", "AAAAAAAAAAA", "BBBBBBBBBBB"]
+        )
+        yt = inv.youtube
+        self.assertEqual(yt.channel_videos, 3)
+        self.assertEqual(yt.linked_channel_videos, 1)
+        self.assertEqual(yt.unlinked_channel_videos, ["AAAAAAAAAAA", "BBBBBBBBBBB"])
+        self.assertEqual(
+            channel_ids_from_lines(
+                [
+                    '{"id": "AAAAAAAAAAA"}',
+                    "https://youtu.be/BBBBBBBBBBB",
+                    "CCCCCCCCCCC",
+                    "",
+                ]
+            ),
+            ["AAAAAAAAAAA", "BBBBBBBBBBB", "CCCCCCCCCCC"],
+        )
+
+    def test_placeholder_teacher_is_unlabeled(self) -> None:
+        fake = Teacher.objects.create(
+            title="Test", fname="Test", lname="Testing", short_bio="", long_bio=""
+        )
+        rec = make_recording(unit="9", teacher=fake, date=WHEN, audio="archives/x.mp3")
+        found = {u.recording_id: u.missing for u in build_inventory().unlabeled}
+        self.assertEqual(found[rec.pk], ("teacher",))
+
+    def test_command(self) -> None:
+        out = StringIO()
+        call_command("inventory_media", stdout=out)
+        self.assertIn("Unlabeled MP3s", out.getvalue())
+        self.assertIn("not checked", out.getvalue())
+        with self.assertRaises(CommandError):
+            call_command("inventory_media", which="unused", stdout=StringIO())
+        csv_out = StringIO()
+        call_command("inventory_media", which="unlabeled", stdout=csv_out)
+        self.assertIn("teacher+date", csv_out.getvalue())
+
+    @override_settings(CDN_BASE_URL="https://cdn.example.org/media")
+    def test_cdn_with_path_prefix(self) -> None:
+        self.assertEqual(
+            storage_key("https://cdn.example.org/media/archives/x.mp3"),
+            "archives/x.mp3",
+        )

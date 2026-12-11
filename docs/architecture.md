@@ -211,6 +211,29 @@ keeps its own username and password login.
 To try it locally, run the server with `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
 and the dev client's values set (and `DEBUG=1`).
 
+## Media inventory
+
+`manage.py inventory_media` counts the library's media afresh (read-only; it
+writes nothing to the database or S3). Run it when you need current numbers
+rather than the November audit's.
+
+- **Unlabeled MP3s**: recordings with an MP3 (`audio` or `audio_url`) that are not
+  labeled as a class: no teacher (or the placeholder teacher "Testing") or no date.
+  The summary splits them by what is missing.
+- **Unused MP3s**: `.mp3` keys in the bucket that no `Recording.audio`,
+  `Recording.audio_url` or `TeamimReading.audio` points to. This needs the
+  bucket's keys: `--bucket-keys FILE` (one key per line, or `aws s3 ls
+  --recursive` output) or `--s3` (lists the bucket with the app's AWS
+  credentials). Only keys under `--prefix` (default `archives/`) are counted.
+- **YouTube videos**: the channel's videos (the audit counted 2,120). Give their
+  ids with `--channel-videos FILE` (ids, addresses, or `yt-dlp --flat-playlist -j`
+  lines); each is *linked* when a recording's `video_url` points to it, so a page
+  can show it, or *not linked to any class*. The summary also counts the
+  recordings' own video addresses (distinct ids, shared, unparseable, non-YouTube).
+
+`--format json` prints everything; `--list unlabeled|unused|youtube|unlinked-youtube` prints that
+list as CSV. The code is `tssite/media/inventory.py`.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic
