@@ -15,7 +15,9 @@
     </div>
   </div>
   {% endfor %}
+  <p class="text-credit"><small>{{ text.credit }}</small></p>
 </div>
 <div class="left-align" id="engText" data-language-variant="eng" hidden>
   {% for verse in text.english %}<p><b>{{ verse.number }}. </b>{{ verse.text }}</p>{% endfor %}
+  <p class="text-credit"><small>{{ text.credit }}</small></p>
 </div>
