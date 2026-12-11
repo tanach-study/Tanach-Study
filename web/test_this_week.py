@@ -3,6 +3,7 @@ from unittest import mock
 
 from django.test import TestCase
 
+from tssite.core.files import cdn_url
 from tssite.testing import make_recording
 from web.schemas import haftarot
 
@@ -23,10 +24,18 @@ class ThisWeekTests(TestCase):
             part="1",
             audio="archives/x.mp3",
         )
-        with mock.patch(
-            "web.views.this_week._today", return_value=datetime.date(2027, 1, 20)
+        # CI has no S3 bucket configured, so the storage backend cannot build a URL
+        with (
+            mock.patch(
+                "web.views.this_week._today", return_value=datetime.date(2027, 1, 20)
+            ),
+            mock.patch(
+                "web.views.this_week.file_url", side_effect=lambda f: cdn_url(str(f))
+            ),
         ):
             response = self.client.get("/this-week/")
         self.assertContains(response, "Beshalah")
         self.assertContains(response, "Shoftim 4:4-5:31")
-        self.assertContains(response, "<audio")
+        self.assertContains(
+            response, 'src="https://cdn.tanachstudy.com/archives/x.mp3"'
+        )
