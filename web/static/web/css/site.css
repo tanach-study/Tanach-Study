@@ -354,3 +354,32 @@ footer {
 [hidden] {
   display: none !important;
 }
+
+/* Player controls: skip, speed, sleep timer */
+.player-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.player-btn {
+  border: 1px solid #ccc;
+  margin-right: 8px;
+  padding: 0 12px;
+}
+
+.player-label {
+  color: inherit;
+  font-size: 0.9rem;
+}
+
+.player-controls .speed-selector {
+  width: auto;
+  margin-left: 6px;
+}
+
+.player-sleep-left {
+  margin-left: 6px;
+  font-size: 0.85rem;
+}
