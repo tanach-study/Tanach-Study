@@ -1,0 +1,9 @@
+.crumbs ol { list-style: none; display: flex; flex-wrap: wrap; margin: 1rem 0 0; padding: 0; font-size: 0.95rem; }
+.crumbs li + li::before { content: "\203A"; margin: 0 0.5rem; color: #757575; }
+.crumbs a { color: inherit; text-decoration: underline; }
+.perek-steps { display: flex; justify-content: space-between; gap: 1rem; margin: 0.5rem 0 1rem; }
+.perek-step { display: flex; flex-direction: column; min-width: 8rem; min-height: 48px; padding: 0.5rem 1rem; border: 1px solid #bdbdbd; border-radius: 8px; justify-content: center; }
+.perek-step small { color: #616161; }
+.perek-step-next { text-align: right; margin-left: auto; }
+.perek-step:hover, .perek-step:focus-visible { background: #f5f5f5; }
+@media (max-width: 600px) { .perek-step { flex: 1; min-width: 0; } }

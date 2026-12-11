@@ -257,3 +257,45 @@ class ParashaSponsorTests(TestCase):
         self.make("In Memory of A")
         response = self.client.get("/parasha-study/perakim/bereshit/noah/")
         self.assertContains(response, '<h4 class="center">In Memory of A</h4>')
+
+
+class PerekNavigationTests(TestCase):
+    """Breadcrumbs and Previous/Next on a Tanach perek page."""
+
+    def setUp(self) -> None:
+        for sefer, title in (("yehoshua", "Yehoshua"), ("shofetim", "Shofetim")):
+            for n in (1, 2, 3):
+                make_recording(section=sefer, section_title=title, unit=str(n))
+
+    def get(self, sefer: str, perek: str) -> str:
+        response = self.client.get(f"/tanach-study/perakim/{sefer}/{perek}/")
+        self.assertEqual(response.status_code, 200)
+        return response.content.decode()
+
+    def test_breadcrumbs_lead_back_up(self) -> None:
+        html = self.get("yehoshua", "2")
+        self.assertIn('aria-label="Breadcrumb"', html)
+        self.assertIn('<a href="/tanach-study/">Tanach Study</a>', html)
+        self.assertIn('<a href="/tanach-study/sefarim/yehoshua/">Yehoshua</a>', html)
+        self.assertIn('aria-current="page">Perek 2</span>', html)
+
+    def test_previous_and_next_name_the_perek(self) -> None:
+        html = self.get("yehoshua", "2")
+        self.assertIn('href="/tanach-study/perakim/yehoshua/1/"', html)
+        self.assertIn("<span>Perek 1</span>", html)
+        self.assertIn('href="/tanach-study/perakim/yehoshua/3/"', html)
+        self.assertIn("<span>Perek 3</span>", html)
+
+    def test_next_crosses_into_the_next_sefer(self) -> None:
+        html = self.get("yehoshua", "3")
+        self.assertIn('href="/tanach-study/perakim/shofetim/1/"', html)
+        self.assertIn("<span>Shofetim 1</span>", html)
+
+    def test_previous_crosses_into_the_previous_sefer(self) -> None:
+        html = self.get("shofetim", "1")
+        self.assertIn('href="/tanach-study/perakim/yehoshua/3/"', html)
+        self.assertIn("<span>Yehoshua 3</span>", html)
+
+    def test_no_link_past_the_ends_of_nach(self) -> None:
+        self.assertNotIn('rel="prev"', self.get("yehoshua", "1"))
+        self.assertNotIn('rel="next"', self.get("shofetim", "3"))
