@@ -82,3 +82,12 @@ table.list tr.paused td { color: #6b5200; font-style: italic; background: repeat
   .cal .day.off { font-size: 0; }
   .cal .day.off b { font-size: 10px; }
 }
+
+/* The daily parasha */
+.daily .tp .he { display: block; margin-top: 0.2rem; font-size: 1.4rem; color: var(--muted); }
+.daily .part { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid var(--line); }
+.daily .part .btn { margin-top: 0.4rem; }
+.daily .review { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+.daily table.week tr.review td, .daily table.week tr.rest td { color: var(--muted); }
+.daily table.week tr.now td { color: #000; }
+.daily table.week td:nth-child(2) { white-space: nowrap; }
