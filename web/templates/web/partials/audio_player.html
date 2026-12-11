@@ -13,7 +13,7 @@
         </div>
       </div>
       <div class="row">
-        <audio src="{{ player.audio }}" controls class="col l12 m12 s12"></audio>
+        <audio src="{{ player.audio }}" controls preload="none" class="col l12 m12 s12"></audio>
       </div>
       {% include "web/partials/speed_select.html" %}
     </div>
