@@ -1,0 +1,15 @@
+<section class="today" aria-labelledby="today-title">
+  <p class="today-eyebrow">{{ today.date }} · <span lang="he" dir="rtl">{{ today.hebrew_date }}</span></p>
+  <h2 id="today-title">Today's learning</h2>
+  {% if today.lesson %}
+  <p class="today-class">{{ today.lesson.label }}</p>
+  <p class="today-meta">{{ today.lesson.schedule }}{% if today.lesson.teacher %} · {{ today.lesson.teacher }}{% endif %}</p>
+  <p class="today-actions"><a class="button" href="{{ today.lesson.url }}">Start today's class</a>
+    <a href="{{ today.lesson.schedule_url }}">See the schedule</a></p>
+  {% if today.lesson.audio %}<audio controls preload="none" src="{{ today.lesson.audio }}"></audio>{% endif %}
+  {% else %}
+  <p class="today-class">Pick up the Tanach, one perek at a time.</p>
+  <p class="today-actions"><a class="button" href="{{ today.start_url }}">Start learning</a>
+    <a href="{{ today.schedules_url }}">Follow a schedule</a></p>
+  {% endif %}
+</section>

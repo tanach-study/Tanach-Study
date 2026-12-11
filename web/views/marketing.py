@@ -13,9 +13,10 @@ from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 
-from web.schemas import CollectionBlock, MarketingPage, marketing_pages
+from web.schemas import CollectionBlock, MarketingPage, TodayBlock, marketing_pages
 
 from .common import Context
+from .today import today_block
 
 NAV = (
     ("Home", "/"),
@@ -78,10 +79,14 @@ def marketing_page(request: HttpRequest, key: str) -> HttpResponse:
     siblings = collections().get(page.collection, [])
     i = siblings.index(page) if siblings else 0
     listed = next((b.name for b in page.blocks if isinstance(b, CollectionBlock)), None)
+    context: Context = {}
+    if any(isinstance(b, TodayBlock) for b in page.blocks):
+        context["today"] = today_block()
     return render(
         request,
         "marketing/page.html",
         {
+            **context,
             "page": page,
             "page_title": "Tanach Study"
             if page.path == "/"

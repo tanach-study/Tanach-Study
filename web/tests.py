@@ -25,7 +25,7 @@ class DataFileTests(SimpleTestCase):
         self.assertTrue(yerushalmi().torah)
 
 
-class MarketingPagesTests(SimpleTestCase):
+class MarketingPagesTests(TestCase):
     def test_every_marketing_page_renders(self) -> None:
         for key, page in marketing_pages().items():
             with self.subTest(path=page.path):
