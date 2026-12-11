@@ -5,6 +5,7 @@
 {% block content %}
 <div class="account">
   <h1>Your account</h1>
+  <p><a href="{% url 'account_today' %}">Go to Today</a></p>
   <div class="account-card">
     {% if avatar_url %}<img class="avatar" src="{{ avatar_url }}" alt="" width="96" height="96" referrerpolicy="no-referrer">{% endif %}
     <dl>

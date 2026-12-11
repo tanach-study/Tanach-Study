@@ -61,6 +61,8 @@ Terraform and sends no security headers.
 | `/`, `/about/`, `/events/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, `/privacy/` (privacy policy) and `/terms/` (terms of use), and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/sefer-study/` | Marketing pages (`web/data/marketing/pages.json`) |
 | `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...`, `/events/...` and a few unlinked draft pages | More marketing pages, kept at their Squarespace addresses |
 | `/accounts/...` | Sign in with Google and the account page (see [Accounts](#accounts)); off until configured |
+| `/accounts/today/`, `/accounts/position/` | The learner's Today page and where the player reports its place (`web/views/today.py`) |
+| `/accounts/whoami/`, `/accounts/progress/`, `/accounts/progress/learned/` (and `.../undo/`) | JSON endpoints behind "Mark learned" on the perek page (`web/private_urls.py`) |
 | `/robots.txt` | Crawler file: allows everything, the same on every host |
 | `/manifest.webmanifest` | Web app manifest |
 
@@ -190,9 +192,42 @@ keeps its own username and password login.
 - **Only the profile is stored**: name, email and the picture's URL (the image is
   loaded from `lh3.googleusercontent.com` with `referrerpolicy="no-referrer"`).
   Google's tokens are not stored.
+- **Mark a perek learned.** A signed-in learner sees a "Mark learned" pill on the
+  perek page. The page is cached and the same for everyone: the pill is in the
+  HTML but `hidden`, and `learned.js` shows it only when the `ts_signed_in` hint
+  cookie is present (set and cleared by `AccountsMiddleware` on `/accounts/`
+  responses; no secret in it). The script then asks `/accounts/progress/` how many
+  times the learner learned this perek and posts to `/accounts/progress/learned/`
+  (or `.../undo/`, which takes back the latest). Each mark is a row in
+  `tssite.progress.UnitCompletion` (append-only, so the row count is "learned
+  N times"; every part of a perek counts toward the same perek) and adds to that
+  day's `LearningDay`. Visitors who are not signed in cause no request. The
+  endpoints live in `web/private_urls.py`, answer 401 JSON to signed-out callers
+  and are never cached.
 - The templates are in `web/templates/account/`, `socialaccount/`, `accounts/` and
   `allauth/layouts/`; the last makes any allauth page we did not override use the
   site layout.
+
+### Today page
+
+`/accounts/today/` (where sign-in now lands) shows the learner a "continue where you
+stopped" card, today's two perakim and this week's parasha (`web/views/today.py`). It
+is under `/accounts/`, so it is `no-store, private` and CloudFront never caches it
+(`web/test_today.py` checks the headers).
+
+- **Continue card:** `tssite.progress.RecordingPosition` keeps one row per learner and
+  recording. `web/static/web/js/position.js` on the perek pages posts
+  `{recording, position, duration}` through `tsPrivate` to `/accounts/position/` every
+  15 seconds and on pause (no request at all unless signed in). A recording that is
+  95% heard or has under 20 seconds left is forgotten.
+- **Two perakim a day:** `tssite/schedules/daily.py`. From `DAILY_TANACH_START` (the
+  day after Shemini Atzeret, 2026-10-04) each learning day (not Shabbat or yom tov)
+  brings the next two perakim of Neviim and Ketuvim, in order, wrapping at the end.
+  The same for every learner.
+- **This week's parasha:** `tssite/schedules/weekly.py`, from `hdate` (diaspora
+  calendar); a holiday Shabbat has none.
+- **The day:** until learners have a time zone setting, a fixed UTC-4 (no daylight
+  saving) and a new day at 05:00 there (09:00 UTC).
 
 ### Setting up Google sign-in
 
@@ -246,6 +281,7 @@ split into packages so people can work in parallel; `web` holds the pages.
 ```
 tssite.urls
 web | tssite.views | tssite.feeds          presentation: pages, /all, RSS/Atom/podcast
+tssite.progress                            what a signed-in learner has done: UnitCompletion, LearningDay, RecordingPosition
 tssite.schedules                           Schedule, SchedulePause, holiday skip days
 tssite.catalog                             what the pages ask: books, perakim, recordings, teachers (as Lesson objects)
 tssite.media                               Recording, TeamimReading, the transcoder
