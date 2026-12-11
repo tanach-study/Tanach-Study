@@ -6,7 +6,11 @@
       <div{% if not forloop.first %} hidden{% endif %} data-reader="{{ forloop.counter0 }}">
         <span class="card-title grey-text text-darken-4">Perek read by {{ item.name }}</span>
         <br>
-        <audio {% if item.src %}src="{{ item.src }}" {% endif %}controls></audio>
+        {% if item.src %}
+        <audio src="{{ item.src }}" controls></audio>
+        {% else %}
+        {% include "web/partials/no_recording.html" %}
+        {% endif %}
       </div>
       {% endfor %}
     </div>
