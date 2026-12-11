@@ -84,6 +84,10 @@ enclosure length is 0 (the database does not store sizes). The `itunes:owner` em
 
 ## Schedules and holidays
 
+The proposed rework (lessons, inclusive pauses, per-learner pace, a fixed release clock) is
+specified in [design/schedule-model.md](design/schedule-model.md); what follows is
+how it works today.
+
 `Schedule.get_classes` skips Shabbat, yom tov, Purim and Tisha B'Av. The holiday
 dates are in `tssite/data/skip_days.json` (2020 to 2036), read once per process by
 `tssite/holidays.py`; asking `hdate` per day took about 10 ms each and made a
