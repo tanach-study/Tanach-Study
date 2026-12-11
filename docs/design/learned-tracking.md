@@ -24,10 +24,10 @@ it, not just opened it:
   that skipping ahead cannot finish a perek and idling cannot either. (The
   95%-finished test used to hide the "continue" card is a different question,
   "is there anything left to resume", and keeps its own constant.)
-- **Perakim with several parts or teachers.** A perek has one mark. It is
-  earned by completing **any one** recording of it (parts of a split class
-  count together: all parts of the same class must each pass the threshold).
-  Listening to two different teachers' versions does not count twice.
+- **Perakim with several parts or teachers.** A perek has one mark. A class
+  split into parts (A, B) earns it when **every part** passes the threshold.
+  Separate recordings of the same perek by different teachers are alternatives:
+  completing **any one** earns it, and completing two does not count twice.
 - **Skipping and seeking.** Heard time is capped per save (a stale tab or
   scripted client cannot add more than a few minutes per request), and seeking
   never adds time. Slowing down or speeding up is fine.
@@ -93,8 +93,8 @@ and on close. Auto-marking is a server-side decision on those saves:
 
 1. Is 90% heard plus reaching the end the right bar, or should it be stricter
    (95%) or looser (80%)?
-2. For a perek taught in several parts, should every part be required (this
-   proposal) or any one?
+2. For a class split into parts, should every part be required (this
+   proposal) or the last one only?
 3. Should a repeat listening count again automatically ("Learned 3×"), or
    should auto-marking apply only to the first time?
 4. Should the learner be able to switch auto-marking off in their settings?
