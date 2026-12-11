@@ -115,6 +115,27 @@ A test fails a year before the file runs out: raise `LAST_YEAR` in
   `web/templates/marketing/page.html` with its own stylesheet (`marketing.css`).
   Their images are on the CDN under `assets/marketing/`.
 
+### The player dock
+
+`web/static/web/js/dock.js` keeps a recording playing while a visitor moves
+between pages. The dock (`web/partials/dock.html`, outside `<main>`, on both page
+layouts) holds its own `<audio>`.
+
+- While something is playing or docked, a click on a link to another page of the
+  study layout (`<body data-layout="study">`) is a soft navigation: the page is
+  fetched and only `<main>` (and any new stylesheet) is swapped, with the address
+  and title updated and Back working. The playing recording is handed to the dock
+  just before the swap; arriving on the page of the docked recording hands it back
+  to that page's own player. With nothing playing, links work as usual.
+- A page of the other layout (the marketing pages, sign-in) or a failed fetch is a
+  normal page load, which stops audio. The dock is kept in `sessionStorage` and
+  comes back paused at the same place.
+- When a recording ends, the next part of the perek plays, then the first recording
+  of the next perek (the page's `rel="next"` link; only the Tanach perek page sets
+  it). The audio elements that feed the dock carry `data-title` and `data-teacher`.
+- Scripts inside `<main>` are run again after a swap; a script there must bind to
+  elements in `<main>` and not add listeners to `document`.
+
 ## Caching
 
 Views are wrapped with `cache_control` helpers in `web/urls.py`:

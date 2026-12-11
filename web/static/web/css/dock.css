@@ -1,0 +1,128 @@
+/* The player dock (web/static/web/js/dock.js): a bar fixed to the bottom of every
+   page while a recording is docked. */
+.ts-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 1rem;
+  background: #12343f;
+  color: #fff;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.25);
+  font-family: inherit;
+}
+
+.ts-dock[hidden] {
+  display: none;
+}
+
+body.has-dock {
+  padding-bottom: 5.5rem;
+}
+
+.ts-dock-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.ts-dock-title {
+  color: #fff;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ts-dock-teacher {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ts-dock-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.ts-dock-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 22px;
+  background: transparent;
+  color: #fff;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ts-dock-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.ts-dock-btn:focus-visible,
+.ts-dock-title:focus-visible,
+.ts-dock-seek input:focus-visible {
+  outline: 3px solid #7fd6ea;
+  outline-offset: 2px;
+}
+
+.ts-dock-play {
+  background: #fff;
+  color: #12343f;
+}
+
+.ts-dock-play:hover {
+  background: #dff3f8;
+}
+
+.ts-dock-seek {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 2 1 14rem;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ts-dock-seek input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.ts-dock-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .ts-dock {
+    padding: 0.5rem 0.75rem;
+  }
+  .ts-dock-info {
+    flex-basis: calc(100% - 60px);
+  }
+  .ts-dock-seek {
+    order: 5;
+    flex-basis: 100%;
+  }
+  body.has-dock {
+    padding-bottom: 9rem;
+  }
+}

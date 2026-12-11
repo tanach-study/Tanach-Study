@@ -1,0 +1,20 @@
+{# The player dock (web/static/web/js/dock.js): one <audio> that lives outside <main>, so a recording keeps playing while a visitor moves between pages. Hidden until a recording is docked. #}
+<div class="ts-dock" data-dock role="region" aria-label="Now playing" dir="ltr" hidden>
+  <audio data-dock-audio preload="none"></audio>
+  <div class="ts-dock-info">
+    <a class="ts-dock-title" data-dock-link href="#"></a>
+    <span class="ts-dock-teacher" data-dock-teacher></span>
+  </div>
+  <div class="ts-dock-controls">
+    <button type="button" class="ts-dock-btn" data-dock-action="back" aria-label="Back 15 seconds">&#8634; 15</button>
+    <button type="button" class="ts-dock-btn ts-dock-play" data-dock-action="toggle" aria-label="Play">&#9654;</button>
+    <button type="button" class="ts-dock-btn" data-dock-action="forward" aria-label="Forward 15 seconds">15 &#8635;</button>
+  </div>
+  <div class="ts-dock-seek">
+    <span data-dock-elapsed>0:00</span>
+    <input type="range" min="0" max="0" step="1" value="0" data-dock-seek aria-label="Seek">
+    <span data-dock-total>0:00</span>
+  </div>
+  <button type="button" class="ts-dock-btn ts-dock-close" data-dock-action="close" aria-label="Close player">&times;</button>
+  <span class="ts-dock-status" data-dock-status role="status" aria-live="polite"></span>
+</div>
