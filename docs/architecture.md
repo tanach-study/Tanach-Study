@@ -109,6 +109,7 @@ A test fails a year before the file runs out: raise `LAST_YEAR` in
   `site.js` handles the tabs, language selector, player and mobile navigation.
 - Each page picks one of the program themes in `web/programs.py` (Tanach,
   Mishna, Parasha, Parasha Plus, Talmud); the default theme is Tanach.
+- The Tanach perek page (`web/templates/web/tanach/perek.html`, `perek.css`, `perek.js`) puts the text on the left and a sticky Listen rail (player, teamim reading) on the right; at 992 px and below it shows one panel at a time, Listen first, switched by Listen/Read tabs (`#listen`, `#read` deep links). Without script both panels show, stacked.
 - Teacher URLs are built by one function (`web/people.py`), used everywhere.
 - The marketing pages (home, About, the program landings and so on) are entries in
   `web/data/marketing/pages.json`: a title and a list of content blocks, drawn by

@@ -1,31 +1,41 @@
 {% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/perek.css' %}">{% endblock %}
 {% block content %}
-<div class="container">
-  <h3>{{ page_title }}</h3>
-  <div class="section row">
-    <a class="left" href="{{ sefer_url }}"><i>Back to {{ section_label }}</i></a>
+<div class="container perek-page">
+  <header class="perek-head">
+    <a class="perek-back" href="{{ sefer_url }}">&larr; {{ section_label }}</a>
+    <h1 class="perek-title">{{ unit_label }}</h1>
+  </header>
+
+  <div class="perek-steps" role="navigation" aria-label="Perek navigation">
+    {% if previous_url %}<a class="perek-step perek-step-prev" href="{{ previous_url }}" rel="prev">&larr; Previous Perek</a>{% else %}<span></span>{% endif %}
+    {% if next_url %}<a class="perek-step perek-step-next" href="{{ next_url }}" rel="next">Next Perek &rarr;</a>{% endif %}
   </div>
-  <div class="row">
-    <div class="col l6 m6 s6 left-align">{% if previous_url %}<a href="{{ previous_url }}">Previous Perek</a>{% endif %}</div>
-    <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Perek</a>{% endif %}</div>
+
+  {# Phone only (CSS hides it on a desktop): one panel at a time. Without script both panels show, stacked. #}
+  <div class="perek-tabs" role="tablist" aria-label="Perek sections" data-perek-tabs hidden>
+    <button type="button" role="tab" id="tab-listen" aria-controls="listen" aria-selected="true" data-view="listen">Listen</button>
+    <button type="button" role="tab" id="tab-read" aria-controls="read" aria-selected="false" tabindex="-1" data-view="read">Read</button>
   </div>
-  <div class="row" data-part-group>
-    {% for part in parts %}
-    {% include "web/partials/audio_player.html" with player=part %}
-    {% include "web/partials/teamim_card.html" %}
-    {% endfor %}
-  </div>
-  <div class="divider hide-on-med-and-down"></div>
-  <br class="hide-on-med-and-down">
-  <div data-text-viewer>
-    {% include "web/partials/language_selector.html" with button_class=program.background_class %}
-    <div class="row">
-      <div class="card">
-        <div class="card-content">
-          {% include "web/partials/verse_text.html" %}
-        </div>
+
+  <div class="perek-hub" data-perek-hub data-view="listen">
+    <section id="read" class="perek-read" aria-labelledby="tab-read" data-text-viewer>
+      <h2 class="perek-section-title">Read</h2>
+      {% include "web/partials/language_selector.html" with button_class=program.background_class %}
+      <div class="perek-text">
+        <div class="card"><div class="card-content">{% include "web/partials/verse_text.html" %}</div></div>
       </div>
-    </div>
+    </section>
+
+    <aside id="listen" class="perek-listen" aria-labelledby="tab-listen" data-part-group>
+      <h2 class="perek-section-title">Listen</h2>
+      {% for part in parts %}
+      {% include "web/partials/audio_player.html" with player=part columns="perek-card" %}
+      {% include "web/partials/teamim_card.html" with part=part columns="perek-card" %}
+      {% endfor %}
+    </aside>
   </div>
 </div>
+<script src="{% static 'web/js/perek.js' %}" defer></script>
 {% endblock %}
