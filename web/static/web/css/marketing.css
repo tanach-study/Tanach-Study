@@ -108,3 +108,14 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 .account-card dl { margin: 0; }
 .account-card dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #666; }
 .account-card dd { margin: 0 0 0.8rem; overflow-wrap: anywhere; }
+
+/* The signed-in learner's Today page (accounts/today.html) */
+.today-page { max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+.today-eyebrow { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #666; }
+.today-card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem 1.25rem; margin: 1.25rem 0; }
+.today-card h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.today-continue { border-color: #c9a227; background: #fffbea; }
+.today-step { margin: 0.35rem 0; font-size: 1.15rem; }
+.today-muted { color: #666; margin: 0.35rem 0; }
+.today-bar { height: 6px; border-radius: 3px; background: #e6e6e6; overflow: hidden; margin: 0.6rem 0; }
+.today-bar span { display: block; height: 100%; background: #c9a227; }

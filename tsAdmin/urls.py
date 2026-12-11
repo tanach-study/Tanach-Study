@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.urls import include, path
 from django.views.generic import RedirectView
 
+from web import private_urls
 from web.views import accounts
 
 urlpatterns = [
@@ -27,6 +28,8 @@ urlpatterns = [
     # web.middleware.AccountsMiddleware also sends no-store and gates the lot.
     path("accounts/", RedirectView.as_view(url="/accounts/profile/")),
     path("accounts/profile/", accounts.profile, name="account_profile"),
+    # Per-learner endpoints (web/private_urls.py), before allauth's catch-all
+    path("accounts/", include(private_urls)),
     path("accounts/", include("allauth.urls")),
     path("admin/", admin.site.urls),
 ]

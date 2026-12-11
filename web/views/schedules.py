@@ -1,12 +1,12 @@
 """Schedules: a list of them, and a page for each with today's perek, a
-calendar and list of what is coming, and its pauses.
+calendar and list of what is coming (`pace` classes a day), and its pauses.
 
 Adding a pause or a schedule needs login, which does not exist yet, so those
 forms are shown but cannot be saved (see schedules.js).
 
 A pause is shown with the start and end dates it is stored with. The calendar
-hatches the days Schedule.get_classes skips for it (`max(1, (end - start).days)`
-days from the start), so it always agrees with the classes it shows.
+hatches the days `SchedulePause.days` gives, which are the days get_classes skips,
+so it always agrees with the classes it shows.
 """
 
 import calendar
@@ -19,7 +19,7 @@ from django.shortcuts import get_object_or_404, render
 from tssite.catalog.api import Lesson, schedule_lesson_count
 from tssite.core.files import cdn_url, file_url
 from tssite.core.paths import perek_path
-from tssite.schedules.api import Schedule, SchedulePause
+from tssite.schedules.api import Schedule, schedule_today
 
 from .common import Context
 from .marketing import base_context
@@ -37,14 +37,24 @@ def _range(first: datetime.date, last: datetime.date) -> str:
     return _day(first) if first == last else f"{_day(first)} – {_day(last)}"
 
 
-def _label(record: Lesson) -> str:
-    return f"{record.section_title} {record.unit}"
+def _label(records: list[Lesson]) -> str:
+    """A day's perakim in a phrase: "Yehoshua 3, 4", or "Yehoshua 24 · Shofetim 1"
+    when the day crosses a sefer."""
+    books: list[tuple[str | None, list[str]]] = []
+    for record in records:
+        if books and books[-1][0] == record.section_title:
+            if books[-1][1][-1] != record.unit:  # the parts of one perek
+                books[-1][1].append(record.unit)
+        else:
+            books.append((record.section_title, [record.unit]))
+    return " · ".join(
+        f"{title} {', '.join('intro' if u == '0' else u for u in units)}"
+        for title, units in books
+    )
 
 
-def _paused_days(pause: SchedulePause) -> tuple[datetime.date, datetime.date]:
-    """The first and last day a pause skips."""
-    days = max(1, (pause.end_date - pause.start_date).days)
-    return pause.start_date, pause.start_date + datetime.timedelta(days=days - 1)
+def _pace(pace: int) -> str:
+    return "1 class a day" if pace == 1 else f"{pace} classes a day"
 
 
 def _add_months(year: int, month: int, n: int) -> tuple[int, int]:
@@ -60,29 +70,30 @@ def _audio(record: Lesson) -> str:
     return file_url(record.audio) or cdn_url(record.audio_url)
 
 
-def _next_up(schedule: Schedule, today: datetime.date) -> tuple[Lesson | None, str]:
-    """Today's class as (label, record), or a sentence about why there is none."""
+def _next_up(schedule: Schedule, today: datetime.date) -> tuple[list[Lesson], str]:
+    """Today's perakim as (records, label), or a sentence about why there are none."""
     if schedule.start_date > today:
-        return None, f"Starts {_day(schedule.start_date)}"
+        return [], f"Starts {_day(schedule.start_date)}"
     items = schedule.get_classes(until=today)
     if items and items[-1][0] == today:
         return items[-1][1], _label(items[-1][1])
-    return None, "No class today"
+    return [], "No class today"
 
 
 def schedule_list(request: HttpRequest) -> HttpResponse:
-    today = datetime.date.today()
+    today = schedule_today()
     total = schedule_lesson_count()
     rows: list[Context] = []
     for schedule in Schedule.objects.all():
         _record, text = _next_up(schedule, today)
-        done = len(schedule.get_classes(until=today))
+        done = sum(len(records) for _d, records in schedule.get_classes(until=today))
         rows.append(
             {
                 "name": schedule.name,
                 "url": f"/schedules/{schedule.id}/",
                 "next_up": text,
                 "started": schedule.start_date,
+                "pace": _pace(schedule.pace),
                 "percent": min(100, done * 100 // total) if total else 0,
                 "pauses": schedule.schedulepause_set.count(),
             }
@@ -94,7 +105,7 @@ def schedule_list(request: HttpRequest) -> HttpResponse:
 
 def schedule_detail(request: HttpRequest, schedule_id: uuid.UUID) -> HttpResponse:
     schedule = get_object_or_404(Schedule, id=schedule_id)
-    today = datetime.date.today()
+    today = schedule_today()
     pauses = list(schedule.schedulepause_set.all())
 
     # Show the month of today (or of the start date, if it has not come), and
@@ -107,7 +118,7 @@ def schedule_detail(request: HttpRequest, schedule_id: uuid.UUID) -> HttpRespons
     by_date = dict(schedule.get_classes(until=_month_end(last_year, last_month)))
     paused: set[datetime.date] = set()
     for pause in pauses:
-        first, last = _paused_days(pause)
+        first, last = pause.days()
         paused.update(
             first + datetime.timedelta(days=n) for n in range((last - first).days + 1)
         )
@@ -122,11 +133,11 @@ def schedule_detail(request: HttpRequest, schedule_id: uuid.UUID) -> HttpRespons
                 if d.month != month:
                     cells.append(None)
                     continue
-                record = by_date.get(d)
+                records = by_date.get(d)
                 if d in paused:
                     kind, text = "paused", "Paused"
-                elif record is not None:
-                    kind, text = "class", _label(record)
+                elif records is not None:
+                    kind, text = "class", _label(records)
                 elif d < schedule.start_date:
                     kind, text = "before", ""
                 else:
@@ -160,12 +171,12 @@ def schedule_detail(request: HttpRequest, schedule_id: uuid.UUID) -> HttpRespons
             {
                 "kind": "class",
                 "date": _day(d),
-                "text": _label(record),
+                "text": _label(records),
                 "today": d == today,
                 "past": d < today,
             },
         )
-        for d, record in by_date.items()
+        for d, records in by_date.items()
         if window_start <= d <= window_end
     ]
     for pause in pauses:
@@ -195,7 +206,7 @@ def schedule_detail(request: HttpRequest, schedule_id: uuid.UUID) -> HttpRespons
         for pause in pauses
     ]
 
-    record, headline = _next_up(schedule, today)
+    todays, headline = _next_up(schedule, today)
     context = base_context(
         request, schedule.name, f"/schedules/{schedule.id}/", wide=True
     )
@@ -204,13 +215,21 @@ def schedule_detail(request: HttpRequest, schedule_id: uuid.UUID) -> HttpRespons
             "schedule": schedule,
             "today": today,
             "headline": headline,
-            "today_link": perek_path(record.section, record.unit) if record else None,
-            "today_audio": _audio(record) if record else "",
+            "today_classes": [
+                {
+                    "label": _label([record])
+                    + (f" (part {record.part})" if record.part else ""),
+                    "link": perek_path(record.section, record.unit),
+                    "audio": _audio(record),
+                }
+                for record in todays
+            ],
+            "pace": _pace(schedule.pace),
             "months": months,
             "rows": rows,
             "window": f"{_day(window_start)} – {_day(window_end)}",
             "pauses": pause_list,
-            "classes_so_far": sum(1 for d in by_date if d <= today),
+            "classes_so_far": sum(len(r) for d, r in by_date.items() if d <= today),
             "feed_url": f"/feeds/rss/schedule/{schedule.id}",
         }
     )

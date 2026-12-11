@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/2.2/ref/settings/
 """
 
+import datetime
 import os
 
 import django_stubs_ext
@@ -249,6 +250,13 @@ PAGE_CACHE_SECONDS = int(os.getenv("PAGE_CACHE_SECONDS") or 300)
 STATIC_PAGE_CACHE_SECONDS = int(os.getenv("STATIC_PAGE_CACHE_SECONDS") or 1800)
 BROWSER_CACHE_SECONDS = int(os.getenv("BROWSER_CACHE_SECONDS") or 60)
 
+# The day the shared two-perakim-a-day cycle began: the day after Shemini Atzeret
+# (2026-10-03, worked out with hdate), i.e. Simchat Torah in the diaspora. It is a
+# day off, so the first perakim are on 2026-10-05. ISO date.
+DAILY_TANACH_START = datetime.date.fromisoformat(
+    os.getenv("DAILY_TANACH_START") or "2026-10-04"
+)
+
 # Accounts: Sign in with Google (django-allauth)
 # Sign-in is off (every /accounts/ URL is a 404) until both Google values are
 # set; the code and database tables are the same either way.
@@ -266,7 +274,11 @@ AUTHENTICATION_BACKENDS = [
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
 LOGIN_URL = "/accounts/login/"
-LOGIN_REDIRECT_URL = "/accounts/profile/"
+LOGIN_REDIRECT_URL = "/accounts/today/"
+# A cookie scripts may read, "1" while someone is signed in (set and cleared by
+# web.middleware.AccountsMiddleware on /accounts/ responses only), so the public
+# pages ask /accounts/ for personal data only when there may be some.
+SIGNED_IN_HINT_COOKIE = "ts_signed_in"
 ACCOUNT_LOGOUT_REDIRECT_URL = "/"
 # No local sign-up or passwords: Google is the only way in. One account per
 # Google identity (allauth matches on Google's own user id, never on the email).

@@ -1,0 +1,40 @@
+{% extends "marketing/base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block canonical %}{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="today-page">
+  <p class="today-eyebrow">{{ date }}</p>
+  <h1>{{ greeting }}</h1>
+
+  {% if continue_card %}
+  <section class="today-card today-continue" aria-labelledby="continue-title">
+    <h2 id="continue-title">Continue where you stopped</h2>
+    <p class="today-step"><a href="{{ continue_card.url }}">{{ continue_card.label }}</a></p>
+    <div class="today-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ continue_card.percent }}"><span style="width: {{ continue_card.percent }}%"></span></div>
+    <p class="today-muted">You were at {{ continue_card.at }}; {{ continue_card.left }} left.</p>
+    <a class="button" href="{{ continue_card.url }}">Continue</a>
+  </section>
+  {% endif %}
+
+  <section class="today-card" aria-labelledby="perakim-title">
+    <h2 id="perakim-title">Today's two perakim</h2>
+    {% for perek in perakim %}
+    <p class="today-step"><a href="{{ perek.url }}">{{ perek.label }}</a>{% if perek.title %} <span class="today-muted">{{ perek.title }}</span>{% endif %}</p>
+    {% empty %}
+    <p class="today-muted">{{ note|default:"No class today" }}</p>
+    {% endfor %}
+  </section>
+
+  <section class="today-card" aria-labelledby="parasha-title">
+    <h2 id="parasha-title">This week's parasha</h2>
+    {% if parasha.holiday %}
+    <p class="today-muted">There is no weekly parasha this Shabbat: it has a holiday reading.</p>
+    {% else %}
+    <p class="today-step">Parashat {{ parasha.name }} <span lang="he" dir="rtl">{{ parasha.hebrew }}</span></p>
+    <p class="today-muted">Read on Shabbat, {{ parasha.shabbat }}</p>
+    {% for link in parasha.links %}<p><a href="{{ link.url }}">Study {{ link.label }}</a></p>{% endfor %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

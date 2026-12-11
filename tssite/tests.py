@@ -1,13 +1,15 @@
 import datetime
-from unittest import mock
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase, TestCase
 from hdate import HDate
 
+from tssite.catalog.api import schedule_lesson_count, schedule_lessons
 from tssite.library.schemas import DATA_DIR, book_texts
-from tssite.models import Schedule, Teacher
+from tssite.models import Schedule, SchedulePause, Series, Teacher
 from tssite.schedules import holidays
+from tssite.schedules.holidays import schedule_today
 from tssite.testing import make_recording
 
 
@@ -88,12 +90,127 @@ class GetClassesTests(TestCase):
         schedule = Schedule.objects.create(
             name="Pesach", start_date=datetime.date(2025, 4, 10)
         )
-        with mock.patch("tssite.schedules.models.datetime") as fake:
-            fake.date.today.return_value = datetime.date(2025, 4, 22)
-            fake.timedelta = datetime.timedelta
-            items = schedule.get_classes()
+        items = schedule.get_classes(datetime.date(2025, 4, 22))
         # Shabbat is Apr 12 and 19; Pesach's yom tov days are Apr 13, 14, 19, 20
         self.assertEqual([d.day for d, _ in items], [10, 11, 15, 16, 17, 18, 21, 22])
+
+
+class PaceTests(TestCase):
+    """`pace` classes a day; one day per recording, introductions included."""
+
+    MONDAY = datetime.date(2026, 11, 23)
+
+    def setUp(self) -> None:
+        make_recording(unit="0")  # the introduction
+        for n in range(1, 8):
+            make_recording(unit=str(n))
+        make_recording(unit="3", part="b")  # a second part of perek 3
+
+    def units(self, schedule: Schedule, days: int) -> list[list[str]]:
+        until = self.MONDAY + datetime.timedelta(days=days)
+        return [
+            [f"{r.unit}{r.part or ''}" for r in records]
+            for _d, records in schedule.get_classes(until)
+        ]
+
+    def test_pace_one_is_a_class_a_day_with_intro_and_parts(self) -> None:
+        schedule = Schedule.objects.create(name="One", start_date=self.MONDAY)
+        self.assertEqual(
+            self.units(schedule, 6),
+            [["0"], ["1"], ["2"], ["3"], ["3b"], ["4"]],
+        )
+
+    def test_two_a_day_takes_the_next_two_classes(self) -> None:
+        schedule = Schedule.objects.create(name="Daily", start_date=self.MONDAY, pace=2)
+        self.assertEqual(
+            self.units(schedule, 3), [["0", "1"], ["2", "3"], ["3b", "4"], ["5", "6"]]
+        )
+
+    def test_the_last_day_holds_what_is_left(self) -> None:
+        schedule = Schedule.objects.create(name="Daily", start_date=self.MONDAY, pace=4)
+        self.assertEqual([len(d) for d in self.units(schedule, 4)], [4, 4, 1])
+
+    def test_shabbat_does_not_lose_classes(self) -> None:
+        friday = datetime.date(2026, 11, 20)
+        schedule = Schedule.objects.create(name="Daily", start_date=friday, pace=2)
+        days = schedule.get_classes(friday + datetime.timedelta(days=3))
+        self.assertEqual([d.weekday() for d, _ in days], [4, 6, 0])
+        self.assertEqual(sum(len(rs) for _d, rs in days), 6)
+
+
+class RecordingSelectionTests(TestCase):
+    """A part is one day however many recordings it has: the lowest series
+    sequence, then the lowest id."""
+
+    def test_a_rerecording_does_not_add_a_day(self) -> None:
+        make_recording(unit="1", series="second")  # lower id, later series
+        first = make_recording(unit="1", series="first")
+        make_recording(unit="1", series="first")  # same series, higher id
+        make_recording(unit="2")
+        Series.objects.filter(slug="first").update(sequence=1)
+        Series.objects.filter(slug="second").update(sequence=2)
+        lessons = schedule_lessons(10)
+        self.assertEqual([r.unit for r in lessons], ["1", "2"])
+        self.assertEqual(lessons[0].id, first.id)
+        self.assertEqual(schedule_lesson_count(), 2)
+
+    def test_the_lowest_id_breaks_a_tie_in_series(self) -> None:
+        a = make_recording(unit="1")
+        make_recording(unit="1")
+        self.assertEqual(schedule_lessons(10)[0].id, a.id)
+
+
+class SchedulePauseTests(TestCase):
+    def setUp(self) -> None:
+        self.start = datetime.date(2026, 11, 1)
+        self.schedule = Schedule.objects.create(name="S", start_date=self.start)
+
+    def pause(self, first: int, last: int) -> SchedulePause:
+        return SchedulePause(
+            schedule=self.schedule,
+            start_date=datetime.date(2026, 11, first),
+            end_date=datetime.date(2026, 11, last),
+        )
+
+    def test_a_good_pause_is_valid(self) -> None:
+        self.pause(16, 19).full_clean()
+        self.pause(16, 16).full_clean()
+
+    def test_a_pause_cannot_end_before_it_starts(self) -> None:
+        with self.assertRaisesMessage(ValidationError, "cannot end before"):
+            self.pause(19, 16).full_clean()
+
+    def test_a_pause_cannot_start_before_the_schedule(self) -> None:
+        early = SchedulePause(
+            schedule=self.schedule,
+            start_date=datetime.date(2026, 10, 30),
+            end_date=datetime.date(2026, 11, 3),
+        )
+        with self.assertRaisesMessage(ValidationError, "before the schedule"):
+            early.full_clean()
+
+    def test_pauses_cannot_overlap(self) -> None:
+        self.pause(16, 19).save()  # skips 16, 17, 18
+        with self.assertRaisesMessage(ValidationError, "overlaps the one from Nov 16"):
+            self.pause(18, 20).full_clean()
+        self.pause(19, 20).full_clean()  # class resumes on 19, so no overlap
+
+    def test_deleting_a_schedule_deletes_its_pauses(self) -> None:
+        self.pause(16, 19).save()
+        self.schedule.delete()
+        self.assertEqual(SchedulePause.objects.count(), 0)
+
+
+class ScheduleTodayTests(TestCase):
+    """A class is released at 05:00 New York without daylight saving: 09:00 UTC."""
+
+    def test_the_day_rolls_over_at_nine_utc_all_year(self) -> None:
+        utc = datetime.UTC
+        for month in (1, 7):  # winter and summer: no daylight-saving shift
+            before = datetime.datetime(2026, month, 10, 8, 59, tzinfo=utc)
+            at = datetime.datetime(2026, month, 10, 9, 0, tzinfo=utc)
+            self.assertEqual(schedule_today(before), datetime.date(2026, month, 9))
+            self.assertEqual(schedule_today(at), datetime.date(2026, month, 10))
 
 
 class AllEndpointTests(TestCase):
