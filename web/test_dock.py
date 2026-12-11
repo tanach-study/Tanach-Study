@@ -2,7 +2,7 @@ import datetime
 
 from django.test import TestCase
 
-from tssite.models import Teacher
+from tssite.people.api import Teacher
 from tssite.testing import make_recording
 
 
