@@ -6,14 +6,36 @@ on the CDN.
 """
 
 from .gematriya import gematriya
-from .schemas import BookText, book_texts
+from .schemas import BookText, TeamimBook, book_texts, teamim_texts
 
 VerseRow = dict[str, str | int]
 
 
 def load_text_file(group: str, name: str) -> dict[str, BookText]:
-    """Load tssite/library/data/<group>/<name>.json (kept in memory, a few at a time)."""
-    return book_texts(group, name)
+    """Load tssite/library/data/<group>/<name>.json (kept in memory, a few at a time).
+
+    For the Tanach the Hebrew is the edition with ניקוד and טעמים (MAM); the page
+    script takes either set of marks off. A book keeps Sefaria's Hebrew if the
+    two editions do not have the same number of verses in every chapter.
+    """
+    texts = book_texts(group, name)
+    if group != "tanach":
+        return texts
+    return _with_teamim(texts, teamim_texts(name))
+
+
+def _with_teamim(
+    texts: dict[str, BookText], teamim: dict[str, TeamimBook]
+) -> dict[str, BookText]:
+    merged = dict(texts)
+    for book, text in texts.items():
+        marked = teamim.get(book)
+        if marked is None or [len(c) for c in marked.hebrew] != [
+            len(c) for c in text.hebrew
+        ]:
+            continue
+        merged[book] = BookText(hebrew=marked.hebrew, english=text.english)
+    return merged
 
 
 def chapter_index(perek: str | int | None) -> int | None:
