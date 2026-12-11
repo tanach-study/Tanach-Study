@@ -1,0 +1,33 @@
+{% extends "web/base.html" %}
+{% block content %}
+<div class="container">
+  <div class="section">
+    <h2 class="center">This week</h2>
+    {% if weekly %}
+    <h3 class="center">Parashat {{ weekly.name_en }} <span lang="he" dir="rtl">{{ weekly.name_he }}</span></h3>
+    <h5 class="center">Shabbat {{ weekly.shabbat|date:"F j, Y" }}</h5>
+  </div>
+  <div class="card"><div class="card-content">
+    <h4>Haftara</h4>
+    {% if haftara %}
+    <p><b>{{ haftara }}</b> ({{ haftara_tradition }})</p>
+    <p class="grey-text">{{ haftara_note }}</p>
+    {% else %}<p>No regular haftara is listed for this Shabbat.</p>{% endif %}
+  </div></div>
+  {% for section in sections %}
+  <div class="section">
+    <h4>Parashat {{ section.label }}</h4>
+    <p><a href="{{ section.url }}">Open the full parasha page, with the text</a></p>
+    <div class="row">
+      {% for player in section.players %}{% include "web/partials/audio_player.html" with columns="col l6 m12 s12" %}{% endfor %}
+      {% if not section.players %}<p>No classes are recorded for this parasha yet.</p>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+  {% else %}
+  <p class="center">The coming Shabbat has a holiday reading instead of a parasha.</p>
+  </div>
+  <p class="center"><a href="/parasha-study/">Browse Parasha Study</a></p>
+  {% endif %}
+</div>
+{% endblock %}

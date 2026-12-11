@@ -212,3 +212,19 @@ def parts_file(
 @cache
 def yerushalmi() -> Yerushalmi:
     return Yerushalmi.model_validate_json(_read(DATA_DIR / "yerushalmi.json"))
+
+
+# --- haftarot.json ----------------------------------------------------------
+
+
+class Haftarot(_Model):
+    """The regular haftara of each Shabbat, by parasha slug ("a+b" for a double)."""
+
+    tradition: str
+    note: str
+    haftarot: dict[str, str]
+
+
+@cache
+def haftarot() -> Haftarot:
+    return Haftarot.model_validate_json(_read(DATA_DIR / "haftarot.json"))
