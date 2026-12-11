@@ -7,7 +7,7 @@ only fetch the rows a page needs.
 import re
 from collections.abc import Iterable, Sequence
 
-from django.db.models import Prefetch, QuerySet
+from django.db.models import F, Prefetch, QuerySet
 
 from tssite.catalog.lessons import (
     Lesson,
@@ -146,37 +146,43 @@ def talmud_lessons(queryset: QuerySet[Recording]) -> list[TalmudLesson]:
     return [talmud_lesson_of(recording) for recording in queryset]
 
 
-def _canonical(queryset: QuerySet[Recording]) -> QuerySet[Recording]:
-    """Keep only the recordings that count toward a schedule: the ones Tanach Study
-    made, not another teacher's or a later series on the same perek.
-
-    TODO: nothing in the data model marks a recording as canonical yet, so this
-    keeps all of them (what schedules always did). Decide the marker (a series, a
-    teacher flag) and filter here, in one place.
-    """
-    return queryset
-
-
-def _schedule_recordings() -> QuerySet[Recording]:
-    """Every recording a schedule walks through, in order: one day each, a perek
-    split into parts takes a day per part, and an introduction is a day."""
-    return _canonical(
-        with_nodes(Recording.objects.all())
-        # show perakim starting with neviim rishonim (sequence 2)...
-        .filter(**{f"{_CORPUS}__sequence__gte": 2})
-        # ...through ketuvim (sequence 5), inclusive
-        .filter(**{f"{_CORPUS}__sequence__lte": 5})
-    ).order_by(*LISTING_ORDERING)
+def _schedule_recording_ids() -> list[int]:
+    """One recording id for each part a schedule walks through, in order. A part
+    with several recordings (a re-recording) counts once, as the one with the lowest
+    series sequence, then the lowest id, so a second recording never adds a day."""
+    rows = (
+        Recording.objects.filter(
+            **{f"{_CORPUS}__sequence__gte": 2, f"{_CORPUS}__sequence__lte": 5}
+        )
+        .order_by(
+            f"{_CORPUS}__sequence",
+            f"{_GROUP}__sequence",
+            f"{_BOOK}__sequence",
+            f"{_UNIT}__sequence",
+            f"{_PART}__sequence",
+            "part_id",
+            F("series__sequence").asc(nulls_last=True),
+            "id",
+        )
+        .values_list("part_id", "id")
+    )
+    first: dict[int, int] = {}
+    for part_id, recording_id in rows:
+        first.setdefault(part_id, recording_id)
+    return list(first.values())
 
 
 def schedule_lessons(limit: int) -> list[Lesson]:
-    """The first `limit` classes a schedule walks through."""
-    return lessons(_schedule_recordings()[:limit])
+    """The first `limit` classes a schedule walks through: one day per part, an
+    introduction is a day."""
+    ids = _schedule_recording_ids()[:limit]
+    by_id = {r.id: r for r in lessons(with_nodes(Recording.objects.filter(id__in=ids)))}
+    return [by_id[i] for i in ids]
 
 
 def schedule_lesson_count() -> int:
     """How many classes a schedule walks through in all."""
-    return _schedule_recordings().count()
+    return len(_schedule_recording_ids())
 
 
 _INTEGER_KEY = re.compile(r"0|[1-9][0-9]{0,8}")
@@ -265,8 +271,11 @@ def schedule_perakim() -> list[tuple[str, str]]:
     """The (sefer, perek) slugs a schedule walks through, in order, once each
     (a perek with several recordings counts once)."""
     rows = (
-        _schedule_recordings()
+        Recording.objects.filter(
+            **{f"{_CORPUS}__sequence__gte": 2, f"{_CORPUS}__sequence__lte": 5}
+        )
         .exclude(**{f"{_UNIT}__slug": "0"})  # an introduction is not a perek
+        .order_by(*LISTING_ORDERING)
         .values_list(f"{_BOOK}__slug", f"{_UNIT}__slug")
     )
     return list(dict.fromkeys(rows))

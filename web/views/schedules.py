@@ -5,8 +5,8 @@ Adding a pause or a schedule needs login, which does not exist yet, so those
 forms are shown but cannot be saved (see schedules.js).
 
 A pause is shown with the start and end dates it is stored with. The calendar
-hatches the days Schedule.get_classes skips for it (`max(1, (end - start).days)`
-days from the start), so it always agrees with the classes it shows.
+hatches the days `SchedulePause.days` gives, which are the days get_classes skips,
+so it always agrees with the classes it shows.
 """
 
 import calendar
@@ -19,7 +19,7 @@ from django.shortcuts import get_object_or_404, render
 from tssite.catalog.api import Lesson, schedule_lesson_count
 from tssite.core.files import cdn_url, file_url
 from tssite.core.paths import perek_path
-from tssite.schedules.api import Schedule, SchedulePause, schedule_today
+from tssite.schedules.api import Schedule, schedule_today
 
 from .common import Context
 from .marketing import base_context
@@ -55,12 +55,6 @@ def _label(records: list[Lesson]) -> str:
 
 def _pace(pace: int) -> str:
     return "1 class a day" if pace == 1 else f"{pace} classes a day"
-
-
-def _paused_days(pause: SchedulePause) -> tuple[datetime.date, datetime.date]:
-    """The first and last day a pause skips."""
-    days = max(1, (pause.end_date - pause.start_date).days)
-    return pause.start_date, pause.start_date + datetime.timedelta(days=days - 1)
 
 
 def _add_months(year: int, month: int, n: int) -> tuple[int, int]:
@@ -124,7 +118,7 @@ def schedule_detail(request: HttpRequest, schedule_id: uuid.UUID) -> HttpRespons
     by_date = dict(schedule.get_classes(until=_month_end(last_year, last_month)))
     paused: set[datetime.date] = set()
     for pause in pauses:
-        first, last = _paused_days(pause)
+        first, last = pause.days()
         paused.update(
             first + datetime.timedelta(days=n) for n in range((last - first).days + 1)
         )

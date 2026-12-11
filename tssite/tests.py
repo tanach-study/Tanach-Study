@@ -1,11 +1,13 @@
 import datetime
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase, TestCase
 from hdate import HDate
 
+from tssite.catalog.api import schedule_lesson_count, schedule_lessons
 from tssite.library.schemas import DATA_DIR, book_texts
-from tssite.models import Schedule, Teacher
+from tssite.models import Schedule, SchedulePause, Series, Teacher
 from tssite.schedules import holidays
 from tssite.schedules.holidays import schedule_today
 from tssite.testing import make_recording
@@ -134,6 +136,69 @@ class PaceTests(TestCase):
         days = schedule.get_classes(friday + datetime.timedelta(days=3))
         self.assertEqual([d.weekday() for d, _ in days], [4, 6, 0])
         self.assertEqual(sum(len(rs) for _d, rs in days), 6)
+
+
+class RecordingSelectionTests(TestCase):
+    """A part is one day however many recordings it has: the lowest series
+    sequence, then the lowest id."""
+
+    def test_a_rerecording_does_not_add_a_day(self) -> None:
+        make_recording(unit="1", series="second")  # lower id, later series
+        first = make_recording(unit="1", series="first")
+        make_recording(unit="1", series="first")  # same series, higher id
+        make_recording(unit="2")
+        Series.objects.filter(slug="first").update(sequence=1)
+        Series.objects.filter(slug="second").update(sequence=2)
+        lessons = schedule_lessons(10)
+        self.assertEqual([r.unit for r in lessons], ["1", "2"])
+        self.assertEqual(lessons[0].id, first.id)
+        self.assertEqual(schedule_lesson_count(), 2)
+
+    def test_the_lowest_id_breaks_a_tie_in_series(self) -> None:
+        a = make_recording(unit="1")
+        make_recording(unit="1")
+        self.assertEqual(schedule_lessons(10)[0].id, a.id)
+
+
+class SchedulePauseTests(TestCase):
+    def setUp(self) -> None:
+        self.start = datetime.date(2026, 11, 1)
+        self.schedule = Schedule.objects.create(name="S", start_date=self.start)
+
+    def pause(self, first: int, last: int) -> SchedulePause:
+        return SchedulePause(
+            schedule=self.schedule,
+            start_date=datetime.date(2026, 11, first),
+            end_date=datetime.date(2026, 11, last),
+        )
+
+    def test_a_good_pause_is_valid(self) -> None:
+        self.pause(16, 19).full_clean()
+        self.pause(16, 16).full_clean()
+
+    def test_a_pause_cannot_end_before_it_starts(self) -> None:
+        with self.assertRaisesMessage(ValidationError, "cannot end before"):
+            self.pause(19, 16).full_clean()
+
+    def test_a_pause_cannot_start_before_the_schedule(self) -> None:
+        early = SchedulePause(
+            schedule=self.schedule,
+            start_date=datetime.date(2026, 10, 30),
+            end_date=datetime.date(2026, 11, 3),
+        )
+        with self.assertRaisesMessage(ValidationError, "before the schedule"):
+            early.full_clean()
+
+    def test_pauses_cannot_overlap(self) -> None:
+        self.pause(16, 19).save()  # skips 16, 17, 18
+        with self.assertRaisesMessage(ValidationError, "overlaps the one from Nov 16"):
+            self.pause(18, 20).full_clean()
+        self.pause(19, 20).full_clean()  # class resumes on 19, so no overlap
+
+    def test_deleting_a_schedule_deletes_its_pauses(self) -> None:
+        self.pause(16, 19).save()
+        self.schedule.delete()
+        self.assertEqual(SchedulePause.objects.count(), 0)
 
 
 class ScheduleTodayTests(TestCase):

@@ -3,6 +3,7 @@
 import datetime
 import uuid
 
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
@@ -94,10 +95,39 @@ class SchedulePause(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4)
     start_date = models.DateField()
     end_date = models.DateField()
-    schedule = models.ForeignKey(Schedule, on_delete=models.SET_DEFAULT, default=None)
+    schedule = models.ForeignKey(Schedule, on_delete=models.CASCADE)
 
     class Meta:
         ordering = ["start_date", "end_date"]
+
+    def days(self) -> tuple[datetime.date, datetime.date]:
+        """The first and last day this pause skips: `end_date` is the day classes
+        resume for a pause of several days, and a pause with `end_date` equal to
+        `start_date` skips that one day."""
+        days = max(1, (self.end_date - self.start_date).days)
+        return self.start_date, self.start_date + datetime.timedelta(days=days - 1)
+
+    def clean(self) -> None:
+        # a form can leave a date empty; the field's own error covers it
+        dates: list[datetime.date | None] = [self.start_date, self.end_date]
+        if None in dates:
+            return
+        if self.end_date < self.start_date:
+            raise ValidationError("A pause cannot end before it starts.")
+        schedule = self.schedule
+        if self.start_date < schedule.start_date:
+            raise ValidationError(
+                f"A pause cannot start before the schedule does ({schedule.start_date:%b} {schedule.start_date.day})."
+            )
+        first, last = self.days()
+        for other in SchedulePause.objects.filter(schedule_id=self.schedule_id).exclude(
+            pk=self.pk
+        ):
+            other_first, other_last = other.days()
+            if first <= other_last and other_first <= last:
+                raise ValidationError(
+                    f"This pause overlaps the one from {other.start_date:%b} {other.start_date.day} to {other.end_date:%b} {other.end_date.day}."
+                )
 
     def __str__(self) -> str:
         return f"{self.schedule.name}: {self.start_date} to {self.end_date}"
