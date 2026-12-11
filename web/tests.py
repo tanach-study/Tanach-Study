@@ -257,3 +257,46 @@ class ParashaSponsorTests(TestCase):
         self.make("In Memory of A")
         response = self.client.get("/parasha-study/perakim/bereshit/noah/")
         self.assertContains(response, '<h4 class="center">In Memory of A</h4>')
+
+
+class LibraryTests(TestCase):
+    def setUp(self) -> None:
+        from tssite.models import Teacher
+
+        self.rav = Teacher.objects.create(
+            title="Rabbi", fname="Dan", lname="Levy", short_bio="", long_bio=""
+        )
+        self.dr = Teacher.objects.create(
+            title="Dr.", fname="Ann", lname="Cohen", short_bio="", long_bio=""
+        )
+        make_recording(section="yehoshua", unit="1", teacher=self.rav, audio="a.mp3")
+        make_recording(section="shoftim", unit="2", teacher=self.dr)
+        make_recording(
+            division="mishna",
+            segment="zeraim",
+            section="berachot",
+            unit="1",
+            part="2",
+            teacher=self.dr,
+        )
+
+    def test_lists_everything(self) -> None:
+        response = self.client.get("/library/")
+        self.assertContains(response, "3 recordings")
+        self.assertContains(response, "/tanach-study/perakim/yehoshua/1/")
+        self.assertContains(response, "https://cdn.tanachstudy.com/a.mp3")
+
+    def test_filters_by_program_teacher_and_sefer(self) -> None:
+        self.assertContains(self.client.get("/library/?program=mishna"), "1 recording<")
+        self.assertContains(
+            self.client.get("/library/?teacher=dr-ann-cohen"), "2 recordings"
+        )
+        response = self.client.get("/library/?program=tanach&sefer=shoftim")
+        self.assertContains(response, "1 recording<")
+        self.assertNotContains(response, "perakim/yehoshua")
+
+    def test_empty_result_and_bad_page(self) -> None:
+        self.assertContains(
+            self.client.get("/library/?sefer=nope"), "No recordings match"
+        )
+        self.assertEqual(self.client.get("/library/?page=abc").status_code, 200)
