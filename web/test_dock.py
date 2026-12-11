@@ -1,12 +1,23 @@
 import datetime
+from unittest import mock
 
 from django.test import TestCase
 
+from tssite.core.files import cdn_url
 from tssite.people.api import Teacher
 from tssite.testing import make_recording
 
 
 class DockTests(TestCase):
+    def setUp(self) -> None:
+        # The storage backend needs a bucket name that CI does not have; build the
+        # CDN URL from the stored path instead
+        patcher = mock.patch(
+            "web.views.tanach.file_url", side_effect=lambda f: cdn_url(str(f))
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     @classmethod
     def setUpTestData(cls) -> None:
         teacher = Teacher.objects.create(
