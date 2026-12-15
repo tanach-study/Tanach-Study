@@ -91,7 +91,14 @@ The proposed rework (lessons, inclusive pauses, per-learner pace, a fixed releas
 specified in [design/schedule-model.md](design/schedule-model.md); what follows is
 how it works today.
 
-`Schedule.get_classes` skips Shabbat, yom tov, Purim and Tisha B'Av. The holiday
+`Schedule.get_classes` gives each learning day `Schedule.pace` classes (1 by default; 2 is
+"Daily Tanach", the WhatsApp group's pace, set in the admin) and skips Shabbat, yom tov,
+Purim and Tisha B'Av. A class is one part: a perek split into parts takes a day per part and
+an introduction is a day. A part with several recordings counts once, as the one with the
+lowest series sequence, then the lowest id (`catalog.schedule_lessons`). The schedule's day
+rolls over at 05:00 New York time without daylight saving, i.e. 09:00 UTC all year
+(`holidays.schedule_today`). A pause is checked on save (not before the schedule starts, not
+ending before it starts, no overlap) and goes with its schedule when that is deleted. The holiday
 dates are in `tssite/data/skip_days.json` (2020 to 2036), read once per process by
 `tssite/holidays.py`; asking `hdate` per day took about 10 ms each and made a
 long-running schedule take seconds. Dates outside the file fall back to `hdate`.
@@ -145,6 +152,7 @@ start date, pace or pauses and nothing stored.
   `site.js` handles the tabs, language selector, player and mobile navigation.
 - Each page picks one of the program themes in `web/programs.py` (Tanach,
   Mishna, Parasha, Parasha Plus, Talmud); the default theme is Tanach.
+- The Tanach perek page (`web/templates/web/tanach/perek.html`, `perek.css`, `perek.js`) puts the text on the left and a sticky Listen rail (player, teamim reading) on the right; at 992 px and below it shows one panel at a time, Listen first, switched by Listen/Read tabs (`#listen`, `#read` deep links). Without script both panels show, stacked.
 - Teacher URLs are built by one function (`web/people.py`), used everywhere.
 - The marketing pages (home, About, the program landings and so on) are entries in
   `web/data/marketing/pages.json`: a title and a list of content blocks, drawn by

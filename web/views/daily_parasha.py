@@ -2,12 +2,9 @@
 Shabbat for review (rule and edge cases in `tssite.schedules.parasha`).
 
 Two pages, one for the diaspora calendar and one for Israel's (the two differ
-on yom tov, and on the weeks around it). A day's class is released at 05:00 New
-York time without daylight saving, i.e. at a fixed UTC-4 offset (09:00 UTC), for
-everyone; the calendar is chosen by the page, not by the offset. There are no
-per-user time zones yet (the page is public and cached): `RELEASE_UTC_OFFSET`
-is the default a user setting would override. The page reads the
-database (the recordings), so it is a `db_page`: CloudFront may show a visitor
+on yom tov, and on the weeks around it). A day's class is released at the fixed
+time `schedule_today` uses (05:00 at UTC-4 all year), for everyone; the calendar is
+chosen by the page, not by the offset. The page reads the database (the recordings), so it is a `db_page`: CloudFront may show a visitor
 yesterday's page for the first minutes after midnight.
 """
 
@@ -24,6 +21,7 @@ from tssite.schedules.api import (
     PartRef,
     Week,
     daily_parasha_plan,
+    schedule_today,
     week_for,
     weeks_credit,
 )
@@ -31,24 +29,16 @@ from tssite.schedules.api import (
 from .common import Context
 from .marketing import base_context
 
-PATH = {"diaspora": "/parasha-study/daily/", "israel": "/parasha-study/daily/israel/"}
-# Local time is UTC-4 all year; a day begins at 05:00 local, which is 09:00 UTC
-RELEASE_UTC_OFFSET = datetime.timedelta(hours=-4)
-RELEASE_HOUR = 5
 WEEKDAY = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Shabbat")
+PATH = {"diaspora": "/parasha-study/daily/", "israel": "/parasha-study/daily/israel/"}
 
 
 def today_in(
-    calendar: str = "diaspora",
-    now: datetime.datetime | None = None,
-    utc_offset: datetime.timedelta = RELEASE_UTC_OFFSET,
+    calendar: str = "diaspora", now: datetime.datetime | None = None
 ) -> datetime.date:
-    """The day whose class is out now: the local day, starting at 05:00.
-
-    `calendar` does not change the day, only which holidays apply."""
-    moment = now or datetime.datetime.now(datetime.UTC)
-    local = moment.astimezone(datetime.timezone(utc_offset))
-    return (local - datetime.timedelta(hours=RELEASE_HOUR)).date()
+    """The day whose class is out now (`schedule_today`: the day rolls over at the
+    release time). `calendar` does not change the day, only which holidays apply."""
+    return schedule_today(now)
 
 
 def _day_label(day: datetime.date) -> str:
