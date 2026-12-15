@@ -1,12 +1,12 @@
 {% if part.teamim %}
-<div class="col l6 m12 s12"{% if part.hidden %} hidden{% endif %} data-part="{{ part.index }}">
+<div class="{{ columns|default:'col l6 m12 s12' }}"{% if part.hidden %} hidden{% endif %} data-part="{{ part.index }}">
   <div class="card">
     <div class="card-content">
       {% for item in part.teamim %}
       <div{% if not forloop.first %} hidden{% endif %} data-reader="{{ forloop.counter0 }}">
         <span class="card-title grey-text text-darken-4">Perek read by {{ item.name }}</span>
         <br>
-        <audio {% if item.src %}src="{{ item.src }}" {% endif %}controls></audio>
+        <audio {% if item.src %}src="{{ item.src }}" {% endif %}controls preload="none"></audio>
       </div>
       {% endfor %}
     </div>

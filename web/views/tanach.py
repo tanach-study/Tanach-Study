@@ -46,6 +46,19 @@ def _teacher_fields(teacher: Teacher | None) -> tuple[str | None, str, str]:
     return teacher.image_url, player_name(*names), teacher.short_bio
 
 
+def _step(current: str, step: tuple[str, str] | None) -> dict[str, str] | None:
+    """A Previous/Next link: "Perek 3", or "Shofetim 1" when it leaves the sefer."""
+    if step is None:
+        return None
+    sefer, perek = step
+    label = (
+        f"Perek {perek}"
+        if sefer == current
+        else f"{catalog.sefer_title(sefer)} {perek}"
+    )
+    return {"url": perek_path(sefer, perek), "label": label}
+
+
 def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
     records = catalog.nach_perek_records(sefer, perek)
     if not records:
@@ -78,6 +91,7 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
         parts.append(
             {
                 "index": i,
+                "recording_id": record.id,
                 "hidden": i != 0,
                 "now_playing": f"Perek {record.unit}",
                 "title": record.unit_title,
@@ -102,22 +116,28 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
     book_text = texts.load_text_file("tanach", selected.division).get(sefer)
     index = texts.chapter_index(perek)
     hebrew = texts.chapter_lines(book_text, index)
-    english = texts.jps_chapter_lines(book_text, index)
+    english = texts.english_chapter_lines(book_text, index)
     hebrew_verses, english_verses, parallel_verses = texts.verse_rows(hebrew, english)
 
-    previous_url, next_url = catalog.perek_links(sefer, perek)
+    sefer_url = catalog.sefer_path(sefer)
+    previous_step, next_step = catalog.perek_steps(sefer, perek)
     return render_page(
         request,
         "web/tanach/perek.html",
         {
             "page_title": f"{section_label} {unit_label}",
             "section_label": section_label,
-            "sefer_url": catalog.sefer_path(sefer),
-            "previous_url": previous_url,
-            "next_url": next_url,
+            "sefer_url": sefer_url,
+            "unit_label": unit_label,
+            "breadcrumbs": [
+                {"label": "Tanach Study", "url": "/tanach-study/"},
+                {"label": selected.section_title or sefer, "url": sefer_url},
+                {"label": unit_label, "url": None},
+            ],
+            "previous_step": _step(sefer, previous_step),
+            "next_step": _step(sefer, next_step),
             "parts": parts,
             "text": {
-                "credit": texts.english_credit(sefer, perek),
                 "hebrew": hebrew_verses,
                 "english": english_verses,
                 "parallel": parallel_verses,

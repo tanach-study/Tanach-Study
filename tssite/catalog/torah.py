@@ -153,9 +153,7 @@ def torah_text(
 
     book = texts.load_text_file("tanach", TORAH_DIVISION).get(sefer) or BookText()
     hebrew = book.hebrew
-    english = [
-        [texts.clean_jps(verse) for verse in chapter] for chapter in book.english
-    ]
+    english = book.english
     selected = ranges[selected_index] if selected_index < len(ranges) else None
 
     chapters: list[dict[str, object]] = []

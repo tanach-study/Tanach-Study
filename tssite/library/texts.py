@@ -1,8 +1,9 @@
-"""The Hebrew and English texts (from Sefaria), read from tssite/library/data/.
+"""The Hebrew and English texts, read from tssite/library/data/.
 
-The Gatsby site downloaded these files in the browser from the CDN; here they
-are rendered into the page by the server. The files are identical to the ones
-on the CDN.
+The Tanakh files are copies of Sefaria's export (`data/tanach/sources.json` says
+which versions, from where and under what licence); the Mishna files came from
+Sefaria earlier. They used to be downloaded in the browser from the CDN; here
+the server renders them into the page.
 """
 
 import re
@@ -10,39 +11,29 @@ import re
 from .gematriya import gematriya
 from .schemas import BookText, book_texts
 
-JPS_NAME = "JPS 1917"
-JPS_CREDIT = (
-    "English: The Holy Scriptures (Jewish Publication Society, 1917), "
-    "in the public domain, as published by Sefaria."
-)
-
-_BR = re.compile(r"\s*<br\s*/?>\s*", re.IGNORECASE)
-_SMALL = re.compile(r"</?small>", re.IGNORECASE)
-_OPENING_QUOTE = re.compile(r"(?:(?<=^)|(?<=[\s(\u2014\[]))\u2019(?=\w)")
-_LOST_SPACE_AFTER_PLURAL = re.compile(r"(?<=s)\u2019(?=[a-z]{2,})")
-_LOST_SPACE_BEFORE_SENTENCE = re.compile(r"(?<=[a-z])\u2019(?=[A-Z][a-z])")
-_WHITESPACE = re.compile(r"\s+")
-
-
-def clean_jps(text: str) -> str:
-    """Repair what the Sefaria export did to a JPS 1917 verse, without changing a word.
-
-    - the bracketed alternative ending that follows a verse (`<br><small>[...]</small>`
-      in the export) becomes plain text, so no markup shows on the page;
-    - tabs and runs of spaces collapse to one space;
-    - an opening single quote that was exported as a closing one (`'Come`) becomes
-      an opening quote again;
-    - the space lost after a closing quote or a plural possessive (`fathers'houses`)
-      is put back.
-    """
-    text = _SMALL.sub("", _BR.sub(" ", text))
-    text = _WHITESPACE.sub(" ", text).strip()
-    text = _OPENING_QUOTE.sub("\u2018", text)
-    text = _LOST_SPACE_AFTER_PLURAL.sub("\u2019 ", text)
-    return _LOST_SPACE_BEFORE_SENTENCE.sub("\u2019 ", text)
-
-
 VerseRow = dict[str, str | int]
+
+# What "te'amim off" removes: the cantillation marks (U+0591-U+05AF), the meteg or
+# silluq sign (U+05BD, which is cantillation-adjacent and absent from a vowels-only
+# text), paseq (U+05C0) and the grapheme joiner (U+034F) that orders the marks.
+# The vowel points, shin/sin dots, qamats qatan, maqaf and sof pasuq stay.
+TEAMIM_PATTERN = "[\u0591-\u05af\u05bd\u05c0\u034f]"
+# What "vowels off" removes besides the above: the vowel points and dots.
+NIKUD_PATTERN = "[\u05b0-\u05bc\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7]"
+_TEAMIM = re.compile(TEAMIM_PATTERN)
+_NIKUD = re.compile(NIKUD_PATTERN)
+_SPACES = re.compile(" {2,}")
+
+
+def strip_teamim(text: str) -> str:
+    """The Hebrew with every cantillation mark taken off (what the page shows
+    with te'amim off; text-prefs.js does the same in the browser)."""
+    return _SPACES.sub(" ", _TEAMIM.sub("", text)).strip()
+
+
+def strip_nikud(text: str) -> str:
+    """The Hebrew with the vowels and the cantillation marks taken off."""
+    return _NIKUD.sub("", strip_teamim(text))
 
 
 def load_text_file(group: str, name: str) -> dict[str, BookText]:
@@ -75,21 +66,6 @@ def english_chapter_lines(book_text: BookText | None, index: int | None) -> list
         return []
     chapters = book_text.english
     return chapters[index] if index < len(chapters) else []
-
-
-def english_credit(sefer: str, perek: str | int | None) -> str:
-    """Which translation the English of a Tanach perek is, for the line under the text.
-
-    Eichah 1 in the Sefaria export is a different translation, not JPS 1917.
-    """
-    if sefer == "eichah" and str(perek) == "1":
-        return "English: a translation supplied by Sefaria (not JPS 1917)."
-    return "English: The Holy Scriptures (Jewish Publication Society, 1917), public domain."
-
-
-def jps_chapter_lines(book_text: BookText | None, index: int | None) -> list[str]:
-    """The JPS 1917 verses of one chapter of the Tanach, cleaned for display."""
-    return [clean_jps(line) for line in english_chapter_lines(book_text, index)]
 
 
 def verse_rows(
