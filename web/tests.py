@@ -282,19 +282,19 @@ class PerekNavigationTests(TestCase):
     def test_previous_and_next_name_the_perek(self) -> None:
         html = self.get("yehoshua", "2")
         self.assertIn('href="/tanach-study/perakim/yehoshua/1/"', html)
-        self.assertIn("<span>Perek 1</span>", html)
+        self.assertIn('<span class="perek-step-name">Perek 1</span>', html)
         self.assertIn('href="/tanach-study/perakim/yehoshua/3/"', html)
-        self.assertIn("<span>Perek 3</span>", html)
+        self.assertIn('<span class="perek-step-name">Perek 3</span>', html)
 
     def test_next_crosses_into_the_next_sefer(self) -> None:
         html = self.get("yehoshua", "3")
         self.assertIn('href="/tanach-study/perakim/shofetim/1/"', html)
-        self.assertIn("<span>Shofetim 1</span>", html)
+        self.assertIn('<span class="perek-step-name">Shofetim 1</span>', html)
 
     def test_previous_crosses_into_the_previous_sefer(self) -> None:
         html = self.get("shofetim", "1")
         self.assertIn('href="/tanach-study/perakim/yehoshua/3/"', html)
-        self.assertIn("<span>Yehoshua 3</span>", html)
+        self.assertIn('<span class="perek-step-name">Yehoshua 3</span>', html)
 
     def test_no_link_past_the_ends_of_nach(self) -> None:
         self.assertNotIn('rel="prev"', self.get("yehoshua", "1"))
