@@ -5,7 +5,7 @@
  * this script asks /accounts/progress/ how many times they learned this perek,
  * then shows the "Mark learned" pill ([data-learned data-recording-id]) with
  * the count. Nobody signed in: nothing happens and nothing is requested
- * (see private.js). Adapted from Jesse's progress.js (PR #278).
+ * (see private.js).
  */
 (function () {
   'use strict';

@@ -2,9 +2,6 @@
 
 Every row belongs to one user and is deleted with them. None of it is ever
 shown on a public (cached) page: it is read and written only under /accounts/.
-
-These two models are the same as Jesse's `tssite.progress` (PR #275); only the
-parts the "mark a perek learned" feature needs are here.
 """
 
 from django.conf import settings
