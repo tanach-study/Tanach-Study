@@ -141,7 +141,7 @@ keeps going while a visitor moves between pages.
   `html.ts-dock-on`, which hides it) and is followed by a play button with the
   recording's length, read from its metadata without playing it. Pressing the button
   starts the recording in the dock (it resumes it if it is already docked). While
-  that recording is playing the button is disabled, looks pressed in, has
+  that recording is playing the button is disabled, looks flat and muted (no shadows), has
   `aria-pressed="true"` and the tooltip "Playing"; pausing is done in the dock only.
   A teamim reading has `data-kind="reading"`: it plays in the dock but does not
   queue or move on.
