@@ -23,7 +23,7 @@ from tssite.schedules.api import (
     DayPlan,
     PartRef,
     Week,
-    daily_plan,
+    daily_parasha_plan,
     week_for,
     weeks_credit,
 )
@@ -112,7 +112,7 @@ def _week_rows(
     rows: list[Context] = []
     for offset in range(7):
         day = sunday + datetime.timedelta(days=offset)
-        plan = daily_plan(day, calendar)
+        plan = daily_parasha_plan(day, calendar)
         if plan.kind is DayKind.LEARN:
             text = " · ".join(
                 f"{_parasha_name(ref)} part {ref.number}" for ref in plan.parts
@@ -136,7 +136,7 @@ def _week_rows(
 
 def daily_parasha(request: HttpRequest, calendar: str = "diaspora") -> HttpResponse:
     today = today_in(calendar)
-    plan = daily_plan(today, calendar)
+    plan = daily_parasha_plan(today, calendar)
     week = week_for(today, calendar)
     recordings = _Recordings()
 

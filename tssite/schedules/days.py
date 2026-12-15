@@ -10,8 +10,6 @@ import datetime
 from dataclasses import dataclass
 from enum import StrEnum
 
-SHABBAT = 5  # Monday = 0; Sunday = 6
-
 
 class DayKind(StrEnum):
     LEARN = "learn"  # parts to learn

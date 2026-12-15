@@ -1,7 +1,15 @@
 {% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/learned.css' %}">{% endblock %}
+{% block scripts %}<script src="{% static 'web/js/private.js' %}" defer></script><script src="{% static 'web/js/learned.js' %}" defer></script><script src="{% static 'web/js/position.js' %}" defer></script>{% endblock %}
 {% block content %}
 <div class="container">
   <h3>{{ page_title }}</h3>
+  {# Filled in by learned.js for a signed-in learner; the same (hidden) for everyone else, so the page stays cacheable #}
+  {% if parts %}<div class="learned" data-learned data-recording-id="{{ parts.0.recording_id }}" hidden>
+    <button type="button" class="learned-button" data-learned-button>Mark learned</button>
+    <span class="learned-count" data-learned-count></span>
+  </div>{% endif %}
   <div class="section row">
     <a class="left" href="{{ sefer_url }}"><i>Back to {{ section_label }}</i></a>
   </div>

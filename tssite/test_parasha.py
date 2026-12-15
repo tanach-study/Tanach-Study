@@ -8,7 +8,8 @@ from hdate import HDate
 
 from tssite.management.commands.generate_parasha_weeks import dump, weeks_from
 from tssite.schedules import hebcal, holidays, parasha
-from tssite.schedules.days import SHABBAT, DayKind, PartRef
+from tssite.schedules.days import DayKind, PartRef
+from tssite.schedules.weekly import PARASHOT, SHABBAT
 
 D = datetime.date
 
@@ -49,8 +50,8 @@ class WeeksFileTests(SimpleTestCase):
         for calendar in parasha.CALENDARS:
             weeks = [w for w in getattr(parasha.weeks_file(), calendar) if w.parashot]
             for before, after in pairwise(weeks):
-                last = parasha.PARASHOT.index(before.parashot[-1])
-                first = parasha.PARASHOT.index(after.parashot[0])
+                last = PARASHOT.index(before.parashot[-1])
+                first = PARASHOT.index(after.parashot[0])
                 skips_vezot_haberacha = last == 52 and first == 0
                 with self.subTest(calendar=calendar, shabbat=after.shabbat):
                     self.assertTrue(first == (last + 1) % 54 or skips_vezot_haberacha)

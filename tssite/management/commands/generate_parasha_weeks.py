@@ -4,7 +4,7 @@ import re
 
 from django.core.management.base import BaseCommand, CommandParser
 
-from tssite.schedules import hebcal, parasha
+from tssite.schedules import hebcal, parasha, weekly
 
 
 def _text(value: hebcal.JsonValue) -> str:
@@ -69,7 +69,7 @@ def weeks_from(items: list[hebcal.JsonObject]) -> list[parasha.Week]:
         weeks.append(
             parasha.Week(
                 shabbat=day,
-                parashot=[parasha.PARASHOT[int(str(n)) - 1] for n in numbers],
+                parashot=[weekly.PARASHOT[int(str(n)) - 1] for n in numbers],
                 name_en=_text(name.get("en")),
                 name_he=plain_hebrew(_text(name.get("he"))),
                 haftara_sephardi=sephardi,
