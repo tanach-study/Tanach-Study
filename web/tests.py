@@ -272,6 +272,22 @@ class ParashaSponsorTests(TestCase):
         self.assertContains(response, '<h4 class="center">In Memory of A</h4>')
 
 
+class NoAutoplayTests(SimpleTestCase):
+    """Nothing on the site plays sound until the learner presses play."""
+
+    def test_templates_never_autoplay(self) -> None:
+        root = Path(__file__).parent / "templates"
+        for path in root.rglob("*.html"):
+            text = path.read_text(encoding="utf-8").lower()
+            self.assertNotIn("autoplay", text, f"{path} mentions autoplay")
+
+    def test_players_do_not_preload_audio(self) -> None:
+        root = Path(__file__).parent / "templates" / "web"
+        for name in ("audio_player.html", "combo_player.html", "teamim_card.html"):
+            text = (root / "partials" / name).read_text(encoding="utf-8")
+            self.assertIn('preload="none"', text, name)
+
+
 class PerekNavigationTests(TestCase):
     """Breadcrumbs and Previous/Next on a Tanach perek page."""
 

@@ -149,7 +149,7 @@
     pendingTime = time || 0;
     audio.setAttribute('data-recording', current.recording);
     audio.src = item.src;
-    audio.preload = 'metadata';
+    audio.preload = 'none'; // pressing play loads it; restoring or loading never fetches the audio
     render();
   }
 

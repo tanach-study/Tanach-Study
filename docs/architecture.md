@@ -118,6 +118,8 @@ A test fails a year before the file runs out: raise `LAST_YEAR` in
   and orders the classes) and from the JSON files in `web/data/` (the Tanach and
   Mishna text, part lists). There is no client-side data fetching; a small
   `site.js` handles the tabs, language selector, player and mobile navigation.
+  Nothing autoplays: no template sets `autoplay`, audio is `preload="none"`, the video iframes do not
+  grant `autoplay`, and `site.js` strips one if it ever appears (a test guards the templates).
 - Each page picks one of the program themes in `web/programs.py` (Tanach,
   Mishna, Parasha, Parasha Plus, Talmud); the default theme is Tanach.
 - The Tanach perek page (`web/templates/web/tanach/perek.html`, `perek.css`, `perek.js`) puts the text on the left and a sticky Listen rail (player, teamim reading) on the right; at 992 px and below it shows one panel at a time, Listen first, switched by Listen/Read tabs (`#listen`, `#read` deep links). Without script both panels show, stacked.
