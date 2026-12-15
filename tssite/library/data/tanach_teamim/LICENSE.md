@@ -19,7 +19,4 @@ and paseq are exactly as published.
 
 Because the licence is share-alike, these files (and changes to them) stay
 under CC BY-SA 4.0; the rest of the code of this repository is not affected.
-The site shows this credit on every page that shows the text (spec 36).
-
-Rebuild: `python manage.py import_mam_text` (downloads from Sefaria's public
-export) or `--source <folder>` for files already downloaded.
+The site shows this credit on every page that shows the text.
