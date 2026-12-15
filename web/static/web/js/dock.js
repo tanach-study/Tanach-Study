@@ -1,16 +1,19 @@
 /*
- * The player dock. One <audio> lives in the dock (templates/web/partials/dock.html),
- * outside <main>, so a recording keeps playing while a visitor moves between pages.
+ * The player dock. Every recording on a page plays in one <audio> that lives in
+ * the dock (templates/web/partials/dock.html), outside <main>, so it keeps going
+ * while a visitor moves between pages.
  *
- * - While audio is playing or docked, a click on a link to another study page is
- *   a "soft" navigation: the page is fetched and only <main> is swapped. Any other
+ * - Pressing play on a page's own player stops that element and starts the same
+ *   recording, from the same place, in the dock. A page's player is then only a
+ *   trigger and a status: while its recording is in the dock the card shows
+ *   "Playing in the player below" with a play/pause button that drives the dock.
+ * - While something is docked, a click on a link to another study page is a
+ *   "soft" navigation: the page is fetched and only <main> is swapped. Any other
  *   page (the marketing pages, a failed fetch) is a normal page load.
- * - Leaving a page hands the playing recording to the dock; arriving on the page
- *   of the docked recording hands it back to that page's own player.
  * - A normal page load stops audio, so the dock is saved in sessionStorage and
- *   comes back paused at the same place.
- * - When a recording ends, the next part of the perek, or the next perek (the
- *   page's rel="next" link), plays.
+ *   comes back paused at the same place. Nothing ever starts without a press.
+ * - When a recording the visitor started ends, the next part of the perek, then
+ *   the next perek (the page's rel="next" link) plays.
  *
  * Nothing is sent to the server.
  */
@@ -35,7 +38,7 @@
     status: dock.querySelector('[data-dock-status]')
   };
 
-  // What the dock holds: {src, title, teacher, pageUrl, nextUrl, queue: [{src, title, teacher}]}
+  // What the dock holds: {src, title, teacher, recording, pageUrl, nextUrl, queue: [{src, title, teacher, recording}]}
   var current = null;
   var pendingTime = 0;
   var seeking = false;
@@ -51,18 +54,9 @@
     return document.querySelectorAll('main audio');
   }
 
-  function isRecording(a) {
-    return a.hasAttribute('data-title');
-  }
-
-  function playingPageAudio() {
-    var found = null;
-    each(pageAudios(), function (a) {
-      if (!a.paused && !found) {
-        found = a;
-      }
-    });
-    return found;
+  // A class recording (not a reading): the ones that queue and move on
+  function isClass(a) {
+    return a.hasAttribute('data-title') && !a.hasAttribute('data-kind');
   }
 
   function relative(href, base) {
@@ -83,15 +77,18 @@
     return {
       src: a.getAttribute('src'),
       title: a.getAttribute('data-title') || document.title,
-      teacher: a.getAttribute('data-teacher') || ''
+      teacher: a.getAttribute('data-teacher') || '',
+      recording: a.getAttribute('data-recording') || ''
     };
   }
 
-  // The recordings of a page in order (the parts of a perek)
+  // The class recordings of a page in order (the parts of a perek)
   function recordingsOf(root) {
     var list = [];
     each(root.querySelectorAll('main audio[data-title][src]'), function (a) {
-      list.push(track(a));
+      if (!a.hasAttribute('data-kind')) {
+        list.push(track(a));
+      }
     });
     return list;
   }
@@ -112,6 +109,7 @@
   function render() {
     if (!current) {
       show(false);
+      syncCards();
       return;
     }
     els.link.textContent = current.title;
@@ -125,6 +123,7 @@
   function renderPlay() {
     els.toggle.setAttribute('aria-label', audio.paused ? 'Play' : 'Pause');
     els.toggle.innerHTML = audio.paused ? '&#9654;' : '&#10074;&#10074;';
+    syncCards();
   }
 
   function renderTime() {
@@ -137,24 +136,34 @@
     els.total.textContent = format(duration);
   }
 
-  function load(track, time) {
+  function load(item, time) {
     current = {
-      src: track.src,
-      title: track.title,
-      teacher: track.teacher,
-      pageUrl: track.pageUrl || '',
-      nextUrl: track.nextUrl || '',
-      queue: track.queue || []
+      src: item.src,
+      title: item.title,
+      teacher: item.teacher,
+      recording: item.recording || '',
+      pageUrl: item.pageUrl || '',
+      nextUrl: item.nextUrl || '',
+      queue: item.queue || []
     };
     pendingTime = time || 0;
-    audio.src = track.src;
+    audio.setAttribute('data-recording', current.recording);
+    audio.src = item.src;
     audio.preload = 'metadata';
     render();
+  }
+
+  function play() {
+    var started = audio.play();
+    if (started && started.catch) {
+      started.catch(renderPlay);
+    }
   }
 
   function clear() {
     audio.pause();
     audio.removeAttribute('src');
+    audio.setAttribute('data-recording', '');
     audio.load();
     current = null;
     pendingTime = 0;
@@ -170,25 +179,104 @@
     els.status.textContent = text;
   }
 
+  // --- A page's own players: trigger and status only --------------------------
+
+  function cardStatus(a) {
+    var status = a.nextElementSibling;
+    if (status && status.classList.contains('ts-card-status')) {
+      return status;
+    }
+    status = document.createElement('div');
+    status.className = 'ts-card-status';
+    status.hidden = true;
+    status.innerHTML = '<button type="button" class="ts-card-btn" data-card-action="toggle"></button>' +
+      '<span class="ts-card-text" role="status" aria-live="polite"></span>';
+    a.parentNode.insertBefore(status, a.nextSibling);
+    return status;
+  }
+
+  // A player whose recording is in the dock shows a status in place of its own controls
+  function syncCards() {
+    each(pageAudios(), function (a) {
+      var docked = !!current && a.getAttribute('src') === current.src;
+      var status = cardStatus(a);
+      a.hidden = docked;
+      status.hidden = !docked;
+      if (docked) {
+        var button = status.querySelector('.ts-card-btn');
+        button.setAttribute('aria-label', audio.paused ? 'Play' : 'Pause');
+        button.innerHTML = audio.paused ? '&#9654;' : '&#10074;&#10074;';
+        status.querySelector('.ts-card-text').textContent =
+          (audio.paused ? 'Paused' : 'Playing') + ' in the player below';
+      }
+    });
+  }
+
+  // Show the part (tab) a docked recording belongs to
+  function revealCard() {
+    each(pageAudios(), function (a) {
+      if (current && a.getAttribute('src') === current.src) {
+        var holder = a.closest('[data-part]');
+        var tab = holder && holder.hidden && document.querySelector(
+          '[data-action="select-part"][data-index="' + holder.getAttribute('data-part') + '"]');
+        if (tab) {
+          tab.click();
+        }
+      }
+    });
+  }
+
+  // What to dock for a page recording: it, what follows it on the page, and
+  // where the next perek is.
+  function describe(a) {
+    var info = track(a);
+    info.pageUrl = shownPath;
+    info.queue = [];
+    info.nextUrl = '';
+    if (isClass(a)) {
+      var all = recordingsOf(document);
+      var index = -1;
+      all.forEach(function (t, i) {
+        if (t.src === info.src) {
+          index = i;
+        }
+      });
+      info.queue = index >= 0 ? all.slice(index + 1) : [];
+      info.nextUrl = nextLink(document);
+    }
+    return info;
+  }
+
+  // Pressing play on a page's player starts that recording in the dock instead
+  document.addEventListener('play', function (event) {
+    var a = event.target;
+    if (!a || a.tagName !== 'AUDIO' || a === audio || !a.closest('main')) {
+      return;
+    }
+    var time = a.currentTime;
+    a.pause();
+    if (current && current.src === a.getAttribute('src')) {
+      play();
+      return;
+    }
+    load(describe(a), time);
+    play();
+  }, true);
+
   // --- Saving for a normal page load ----------------------------------------
 
   function save() {
-    var a = playingPageAudio();
-    var state = null;
-    if (a && isRecording(a)) {
-      state = describe(a);
-      state.time = a.currentTime;
-    } else if (current) {
-      state = {
-        src: current.src, title: current.title, teacher: current.teacher,
-        pageUrl: current.pageUrl, nextUrl: current.nextUrl, queue: current.queue,
-        time: audio.currentTime || pendingTime
-      };
+    if (!current) {
+      return;
     }
+    var state = {
+      src: current.src, title: current.title, teacher: current.teacher,
+      recording: current.recording, pageUrl: current.pageUrl,
+      nextUrl: current.nextUrl, queue: current.queue,
+      time: audio.currentTime || pendingTime
+    };
     try {
-      if (state) {
-        window.sessionStorage.setItem(KEY, JSON.stringify(state));
-      }
+      window.sessionStorage.setItem(KEY, JSON.stringify(state));
     } catch (e) {
       // Private browsing: the dock just does not come back
     }
@@ -202,84 +290,6 @@
       }
     } catch (e) {
       // Nothing saved, or it is not ours
-    }
-  }
-
-  // --- Handing over between a page's player and the dock ---------------------
-
-  // What to dock for a page recording: it, what follows it on the page, and
-  // where the next perek is.
-  function describe(a) {
-    var all = recordingsOf(document);
-    var index = -1;
-    all.forEach(function (t, i) {
-      if (t.src === a.getAttribute('src')) {
-        index = i;
-      }
-    });
-    var info = track(a);
-    info.pageUrl = shownPath;
-    info.nextUrl = nextLink(document);
-    info.queue = index >= 0 ? all.slice(index + 1) : [];
-    return info;
-  }
-
-  // Before the page is swapped: the playing recording moves into the dock
-  function handOff() {
-    var a = playingPageAudio();
-    if (!a || !isRecording(a)) {
-      return;
-    }
-    var info = describe(a);
-    var time = a.currentTime;
-    var rate = a.playbackRate;
-    load(info, time);
-    audio.defaultPlaybackRate = rate;
-    audio.playbackRate = rate;
-    a.pause();
-    audio.play().catch(function () { renderPlay(); });
-  }
-
-  // After a page is shown: if it has the docked recording, its own player takes
-  // over (playing, if the dock was playing)
-  function adopt() {
-    if (!current) {
-      return;
-    }
-    var match = null;
-    each(pageAudios(), function (a) {
-      if (!match && isRecording(a) && a.getAttribute('src') === current.src) {
-        match = a;
-      }
-    });
-    if (!match) {
-      return;
-    }
-    var wasPlaying = !audio.paused;
-    var time = audio.currentTime || pendingTime;
-    var rate = audio.playbackRate;
-    var holder = match.closest('[data-part]');
-    var tab = holder && holder.hidden && document.querySelector(
-      '[data-action="select-part"][data-index="' + holder.getAttribute('data-part') + '"]');
-    if (tab) {
-      tab.click();
-    }
-    clear();
-    var seekTo = function () {
-      try {
-        match.currentTime = time;
-      } catch (e) {
-        // Not seekable yet
-      }
-    };
-    if (match.readyState >= 1) {
-      seekTo();
-    } else {
-      match.addEventListener('loadedmetadata', seekTo, {once: true});
-    }
-    if (wasPlaying) {
-      match.playbackRate = rate;
-      match.play().catch(function () { /* the visitor can press play */ });
     }
   }
 
@@ -299,7 +309,7 @@
   }
 
   // The dock's recording ended: the next part, else the first recording of the next perek
-  function advanceDock(hops) {
+  function advance(hops) {
     if (!current) {
       return;
     }
@@ -308,16 +318,20 @@
       following.pageUrl = current.pageUrl;
       following.nextUrl = current.nextUrl;
       following.queue = current.queue.slice(1);
+      var onPage = current.pageUrl === shownPath;
       load(following, 0);
-      audio.play().catch(renderPlay);
+      play();
       announce('Playing ' + following.title);
-      adopt();
+      if (onPage) {
+        revealCard();
+      }
       return;
     }
     var url = current.nextUrl;
     if (!url || (hops || 0) > 5) {
       return;
     }
+    var finishedPage = current.pageUrl;
     fetchPage(url).then(function (result) {
       var list = recordingsOf(result.doc);
       var next = nextLink(result.doc, result.url);
@@ -325,7 +339,7 @@
         // A perek with no recording: skip it
         current.nextUrl = next;
         current.pageUrl = url;
-        advanceDock((hops || 0) + 1);
+        advance((hops || 0) + 1);
         return;
       }
       var first = list[0];
@@ -333,48 +347,15 @@
       first.nextUrl = next;
       first.queue = list.slice(1);
       load(first, 0);
-      audio.play().catch(renderPlay);
+      play();
       announce('Playing ' + first.title);
-      adopt();
+      if (finishedPage === shownPath) {
+        navigate(url); // the visitor is reading along: the text follows the audio
+      }
     }).catch(function () { /* stay at the end of this recording */ });
   }
 
-  // A recording ended in the page: the next part of it, else the next perek
-  function advancePage(a) {
-    var all = recordingsOf(document);
-    var index = -1;
-    all.forEach(function (t, i) {
-      if (t.src === a.getAttribute('src')) {
-        index = i;
-      }
-    });
-    if (index >= 0 && index + 1 < all.length) {
-      var wanted = all[index + 1].src;
-      each(pageAudios(), function (other) {
-        if (other.getAttribute('src') === wanted && !other.dataset.advanced) {
-          var holder = other.closest('[data-part]');
-          var tab = holder && holder.hidden && document.querySelector(
-            '[data-action="select-part"][data-index="' + holder.getAttribute('data-part') + '"]');
-          if (tab) {
-            tab.click();
-          }
-          other.currentTime = 0;
-          other.play().catch(function () { /* the visitor can press play */ });
-        }
-      });
-      return;
-    }
-    var next = nextLink(document);
-    if (next) {
-      navigate(next, {autoplay: true});
-    }
-  }
-
   // --- Soft navigation -------------------------------------------------------
-
-  function active() {
-    return !!(current || playingPageAudio());
-  }
 
   function waitForStyles(doc) {
     var waits = [];
@@ -462,7 +443,6 @@
         if (token !== navToken) {
           return;
         }
-        handOff();
         var here = document.querySelector('main');
         var swapped = document.importNode(main, true);
         here.innerHTML = swapped.innerHTML;
@@ -481,13 +461,7 @@
         }
         here.setAttribute('tabindex', '-1');
         here.focus({preventScroll: true});
-        adopt();
-        if (options.autoplay) {
-          var first = here.querySelector('audio[data-title]');
-          if (first) {
-            first.play().catch(function () { /* blocked: the visitor can press play */ });
-          }
-        }
+        syncCards();
       });
     }).catch(function () {
       hardNavigate(target.href);
@@ -503,8 +477,17 @@
   }
 
   document.addEventListener('click', function (event) {
+    var card = event.target.closest && event.target.closest('[data-card-action="toggle"]');
+    if (card) {
+      if (audio.paused) {
+        play();
+      } else {
+        audio.pause();
+      }
+      return;
+    }
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
-        event.shiftKey || event.altKey || !active()) {
+        event.shiftKey || event.altKey || !current) {
       return;
     }
     var a = event.target.closest && event.target.closest('a[href]');
@@ -529,7 +512,7 @@
     var action = button.getAttribute('data-dock-action');
     if (action === 'toggle') {
       if (audio.paused) {
-        audio.play().catch(renderPlay);
+        play();
       } else {
         audio.pause();
       }
@@ -570,26 +553,8 @@
   audio.addEventListener('pause', renderPlay);
   audio.addEventListener('ended', function () {
     renderPlay();
-    advanceDock(0);
+    advance(0);
   });
-
-  // A page's own player starting stops the dock: one recording at a time
-  document.addEventListener('play', function (event) {
-    var a = event.target;
-    if (a && a.tagName === 'AUDIO' && a !== audio && dock.contains(audio) && current) {
-      clear();
-    }
-    if (a && a.tagName === 'AUDIO' && a !== audio) {
-      a.removeAttribute('data-advanced');
-    }
-  }, true);
-
-  document.addEventListener('ended', function (event) {
-    var a = event.target;
-    if (a && a.tagName === 'AUDIO' && a !== audio && isRecording(a) && a.closest('main')) {
-      advancePage(a);
-    }
-  }, true);
 
   // Lock screens and headphones
   audio.addEventListener('play', function () {
@@ -609,7 +574,7 @@
         audio.currentTime = audio.currentTime + SKIP;
       });
       navigator.mediaSession.setActionHandler('nexttrack', function () {
-        advanceDock(0);
+        advance(0);
       });
     } catch (e) {
       // An older browser without one of the actions
@@ -624,5 +589,5 @@
   });
 
   restore();
-  adopt();
+  syncCards();
 })();

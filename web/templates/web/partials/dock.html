@@ -1,6 +1,6 @@
-{# The player dock (web/static/web/js/dock.js): one <audio> that lives outside <main>, so a recording keeps playing while a visitor moves between pages. Hidden until a recording is docked. #}
+{# The player dock (web/static/web/js/dock.js): the one <audio> every recording plays in. It lives outside <main>, so it keeps playing while a visitor moves between pages; hidden until something is docked. data-recording is filled in so position.js reports its position. #}
 <div class="ts-dock" data-dock role="region" aria-label="Now playing" dir="ltr" hidden>
-  <audio data-dock-audio preload="none"></audio>
+  <audio data-dock-audio data-recording="" preload="none"></audio>
   <div class="ts-dock-info">
     <a class="ts-dock-title" data-dock-link href="#"></a>
     <span class="ts-dock-teacher" data-dock-teacher></span>

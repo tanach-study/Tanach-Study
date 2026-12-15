@@ -129,27 +129,34 @@ A test fails a year before the file runs out: raise `LAST_YEAR` in
 
 ### The player dock
 
-`web/static/web/js/dock.js` keeps a recording playing while a visitor moves
-between pages. The dock (`web/partials/dock.html`, outside `<main>`, on both page
-layouts) holds its own `<audio>`.
+`web/static/web/js/dock.js` plays every recording in one `<audio>` that lives in the
+dock (`web/partials/dock.html`, outside `<main>`, on both page layouts), so audio
+keeps going while a visitor moves between pages.
 
-- While something is playing or docked, a click on a link to another page of the
-  study layout (`<body data-layout="study">`) is a soft navigation: the page is
-  fetched and only `<main>` (and any new stylesheet) is swapped, with the address
-  and title updated and Back working. The playing recording is handed to the dock
-  just before the swap; arriving on the page of the docked recording hands it back
-  to that page's own player. With nothing playing, links work as usual.
-- A page of the other layout (the marketing pages, sign-in) or a failed fetch is a
-  normal page load, which stops audio. The dock is kept in `sessionStorage` and
-  comes back paused at the same place.
-- When a recording ends, the next part of the perek plays, then the first recording
-  of the next perek (the page's `rel="next"` link; only the Tanach perek page sets
-  it). The audio elements that feed the dock carry `data-title` and `data-teacher`.
-- Scripts inside `<main>` are run again after a swap. Scripts after it (a page's
-  `{% block scripts %}`) are loaded if the page has not got them yet, and run again
-  when marked `data-page-script`. Either way a page script must bind to elements of
-  its page and not add listeners to `document`. Position reports (`position.js`)
-  cover a recording while its own page is open, not while it plays from the dock.
+- **Always in the dock.** Pressing play on a page's own player stops that element
+  and starts the same recording, from the same place, in the dock. A page's player
+  is then a trigger and a status: while its recording is in the dock the card shows
+  "Playing in the player below" with a play/pause button that drives the dock. The
+  audio elements that feed the dock carry `data-title` and `data-teacher`; a
+  teamim reading also has `data-kind="reading"`, so it plays in the dock but does
+  not queue or move on.
+- **Soft navigation.** While something is docked, a click on a link to another
+  page of the study layout (`<body data-layout="study">`) fetches that page and
+  swaps only `<main>` (and any new stylesheet), with the address and title
+  updated and Back working. With nothing docked, links work as usual.
+- **Normal page loads.** A page of the other layout (the marketing pages,
+  sign-in) or a failed fetch is a normal page load, which stops audio. The dock is
+  kept in `sessionStorage` and comes back paused at the same place. Nothing starts
+  without a press (E4): not on load, not on restore, not on navigation.
+- **Moving on.** When a recording the visitor started ends, the next part of the
+  perek plays, then the first recording of the next perek (the page's
+  `rel="next"` link; only the Tanach perek page sets it). If the visitor is on the
+  finished recording's page, the text follows to the next perek.
+- **Scripts.** Scripts inside `<main>` are run again after a swap. Scripts after it
+  (a page's `{% block scripts %}`) are loaded if the page has not got them yet, and
+  run again when marked `data-page-script`. Either way a page script must bind to
+  elements of its page and not add listeners to `document`. The dock's audio carries
+  `data-recording`, so `position.js` reports a docked recording's position too.
 
 ## Hebrew text: ניקוד and טעמים
 

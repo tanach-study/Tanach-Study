@@ -57,3 +57,8 @@ class DockTests(TestCase):
     def test_next_perek_link_is_marked_for_autoplay(self) -> None:
         html = self.client.get("/tanach-study/perakim/yehoshua/1/").content.decode()
         self.assertIn('href="/tanach-study/perakim/yehoshua/2/" rel="next"', html)
+
+    def test_dock_audio_reports_position_and_readings_do_not_queue(self) -> None:
+        html = self.client.get("/tanach-study/perakim/yehoshua/1/").content.decode()
+        # position.js binds to audio[data-recording]; the dock's is filled in per recording
+        self.assertIn('data-dock-audio data-recording=""', html)
