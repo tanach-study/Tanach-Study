@@ -111,27 +111,26 @@ body.has-dock {
   white-space: nowrap;
 }
 
-/* A page's own player while its recording is in the dock */
-main audio[hidden] {
+/* A page's own players are replaced by a play button and the recording's length
+   (the <audio> stays in the page as data; without script it is still the player).
+   The class is set by a script in <head>, so no native control ever flashes. */
+html.ts-dock-on main audio {
   display: none !important;
 }
 
-.ts-card-status {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
+.ts-play-wrap {
+  display: inline-block;
   margin: 0.5rem 0;
 }
 
-.ts-card-status[hidden] {
-  display: none;
-}
-
-.ts-card-btn {
-  min-width: 44px;
+.ts-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   min-height: 44px;
-  border: 0;
-  border-radius: 50%;
+  padding: 0 1.1rem;
+  border: 1px solid #12343f;
+  border-radius: 22px;
   background: #12343f;
   color: #fff;
   font-size: 1rem;
@@ -139,9 +138,35 @@ main audio[hidden] {
   cursor: pointer;
 }
 
-.ts-card-btn:focus-visible {
+.ts-play:hover:not(:disabled) {
+  background: #1d4b5a;
+}
+
+.ts-play:focus-visible {
   outline: 3px solid #00748d;
   outline-offset: 2px;
+}
+
+.ts-play-length {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.ts-play-length:empty {
+  display: none;
+}
+
+/* Playing in the dock: pressed in, not clickable */
+.ts-play:disabled {
+  cursor: default;
+}
+
+.ts-play.is-playing {
+  background: #dfeaee;
+  border-color: #9db4bc;
+  color: #12343f;
+  box-shadow: inset 0 3px 6px rgba(18, 52, 63, 0.35);
+  transform: translateY(1px);
 }
 
 /* A phone: the title and teacher, the controls and the seek bar are centred,

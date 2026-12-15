@@ -62,3 +62,14 @@ class DockTests(TestCase):
         html = self.client.get("/tanach-study/perakim/yehoshua/1/").content.decode()
         # position.js binds to audio[data-recording]; the dock's is filled in per recording
         self.assertIn('data-dock-audio data-recording=""', html)
+
+    def test_native_players_are_hidden_by_a_head_script_not_removed(self) -> None:
+        # Without script the <audio> is still the player; with it, dock.js replaces
+        # it by a play button and the class set in <head> hides it before it paints
+        for path in ("/tanach-study/perakim/yehoshua/1/", "/about/"):
+            with self.subTest(path=path):
+                html = self.client.get(path).content.decode()
+                head = html.split("</head>")[0]
+                self.assertIn("ts-dock-on", head)
+        page = self.client.get("/tanach-study/perakim/yehoshua/1/").content.decode()
+        self.assertIn("<audio src=", page)

@@ -3,10 +3,11 @@
  * the dock (templates/web/partials/dock.html), outside <main>, so it keeps going
  * while a visitor moves between pages.
  *
- * - Pressing play on a page's own player stops that element and starts the same
- *   recording, from the same place, in the dock. A page's player is then only a
- *   trigger and a status: while its recording is in the dock the card shows
- *   "Playing in the player below" with a play/pause button that drives the dock.
+ * - A page's own player is never shown. Each <audio> stays in the page (it holds
+ *   the recording's address and is the player when there is no script) but is
+ *   replaced by a play button with the recording's length. Pressing it starts the
+ *   recording in the dock. While that recording is playing the button is disabled
+ *   and looks pressed in; pausing is done in the dock only.
  * - While something is docked, a click on a link to another study page is a
  *   "soft" navigation: the page is fetched and only <main> is swapped. Any other
  *   page (the marketing pages, a failed fetch) is a normal page load.
@@ -25,6 +26,7 @@
   var dock = document.querySelector('[data-dock]');
   var audio = dock && dock.querySelector('[data-dock-audio]');
   if (!dock || !audio) {
+    document.documentElement.classList.remove('ts-dock-on'); // keep the native players
     return;
   }
 
@@ -179,35 +181,82 @@
     els.status.textContent = text;
   }
 
-  // --- A page's own players: trigger and status only --------------------------
+  // --- A page's own players: a play button and the length --------------------
 
-  function cardStatus(a) {
-    var status = a.nextElementSibling;
-    if (status && status.classList.contains('ts-card-status')) {
-      return status;
-    }
-    status = document.createElement('div');
-    status.className = 'ts-card-status';
-    status.hidden = true;
-    status.innerHTML = '<button type="button" class="ts-card-btn" data-card-action="toggle"></button>' +
-      '<span class="ts-card-text" role="status" aria-live="polite"></span>';
-    a.parentNode.insertBefore(status, a.nextSibling);
-    return status;
+  var lengths = {}; // src -> seconds, so a swap does not ask again
+
+  function lengthText(seconds) {
+    var total = Math.floor(seconds);
+    var h = Math.floor(total / 3600);
+    var m = Math.floor((total % 3600) / 60);
+    var s = total % 60;
+    return (h ? h + ':' + (m < 10 ? '0' : '') + m : m) + ':' + (s < 10 ? '0' : '') + s;
   }
 
-  // A player whose recording is in the dock shows a status in place of its own controls
+  function showLength(control, seconds) {
+    var label = control.querySelector('.ts-play-length');
+    label.textContent = seconds > 0 ? lengthText(seconds) : '';
+  }
+
+  // The length comes from the recording's own metadata, read without playing or showing anything
+  function askLength(a, control) {
+    var src = a.getAttribute('src');
+    if (!src) {
+      return;
+    }
+    if (lengths[src]) {
+      showLength(control, lengths[src]);
+      return;
+    }
+    var probe = new Audio();
+    probe.preload = 'metadata';
+    probe.addEventListener('loadedmetadata', function () {
+      if (isFinite(probe.duration)) {
+        lengths[src] = probe.duration;
+        showLength(control, probe.duration);
+      }
+      probe.removeAttribute('src');
+    });
+    probe.src = src;
+  }
+
+  function cardControl(a) {
+    var wrap = a.nextElementSibling;
+    if (wrap && wrap.classList.contains('ts-play-wrap')) {
+      return wrap;
+    }
+    wrap = document.createElement('span');
+    wrap.className = 'ts-play-wrap';
+    wrap.innerHTML = '<button type="button" class="ts-play" data-card-action="play">' +
+      '<span class="ts-play-icon" aria-hidden="true">&#9654;</span>' +
+      '<span class="ts-play-text">Play</span>' +
+      '<span class="ts-play-length"></span></button>';
+    a.parentNode.insertBefore(wrap, a.nextSibling);
+    if (a.getAttribute('src')) {
+      askLength(a, wrap);
+    } else {
+      wrap.querySelector('button').disabled = true; // a recording that is not there yet
+    }
+    return wrap;
+  }
+
+  // The button of a recording that is playing in the dock is disabled and pressed in
   function syncCards() {
     each(pageAudios(), function (a) {
-      var docked = !!current && a.getAttribute('src') === current.src;
-      var status = cardStatus(a);
-      a.hidden = docked;
-      status.hidden = !docked;
-      if (docked) {
-        var button = status.querySelector('.ts-card-btn');
-        button.setAttribute('aria-label', audio.paused ? 'Play' : 'Pause');
-        button.innerHTML = audio.paused ? '&#9654;' : '&#10074;&#10074;';
-        status.querySelector('.ts-card-text').textContent =
-          (audio.paused ? 'Paused' : 'Playing') + ' in the player below';
+      var wrap = cardControl(a);
+      var button = wrap.querySelector('.ts-play');
+      var title = a.getAttribute('data-title') || '';
+      var playing = !!current && a.getAttribute('src') === current.src && !audio.paused;
+      if (!a.getAttribute('src')) {
+        return;
+      }
+      button.disabled = playing;
+      button.classList.toggle('is-playing', playing);
+      button.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      button.setAttribute('aria-label', (playing ? 'Playing: ' : 'Play ') + title);
+      wrap.title = playing ? 'Playing' : '';
+      if (current && a.getAttribute('src') === current.src && audio.duration > 0) {
+        showLength(wrap, audio.duration);
       }
     });
   }
@@ -247,21 +296,20 @@
     return info;
   }
 
-  // Pressing play on a page's player starts that recording in the dock instead
-  document.addEventListener('play', function (event) {
-    var a = event.target;
-    if (!a || a.tagName !== 'AUDIO' || a === audio || !a.closest('main')) {
+  // The play button of a page's recording starts it in the dock (resuming it if it is already docked)
+  function startFromCard(button) {
+    var wrap = button.closest('.ts-play-wrap');
+    var a = wrap && wrap.previousElementSibling;
+    if (!a || a.tagName !== 'AUDIO') {
       return;
     }
-    var time = a.currentTime;
-    a.pause();
     if (current && current.src === a.getAttribute('src')) {
       play();
       return;
     }
-    load(describe(a), time);
+    load(describe(a), 0);
     play();
-  }, true);
+  }
 
   // --- Saving for a normal page load ----------------------------------------
 
@@ -477,13 +525,9 @@
   }
 
   document.addEventListener('click', function (event) {
-    var card = event.target.closest && event.target.closest('[data-card-action="toggle"]');
+    var card = event.target.closest && event.target.closest('[data-card-action="play"]');
     if (card) {
-      if (audio.paused) {
-        play();
-      } else {
-        audio.pause();
-      }
+      startFromCard(card);
       return;
     }
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||

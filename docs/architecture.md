@@ -135,13 +135,16 @@ A test fails a year before the file runs out: raise `LAST_YEAR` in
 dock (`web/partials/dock.html`, outside `<main>`, on both page layouts), so audio
 keeps going while a visitor moves between pages.
 
-- **Always in the dock.** Pressing play on a page's own player stops that element
-  and starts the same recording, from the same place, in the dock. A page's player
-  is then a trigger and a status: while its recording is in the dock the card shows
-  "Playing in the player below" with a play/pause button that drives the dock. The
-  audio elements that feed the dock carry `data-title` and `data-teacher`; a
-  teamim reading also has `data-kind="reading"`, so it plays in the dock but does
-  not queue or move on.
+- **Always in the dock.** A page's own player is never shown. Each `<audio>` stays
+  in the page (it holds the recording's address and `data-title` / `data-teacher`,
+  and is still the player when there is no script; a script in `<head>` sets
+  `html.ts-dock-on`, which hides it) and is followed by a play button with the
+  recording's length, read from its metadata without playing it. Pressing the button
+  starts the recording in the dock (it resumes it if it is already docked). While
+  that recording is playing the button is disabled, looks pressed in, has
+  `aria-pressed="true"` and the tooltip "Playing"; pausing is done in the dock only.
+  A teamim reading has `data-kind="reading"`: it plays in the dock but does not
+  queue or move on.
 - **Soft navigation.** While something is docked, a click on a link to another
   page of the study layout (`<body data-layout="study">`) fetches that page and
   swaps only `<main>` (and any new stylesheet), with the address and title
