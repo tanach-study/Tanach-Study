@@ -6,10 +6,34 @@ Sefaria earlier. They used to be downloaded in the browser from the CDN; here
 the server renders them into the page.
 """
 
+import re
+
 from .gematriya import gematriya
 from .schemas import BookText, book_texts
 
 VerseRow = dict[str, str | int]
+
+# What "te'amim off" removes: the cantillation marks (U+0591-U+05AF), the meteg or
+# silluq sign (U+05BD, which is cantillation-adjacent and absent from a vowels-only
+# text), paseq (U+05C0) and the grapheme joiner (U+034F) that orders the marks.
+# The vowel points, shin/sin dots, qamats qatan, maqaf and sof pasuq stay.
+TEAMIM_PATTERN = "[\u0591-\u05af\u05bd\u05c0\u034f]"
+# What "vowels off" removes besides the above: the vowel points and dots.
+NIKUD_PATTERN = "[\u05b0-\u05bc\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7]"
+_TEAMIM = re.compile(TEAMIM_PATTERN)
+_NIKUD = re.compile(NIKUD_PATTERN)
+_SPACES = re.compile(" {2,}")
+
+
+def strip_teamim(text: str) -> str:
+    """The Hebrew with every cantillation mark taken off (what the page shows
+    with te'amim off; text-prefs.js does the same in the browser)."""
+    return _SPACES.sub(" ", _TEAMIM.sub("", text)).strip()
+
+
+def strip_nikud(text: str) -> str:
+    """The Hebrew with the vowels and the cantillation marks taken off."""
+    return _NIKUD.sub("", strip_teamim(text))
 
 
 def load_text_file(group: str, name: str) -> dict[str, BookText]:

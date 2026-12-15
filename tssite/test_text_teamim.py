@@ -1,4 +1,5 @@
 import re
+from pathlib import Path
 
 from django.test import SimpleTestCase
 
@@ -89,4 +90,58 @@ class CleaningTests(SimpleTestCase):
         self.assertEqual(
             sefaria.clean_english("One,<br>two <small>[three]</small>"),
             "One, two [three]",
+        )
+
+
+class StripTests(SimpleTestCase):
+    SAMPLE = "שִׁבְעִ֣ים ׀ מְלָכִ֡ים הָאָֽרֶץ׃ בֶּן־שְׁבַֽע"
+
+    def test_teamim_off_keeps_the_vowels_and_removes_every_cantillation_mark(
+        self,
+    ) -> None:
+        plain = texts.strip_teamim(self.SAMPLE)
+        self.assertEqual(plain, "שִׁבְעִים מְלָכִים הָאָרֶץ׃ בֶּן־שְׁבַע")
+        for mark in ("\u0591", "\u0598", "\u05af", "\u05bd", "\u05c0", "\u034f"):
+            self.assertNotIn(mark, plain)
+        for kept in (
+            "\u05b0",
+            "\u05b4",
+            "\u05b8",
+            "\u05bc",
+            "\u05c1",
+            "\u05be",
+            "\u05c3",
+        ):
+            self.assertIn(kept, plain)
+
+    def test_nothing_but_vowels_and_punctuation_is_left_across_the_whole_tanakh(
+        self,
+    ) -> None:
+        allowed_marks = set("\u05be\u05c3\u05c6\u2014 ")
+        for division in sefaria.BOOKS:
+            for book in texts.load_text_file("tanach", division).values():
+                for chapter in book.hebrew:
+                    for verse in chapter:
+                        plain = texts.strip_teamim(verse)
+                        self.assertFalse(re.search(texts.TEAMIM_PATTERN, plain), plain)
+                        self.assertNotIn("  ", plain)
+                        bare = texts.strip_nikud(verse)
+                        left = {c for c in bare if not "\u05d0" <= c <= "\u05ea"}
+                        self.assertLessEqual(left, allowed_marks, bare)
+
+    def test_the_page_script_removes_the_same_characters(self) -> None:
+        source = (
+            Path(__file__).resolve().parents[1] / "web/static/web/js/text-prefs.js"
+        ).read_text(encoding="utf-8")
+        teamim = re.search(r"var TEAMIM = /(.*)/g;", source)
+        nikud = re.search(r"var NIKUD = /(.*)/g;", source)
+        assert teamim is not None
+        assert nikud is not None
+        self.assertEqual(
+            teamim.group(1).lower(),
+            texts.TEAMIM_PATTERN.encode("unicode_escape").decode().lower(),
+        )
+        self.assertEqual(
+            nikud.group(1).lower(),
+            texts.NIKUD_PATTERN.encode("unicode_escape").decode().lower(),
         )

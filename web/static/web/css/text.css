@@ -7,3 +7,8 @@
 html.js [data-text-prefs]:not([data-ready]) .he-text { visibility: hidden; }
 /* Hebrew with ניקוד and טעמים needs a font that stacks the marks properly */
 .he-text { font-family: "Frank Ruhl Libre", "SBL Hebrew", "Ezra SIL", "Times New Roman", serif; font-size: 1.25em; line-height: 1.9; }
+/* The Hebrew / Hebrew-English / English buttons: one centred row (a column on a phone),
+   whatever the page's old grid classes say */
+.language-selector .center { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.language-selector .center .btn { float: none; width: auto; margin: 0; padding: 0 1rem; }
+@media (max-width: 600px) { .language-selector .center .btn { flex: 1 1 100%; } }

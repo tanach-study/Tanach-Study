@@ -8,10 +8,12 @@
  * localStorage ("ts.text") so it follows the reader from page to page. With no
  * script, or with storage blocked, the text is shown as published.
  *
- * Unicode: טעמים are U+0591-U+05AF; ניקוד is U+05B0-U+05BD, U+05BF, U+05C1,
- * U+05C2, U+05C4, U+05C5 and U+05C7. The maqaf (U+05BE), paseq (U+05C0) and
- * sof pasuk (U+05C3) are punctuation and always stay. With ניקוד off the
- * טעמים go too, because the marks sit on the vowels' letters.
+ * Unicode: "טעמים off" removes U+0591-U+05AF (the cantillation marks), U+05BD
+ * (meteg/silluq), U+05C0 (paseq) and U+034F (the joiner that orders marks);
+ * "ניקוד off" also removes the vowels U+05B0-U+05BC, U+05BF, U+05C1, U+05C2,
+ * U+05C4, U+05C5 and U+05C7. The maqaf (U+05BE) and sof pasuk (U+05C3) always
+ * stay. With ניקוד off the טעמים go too. tssite/library/texts.py has the same
+ * sets (strip_teamim, strip_nikud) and a test keeps the two in step.
  */
 (function () {
   'use strict';
@@ -21,8 +23,8 @@
     return;
   }
   var KEY = 'ts.text';
-  var TEAMIM = /[֑-֯]/g;
-  var NIKUD = /[ְ-ׇֽֿׁׂׅׄ]/g;
+  var TEAMIM = /[\u0591-\u05af\u05bd\u05c0\u034f]/g;
+  var NIKUD = /[\u05b0-\u05bc\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7]/g;
   var prefs = { nikud: true, teamim: false };
   var nodes = Array.prototype.slice.call(viewer.querySelectorAll('.he-text'));
   var originals = nodes.map(function (node) { return node.textContent; });
@@ -46,11 +48,13 @@
     }
   }
 
+  // Taking a paseq out leaves two spaces where it stood between words
   function shown(text) {
-    if (!prefs.nikud) {
-      return text.replace(TEAMIM, '').replace(NIKUD, '');
+    if (prefs.nikud && prefs.teamim) {
+      return text;
     }
-    return prefs.teamim ? text : text.replace(TEAMIM, '');
+    var plain = text.replace(TEAMIM, '').replace(/ {2,}/g, ' ').trim();
+    return prefs.nikud ? plain : plain.replace(NIKUD, '');
   }
 
   function apply() {
