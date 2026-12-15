@@ -61,6 +61,7 @@ Terraform and sends no security headers.
 | `/`, `/about/`, `/events/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, `/privacy/` (privacy policy) and `/terms/` (terms of use), and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/sefer-study/` | Marketing pages (`web/data/marketing/pages.json`) |
 | `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...`, `/events/...` and a few unlinked draft pages | More marketing pages, kept at their Squarespace addresses |
 | `/accounts/...` | Sign in with Google and the account page (see [Accounts](#accounts)); off until configured |
+| `/accounts/whoami/`, `/accounts/progress/`, `/accounts/progress/learned/` (and `.../undo/`) | JSON endpoints behind "Mark learned" on the perek page (`web/private_urls.py`) |
 | `/robots.txt` | Crawler file: allows everything, the same on every host |
 | `/manifest.webmanifest` | Web app manifest |
 
@@ -190,6 +191,18 @@ keeps its own username and password login.
 - **Only the profile is stored**: name, email and the picture's URL (the image is
   loaded from `lh3.googleusercontent.com` with `referrerpolicy="no-referrer"`).
   Google's tokens are not stored.
+- **Mark a perek learned.** A signed-in learner sees a "Mark learned" pill on the
+  perek page. The page is cached and the same for everyone: the pill is in the
+  HTML but `hidden`, and `learned.js` shows it only when the `ts_signed_in` hint
+  cookie is present (set and cleared by `AccountsMiddleware` on `/accounts/`
+  responses; no secret in it). The script then asks `/accounts/progress/` how many
+  times the learner learned this perek and posts to `/accounts/progress/learned/`
+  (or `.../undo/`, which takes back the latest). Each mark is a row in
+  `tssite.progress.UnitCompletion` (append-only, so the row count is "learned
+  N times"; every part of a perek counts toward the same perek) and adds to that
+  day's `LearningDay`. Visitors who are not signed in cause no request. The
+  endpoints live in `web/private_urls.py`, answer 401 JSON to signed-out callers
+  and are never cached.
 - The templates are in `web/templates/account/`, `socialaccount/`, `accounts/` and
   `allauth/layouts/`; the last makes any allauth page we did not override use the
   site layout.
@@ -246,6 +259,7 @@ split into packages so people can work in parallel; `web` holds the pages.
 ```
 tssite.urls
 web | tssite.views | tssite.feeds          presentation: pages, /all, RSS/Atom/podcast
+tssite.progress                            what a signed-in learner has done: UnitCompletion, LearningDay
 tssite.schedules                           Schedule, SchedulePause, holiday skip days
 tssite.catalog                             what the pages ask: books, perakim, recordings, teachers (as Lesson objects)
 tssite.media                               Recording, TeamimReading, the transcoder
