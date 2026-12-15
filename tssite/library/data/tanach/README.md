@@ -23,7 +23,7 @@ and the import date.
 
 **What the import changes:** the markup is taken out (footnotes, the HTML
 around words, the paragraph marks פ and ס), a ketiv/qere pair becomes the qere
-(the word that is read), and a line break in the English becomes a space. The
+(the word that is read), a line break in the English becomes a space, and two errors in Sefaria's JPS 1917 are repaired without changing a word: an opening single quote exported as a closing one (`’Come` becomes `‘Come`) and the space lost after a plural possessive (`hinds’feet` becomes `hinds’ feet`). The
 Hebrew letters, vowels, cantillation marks, meteg, maqaf and paseq are exactly
 as published.
 
