@@ -272,3 +272,10 @@ def sefer_title(sefer: str) -> str:
     """The display title of a sefer (its slug when it has none)."""
     records = nach_sefer_records(sefer)
     return (records[0].section_title if records else None) or sefer
+
+
+def schedule_perakim() -> list[tuple[str, str]]:
+    """The (sefer, perek) slugs a schedule walks through, in order, once each
+    (a perek with several recordings counts once)."""
+    rows = _schedule_recordings().values_list(f"{_BOOK}__slug", f"{_UNIT}__slug")
+    return list(dict.fromkeys(rows))
