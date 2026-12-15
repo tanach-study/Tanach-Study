@@ -109,12 +109,23 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 .account-card dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #666; }
 .account-card dd { margin: 0 0 0.8rem; overflow-wrap: anywhere; }
 
+/* The signed-in learner's Today page (accounts/today.html) */
+.today-page { max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+.today-eyebrow { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #666; }
+.today-card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem 1.25rem; margin: 1.25rem 0; }
+.today-card h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.today-continue { border-color: #c9a227; background: #fffbea; }
+.today-step { margin: 0.35rem 0; font-size: 1.15rem; }
+.today-muted { color: #666; margin: 0.35rem 0; }
+.today-bar { height: 6px; border-radius: 3px; background: #e6e6e6; overflow: hidden; margin: 0.6rem 0; }
+.today-bar span { display: block; height: 100%; background: #c9a227; }
+
 /* The home page's Today block */
-.today { margin: 2rem auto; padding: 1.6rem 1.8rem; max-width: 640px; text-align: center; border: 1px solid #d8dde6; border-radius: 14px; background: #f6f8fb; }
-.today h2 { margin: .2rem 0 .6rem; font-size: 2rem; }
-.today-eyebrow { margin: 0; font-size: 13px; letter-spacing: .03em; color: #555; }
-.today-class { margin: .2rem 0; font: 500 1.6rem/1.3 Jost, sans-serif; }
-.today-meta { margin: 0 0 1rem; color: #555; }
-.today-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .8rem 1.4rem; margin: 1rem 0; }
-.today audio { width: 100%; max-width: 420px; }
-@media (max-width: 480px) { .today { margin: 1.2rem 0; padding: 1.2rem 1rem; } .today h2 { font-size: 1.7rem; } }
+.home-today { margin: 2rem auto; padding: 1.6rem 1.8rem; max-width: 640px; text-align: center; border: 1px solid #d8dde6; border-radius: 14px; background: #f6f8fb; }
+.home-today h2 { margin: .2rem 0 .6rem; font-size: 2rem; }
+.home-today-eyebrow { margin: 0; font-size: 13px; letter-spacing: .03em; color: #555; }
+.home-today-class { margin: .2rem 0; font: 500 1.6rem/1.3 Jost, sans-serif; }
+.home-today-meta { margin: 0 0 1rem; color: #555; }
+.home-today-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .8rem 1.4rem; margin: 1rem 0; }
+.home-today audio { width: 100%; max-width: 420px; }
+@media (max-width: 480px) { .home-today { margin: 1.2rem 0; padding: 1.2rem 1rem; } .home-today h2 { font-size: 1.7rem; } }

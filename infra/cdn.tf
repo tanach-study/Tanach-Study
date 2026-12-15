@@ -28,14 +28,22 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "cdn" {
   }
 }
 
-# Nothing is blocked: the bucket is read directly by CloudFront's S3 origin,
-# which is not signed (no origin access control), so it must be publicly
-# readable. Moving to an origin access control would let all four flags be on.
+# Files stay public, listing does not. The bucket policy below grants only
+# s3:GetObject, so anyone can fetch a file whose key they know; what let the
+# public list every key (https://s3.amazonaws.com/cdn.tanachstudy.com/) was a
+# public READ grant in the bucket's ACL. ignore_public_acls makes S3 disregard
+# every public ACL grant on the bucket and its objects, so that grant stops
+# working (and any future one is inert) while the policy keeps serving files.
+# Uploads are unaffected: the admin writes with AWS_DEFAULT_ACL = None.
+#
+# The other three flags stay off on purpose: CloudFront reads the bucket
+# unsigned (no origin access control), so the public policy must remain valid.
+# Moving to an origin access control would let all four flags be on.
 resource "aws_s3_bucket_public_access_block" "cdn" {
   bucket = aws_s3_bucket.cdn.id
 
   block_public_acls       = false
-  ignore_public_acls      = false
+  ignore_public_acls      = true
   block_public_policy     = false
   restrict_public_buckets = false
 }

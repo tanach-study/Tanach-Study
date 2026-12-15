@@ -16,7 +16,7 @@ from django.shortcuts import render
 from web.schemas import CollectionBlock, MarketingPage, TodayBlock, marketing_pages
 
 from .common import Context
-from .today import today_block
+from .home_today import today_block
 
 NAV = (
     ("Home", "/"),
