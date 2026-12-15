@@ -5,7 +5,7 @@ Each Shabbat's reading, outside Israel and in Israel, is in
 Hebcal (CC BY 4.0, credited on the page). Nothing calls Hebcal while the site
 runs; the tests fail a year before the file runs out.
 
-The rule (Jesse, Nov 19): the week runs Sunday to Friday; day k plays Part k of
+The rule: the week runs Sunday to Friday; day k plays Part k of
 the six-part Parasha Study recording of the parasha read that Shabbat. Shabbat is
 for review: all six parts again. Then the edge cases:
 
