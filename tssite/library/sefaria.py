@@ -124,8 +124,27 @@ def clean_hebrew(raw: str) -> str:
     return _SPACES.sub(" ", text).strip()
 
 
+_OPENING_QUOTE = re.compile(r"(?:(?<=^)|(?<=[\s(\u2014\[]))\u2019(?=\w)")
+_LOST_SPACE_AFTER_PLURAL = re.compile(r"(?<=s)\u2019(?=[a-z]{2,})")
+_LOST_SPACE_BEFORE_SENTENCE = re.compile(r"(?<=[a-z])\u2019(?=[A-Z][a-z])")
+
+
+def repair_quotes(text: str) -> str:
+    """Fix two things in Sefaria's JPS 1917 export, without changing a word.
+
+    - An opening single quote is exported as a closing one (`\u2019Come`); it
+      becomes an opening quote (`\u2018Come`).
+    - The space after a closing quote or a plural possessive is missing
+      (`hinds\u2019feet`); it is put back (`hinds\u2019 feet`). Possessives such as
+      `God\u2019s` are left alone.
+    """
+    text = _OPENING_QUOTE.sub("\u2018", text)
+    text = _LOST_SPACE_AFTER_PLURAL.sub("\u2019 ", text)
+    return _LOST_SPACE_BEFORE_SENTENCE.sub("\u2019 ", text)
+
+
 def clean_english(raw: str) -> str:
     """One verse of the JPS 1917 translation as plain text (a line break
-    becomes a space)."""
+    becomes a space, the quotes are repaired)."""
     text = raw.replace("<br>", " ")
-    return _SPACES.sub(" ", _strip_markup(text)).strip()
+    return repair_quotes(_SPACES.sub(" ", _strip_markup(text)).strip())

@@ -92,6 +92,38 @@ class CleaningTests(SimpleTestCase):
             "One, two [three]",
         )
 
+    def test_english_quotes_and_lost_spaces_are_repaired(self) -> None:
+        self.assertEqual(
+            sefaria.clean_english("\u2019Arise, go.\u2019"), "\u2018Arise, go.\u2019"
+        )
+        self.assertEqual(
+            sefaria.clean_english("He said, \u2019Go.\u2019"),
+            "He said, \u2018Go.\u2019",
+        )
+        self.assertEqual(
+            sefaria.clean_english("like hinds\u2019feet"), "like hinds\u2019 feet"
+        )
+        self.assertEqual(
+            sefaria.clean_english("it\u2019And he said"), "it\u2019 And he said"
+        )
+
+    def test_possessives_are_left_alone(self) -> None:
+        for text in ("God\u2019s house", "the LORD\u2019S land", "Jacob\u2019s sons"):
+            self.assertEqual(sefaria.clean_english(text), text)
+
+    def test_shipped_english_is_repaired(self) -> None:
+        for division in (
+            "torah",
+            "neviim_rishonim",
+            "neviim_aharonim",
+            "tere_assar",
+            "ketuvim",
+        ):
+            for name, book in texts.load_text_file("tanach", division).items():
+                for chapter in book.english:
+                    for verse in chapter:
+                        self.assertEqual(sefaria.repair_quotes(verse), verse, name)
+
 
 class StripTests(SimpleTestCase):
     SAMPLE = "שִׁבְעִ֣ים ׀ מְלָכִ֡ים הָאָֽרֶץ׃ בֶּן־שְׁבַֽע"
