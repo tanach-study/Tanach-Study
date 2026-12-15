@@ -108,3 +108,15 @@ def is_holiday_skip(day: datetime.date) -> bool:
     if first <= day <= last:
         return day in days
     return day in _year_skips(HDate(day, diaspora=True).hdate.year, day)
+
+
+# A class is released at 05:00 in New York, without daylight saving: a fixed UTC-4
+# offset, so 09:00 UTC all year. Before that moment the schedule is still on
+# the previous day.
+RELEASE_OFFSET = datetime.timedelta(hours=9)
+
+
+def schedule_today(now: datetime.datetime | None = None) -> datetime.date:
+    """The day a schedule is on right now (the day rolls over at the release time)."""
+    now = now or datetime.datetime.now(datetime.UTC)
+    return (now - RELEASE_OFFSET).date()

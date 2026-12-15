@@ -7,7 +7,7 @@ only fetch the rows a page needs.
 import re
 from collections.abc import Iterable, Sequence
 
-from django.db.models import Prefetch, QuerySet
+from django.db.models import F, Prefetch, QuerySet
 
 from tssite.catalog.lessons import (
     Lesson,
@@ -15,7 +15,6 @@ from tssite.catalog.lessons import (
     lesson_of,
     talmud_lesson_of,
 )
-from tssite.core.paths import perek_path
 from tssite.media.api import Recording, TeamimReading
 from tssite.people.api import display_name, teacher_slug
 
@@ -146,29 +145,43 @@ def talmud_lessons(queryset: QuerySet[Recording]) -> list[TalmudLesson]:
     return [talmud_lesson_of(recording) for recording in queryset]
 
 
-def _schedule_recordings() -> QuerySet[Recording]:
-    """Every recording a schedule walks through, in order."""
-    return (
-        with_nodes(Recording.objects.all())
-        # show perakim starting with neviim rishonim (sequence 2)...
-        .filter(**{f"{_CORPUS}__sequence__gte": 2})
-        # ...through ketuvim (sequence 5), inclusive
-        .filter(**{f"{_CORPUS}__sequence__lte": 5})
-        # TODO(joey): only show one class if the perek has multiple parts
-        # introductions should be counted on the same day as chapter 1
-        .exclude(**{f"{_UNIT}__slug": "0"})
-        .order_by(*LISTING_ORDERING)
+def _schedule_recording_ids() -> list[int]:
+    """One recording id for each part a schedule walks through, in order. A part
+    with several recordings (a re-recording) counts once, as the one with the lowest
+    series sequence, then the lowest id, so a second recording never adds a day."""
+    rows = (
+        Recording.objects.filter(
+            **{f"{_CORPUS}__sequence__gte": 2, f"{_CORPUS}__sequence__lte": 5}
+        )
+        .order_by(
+            f"{_CORPUS}__sequence",
+            f"{_GROUP}__sequence",
+            f"{_BOOK}__sequence",
+            f"{_UNIT}__sequence",
+            f"{_PART}__sequence",
+            "part_id",
+            F("series__sequence").asc(nulls_last=True),
+            "id",
+        )
+        .values_list("part_id", "id")
     )
+    first: dict[int, int] = {}
+    for part_id, recording_id in rows:
+        first.setdefault(part_id, recording_id)
+    return list(first.values())
 
 
 def schedule_lessons(limit: int) -> list[Lesson]:
-    """The first `limit` classes a schedule walks through."""
-    return lessons(_schedule_recordings()[:limit])
+    """The first `limit` classes a schedule walks through: one day per part, an
+    introduction is a day."""
+    ids = _schedule_recording_ids()[:limit]
+    by_id = {r.id: r for r in lessons(with_nodes(Recording.objects.filter(id__in=ids)))}
+    return [by_id[i] for i in ids]
 
 
 def schedule_lesson_count() -> int:
     """How many classes a schedule walks through in all."""
-    return _schedule_recordings().count()
+    return len(_schedule_recording_ids())
 
 
 _INTEGER_KEY = re.compile(r"0|[1-9][0-9]{0,8}")
@@ -244,17 +257,46 @@ def nach_perek_order(sefer: str) -> list[str]:
     return js_key_order(units)
 
 
-def perek_links(sefer: str, perek: str) -> tuple[str | None, str | None]:
-    """(previous, next) paths of the perakim around a perek of a sefer."""
-    previous, following = neighbors(nach_perek_order(sefer), perek)
-    return (
-        perek_path(sefer, previous) if previous is not None else None,
-        perek_path(sefer, following) if following is not None else None,
-    )
+def perek_steps(
+    sefer: str, perek: str
+) -> tuple[tuple[str, str] | None, tuple[str, str] | None]:
+    """(previous, next) as (sefer, perek) pairs around a perek.
+
+    Unlike `neighbors`, this crosses sefer boundaries: the step back from the
+    first perek is the last perek of the previous sefer, and the step forward
+    from the last one is the first perek of the next sefer. None at either end
+    of Nach.
+    """
+    perakim = nach_perek_order(sefer)
+    previous, following = neighbors(perakim, perek)
+    seferim = nach_sefer_order()
+    before, after = neighbors(seferim, sefer) if sefer in seferim else (None, None)
+    back = (sefer, previous) if previous is not None else None
+    forward = (sefer, following) if following is not None else None
+    if back is None and before is not None:
+        order = nach_perek_order(before)
+        back = (before, order[-1]) if order else None
+    if forward is None and after is not None:
+        order = nach_perek_order(after)
+        forward = (after, order[0]) if order else None
+    return back, forward
+
+
+def sefer_title(sefer: str) -> str:
+    """The display title of a sefer (its slug when it has none)."""
+    records = nach_sefer_records(sefer)
+    return (records[0].section_title if records else None) or sefer
 
 
 def schedule_perakim() -> list[tuple[str, str]]:
     """The (sefer, perek) slugs a schedule walks through, in order, once each
     (a perek with several recordings counts once)."""
-    rows = _schedule_recordings().values_list(f"{_BOOK}__slug", f"{_UNIT}__slug")
+    rows = (
+        Recording.objects.filter(
+            **{f"{_CORPUS}__sequence__gte": 2, f"{_CORPUS}__sequence__lte": 5}
+        )
+        .exclude(**{f"{_UNIT}__slug": "0"})  # an introduction is not a perek
+        .order_by(*LISTING_ORDERING)
+        .values_list(f"{_BOOK}__slug", f"{_UNIT}__slug")
+    )
     return list(dict.fromkeys(rows))
