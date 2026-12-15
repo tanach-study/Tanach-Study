@@ -128,6 +128,14 @@ A test fails a year before the file runs out: raise `LAST_YEAR` in
   `web/data/marketing/pages.json`: a title and a list of content blocks, drawn by
   `web/templates/marketing/page.html` with its own stylesheet (`marketing.css`).
   Their images are on the CDN under `assets/marketing/`.
+- The home page has a `today` block (`web/views/home_today.py`,
+  `marketing/today.html`): the date, today's two perakim (the daily Tanach from
+  `daily_plan`, the same plan as the signed-in Today page, with the same New York
+  day released at 05:00) and a "Start today's learning" button. With no class
+  today (Shabbat, a holiday, before the start date) it shows the reason and a
+  "Start learning" link. It is the same for every visitor. Because it reads the
+  database, a marketing page that contains this block is cached with `db_page`
+  (5 minutes), not `static_page`.
 
 ### The player dock
 

@@ -1,0 +1,13 @@
+<section class="home-today" aria-labelledby="home-today-title">
+  <p class="home-today-eyebrow">{{ today.date }} · <span lang="he" dir="rtl">{{ today.hebrew_date }}</span></p>
+  <h2 id="home-today-title">Today's learning</h2>
+  {% if today.perakim %}
+  <p class="home-today-class">{% for p in today.perakim %}<a href="{{ p.url }}">{{ p.label }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+  <p class="home-today-actions"><a class="button" href="{{ today.perakim.0.url }}">Start today's learning</a>
+    <a href="{{ today.schedules_url }}">Follow a schedule</a></p>
+  {% else %}
+  <p class="home-today-class">{{ today.note|default:"Pick up the Tanach, one perek at a time." }}</p>
+  <p class="home-today-actions"><a class="button" href="{{ today.start_url }}">Start learning</a>
+    <a href="{{ today.schedules_url }}">Follow a schedule</a></p>
+  {% endif %}
+</section>
