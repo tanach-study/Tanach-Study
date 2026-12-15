@@ -1,6 +1,6 @@
-# Marking a perek learned from playback (proposal)
+# Marking a perek learned from playback
 
-Status: proposal. Nothing here is built; today a learner taps **Mark learned**
+Status: agreed design, not yet built; today a learner taps **Mark learned**
 on the perek page.
 
 ## Why
@@ -24,10 +24,16 @@ it, not just opened it:
   that skipping ahead cannot finish a perek and idling cannot either. (The
   95%-finished test used to hide the "continue" card is a different question,
   "is there anything left to resume", and keeps its own constant.)
-- **Perakim with several parts or teachers.** A perek has one mark. A class
-  split into parts (A, B) earns it when **every part** passes the threshold.
-  Separate recordings of the same perek by different teachers are alternatives:
-  completing **any one** earns it, and completing two does not count twice.
+- **Perakim with several parts or teachers.** A perek (a `Unit`) has one mark.
+  A class split into parts (the unit's `Part` rows, A, B, ...) earns it when
+  **every part** has been heard to the threshold. Separate recordings of the
+  same part by different teachers are alternatives: completing **any one** of a
+  part's recordings completes that part. To keep the backend simple, each
+  recording carries one flag, "completed since the last mark", set when that
+  recording passes the threshold. After a save sets a flag, one query checks
+  that every part of the unit has a flagged recording; if so the mark is made
+  and the unit's flags are cleared in the same transaction. There is no
+  per-part progress table and no timers.
 - **Skipping and seeking.** Heard time is capped per save (a stale tab or
   scripted client cannot add more than a few minutes per request), and seeking
   never adds time. Slowing down or speeding up is fine.
@@ -37,7 +43,7 @@ it, not just opened it:
   repeat does not mark every few minutes.
 - **Signed out.** Nothing is recorded and no request is made. Listening before
   signing in does not count retroactively.
-- **Reading without audio.** Not detected. The text viewer does not track
+- **Reading without audio.** Never auto-marks. The text viewer does not track
   scrolling; reading is marked with the button.
 - **Feedback.** On auto-marking the page shows the same toast as the button
   ("Marked learned. Undo"), so it is never silent.
@@ -89,14 +95,11 @@ and on close. Auto-marking is a server-side decision on those saves:
 - Streaks count a day once a mark or a minute of listening exists, so
   auto-marking changes no streak rule.
 
-## 5. Open questions for Joey
+## 5. Decided and out of scope
 
-1. Is 90% heard plus reaching the end the right bar, or should it be stricter
-   (95%) or looser (80%)?
-2. For a class split into parts, should every part be required (this
-   proposal) or the last one only?
-3. Should a repeat listening count again automatically ("Learned 3×"), or
-   should auto-marking apply only to the first time?
-4. Should the learner be able to switch auto-marking off in their settings?
-5. Should reading ever auto-mark (for example after a long visit to the text
-   with the audio unplayed), or stay a deliberate tap?
+- **Repeats count again.** Every full listening after a mark adds one more
+  ("Learned 3×"); see the replay rule above.
+- **No setting to switch auto-marking off.** It is part of how Mark learned
+  works for a signed-in learner; Undo covers a mistaken mark.
+- **Reading never auto-marks.** Only playback does. Reading a perek is marked
+  with the button.
