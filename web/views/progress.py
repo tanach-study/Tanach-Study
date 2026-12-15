@@ -1,6 +1,6 @@
 """Mark a perek learned: the JSON endpoints the study pages' script
 (web/static/web/js/learned.js) calls. All under /accounts/, so never cached;
-see web/views/private.py. Adapted from Jesse's PR #277."""
+see web/views/private.py."""
 
 import datetime
 

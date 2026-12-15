@@ -2,8 +2,7 @@
 
 Plain functions over the models, with no HTTP in them; the views in
 web/views/progress.py call these. Every function takes the learner and only
-ever touches that learner's rows. Adapted from Jesse's `tssite.progress`
-(PR #275).
+ever touches that learner's rows.
 """
 
 import datetime
