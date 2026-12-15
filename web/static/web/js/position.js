@@ -40,11 +40,6 @@
   }
 
   document.querySelectorAll('audio[data-recording]').forEach(function (audio) {
-    // The dock's audio outlives page swaps, and this script runs again on each one
-    if (audio.tsPositionBound) {
-      return;
-    }
-    audio.tsPositionBound = true;
     var last = 0;
     audio.addEventListener('timeupdate', function () {
       var now = Date.now();

@@ -1,4 +1,4 @@
-{# The player dock (web/static/web/js/dock.js): the one <audio> every recording plays in. It lives outside <main>, so it keeps playing while a visitor moves between pages; hidden until something is docked. data-recording is filled in so position.js reports its position. #}
+{# The player dock (web/static/web/js/dock.js): the one <audio> every recording plays in. Every page renders it and dock.js restores what the last page was playing from one localStorage record; hidden until something is docked. data-recording is filled in so position.js reports its position. #}
 <div class="ts-dock" data-dock role="region" aria-label="Now playing" dir="ltr" hidden>
   <audio data-dock-audio data-recording="" preload="none"></audio>
   <div class="ts-dock-info">

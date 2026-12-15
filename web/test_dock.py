@@ -32,16 +32,23 @@ class DockTests(TestCase):
             )
 
     def test_study_and_marketing_pages_carry_the_dock(self) -> None:
-        for path, layout in (
-            ("/tanach-study/perakim/yehoshua/1/", "study"),
-            ("/about/", "marketing"),
-        ):
+        for path in ("/tanach-study/perakim/yehoshua/1/", "/about/"):
             with self.subTest(path=path):
                 html = self.client.get(path).content.decode()
-                self.assertIn(f'data-layout="{layout}"', html)
                 self.assertIn("data-dock-audio", html)
-                self.assertIn("web/js/dock.js", html)
                 self.assertIn("web/css/dock.css", html)
+                # The store comes first: dock.js restores from it as it starts
+                self.assertLess(
+                    html.index("web/js/dock-store.js"), html.index("web/js/dock.js")
+                )
+
+    def test_navigation_is_left_alone(self) -> None:
+        # The dock restores itself on each page; no page is swapped in by script
+        for path in ("/tanach-study/perakim/yehoshua/1/", "/about/"):
+            with self.subTest(path=path):
+                html = self.client.get(path).content.decode()
+                self.assertNotIn("data-page-script", html)
+                self.assertNotIn("data-layout", html)
 
     def test_dock_is_outside_main(self) -> None:
         # Only <main> is swapped on a soft navigation; the dock must survive it
@@ -70,6 +77,6 @@ class DockTests(TestCase):
             with self.subTest(path=path):
                 html = self.client.get(path).content.decode()
                 head = html.split("</head>")[0]
-                self.assertIn("ts-dock-on", head)
+                self.assertIn("web/js/dock-boot.js", head)
         page = self.client.get("/tanach-study/perakim/yehoshua/1/").content.decode()
         self.assertIn("<audio src=", page)
