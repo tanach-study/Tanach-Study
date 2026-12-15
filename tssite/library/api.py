@@ -1,6 +1,6 @@
 """The public surface of `tssite.library`: the structure of what is studied, and its text."""
 
-from tssite.library import texts
+from tssite.library import sefaria, texts
 from tssite.library.gematriya import gematriya
 from tssite.library.models import (
     Book,
@@ -23,5 +23,6 @@ __all__ = [
     "Sponsor",
     "Unit",
     "gematriya",
+    "sefaria",
     "texts",
 ]
