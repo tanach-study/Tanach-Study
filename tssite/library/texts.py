@@ -1,41 +1,20 @@
-"""The Hebrew and English texts (from Sefaria), read from tssite/library/data/.
+"""The Hebrew and English texts, read from tssite/library/data/.
 
-The Gatsby site downloaded these files in the browser from the CDN; here they
-are rendered into the page by the server. The files are identical to the ones
-on the CDN.
+The Tanakh files are copies of Sefaria's export (`data/tanach/sources.json` says
+which versions, from where and under what licence); the Mishna files came from
+Sefaria earlier. They used to be downloaded in the browser from the CDN; here
+the server renders them into the page.
 """
 
 from .gematriya import gematriya
-from .schemas import BookText, TeamimBook, book_texts, teamim_texts
+from .schemas import BookText, book_texts
 
 VerseRow = dict[str, str | int]
 
 
 def load_text_file(group: str, name: str) -> dict[str, BookText]:
-    """Load tssite/library/data/<group>/<name>.json (kept in memory, a few at a time).
-
-    For the Tanach the Hebrew is the edition with ניקוד and טעמים (MAM); the page
-    script takes either set of marks off. A book keeps Sefaria's Hebrew if the
-    two editions do not have the same number of verses in every chapter.
-    """
-    texts = book_texts(group, name)
-    if group != "tanach":
-        return texts
-    return _with_teamim(texts, teamim_texts(name))
-
-
-def _with_teamim(
-    texts: dict[str, BookText], teamim: dict[str, TeamimBook]
-) -> dict[str, BookText]:
-    merged = dict(texts)
-    for book, text in texts.items():
-        marked = teamim.get(book)
-        if marked is None or [len(c) for c in marked.hebrew] != [
-            len(c) for c in text.hebrew
-        ]:
-            continue
-        merged[book] = BookText(hebrew=marked.hebrew, english=text.english)
-    return merged
+    """Load tssite/library/data/<group>/<name>.json (kept in memory, a few at a time)."""
+    return book_texts(group, name)
 
 
 def chapter_index(perek: str | int | None) -> int | None:

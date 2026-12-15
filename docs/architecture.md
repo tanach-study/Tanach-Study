@@ -120,15 +120,19 @@ A test fails a year before the file runs out: raise `LAST_YEAR` in
 
 ## Hebrew text: ניקוד and טעמים
 
-The Tanach text with vowels and cantillation is "Miqra according to the Masorah"
-(CC BY-SA 4.0, credit in `tssite/library/data/tanach_teamim/LICENSE.md` and the
-footer), one file per division beside the Sefaria text. `texts.load_text_file`
-swaps it in for the Hebrew when the two editions have the same verse counts in
-every chapter, and keeps Sefaria's otherwise. Pages are cached and the same for
-everyone, so they carry both sets of marks; `web/static/web/js/text-prefs.js`
-removes the ones the reader switched off (default: ניקוד on, טעמים off; saved in
-`localStorage` key `ts.text`). Hebrew in templates goes in `<span class="he-text">`.
-Mishna text is unchanged.
+The Tanakh text is copied into the repository from Sefaria's public export, never
+fetched at runtime: the Hebrew is "Miqra according to the Masorah" (nikud and
+te'amim, CC BY-SA 4.0) and the English is JPS 1917 (public domain), in
+`tssite/library/data/tanach/`. `sources.json` there records every file's Sefaria
+version, licence, source address, export commit and import date, and
+`tanach/README.md` describes what the import changes and how to rerun it
+(`manage.py import_sefaria_text`). The files are parsed by pydantic models in
+`tssite/library/schemas.py`. The footer credits both texts.
+
+Pages are cached and the same for everyone, so they carry both sets of marks;
+`web/static/web/js/text-prefs.js` removes the ones the reader switched off
+(default: ניקוד on, טעמים off; saved in `localStorage` key `ts.text`). Hebrew in
+templates goes in `<span class="he-text">`. Mishna text is unchanged.
 
 ## Caching
 

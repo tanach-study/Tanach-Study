@@ -2,7 +2,6 @@
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
@@ -27,31 +26,53 @@ def book_texts(group: str, name: str) -> dict[str, BookText]:
     return _TEXT.validate_json((DATA_DIR / group / f"{name}.json").read_bytes())
 
 
-class TeamimBook(BaseModel):
-    """One book of the Hebrew with ניקוד and טעמים (tanach_teamim/*.json), from
-    "Miqra according to the Masorah" (CC BY-SA 4.0, see LICENSE.md there).
-
-    The Hebrew is by chapter and verse; the other fields (the paragraph mark
-    after each verse and the ketiv/qere pairs) are read but not shown yet."""
+class BookSource(BaseModel):
+    """Where one book of a text file was copied from: Sefaria's title for it and
+    the address of its file in Sefaria's export."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    hebrew: list[list[str]] = Field(default_factory=list)
-    marks: list[list[Literal["petucha", "setuma", "none"]]] = Field(
-        default_factory=list
-    )
-    ketiv_qere: dict[str, list[tuple[str, str]]] = Field(default_factory=dict)
-    inner_marks: dict[str, list[tuple[int, Literal["petucha", "setuma"]]]] = Field(
-        default_factory=dict
-    )
+    sefaria_title: str
+    export_url: str
 
 
-_TEAMIM = TypeAdapter(dict[str, TeamimBook])
+class VersionSource(BaseModel):
+    """One Sefaria version used in a text file, as Sefaria's export describes it."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    version_title: str
+    license: str
+    version_source: str
+    books: dict[str, BookSource]
 
 
-@lru_cache(maxsize=5)
-def teamim_texts(name: str) -> dict[str, TeamimBook]:
-    """tssite/library/data/tanach_teamim/<name>.json: every book in the file."""
-    return _TEAMIM.validate_json(
-        (DATA_DIR / "tanach_teamim" / f"{name}.json").read_bytes()
+class FileSource(BaseModel):
+    """The record for one text file: the Hebrew and the English it holds."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    hebrew: VersionSource
+    english: VersionSource
+
+
+class TextSources(BaseModel):
+    """tssite/library/data/tanach/sources.json: where the Tanakh text files came
+    from. Written by `manage.py import_sefaria_text`; nothing in the app fetches
+    from Sefaria."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    export_repository: str
+    export_commit: str
+    export_index_generated_at: str
+    imported_on: str
+    files: dict[str, FileSource]
+
+
+@lru_cache(maxsize=1)
+def tanach_sources() -> TextSources:
+    """The record of where the Tanakh text files came from."""
+    return TextSources.model_validate_json(
+        (DATA_DIR / "tanach" / "sources.json").read_bytes()
     )

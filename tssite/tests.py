@@ -123,6 +123,10 @@ class TextFileTests(SimpleTestCase):
     def test_text_files_parse(self) -> None:
         for group in ("tanach", "mishna"):
             for path in sorted((DATA_DIR / group).glob("*.json")):
+                if (
+                    path.name == "sources.json"
+                ):  # the record of where the files came from
+                    continue
                 with self.subTest(path=path.name):
                     self.assertTrue(book_texts(group, path.stem))
 
