@@ -91,6 +91,7 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
         parts.append(
             {
                 "index": i,
+                "recording_id": record.id,
                 "hidden": i != 0,
                 "now_playing": f"Perek {record.unit}",
                 "title": record.unit_title,
