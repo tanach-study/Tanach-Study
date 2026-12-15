@@ -66,6 +66,8 @@ Terraform and sends no security headers.
 | `/robots.txt` | Crawler file: allows everything, the same on every host |
 | `/manifest.webmanifest` | Web app manifest |
 
+The Tanach perek page (`web/templates/web/tanach/perek.html`) shows breadcrumbs (Tanach Study › sefer › perek) and Previous/Next links. `catalog.perek_steps` makes the steps cross sefer boundaries: Next from a sefer's last perek is the first perek of the next sefer, and Previous from the first perek is the last of the previous one, labelled with the sefer's name (none at the ends of Nach). Use `div role="navigation"` for such bars, not `<nav>`, which Materialize paints as the red top bar.
+
 Public page URLs end in a slash; a request without one is redirected
 (`APPEND_SLASH`).
 
@@ -90,7 +92,14 @@ The proposed rework (lessons, inclusive pauses, per-learner pace, a fixed releas
 specified in [design/schedule-model.md](design/schedule-model.md); what follows is
 how it works today.
 
-`Schedule.get_classes` skips Shabbat, yom tov, Purim and Tisha B'Av. The holiday
+`Schedule.get_classes` gives each learning day `Schedule.pace` classes (1 by default; 2 is
+"Daily Tanach", the WhatsApp group's pace, set in the admin) and skips Shabbat, yom tov,
+Purim and Tisha B'Av. A class is one part: a perek split into parts takes a day per part and
+an introduction is a day. A part with several recordings counts once, as the one with the
+lowest series sequence, then the lowest id (`catalog.schedule_lessons`). The schedule's day
+rolls over at 05:00 New York time without daylight saving, i.e. 09:00 UTC all year
+(`holidays.schedule_today`). A pause is checked on save (not before the schedule starts, not
+ending before it starts, no overlap) and goes with its schedule when that is deleted. The holiday
 dates are in `tssite/data/skip_days.json` (2020 to 2036), read once per process by
 `tssite/holidays.py`; asking `hdate` per day took about 10 ms each and made a
 long-running schedule take seconds. Dates outside the file fall back to `hdate`.
