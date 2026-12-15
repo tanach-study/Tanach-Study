@@ -25,6 +25,10 @@ sessions it creates are workers.
   account, and no separate Claude identity exists. So start every GitHub reply
   with the line `**Claude:**` and end it with the Claude Code footer, so readers
   can tell it is not the user.
+- **Reply where the request came from.** Reply on GitHub only when the user's request
+  came in on GitHub. When the coordinator relays a request, workers reply to the
+  coordinator with `send_message`, not on the PR (commits and PR description updates
+  are fine), and the coordinator replies to the user.
 
 ## Coordinator
 
@@ -131,7 +135,8 @@ The worker whose PR merged:
 > `AGENTS.md`, `README.md` and `docs/architecture.md`. Related open PRs: <list>.
 > Rules in force: <counting rule, migration numbers in flight, time zone rule>.
 > Look through Jesse's (`JS1-1`) open PRs first; name them in the PR description
-> only, never in code comments. Start every GitHub reply with `**Claude:**`.
+> only, never in code comments. Start every GitHub reply with `**Claude:**`, and reply on GitHub only to
+> requests made on GitHub; answer relayed requests to the coordinator.
 > Branch `claude/issue-N-<slug>`.
 > Validate with `validate-changes` (live Django, realistic data, screenshots).
 > Open a PR with `Closes #N`, subscribe to it, fix CI, answer comments, and tell
