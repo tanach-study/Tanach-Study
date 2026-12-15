@@ -410,6 +410,34 @@
     });
   }
 
+  // Scripts after <main> (the page's {% block scripts %}): load the ones this page
+  // does not have yet, in order, and run again the ones marked data-page-script,
+  // which bind to elements of their page.
+  function syncScripts(doc) {
+    var loaded = Array.prototype.map.call(
+      document.querySelectorAll('script[src]'), function (s) { return s.src; });
+    each(doc.querySelectorAll('body script[src]'), function (old) {
+      if (old.closest('main')) {
+        return; // runScripts did it
+      }
+      var again = old.hasAttribute('data-page-script');
+      if (!again && loaded.indexOf(old.src) >= 0) {
+        return;
+      }
+      each(document.querySelectorAll('script[data-page-script]'), function (prev) {
+        if (prev.src === old.src) {
+          prev.parentNode.removeChild(prev);
+        }
+      });
+      var fresh = document.createElement('script');
+      each(old.attributes, function (attr) {
+        fresh.setAttribute(attr.name, attr.value);
+      });
+      fresh.async = false;
+      document.body.appendChild(fresh);
+    });
+  }
+
   function hardNavigate(url) {
     save();
     window.location.href = url;
@@ -439,6 +467,7 @@
         var swapped = document.importNode(main, true);
         here.innerHTML = swapped.innerHTML;
         runScripts(here);
+        syncScripts(result.doc);
         document.title = result.doc.title || document.title;
         var finalUrl = new URL(result.url);
         shownPath = finalUrl.pathname + finalUrl.search;
