@@ -129,6 +129,50 @@ A test fails a year before the file runs out: raise `LAST_YEAR` in
   `web/templates/marketing/page.html` with its own stylesheet (`marketing.css`).
   Their images are on the CDN under `assets/marketing/`.
 
+### The player dock
+
+`web/static/web/js/dock.js` plays every recording in one `<audio>` that lives in the
+dock (`web/partials/dock.html`), which every page of both layouts renders.
+Navigations are normal page loads; the dock restores itself on each one.
+
+- **Always in the dock.** A page's own player is never shown. Each `<audio>` stays
+  in the page (it holds the recording's address and `data-title` / `data-teacher`,
+  and is still the player when there is no script; `dock-boot.js` in `<head>` sets
+  `html.ts-dock-on`, which hides it) and is followed by a play button with the
+  recording's length, read from its metadata without playing it. Pressing the button
+  starts the recording in the dock (it resumes it if it is already docked). While
+  that recording is playing the button is disabled, looks flat and muted (no
+  shadows), has `aria-pressed="true"` and the tooltip "Playing"; pausing is done in
+  the dock only. A teamim reading has `data-kind="reading"`: it plays in the dock
+  but does not move on when it ends.
+- **One stored record.** `web/static/web/js/dock-store.js` keeps what the dock
+  holds as a single record under the single `localStorage` key `ts.dock`, always
+  overwritten (never a list, never a key per recording): version, recording
+  address, title, teacher, recording id, page and next-perek paths, position,
+  playing, a one-time `advance` flag, the writing tab's id and the time. Every
+  read validates it (exactly those fields, version 1, `http(s)` address, same-site
+  paths only, plausible position, not older than a day, not from the future) and
+  deletes it if it is not valid; every write is validated too. It is removed when
+  the dock is closed or a recording ends with nothing after it. The module is plain
+  JavaScript so `node --test web/jstests/*.test.js` runs its tests (CI does too).
+- **Restoring.** On each page `dock.js` reads the record and shows the same
+  recording at the same place. If it was playing in this tab (the tab id is kept in
+  `sessionStorage`) within the last 20 seconds, it carries on; if the browser
+  refuses to start sound without a press, the dock stays ready to resume (E4:
+  nothing is forced). A record written by another tab is shown paused.
+- **Several tabs.** The record is shared. A tab writes it only after something the
+  visitor did there (play, pause, seek, skip) or while it is the one playing; when
+  another tab writes it, a tab that was playing pauses and shows what the other tab
+  is playing (the `storage` event; last writer wins). A tab that only shows another
+  tab's recording never overwrites it.
+- **Moving on.** When a recording ends, the next part of the same perek plays. After
+  the last part, if the visitor is still on that perek's page, the dock opens the
+  next perek (the page's `rel="next"` link, set by the Tanach perek page only): the
+  record carries `advance` and the next page starts its first recording. Anywhere
+  else, or with no next perek, the record is cleared.
+- The dock's audio carries `data-recording`, so `position.js` reports a docked
+  recording's position too.
+
 ## Hebrew text: ניקוד and טעמים
 
 The Tanakh text is copied into the repository from Sefaria's public export, never

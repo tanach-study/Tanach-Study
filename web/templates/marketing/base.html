@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="{% static 'web/js/dock-boot.js' %}"></script>
   <title>{% block title %}{{ page_title }}{% endblock %}</title>
   {% if page.description %}<meta name="description" content="{{ page.description }}">{% endif %}
   {% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
@@ -14,6 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&family=Jost:wght@400..700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
   <link href="{{ cdn_base_url }}/assets/fonts/fontawesome/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'web/css/marketing.css' %}">
+  <link rel="stylesheet" href="{% static 'web/css/dock.css' %}">
   {% block head_extra %}{% endblock %}
 </head>
 <body>
@@ -37,7 +39,10 @@
     <ul>{% for label, url in nav %}{% if url != "/" %}<li><a href="{{ url }}">{{ label }}</a></li>{% endif %}{% endfor %}</ul>
   </div>
 </footer>
+{% include "web/partials/dock.html" %}
 <script src="{% static 'web/js/marketing.js' %}" defer></script>
+<script src="{% static 'web/js/dock-store.js' %}" defer></script>
+<script src="{% static 'web/js/dock.js' %}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>
