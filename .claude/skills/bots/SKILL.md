@@ -21,8 +21,10 @@ sessions it creates are workers.
   every path, so only they merge. Do not apply Terraform locally; it runs only
   through the **Terraform** workflow, by hand, from `main`.
 - **No secrets** in commits, PRs, messages or the image.
-- **Use `gh api`**, not `gh pr` or GraphQL, and end every GitHub comment with the
-  Claude Code footer.
+- **Use `gh api`**, not `gh pr` or GraphQL. `gh` posts under the user's own GitHub
+  account, and no separate Claude identity exists. So start every GitHub reply
+  with the line `**Claude:**` and end it with the Claude Code footer, so readers
+  can tell it is not the user.
 
 ## Coordinator
 
@@ -68,8 +70,11 @@ verified in production.
    and its epic), `AGENTS.md`, `README.md`, `docs/architecture.md`, and related
    open PRs from sibling workers.
 2. **Look in Jesse's open PRs** (GitHub user `JS1-1`) for useful code or specs.
-   Reuse what fits and say in the PR which PRs you drew from. Those branches are
-   stacked on a larger base, so expect to adapt, not cherry-pick.
+   Reuse what fits and say in the PR description which PRs you drew from. Those
+   branches are stacked on a larger base, so expect to adapt, not cherry-pick.
+   **Never mention where code came from in code comments or docstrings** ("adapted
+   from", "copied from", Jesse's PR numbers or branches). Comments say what the
+   code does and why. Attribution belongs only in the PR description.
 3. **Work on its own branch** `claude/issue-N-<slug>`. Follow `AGENTS.md`:
    typed code, `web/urls.py` wrappers, migrations that work with the previous
    version's code, media from the CDN, no secrets.
@@ -125,7 +130,9 @@ The worker whose PR merged:
 > ("<title>"). Follow the `bots` skill, worker role. Read the issue and its epic,
 > `AGENTS.md`, `README.md` and `docs/architecture.md`. Related open PRs: <list>.
 > Rules in force: <counting rule, migration numbers in flight, time zone rule>.
-> Look through Jesse's (`JS1-1`) open PRs first. Branch `claude/issue-N-<slug>`.
+> Look through Jesse's (`JS1-1`) open PRs first; name them in the PR description
+> only, never in code comments. Start every GitHub reply with `**Claude:**`.
+> Branch `claude/issue-N-<slug>`.
 > Validate with `validate-changes` (live Django, realistic data, screenshots).
 > Open a PR with `Closes #N`, subscribe to it, fix CI, answer comments, and tell
 > the coordinator (`@parent`) when it merges. Ask the user only via
