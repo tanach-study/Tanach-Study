@@ -1,12 +1,19 @@
 {% extends "web/base.html" %}
 {% load static %}
-{% block head %}<link rel="stylesheet" href="{% static 'web/css/perek.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/learned.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek.css' %}">{% endblock %}
+{% block scripts %}<script src="{% static 'web/js/private.js' %}" defer></script><script src="{% static 'web/js/learned.js' %}" defer></script>{% endblock %}
 {% block content %}
 <div class="container perek-page">
   <header class="perek-head">
     <a class="perek-back" href="{{ sefer_url }}">&larr; {{ section_label }}</a>
     <h1 class="perek-title">{{ unit_label }}</h1>
   </header>
+
+  {# Filled in by learned.js for a signed-in learner; the same (hidden) for everyone else, so the page stays cacheable #}
+  {% if parts %}<div class="learned" data-learned data-recording-id="{{ parts.0.recording_id }}" hidden>
+    <button type="button" class="learned-button" data-learned-button>Mark learned</button>
+    <span class="learned-count" data-learned-count></span>
+  </div>{% endif %}
 
   <div class="perek-steps" role="navigation" aria-label="Perek navigation">
     {% if previous_url %}<a class="perek-step perek-step-prev" href="{{ previous_url }}" rel="prev">&larr; Previous Perek</a>{% else %}<span></span>{% endif %}
