@@ -2,7 +2,7 @@
 
 from tssite.schedules.daily import DailyPlan
 from tssite.schedules.daily import plan_for as daily_plan
-from tssite.schedules.holidays import compute_skip_days, is_holiday_skip
+from tssite.schedules.holidays import compute_skip_days, is_holiday_skip, schedule_today
 from tssite.schedules.models import Schedule, SchedulePause
 from tssite.schedules.weekly import WeeklyParasha, parasha_of_week
 
@@ -15,4 +15,5 @@ __all__ = [
     "daily_plan",
     "is_holiday_skip",
     "parasha_of_week",
+    "schedule_today",
 ]
