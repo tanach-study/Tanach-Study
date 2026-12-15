@@ -2,8 +2,7 @@
 
 `hdate` knows which parasha (or two, joined) is read on a Shabbat; the table below
 maps its numbering to the sefer and slug of the site's pages
-(/parasha-study/perakim/<sefer>/<slug>/). The slugs are the ones Jesse's
-`tssite/schedules/parasha.py` (PR #275) uses.
+(/parasha-study/perakim/<sefer>/<slug>/).
 """
 
 import datetime
