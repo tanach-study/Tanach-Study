@@ -11,6 +11,7 @@ from django.views.generic import RedirectView, TemplateView
 from web.schemas import TodayBlock, marketing_pages
 
 from .views import (
+    daily_parasha,
     marketing,
     mishna,
     pages,
@@ -79,6 +80,7 @@ urlpatterns = [
         "parasha-study/perakim/<str:sefer>/<str:parasha>/",
         db_page(parasha.parasha_page),
     ),
+    path("parasha-study/daily/", db_page(daily_parasha.daily_parasha)),
     path("mishna-study/masechet/<str:seder>/<str:masechet>/", db_page(mishna.masechet)),
     path(
         "mishna-study/perek/<str:seder>/<str:masechet>/<str:perek>/",
