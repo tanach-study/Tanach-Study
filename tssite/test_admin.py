@@ -69,6 +69,20 @@ class StaffAdminTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Choose the teacher before uploading audio")
 
+    def test_saved_audio_without_teacher_stays_editable(self) -> None:
+        # Deleting a teacher leaves their recordings with audio and no teacher.
+        recording = make_recording(audio="x.mp3")
+        form_url = reverse("admin:tssite_recording_change", args=[recording.pk])
+        data = {
+            "part": recording.part_id,
+            "series": recording.series_id,
+            "teacher": "",
+            "teamim_readings-TOTAL_FORMS": 0,
+            "teamim_readings-INITIAL_FORMS": 0,
+        }
+        response = self.client.post(form_url, data)
+        self.assertEqual(response.status_code, 302)
+
     def test_upload_survives_transcoder_failure(self) -> None:
         recording = make_recording(teacher=self.teacher)
         form_url = reverse("admin:tssite_recording_change", args=[recording.pk])

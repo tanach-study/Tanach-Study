@@ -88,8 +88,13 @@ class RecordingForm(ModelForm[Recording]):
     def clean(self) -> dict[str, object]:
         cleaned = super().clean() or {}
         # The audio's S3 path is built from the teacher, so an upload without one
-        # would fail after the form was accepted.
-        if cleaned.get("audio") and not cleaned.get("teacher"):
+        # would fail after the form was accepted. Only a new upload needs one:
+        # deleting a teacher leaves saved audio with no teacher, still editable.
+        if (
+            "audio" in self.changed_data
+            and cleaned.get("audio")
+            and not cleaned.get("teacher")
+        ):
             raise ValidationError("Choose the teacher before uploading audio.")
         return cleaned
 
@@ -119,11 +124,12 @@ def _transcode(request: HttpRequest, label: str, audio: object) -> None:
     """Ask the transcoder to re-encode an upload; never lose the upload if it fails."""
     try:
         create_transcoder_job(audio)  # type: ignore[arg-type]  # FieldFile
-    except Exception as error:
-        logger.warning("transcoder job for %s failed: %s", label, error)
+    except Exception:
+        # The error can carry AWS identifiers: log it, don't show it to staff.
+        logger.exception("transcoder job for %s failed", label)
         messages.warning(
             request,
-            f"Saved {label}, but re-encoding could not be started ({error}). "
+            f"Saved {label}, but re-encoding could not be started. "
             "The audio is uploaded and can be played as is.",
         )
 
@@ -192,6 +198,8 @@ class RecordingAdmin(admin.ModelAdmin[Recording]):
 class TeacherAdmin(admin.ModelAdmin[Teacher]):
     list_display = ["__str__", "short_bio", "recording_count"]
     search_fields = ["fname", "lname", "mname"]
+    # The recording form's teacher autocomplete pages through this queryset.
+    ordering = ["lname", "fname", "pk"]
 
     def get_queryset(self, request: HttpRequest) -> QuerySet[Teacher]:
         return super().get_queryset(request).annotate(_recordings=Count("recordings"))
