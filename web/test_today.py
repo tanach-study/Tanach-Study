@@ -27,7 +27,7 @@ class ScheduleRuleTests(TestCase):
         for unit in range(1, 7):
             make_recording(unit=str(unit))
 
-    def test_two_perakim_a_day_in_order_skipping_shabbat(self) -> None:
+    def test_two_perakim_a_day_in_order_every_day_but_tisha_bav(self) -> None:
         self.assertEqual(
             daily_plan(START, START).perakim,
             (("yehoshua", "1"), ("yehoshua", "2")),
@@ -36,13 +36,19 @@ class ScheduleRuleTests(TestCase):
             daily_plan(START + datetime.timedelta(days=5), START).perakim,
             (("yehoshua", "5"), ("yehoshua", "6")),  # Friday, the 6th learning day
         )
+        # Shabbat is a study day, and the pairs wrap to the start
         saturday = daily_plan(START + datetime.timedelta(days=6), START)
-        self.assertEqual(saturday.perakim, ())
-        # Sunday carries on with the next pair, wrapping to the start
+        self.assertEqual(saturday.perakim, (("yehoshua", "1"), ("yehoshua", "2")))
         self.assertEqual(
             daily_plan(START + datetime.timedelta(days=7), START).perakim,
-            (("yehoshua", "1"), ("yehoshua", "2")),
+            (("yehoshua", "3"), ("yehoshua", "4")),
         )
+        # Tisha B'Av has none, and the day after carries on where it left off
+        tisha_bav = datetime.date(2027, 8, 12)
+        self.assertEqual(daily_plan(tisha_bav, START).perakim, ())
+        before = daily_plan(tisha_bav - datetime.timedelta(days=1), START)
+        after = daily_plan(tisha_bav + datetime.timedelta(days=1), START)
+        self.assertNotEqual(before.perakim, after.perakim)
 
     def test_before_the_start_there_is_no_class(self) -> None:
         plan = daily_plan(START - datetime.timedelta(days=1), START)
@@ -115,7 +121,7 @@ class TodayPageTests(TestCase):
 
     def test_a_day_off_says_so(self) -> None:
         self.client.force_login(self.user)
-        with clock(datetime.date(2026, 12, 12)):  # Shabbat
+        with clock(datetime.date(2027, 8, 12)):  # Tisha B'Av
             response = self.client.get("/accounts/today/")
         self.assertContains(response, "No class today")
 
@@ -209,7 +215,7 @@ class DayBoundaryTests(TestCase):
             ):
                 self.assertContains(self.client.get("/accounts/today/"), expected)
 
-    def test_the_shared_cycle_starts_the_day_after_shemini_atzeret(self) -> None:
+    def test_the_shared_cycle_starts_on_shemini_atzeret_in_israel(self) -> None:
         from django.conf import settings
 
-        self.assertEqual(settings.DAILY_TANACH_START, datetime.date(2026, 10, 4))
+        self.assertEqual(settings.DAILY_TANACH_START, datetime.date(2026, 10, 3))

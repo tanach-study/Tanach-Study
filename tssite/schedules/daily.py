@@ -1,18 +1,23 @@
 """Daily Tanach: two perakim a day, in order, the same for every learner.
 
-Starting on `start`, each learning day (not Shabbat, yom tov, Purim or Tisha
-B'Av) brings the next two perakim of Neviim and Ketuvim; at the end it begins
-again. The same days are skipped as in `Schedule.get_classes`.
+Starting on `start`, each day brings the next two perakim of Neviim and Ketuvim
+(one list across the sefarim: a day can end one sefer and begin the next); at the
+end it begins again at once. The days with no class follow the Shnayim Layom
+Program's annual study calendar: Shabbat, yom tov and Purim are study days, and only
+Tisha B'Av is skipped. They are `SkipRules`, the same options a `Schedule` has.
 """
 
 import datetime
 from dataclasses import dataclass
 
 from tssite.catalog.api import schedule_perakim
-from tssite.schedules.holidays import is_holiday_skip
+from tssite.schedules.holidays import SkipRules
 
 PER_DAY = 2
-SHABBAT = 5  # datetime.date.weekday()
+# The Israel calendar; Shabbat, yom tov and Purim are study days; Tisha B'Av is not.
+DAILY_RULES = SkipRules(
+    calendar="israel", shabbat=False, yom_tov=False, purim=False, tisha_bav=True
+)
 
 
 @dataclass(frozen=True)
@@ -25,7 +30,7 @@ class DailyPlan:
 
 
 def is_learning_day(day: datetime.date) -> bool:
-    return day.weekday() != SHABBAT and not is_holiday_skip(day)
+    return not DAILY_RULES.skips(day)
 
 
 def learning_days_before(start: datetime.date, day: datetime.date) -> int:

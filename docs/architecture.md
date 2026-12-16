@@ -94,18 +94,23 @@ specified in [design/schedule-model.md](design/schedule-model.md); what follows 
 how it works today.
 
 `Schedule.get_classes` gives each learning day `Schedule.pace` classes (1 by default; 2 is
-"Daily Tanach", the WhatsApp group's pace, set in the admin) and skips Shabbat, yom tov,
-Purim and Tisha B'Av. A class is one part: a perek split into parts takes a day per part and
+"Daily Tanach", the WhatsApp group's pace, set in the admin) and skips the days its rules
+skip. A schedule's rules are options on the schedule, set in the admin: `calendar`
+(`diaspora`, the default, or `israel`, which keeps one day of yom tov where the diaspora
+keeps two) and one switch for each kind of day: `skip_shabbat`, `skip_yom_tov`,
+`skip_purim` and `skip_tisha_bav`, all on by default, which is how every schedule has
+run. They are read as `Schedule.skip_rules` (`holidays.SkipRules`; the columns have
+database defaults, so the previous version's code can still insert a schedule). A class is one part: a perek split into parts takes a day per part and
 an introduction is a day. A part with several recordings counts once, as the one with the
 lowest series sequence, then the lowest id (`catalog.schedule_lessons`). The schedule's day
 rolls over at 05:00 New York time without daylight saving, i.e. 09:00 UTC all year
 (`holidays.schedule_today`). A pause is checked on save (not before the schedule starts, not
 ending before it starts, no overlap) and goes with its schedule when that is deleted. The holiday
-dates are in `tssite/data/skip_days.json` (2020 to 2036), read once per process by
-`tssite/holidays.py`; asking `hdate` per day took about 10 ms each and made a
+dates, one list per calendar, are in `tssite/schedules/data/skip_days.json` (2020 to
+2036), read once per process by `tssite/schedules/holidays.py`; asking `hdate` per day took about 10 ms each and made a
 long-running schedule take seconds. Dates outside the file fall back to `hdate`.
 A test fails a year before the file runs out: raise `LAST_YEAR` in
-`tssite/holidays.py`, run `manage.py generate_skip_days`, and commit the result.
+`tssite/schedules/holidays.py`, run `manage.py generate_skip_days`, and commit the result.
 
 ## Public pages (`web/`)
 
@@ -327,10 +332,15 @@ is under `/accounts/`, so it is `no-store, private` and CloudFront never caches 
   `{recording, position, duration}` through `tsPrivate` to `/accounts/position/` every
   15 seconds and on pause (no request at all unless signed in). A recording that is
   95% heard or has under 20 seconds left is forgotten.
-- **Two perakim a day:** `tssite/schedules/daily.py`. From `DAILY_TANACH_START` (the
-  day after Shemini Atzeret, 2026-10-04) each learning day (not Shabbat or yom tov)
-  brings the next two perakim of Neviim and Ketuvim, in order, wrapping at the end.
-  The same for every learner.
+- **Two perakim a day:** `tssite/schedules/daily.py`. From `DAILY_TANACH_START` (2026-10-03,
+  Shemini Atzeret and Simchat Torah in Israel) every day brings the next two perakim of
+  Neviim and Ketuvim, in order, as one list across the sefarim, and at the end it begins
+  again at once. It follows the Shnayim Layom Program's annual study calendar 5787: Shabbat,
+  yom tov and Purim are study days and only Tisha B'Av has none (`DAILY_RULES`, a `SkipRules`
+  with the Israel calendar). `tssite/test_schedule_rules.py` checks every day from 2026-10-03
+  to 2027-10-09 against `tssite/testdata/shnayim_layom_5787.json`, written from that
+  calendar. The calendar leaves 10 to 22 October 2027 blank and starts again on Simchat Torah
+  5788; the site does not wait. The same for every learner.
 - **This week's parasha:** `tssite/schedules/weekly.py`, from `hdate` (diaspora
   calendar); a holiday Shabbat has none.
 - **The day:** until learners have a time zone setting, a fixed UTC-4 (no daylight

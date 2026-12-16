@@ -48,9 +48,9 @@ class TodayBlockTests(TestCase):
         self.assertIn("/tanach-study/perakim/yehoshua/3/", html)
         self.assertNotIn("/tanach-study/perakim/yehoshua/1/", html)
 
-    def test_shabbat_has_no_class_but_still_a_start(self) -> None:
+    def test_tisha_bav_has_no_class_but_still_a_start(self) -> None:
         self._seed()
-        html = self._get(_at(START + datetime.timedelta(days=3)))
+        html = self._get(_at(datetime.date(2027, 8, 12)))
         self.assertIn("No class today", html)
         self.assertIn('href="/tanach-study/">Start learning', html)
 

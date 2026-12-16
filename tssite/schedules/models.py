@@ -8,7 +8,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from tssite.catalog.api import Lesson, schedule_lessons
-from tssite.schedules.holidays import is_holiday_skip, schedule_today
+from tssite.schedules.holidays import SkipRules, schedule_today
 
 
 class Schedule(models.Model):
@@ -23,11 +23,35 @@ class Schedule(models.Model):
         validators=[MinValueValidator(1), MaxValueValidator(10)],
     )
 
+    # Which days hold no class. The defaults are how every schedule has run: the
+    # diaspora's calendar, and every kind of day skipped.
+    calendar = models.CharField(
+        max_length=8,
+        choices=[("diaspora", "Diaspora"), ("israel", "Israel")],
+        default="diaspora",
+        db_default="diaspora",
+        help_text="Israel keeps one day of yom tov where the diaspora keeps two.",
+    )
+    skip_shabbat = models.BooleanField(default=True, db_default=True)
+    skip_yom_tov = models.BooleanField(default=True, db_default=True)
+    skip_purim = models.BooleanField(default=True, db_default=True)
+    skip_tisha_bav = models.BooleanField(default=True, db_default=True)
+
     class Meta:
         ordering = ["start_date", "name"]
 
     def __str__(self) -> str:
         return f"{self.name} ({self.id})"
+
+    @property
+    def skip_rules(self) -> SkipRules:
+        return SkipRules(
+            calendar="israel" if self.calendar == "israel" else "diaspora",
+            shabbat=self.skip_shabbat,
+            yom_tov=self.skip_yom_tov,
+            purim=self.skip_purim,
+            tisha_bav=self.skip_tisha_bav,
+        )
 
     def get_classes(
         self, until: datetime.date | None = None
@@ -52,6 +76,7 @@ class Schedule(models.Model):
         curr_date = start_date + datetime.timedelta(days=date_iterator)
 
         schedule_pauses = self.schedulepause_set.all()
+        rules = self.skip_rules
 
         to_return: list[tuple[datetime.date, list[Lesson]]] = []
         while curr_date <= today and class_iterator < len(classes):
@@ -67,14 +92,8 @@ class Schedule(models.Model):
                     date_iterator += skipped_days
                     curr_date = start_date + datetime.timedelta(days=date_iterator)
 
-            # always skip saturdays and yom tov
-            skip_date = False
-            if curr_date.weekday() == 5:  # Monday = 0; Sunday = 6
-                skip_date = True
-            if is_holiday_skip(curr_date):
-                skip_date = True
-
-            if skip_date:
+            # skip the days this schedule's rules skip
+            if rules.skips(curr_date):
                 date_iterator += 1
                 curr_date = start_date + datetime.timedelta(days=date_iterator)
                 continue
