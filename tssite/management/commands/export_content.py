@@ -1,5 +1,6 @@
 import datetime
 import tempfile
+import time
 from pathlib import Path
 
 import boto3
@@ -40,14 +41,30 @@ class Command(BaseCommand):
     ) -> None:
         if output is None and not upload:
             raise CommandError("Pass --output to keep the file, or --upload.")
+        started = time.time()
+        try:
+            size = self.export(output, upload, bucket, prefix)
+        except BaseException:
+            content_export.record_result(
+                success=False, started=started, finished=time.time()
+            )
+            raise
+        content_export.record_result(
+            success=True, started=started, finished=time.time(), size=size
+        )
+
+    def export(
+        self, output: Path | None, upload: bool, bucket: str, prefix: str
+    ) -> int:
         today = datetime.datetime.now(datetime.UTC).date()
         with tempfile.TemporaryDirectory() as scratch:
             path = output or Path(scratch) / content_export.dump_name(today)
             size = content_export.write_dump(path)
             self.stdout.write(f"Wrote {path} ({size} bytes)")
             if not upload:
-                return
+                return size
             client = boto3.client("s3", region_name=settings.AWS_REGION)
             keys = content_export.upload_dump(client, path, bucket, prefix, today)
         for key in keys:
             self.stdout.write(f"Uploaded s3://{bucket}/{key}")
+        return size

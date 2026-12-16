@@ -8,16 +8,24 @@ not exported, and `tssite/test_content_export.py` fails when a model is in neith
 
 import datetime
 import gzip
+import os
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Protocol
+from typing import Literal, Protocol
 
 from django.core.management import call_command
+from pydantic import BaseModel, ConfigDict, ValidationError
 
 DEFAULT_BUCKET = "dev.tanachstudy.com"
 DEFAULT_PREFIX = "db-dumps/"
 LATEST_NAME = "latest.json.gz"
+
+# Where the export records how it went, as `STATE_FILE` in this directory. The
+# deploy mounts a host directory here; the Datadog Agent reads it (read-only) to
+# report how old the last good dump is. Unset locally and in CI: nothing is written.
+STATE_DIR_ENV = "CONTENT_EXPORT_STATE_DIR"
+STATE_FILE = "state.json"
 
 # Everything the public pages and the admin's content screens read. Loaded with
 # `manage.py loaddata`, in this order (parents first; dumpdata sorts by
@@ -99,3 +107,52 @@ def upload_dump(
             {"ServerSideEncryption": "AES256", "ContentType": "application/gzip"},
         )
     return keys
+
+
+class ExportState(BaseModel):
+    """How the last runs went; the Agent's check reads this file."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: Literal["success", "failure"]
+    last_attempt: int
+    # Epoch seconds of the last successful upload; None until there has been one
+    last_success: int | None = None
+    duration_seconds: int = 0
+    bytes: int = 0
+
+
+def read_state(directory: Path) -> ExportState | None:
+    try:
+        return ExportState.model_validate_json((directory / STATE_FILE).read_text())
+    except (OSError, ValidationError):
+        return None
+
+
+def record_result(
+    *, success: bool, started: float, finished: float, size: int = 0
+) -> None:
+    """Write the state file when `CONTENT_EXPORT_STATE_DIR` is set. Never raises: a
+    full disk or a wrong mode must not turn a good export into a failed one."""
+    directory = os.environ.get(STATE_DIR_ENV)
+    if not directory:
+        return
+    folder = Path(directory)
+    previous = read_state(folder)
+    last_success = previous.last_success if previous else None
+    if success:
+        last_success = int(finished)
+    state = ExportState(
+        status="success" if success else "failure",
+        last_attempt=int(finished),
+        last_success=last_success,
+        duration_seconds=int(finished - started),
+        bytes=size,
+    )
+    try:
+        tmp = folder / f"{STATE_FILE}.tmp"
+        tmp.write_text(state.model_dump_json())
+        tmp.chmod(0o644)
+        tmp.replace(folder / STATE_FILE)
+    except OSError as error:
+        print(f"Could not record the export result in {folder}: {error}")

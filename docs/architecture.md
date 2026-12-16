@@ -262,7 +262,8 @@ See [../infra/README.md](../infra/README.md#monitoring-datadog) for the details.
 `manage.py export_content` (`tssite/content_export.py`) wraps `dumpdata` over an
 allowlist of content models and writes a gzipped JSON fixture; it never includes users,
 sessions, allauth data or anything a learner did (see `EXCLUDED_MODELS`). With `--upload`
-it puts the file in the `dev.tanachstudy.com` bucket under `db-dumps/`. A systemd timer on
+it puts the file in the `dev.tanachstudy.com` bucket under `db-dumps/`. It records how it went in `CONTENT_EXPORT_STATE_DIR` (set on the server only), which a
+Datadog Agent check turns into an age metric. A systemd timer on
 the server runs it daily; see [../infra/README.md](../infra/README.md#daily-content-dump).
 
 - One-off dump now, on the server: `sudo docker exec tanach-study python manage.py

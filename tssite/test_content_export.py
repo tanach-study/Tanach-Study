@@ -1,8 +1,14 @@
 import datetime
 import gzip
 import json
+import os
+import sys
 import tempfile
+import time
+import types
+from collections.abc import Callable
 from pathlib import Path
+from typing import Protocol, cast
 from unittest import mock
 
 from django.apps import apps
@@ -173,3 +179,160 @@ class DumpTests(TestCase):
         for c in calls:
             self.assertEqual(c.args[1], "dev.tanachstudy.com")
             self.assertEqual(c.args[3]["ServerSideEncryption"], "AES256")
+
+
+class StateFileTests(SimpleTestCase):
+    def setUp(self) -> None:
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        env = mock.patch.dict(
+            "os.environ", {content_export.STATE_DIR_ENV: self.dir.name}
+        )
+        env.start()
+        self.addCleanup(env.stop)
+        self.folder = Path(self.dir.name)
+
+    def test_records_a_success_then_keeps_it_through_a_failure(self) -> None:
+        content_export.record_result(success=True, started=100, finished=130, size=5)
+        state = content_export.read_state(self.folder)
+        assert state is not None
+        self.assertEqual(
+            (state.status, state.last_success, state.duration_seconds, state.bytes),
+            ("success", 130, 30, 5),
+        )
+        content_export.record_result(success=False, started=200, finished=210)
+        state = content_export.read_state(self.folder)
+        assert state is not None
+        self.assertEqual(
+            (state.status, state.last_success, state.last_attempt),
+            ("failure", 130, 210),
+        )
+
+    def test_writes_nothing_without_a_state_directory(self) -> None:
+        with mock.patch.dict("os.environ", clear=True):
+            content_export.record_result(success=True, started=1, finished=2)
+        self.assertFalse((self.folder / content_export.STATE_FILE).exists())
+
+    def test_an_unwritable_directory_does_not_raise(self) -> None:
+        with mock.patch.dict(
+            "os.environ", {content_export.STATE_DIR_ENV: "/nonexistent/x"}
+        ):
+            content_export.record_result(success=True, started=1, finished=2)
+
+
+class ExportStateInCommandTests(TestCase):
+    def test_a_failed_upload_is_recorded_and_still_raises(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            client = mock.MagicMock()
+            client.upload_file.side_effect = RuntimeError("no network")
+            env = {content_export.STATE_DIR_ENV: folder}
+            with (
+                mock.patch.dict("os.environ", env),
+                mock.patch("boto3.client", return_value=client),
+                self.assertRaises(RuntimeError),
+            ):
+                call_command("export_content", upload=True, stdout=mock.MagicMock())
+            state = content_export.read_state(Path(folder))
+            assert state is not None
+            self.assertEqual((state.status, state.last_success), ("failure", None))
+
+    def test_a_good_upload_is_recorded(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            env = {content_export.STATE_DIR_ENV: folder}
+            with (
+                mock.patch.dict("os.environ", env),
+                mock.patch("boto3.client", return_value=mock.MagicMock()),
+            ):
+                call_command("export_content", upload=True, stdout=mock.MagicMock())
+            state = content_export.read_state(Path(folder))
+            assert state is not None
+            self.assertEqual(state.status, "success")
+            self.assertIsNotNone(state.last_success)
+            self.assertGreater(state.bytes, 0)
+
+
+class CheckLike(Protocol):
+    gauges: dict[str, float]
+
+    def check(self, instance: dict[str, str]) -> None: ...
+
+
+class AgentCheckTests(SimpleTestCase):
+    """The Agent's check lives in tanach-deploy.sh; run it against a stub AgentCheck."""
+
+    DEPLOY = Path(settings.BASE_DIR) / "infra" / "files" / "tanach-deploy.sh"
+
+    def load_check(self) -> Callable[[], CheckLike]:
+        script = self.DEPLOY.read_text()
+        start = script.index("<<'DD_CHECK'\n") + len("<<'DD_CHECK'\n")
+        source = script[start : script.index("\nDD_CHECK\n", start)]
+
+        class AgentCheck:
+            def __init__(self) -> None:
+                self.gauges: dict[str, float] = {}
+
+            def gauge(self, name: str, value: float, tags: list[str]) -> None:
+                self.gauges[name] = value
+
+        base = types.ModuleType("datadog_checks.base")
+        base.AgentCheck = AgentCheck  # type: ignore[attr-defined]  # a stub module
+        package = types.ModuleType("datadog_checks")
+        with mock.patch.dict(
+            sys.modules, {"datadog_checks": package, "datadog_checks.base": base}
+        ):
+            namespace: dict[str, object] = {}
+            exec(compile(source, "tanach_content_export.py", "exec"), namespace)
+        return cast("Callable[[], CheckLike]", namespace["TanachContentExportCheck"])
+
+    def run_check(self, folder: Path) -> dict[str, float]:
+        check = self.load_check()()
+        check.check({"state_dir": str(folder)})
+        return check.gauges
+
+    def test_reports_the_age_of_the_last_success(self) -> None:
+        with (
+            tempfile.TemporaryDirectory() as name,
+            mock.patch.dict("os.environ", {content_export.STATE_DIR_ENV: name}),
+        ):
+            now = time.time()
+            content_export.record_result(
+                success=True, started=now - 2000, finished=now - 1000
+            )
+            gauges = self.run_check(Path(name))
+        self.assertAlmostEqual(
+            gauges["tanach_study.content_export.age_seconds"], 1000, delta=5
+        )
+        self.assertEqual(gauges["tanach_study.content_export.last_status"], 1)
+
+    def test_a_failure_keeps_the_age_of_the_last_success_and_reports_zero(self) -> None:
+        with (
+            tempfile.TemporaryDirectory() as name,
+            mock.patch.dict("os.environ", {content_export.STATE_DIR_ENV: name}),
+        ):
+            now = time.time()
+            content_export.record_result(
+                success=True, started=now - 90000, finished=now - 90000
+            )
+            content_export.record_result(
+                success=False, started=now - 5, finished=now - 4
+            )
+            gauges = self.run_check(Path(name))
+        self.assertAlmostEqual(
+            gauges["tanach_study.content_export.age_seconds"], 90000, delta=5
+        )
+        self.assertEqual(gauges["tanach_study.content_export.last_status"], 0)
+
+    def test_before_any_export_the_age_counts_from_the_install_marker(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            marker = Path(name) / "installed"
+            marker.touch()
+            os.utime(marker, (time.time() - 600, time.time() - 600))
+            gauges = self.run_check(Path(name))
+        self.assertAlmostEqual(
+            gauges["tanach_study.content_export.age_seconds"], 600, delta=5
+        )
+        self.assertNotIn("tanach_study.content_export.last_status", gauges)
+
+    def test_with_no_state_at_all_it_reports_nothing(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            self.assertEqual(self.run_check(Path(name)), {})

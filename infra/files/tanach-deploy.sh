@@ -73,6 +73,18 @@ fi
 # by name without publishing the Agent's port on the host.
 NETWORK=tanach-net
 
+# Where the content export records how it went (see tssite/content_export.py). The
+# app container writes it, the Datadog Agent reads it. The directory is world
+# writable because the app runs as an unprivileged user whose id is the image's
+# business; the host has no other users (shell access is SSM only).
+EXPORT_STATE_DIR="${EXPORT_STATE_DIR:-/var/lib/tanach-study/export}"
+
+ensure_export_state_dir() {
+  install -d -m 0777 "$EXPORT_STATE_DIR" || return 1
+  # Until the first export succeeds, the Agent measures the age from this file
+  [ -e "$EXPORT_STATE_DIR/installed" ] || touch "$EXPORT_STATE_DIR/installed"
+}
+
 ensure_network() {
   docker network inspect "$NETWORK" >/dev/null 2>&1 \
     || docker network create "$NETWORK" >/dev/null
@@ -100,6 +112,8 @@ run_container() {
     --label "com.datadoghq.tags.version=$version" \
     -e DD_SERVICE=tanach-study-app -e DD_ENV=prod -e DD_VERSION="$version" \
     "${trace[@]}" \
+    -v "$EXPORT_STATE_DIR:/var/lib/tanach-export" \
+    -e CONTENT_EXPORT_STATE_DIR=/var/lib/tanach-export \
     --env-file "$ENV_FILE" -p 8080:8000 "$1" >/dev/null
 }
 
@@ -158,7 +172,6 @@ DD_EC2_PREFER_IMDSV2=true
 DD_APM_ENABLED=true
 DD_APM_NON_LOCAL_TRAFFIC=true
 DD_PROCESS_AGENT_ENABLED=false
-DD_DOGSTATSD_NON_LOCAL_TRAFFIC=true
 DD_LOGS_ENABLED=true
 DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL=true
 DD_CONTAINER_EXCLUDE=name:datadog-agent
@@ -191,6 +204,64 @@ YAML
     echo "No $DD_SSM_PATH/DD_POSTGRES_PASSWORD; the Datadog Postgres check is off" >&2
   fi
 
+  # Custom check: the age of the last good content dump, as a gauge every minute
+  # (see ensure_export_timer). It reads the state file the export writes.
+  mkdir -p "$DD_DIR/checks.d" "$DD_DIR/conf.d/tanach_content_export.d"
+  cat > "$DD_DIR/checks.d/tanach_content_export.py" <<'DD_CHECK'
+import json
+import os
+import time
+
+from datadog_checks.base import AgentCheck
+
+STATE_DIR = "/var/lib/tanach-export"
+
+
+class TanachContentExportCheck(AgentCheck):
+    def check(self, instance):
+        folder = instance.get("state_dir", STATE_DIR)
+        last_success = status = duration = None
+        try:
+            with open(os.path.join(folder, "state.json")) as f:
+                state = json.load(f)
+            last_success = state.get("last_success")
+            status = state.get("status")
+            duration = state.get("duration_seconds")
+        except (OSError, ValueError):
+            pass
+        if last_success is None:
+            # No good dump yet: count from when the deploy set this up
+            try:
+                last_success = os.stat(os.path.join(folder, "installed")).st_mtime
+            except OSError:
+                return
+        tags = ["service:tanach-study-app"]
+        self.gauge(
+            "tanach_study.content_export.age_seconds",
+            max(0, time.time() - last_success),
+            tags=tags,
+        )
+        if status is not None:
+            self.gauge(
+                "tanach_study.content_export.last_status",
+                1 if status == "success" else 0,
+                tags=tags,
+            )
+        if duration is not None:
+            self.gauge("tanach_study.content_export.duration_seconds", duration, tags=tags)
+DD_CHECK
+  cat > "$DD_DIR/conf.d/tanach_content_export.d/conf.yaml" <<'YAML'
+init_config:
+
+instances:
+  - min_collection_interval: 60
+YAML
+  mounts+=(
+    -v "$DD_DIR/checks.d:/etc/datadog-agent/checks.d:ro"
+    -v "$DD_DIR/conf.d/tanach_content_export.d:/etc/datadog-agent/conf.d/tanach_content_export.d:ro"
+    -v "$EXPORT_STATE_DIR:/var/lib/tanach-export:ro"
+  )
+
   # The Agent remembers how far it has read each log here, so a restart does
   # not send lines twice.
   mkdir -p /opt/datadog-agent/run
@@ -213,11 +284,13 @@ YAML
 }
 
 # The daily content dump: a systemd timer runs `manage.py export_content --upload`
-# inside the running app container and reports the result to the Datadog Agent
-# as DogStatsD metrics (a monitor alerts when there has been no success for a
-# day; see infra/README.md). Installed here so it is code in the repository and
-# every deploy restores it. Like the Agent, it must never fail a deploy: the
-# caller treats any failure as a warning.
+# inside the running app container. The command records how it went in
+# EXPORT_STATE_DIR, and a small custom check in the Datadog Agent (ensure_datadog_agent)
+# turns that into a metric every minute, so a monitor sees dense data and alerts
+# when the last good dump is too old, whether the job failed or never ran (see
+# infra/README.md). Installed here so it is code in the repository and every deploy
+# restores it. Like the Agent, it must never fail a deploy: the caller treats any
+# failure as a warning.
 EXPORT_BIN=/usr/local/bin/tanach-export-content
 EXPORT_UNIT_DIR=/etc/systemd/system
 EXPORT_TIME="${EXPORT_TIME:-10:17:00}" # UTC: 02:17 or 03:17 in Pacific, outside 6-9am
@@ -241,53 +314,19 @@ ensure_export_timer() {
   install_if_changed 0755 "$EXPORT_BIN" <<'EXPORT_SCRIPT' && changed=1
 #!/bin/bash
 # Usage: tanach-export-content
-# Dumps the site's content to S3 from inside the app container, then reports
-# tanach_study.content_export.{success,failure,duration_seconds} to the local
-# Datadog Agent's DogStatsD. Exits with the export's status.
+# Dumps the site's content to S3 from inside the app container, once more after a
+# minute if that fails. The export records its own result (see the Datadog check
+# below); this exits with its status so systemd shows the failure.
 set -uo pipefail
 
-NAME=tanach-study
-NETWORK=tanach-net
-TAGS="#env:prod,service:tanach-study-app"
-
-report() {
-  local ip
-  ip=$(docker inspect --format "{{(index .NetworkSettings.Networks \"$NETWORK\").IPAddress}}" \
-    datadog-agent 2>/dev/null) || ip=""
-  if [ -z "$ip" ]; then
-    echo "Datadog Agent is not running; not reporting the export result" >&2
-    return 0
-  fi
-  # Bash's /dev/udp sends one datagram per line. A failure to send is only a
-  # warning.
-  { printf '%s\n' \
-      "tanach_study.content_export.$1:1|c|$TAGS" \
-      "tanach_study.content_export.duration_seconds:$2|g|$TAGS" \
-      > "/dev/udp/$ip/8125"; } 2>/dev/null \
-    || echo "Could not send the export result to the Datadog Agent" >&2
-}
-
 run_export() {
-  timeout 15m docker exec "$NAME" python manage.py export_content --upload
+  timeout 15m docker exec tanach-study python manage.py export_content --upload
 }
 
-start=$(date +%s)
-if run_export; then
-  status=0
-else
-  status=$?
-  echo "Export failed ($status); trying once more in a minute" >&2
-  sleep 60
-  if run_export; then status=0; else status=$?; fi
-fi
-duration=$(($(date +%s) - start))
-
-if [ "$status" -eq 0 ]; then
-  report success "$duration"
-else
-  report failure "$duration"
-fi
-exit "$status"
+run_export && exit 0
+echo "Export failed ($?); trying once more in a minute" >&2
+sleep 60
+run_export
 EXPORT_SCRIPT
 
   install_if_changed 0644 "$EXPORT_UNIT_DIR/tanach-export-content.service" <<UNIT && changed=1
@@ -328,6 +367,7 @@ UNIT
 }
 
 ensure_network
+ensure_export_state_dir || echo "Could not create $EXPORT_STATE_DIR; the content export will not report" >&2
 ensure_datadog_agent || echo "Datadog Agent not started; the app deploy is unaffected" >&2
 ensure_export_timer || echo "Content export timer not installed; the app deploy is unaffected" >&2
 

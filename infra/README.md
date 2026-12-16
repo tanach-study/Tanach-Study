@@ -155,9 +155,9 @@ charges):
 Problems with the Agent never fail or roll back a Deploy: `tanach-deploy` prints
 a warning and carries on.
 
-The Agent also receives DogStatsD from the content dump timer (below), which is why
-its environment sets `DD_DOGSTATSD_NON_LOCAL_TRAFFIC=true`; its port stays
-unpublished on the host.
+The Agent also runs a small custom check for the content dump (below); `tanach-deploy`
+writes it under `/etc/tanach-study/datadog/checks.d/` and mounts it, with the dump's
+state directory read-only.
 
 ### Secrets and hand-made pieces
 
@@ -217,31 +217,41 @@ A dump of the site's **content** for testing, made once a day and kept for a wee
 - **When**: `tanach-deploy` installs `tanach-export-content.service` and `.timer` on
   every Deploy (idempotent; a failure only prints a warning). The timer runs daily at
   10:17 UTC (2:17 or 3:17am Pacific) and `/usr/local/bin/tanach-export-content` runs
-  `docker exec tanach-study python manage.py export_content --upload`, once more after a
-  minute if it fails. Logs: `journalctl -u tanach-export-content`. Run it now with
+  `docker exec tanach-study python manage.py export_content --upload` (with a 15-minute
+  timeout), once more after a minute if it fails. Logs: `journalctl -u tanach-export-content`. Run it now with
   `sudo systemctl start tanach-export-content.service` (or the `docker exec` line alone).
-- **Monitoring**: the wrapper sends `tanach_study.content_export.success` or
-  `.failure` (a count of 1) and `.duration_seconds` to the Agent's DogStatsD, tagged
-  `env:prod`, `service:tanach-study-app`. Datadog is not managed by Terraform, so the
-  monitor is made by hand (Monitors > New > Metric, or the API) from this definition:
+- **Monitoring**: every export records how it went in
+  `/var/lib/tanach-study/export/state.json` on the server (mounted into the app container
+  as `/var/lib/tanach-export`, `CONTENT_EXPORT_STATE_DIR`): status, time of the last
+  success, duration, size. A custom Datadog Agent check
+  (`tanach_content_export`, the `DD_CHECK` block in `tanach-deploy.sh`, run every 60 s)
+  reads it, so no AWS access or secret is involved, and emits
+  `tanach_study.content_export.age_seconds` (seconds since the last good dump),
+  `.last_status` (1 success, 0 failure) and `.duration_seconds`, tagged `env:prod`,
+  `service:tanach-study-app`. Until the first success the age counts from the `installed`
+  marker the deploy creates, so a job that never runs also ages out. Because the metric
+  is reported every minute, the monitor has dense data. Datadog is not managed by
+  Terraform, so make the monitor by hand (Monitors > New > Metric, or the API) from this
+  definition:
 
 ```json
 {
-  "name": "Content export: no successful dump in 26 hours",
+  "name": "Content export: last good dump is over 26 hours old",
   "type": "query alert",
-  "query": "sum(last_1d):sum:tanach_study.content_export.success{env:prod}.as_count() < 1",
-  "message": "The daily content dump has not succeeded for a day. Check `journalctl -u tanach-export-content` on the server.",
+  "query": "max(last_10m):max:tanach_study.content_export.age_seconds{env:prod} > 93600",
+  "message": "The daily content dump has not succeeded for over 26 hours (failed, or the timer never ran). Check `journalctl -u tanach-export-content` on the server.",
   "tags": ["service:tanach-study-app", "env:prod"],
-  "options": {"thresholds": {"critical": 1}, "notify_no_data": true, "no_data_timeframe": 1560, "require_full_window": false}
+  "options": {"thresholds": {"critical": 93600}, "notify_no_data": true, "no_data_timeframe": 30, "require_full_window": false}
 }
 ```
 
-  It alerts on a failed run, and (through no-data after 26 hours) on a missing one,
-  including a stopped Agent.
+  No data (a stopped Agent, or a server that is down) alerts after 30 minutes too. The
+  state directory is world-writable (the app's user id belongs to the image); the server
+  has no other users.
 - **First run after merging**: apply Terraform (the bucket must exist first), run
-  **Deploy** (installs the timer and restarts the Agent with DogStatsD on), then
+  **Deploy** (installs the timer and restarts the Agent with the new check), then
   `sudo systemctl start tanach-export-content.service` and check `aws s3 ls
-  s3://dev.tanachstudy.com/db-dumps/` and the metric in Datadog.
+  s3://dev.tanachstudy.com/db-dumps/` and that `tanach_study.content_export.age_seconds` is near zero in Datadog.
 
 ## Moving www.tanachstudy.com from Squarespace to this site
 
