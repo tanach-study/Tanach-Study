@@ -1,4 +1,5 @@
 {% extends "web/base.html" %}
+{% block head %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ canonical }}">{% endblock %}
 {% block content %}
 <div class="container">
   <div class="section">
@@ -12,8 +13,8 @@
     <p>{% for t in traditions %}{% if t.key == tradition %}<b>{{ t.label }}</b>{% else %}<a href="{{ t.url }}">{{ t.label }}</a>{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
     {% if haftara %}
     <p><b>{{ haftara }}</b></p>
-    {% if other_haftara %}<p class="grey-text">The other tradition reads {{ other_haftara }}.</p>{% endif %}
-    <p class="grey-text">Verse references from <a href="https://www.sefaria.org">Sefaria</a>'s calendar.</p>
+    {% for other in others %}<p class="grey-text">{{ other.label }} reads {{ other.reading }}.</p>{% endfor %}
+    <p class="grey-text">Haftara tables from <a href="https://github.com/hebcal/hebcal-leyning">Hebcal</a>.</p>
     {% else %}<p>No haftara is listed for this Shabbat.</p>{% endif %}
   </div></div>
   {% for section in sections %}

@@ -2,18 +2,18 @@
 
 import datetime
 
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, HttpResponsePermanentRedirect
 
 from tssite.catalog.api import Lesson, torah
 from tssite.core.files import file_url
 from tssite.people.api import player_name
 from tssite.schedules.api import parasha_of_week
-from web.schemas import haftarot
+from web.schemas import ShabbatHaftara, haftarot
 
 from .common import Context, render_page
 
 PROGRAM = "parashastudy"
-TRADITIONS = ("sephardic", "ashkenazi")
+TRADITIONS = ("sephardic", "ashkenazi", "chabad")
 DEFAULT_TRADITION = TRADITIONS[0]
 
 
@@ -55,27 +55,53 @@ def _today() -> datetime.date:
     return datetime.date.today()
 
 
-def this_week(request: HttpRequest, tradition: str = DEFAULT_TRADITION) -> HttpResponse:
+def _address(tradition: str) -> str:
+    """The one address of a tradition's page (the default has no query string)."""
+    if tradition == DEFAULT_TRADITION:
+        return "/this-week/"
+    return f"/this-week/?tradition={tradition}"
+
+
+def _reading(row: ShabbatHaftara, tradition: str) -> str:
+    if tradition == "ashkenazi":
+        return row.ashkenazi
+    if tradition == "chabad":
+        return row.chabad
+    return row.sephardic
+
+
+def this_week(request: HttpRequest) -> HttpResponse:
+    # Every query string is its own CloudFront cache entry, so only the canonical
+    # ones are served: anything else (an unknown tradition, the default spelled
+    # out, repeated or extra parameters) is redirected to its canonical address.
+    tradition = request.GET.get("tradition", DEFAULT_TRADITION)
+    if tradition not in TRADITIONS:
+        tradition = DEFAULT_TRADITION
+    canonical = _address(tradition)
+    if request.get_full_path() != canonical:
+        return HttpResponsePermanentRedirect(canonical)
     weekly = parasha_of_week(_today())
     context: Context = {"weekly": weekly}
+    context["tradition"] = tradition
+    context["canonical"] = canonical
+    context["traditions"] = [
+        {
+            "key": key,
+            "label": key.title(),
+            "url": _address(key),
+        }
+        for key in TRADITIONS
+    ]
     if weekly:
         row = haftarot().shabbatot.get(weekly.shabbat.isoformat())
         if row:
-            mine = row.ashkenazi if tradition == "ashkenazi" else row.sephardic
-            other = row.sephardic if tradition == "ashkenazi" else row.ashkenazi
+            mine = _reading(row, tradition)
             context["haftara"] = mine
-            context["other_haftara"] = other if other != mine else None
-        context["tradition"] = tradition
-        context["traditions"] = [
-            {
-                "key": key,
-                "label": key.title(),
-                "url": "/this-week/"
-                if key == DEFAULT_TRADITION
-                else f"/this-week/{key}/",
-            }
-            for key in TRADITIONS
-        ]
+            context["others"] = [
+                {"label": key.title(), "reading": _reading(row, key)}
+                for key in TRADITIONS
+                if key != tradition and _reading(row, key) != mine
+            ]
         context["source"] = haftarot().source
         context["sections"] = [
             {

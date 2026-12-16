@@ -235,6 +235,7 @@ class ShabbatHaftara(_Model):
     parasha: str
     ashkenazi: str
     sephardic: str
+    chabad: str
 
 
 class Haftarot(_Model):
