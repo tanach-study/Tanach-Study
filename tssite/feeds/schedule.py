@@ -26,7 +26,9 @@ class ScheduleFeed(Feed[ScheduleItem, Schedule]):
         return f"Tanach Study generated feed for the schedule {obj.name}. Tanach Study is an initiative to promote the independent study of the books of Tanach (Torah, Neviim and Ketuvim). Tanach Study hopes to broaden Torah learning, to increase knowledge of our Jewish history, heighten our Yirat Shamayim, Ahavat Hashem, and strengthen our personal as well as our national identity."
 
     def items(self, obj: Schedule) -> list[ScheduleItem]:
-        return obj.get_classes()
+        return [
+            (day, record) for day, records in obj.get_classes() for record in records
+        ]
 
     def item_title(self, tup: ScheduleItem) -> str:
         return str(tup[1])

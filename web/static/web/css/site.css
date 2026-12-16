@@ -288,10 +288,6 @@ footer {
   border-top: 1px solid #ddd;
 }
 
-.speed-selector {
-  display: unset;
-}
-
 .mp-tab-li {
   cursor: pointer;
 }

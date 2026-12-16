@@ -215,7 +215,7 @@ class SchedulePauseInline(admin.TabularInline[SchedulePause, Schedule]):
 
 @admin.register(Schedule)
 class ScheduleAdmin(admin.ModelAdmin[Schedule]):
-    list_display = ["name", "start_date", "pause_count"]
+    list_display = ["name", "start_date", "pace", "pause_count"]
     search_fields = ["name"]
     inlines = [SchedulePauseInline]
 
