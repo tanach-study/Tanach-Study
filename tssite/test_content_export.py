@@ -1,5 +1,6 @@
 import datetime
 import gzip
+import importlib
 import json
 import os
 import sys
@@ -258,15 +259,9 @@ class CheckLike(Protocol):
 
 
 class AgentCheckTests(SimpleTestCase):
-    """The Agent's check lives in tanach-deploy.sh; run it against a stub AgentCheck."""
-
-    DEPLOY = Path(settings.BASE_DIR) / "infra" / "files" / "tanach-deploy.sh"
+    """The Agent's check, imported from the repository against a stub AgentCheck."""
 
     def load_check(self) -> Callable[[], CheckLike]:
-        script = self.DEPLOY.read_text()
-        start = script.index("<<'DD_CHECK'\n") + len("<<'DD_CHECK'\n")
-        source = script[start : script.index("\nDD_CHECK\n", start)]
-
         class AgentCheck:
             def __init__(self) -> None:
                 self.gauges: dict[str, float] = {}
@@ -276,13 +271,26 @@ class AgentCheckTests(SimpleTestCase):
 
         base = types.ModuleType("datadog_checks.base")
         base.AgentCheck = AgentCheck  # type: ignore[attr-defined]  # a stub module
-        package = types.ModuleType("datadog_checks")
         with mock.patch.dict(
-            sys.modules, {"datadog_checks": package, "datadog_checks.base": base}
+            sys.modules,
+            {
+                "datadog_checks": types.ModuleType("datadog_checks"),
+                "datadog_checks.base": base,
+            },
         ):
-            namespace: dict[str, object] = {}
-            exec(compile(source, "tanach_content_export.py", "exec"), namespace)
-        return cast("Callable[[], CheckLike]", namespace["TanachContentExportCheck"])
+            sys.modules.pop("tssite.agent_checks.tanach_content_export", None)
+            module = importlib.import_module(
+                "tssite.agent_checks.tanach_content_export"
+            )
+        sys.modules.pop("tssite.agent_checks.tanach_content_export", None)
+        return cast("Callable[[], CheckLike]", module.TanachContentExportCheck)
+
+    def test_reads_the_file_the_export_writes(self) -> None:
+        module_source = Path(
+            settings.BASE_DIR, "tssite/agent_checks/tanach_content_export.py"
+        ).read_text()
+        self.assertIn(f'STATE_FILE = "{content_export.STATE_FILE}"', module_source)
+        self.assertIn('STATE_DIR = "/var/lib/tanach-export"', module_source)
 
     def run_check(self, folder: Path) -> dict[str, float]:
         check = self.load_check()()

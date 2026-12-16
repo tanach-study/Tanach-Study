@@ -156,8 +156,9 @@ Problems with the Agent never fail or roll back a Deploy: `tanach-deploy` prints
 a warning and carries on.
 
 The Agent also runs a small custom check for the content dump (below); `tanach-deploy`
-writes it under `/etc/tanach-study/datadog/checks.d/` and mounts it, with the dump's
-state directory read-only.
+copies it from the app image into `/etc/tanach-study/datadog/checks.d/` and mounts it,
+with the dump's state directory read-only. An image without the check (a rollback to an
+older one) just runs the Agent without it.
 
 ### Secrets and hand-made pieces
 
@@ -224,7 +225,8 @@ A dump of the site's **content** for testing, made once a day and kept for a wee
   `/var/lib/tanach-study/export/state.json` on the server (mounted into the app container
   as `/var/lib/tanach-export`, `CONTENT_EXPORT_STATE_DIR`): status, time of the last
   success, duration, size. A custom Datadog Agent check
-  (`tanach_content_export`, the `DD_CHECK` block in `tanach-deploy.sh`, run every 60 s)
+  (`tanach_content_export`, run every 60 s; the code is `tssite/agent_checks/`, shipped in the
+  app image, which `tanach-deploy` copies out with `docker cp` into the Agent's `checks.d`)
   reads it, so no AWS access or secret is involved, and emits
   `tanach_study.content_export.age_seconds` (seconds since the last good dump),
   `.last_status` (1 success, 0 failure) and `.duration_seconds`, tagged `env:prod`,

@@ -204,63 +204,27 @@ YAML
     echo "No $DD_SSM_PATH/DD_POSTGRES_PASSWORD; the Datadog Postgres check is off" >&2
   fi
 
-  # Custom check: the age of the last good content dump, as a gauge every minute
-  # (see ensure_export_timer). It reads the state file the export writes.
+  # Custom check: the age of the last good content dump, as a gauge every minute.
+  # It lives in the repository (tssite/agent_checks/) and so ships in the app image;
+  # copy it out of the image we just pulled. If this image has no such files (an
+  # older one, on a rollback) the Agent simply runs without the check.
   mkdir -p "$DD_DIR/checks.d" "$DD_DIR/conf.d/tanach_content_export.d"
-  cat > "$DD_DIR/checks.d/tanach_content_export.py" <<'DD_CHECK'
-import json
-import os
-import time
-
-from datadog_checks.base import AgentCheck
-
-STATE_DIR = "/var/lib/tanach-export"
-
-
-class TanachContentExportCheck(AgentCheck):
-    def check(self, instance):
-        folder = instance.get("state_dir", STATE_DIR)
-        last_success = status = duration = None
-        try:
-            with open(os.path.join(folder, "state.json")) as f:
-                state = json.load(f)
-            last_success = state.get("last_success")
-            status = state.get("status")
-            duration = state.get("duration_seconds")
-        except (OSError, ValueError):
-            pass
-        if last_success is None:
-            # No good dump yet: count from when the deploy set this up
-            try:
-                last_success = os.stat(os.path.join(folder, "installed")).st_mtime
-            except OSError:
-                return
-        tags = ["service:tanach-study-app"]
-        self.gauge(
-            "tanach_study.content_export.age_seconds",
-            max(0, time.time() - last_success),
-            tags=tags,
-        )
-        if status is not None:
-            self.gauge(
-                "tanach_study.content_export.last_status",
-                1 if status == "success" else 0,
-                tags=tags,
-            )
-        if duration is not None:
-            self.gauge("tanach_study.content_export.duration_seconds", duration, tags=tags)
-DD_CHECK
-  cat > "$DD_DIR/conf.d/tanach_content_export.d/conf.yaml" <<'YAML'
-init_config:
-
-instances:
-  - min_collection_interval: 60
-YAML
-  mounts+=(
-    -v "$DD_DIR/checks.d:/etc/datadog-agent/checks.d:ro"
-    -v "$DD_DIR/conf.d/tanach_content_export.d:/etc/datadog-agent/conf.d/tanach_content_export.d:ro"
-    -v "$EXPORT_STATE_DIR:/var/lib/tanach-export:ro"
-  )
+  local checks=/app/tssite/agent_checks cid
+  if cid=$(docker create "$IMAGE") \
+    && docker cp "$cid:$checks/tanach_content_export.py" "$DD_DIR/checks.d/" \
+    && docker cp "$cid:$checks/tanach_content_export.yaml" \
+      "$DD_DIR/conf.d/tanach_content_export.d/conf.yaml"; then
+    # The check reads the export's state file, so the Agent gets that directory
+    # read-only (see ensure_export_state_dir).
+    mounts+=(
+      -v "$DD_DIR/checks.d:/etc/datadog-agent/checks.d:ro"
+      -v "$DD_DIR/conf.d/tanach_content_export.d:/etc/datadog-agent/conf.d/tanach_content_export.d:ro"
+      -v "$EXPORT_STATE_DIR:/var/lib/tanach-export:ro"
+    )
+  else
+    echo "This image has no content export check; not starting it in the Agent" >&2
+  fi
+  docker rm -f "${cid:-none}" >/dev/null 2>&1 || true
 
   # The Agent remembers how far it has read each log here, so a restart does
   # not send lines twice.
@@ -285,7 +249,8 @@ YAML
 
 # The daily content dump: a systemd timer runs `manage.py export_content --upload`
 # inside the running app container. The command records how it went in
-# EXPORT_STATE_DIR, and a small custom check in the Datadog Agent (ensure_datadog_agent)
+# EXPORT_STATE_DIR, and a small custom check in the Datadog Agent (ensure_datadog_agent;
+# the code is tssite/agent_checks/tanach_content_export.py)
 # turns that into a metric every minute, so a monitor sees dense data and alerts
 # when the last good dump is too old, whether the job failed or never ran (see
 # infra/README.md). Installed here so it is code in the repository and every deploy
