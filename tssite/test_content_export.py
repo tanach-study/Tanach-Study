@@ -3,6 +3,8 @@ import gzip
 import importlib
 import json
 import os
+import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -344,3 +346,26 @@ class AgentCheckTests(SimpleTestCase):
     def test_with_no_state_at_all_it_reports_nothing(self) -> None:
         with tempfile.TemporaryDirectory() as name:
             self.assertEqual(self.run_check(Path(name)), {})
+
+
+class ExportTimerFilesTests(SimpleTestCase):
+    """The files tanach-deploy copies out of the image to run the export."""
+
+    FOLDER = Path(settings.BASE_DIR) / "tssite" / "export_timer"
+
+    def test_the_timer_is_outside_six_to_nine_pacific(self) -> None:
+        timer = (self.FOLDER / "tanach-export-content.timer").read_text()
+        match = re.search(
+            r"^OnCalendar=\*-\*-\* (\d\d):\d\d:\d\d UTC$", timer, re.MULTILINE
+        )
+        assert match is not None
+        # 6-9am Pacific is 13:00-18:00 UTC across summer and winter time
+        self.assertNotIn(int(match.group(1)), range(13, 18))
+
+    def test_the_service_runs_the_installed_script(self) -> None:
+        service = (self.FOLDER / "tanach-export-content.service").read_text()
+        self.assertIn("ExecStart=/usr/local/bin/tanach-export-content\n", service)
+
+    def test_the_wrapper_is_valid_shell(self) -> None:
+        script = self.FOLDER / "tanach-export-content"
+        subprocess.run(["bash", "-n", str(script)], check=True)

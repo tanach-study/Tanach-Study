@@ -73,6 +73,17 @@ fi
 # by name without publishing the Agent's port on the host.
 NETWORK=tanach-net
 
+# image_file <path in the image> <destination>: copy one file out of the app image
+# (docker cannot copy from an image directly, so make a container that never runs).
+image_file() {
+  local cid
+  cid=$(docker create "$IMAGE") || return 1
+  docker cp "$cid:$1" "$2"
+  local status=$?
+  docker rm -f "$cid" >/dev/null 2>&1 || true
+  return $status
+}
+
 # Where the content export records how it went (see tssite/content_export.py). The
 # app container writes it, the Datadog Agent reads it. The directory is world
 # writable because the app runs as an unprivileged user whose id is the image's
@@ -205,14 +216,12 @@ YAML
   fi
 
   # Custom check: the age of the last good content dump, as a gauge every minute.
-  # It lives in the repository (tssite/agent_checks/) and so ships in the app image;
-  # copy it out of the image we just pulled. If this image has no such files (an
-  # older one, on a rollback) the Agent simply runs without the check.
+  # Its files are in the repository (tssite/agent_checks/) and so in the app image;
+  # copy them out of the image we just pulled. An image without them (an older one,
+  # on a rollback) just leaves the check out.
   mkdir -p "$DD_DIR/checks.d" "$DD_DIR/conf.d/tanach_content_export.d"
-  local checks=/app/tssite/agent_checks cid
-  if cid=$(docker create "$IMAGE") \
-    && docker cp "$cid:$checks/tanach_content_export.py" "$DD_DIR/checks.d/" \
-    && docker cp "$cid:$checks/tanach_content_export.yaml" \
+  if image_file /app/tssite/agent_checks/tanach_content_export.py "$DD_DIR/checks.d/" \
+    && image_file /app/tssite/agent_checks/tanach_content_export.yaml \
       "$DD_DIR/conf.d/tanach_content_export.d/conf.yaml"; then
     # The check reads the export's state file, so the Agent gets that directory
     # read-only (see ensure_export_state_dir).
@@ -224,7 +233,6 @@ YAML
   else
     echo "This image has no content export check; not starting it in the Agent" >&2
   fi
-  docker rm -f "${cid:-none}" >/dev/null 2>&1 || true
 
   # The Agent remembers how far it has read each log here, so a restart does
   # not send lines twice.
@@ -249,76 +257,33 @@ YAML
 
 # The daily content dump: a systemd timer runs `manage.py export_content --upload`
 # inside the running app container. The command records how it went in
-# EXPORT_STATE_DIR, and a small custom check in the Datadog Agent (ensure_datadog_agent;
-# the code is tssite/agent_checks/tanach_content_export.py)
-# turns that into a metric every minute, so a monitor sees dense data and alerts
-# when the last good dump is too old, whether the job failed or never ran (see
-# infra/README.md). Installed here so it is code in the repository and every deploy
-# restores it. Like the Agent, it must never fail a deploy: the caller treats any
-# failure as a warning.
-EXPORT_BIN=/usr/local/bin/tanach-export-content
-EXPORT_UNIT_DIR=/etc/systemd/system
-EXPORT_TIME="${EXPORT_TIME:-10:17:00}" # UTC: 02:17 or 03:17 in Pacific, outside 6-9am
+# EXPORT_STATE_DIR, and a small check in the Datadog Agent (see ensure_datadog_agent)
+# turns that into a metric every minute; see infra/README.md. The timer, its service
+# and the script it runs are files in the repository (tssite/export_timer/), copied
+# out of the app image here. Like the Agent, this must never fail a deploy: the
+# caller treats any failure as a warning.
+EXPORT_SRC=/app/tssite/export_timer
 
-# install_if_changed <mode> <path>: write stdin to <path> unless it already
-# holds exactly that. Returns 0 if it wrote the file, 1 if it was already there.
-install_if_changed() {
-  local mode="$1" path="$2" tmp
-  tmp=$(mktemp) || return 2
-  cat > "$tmp"
-  if [ -f "$path" ] && cmp -s "$tmp" "$path"; then
-    rm -f "$tmp"
-    return 1
+# install_changed <file name> <mode> <destination folder>: copy one of the files above
+# from the image, and put it in place only if it differs from what is there. Sets
+# `changed` (the caller's variable) when it did.
+install_changed() {
+  local tmp
+  tmp=$(mktemp) || return 1
+  image_file "$EXPORT_SRC/$1" "$tmp" || { rm -f "$tmp"; return 1; }
+  if ! cmp -s "$tmp" "$3/$1"; then
+    install -m "$2" "$tmp" "$3/$1" && changed=1
   fi
-  install -m "$mode" "$tmp" "$path" && rm -f "$tmp"
+  rm -f "$tmp"
 }
 
 ensure_export_timer() {
   local changed=0
+  install_changed tanach-export-content 0755 /usr/local/bin || return 1
+  install_changed tanach-export-content.service 0644 /etc/systemd/system || return 1
+  install_changed tanach-export-content.timer 0644 /etc/systemd/system || return 1
 
-  install_if_changed 0755 "$EXPORT_BIN" <<'EXPORT_SCRIPT' && changed=1
-#!/bin/bash
-# Usage: tanach-export-content
-# Dumps the site's content to S3 from inside the app container, once more after a
-# minute if that fails. The export records its own result (see the Datadog check
-# below); this exits with its status so systemd shows the failure.
-set -uo pipefail
-
-run_export() {
-  timeout 15m docker exec tanach-study python manage.py export_content --upload
-}
-
-run_export && exit 0
-echo "Export failed ($?); trying once more in a minute" >&2
-sleep 60
-run_export
-EXPORT_SCRIPT
-
-  install_if_changed 0644 "$EXPORT_UNIT_DIR/tanach-export-content.service" <<UNIT && changed=1
-[Unit]
-Description=Dump the site's content to S3 for testing
-After=docker.service
-Wants=docker.service
-
-[Service]
-Type=oneshot
-ExecStart=$EXPORT_BIN
-TimeoutStartSec=20min
-UNIT
-
-  install_if_changed 0644 "$EXPORT_UNIT_DIR/tanach-export-content.timer" <<UNIT && changed=1
-[Unit]
-Description=Daily content dump
-
-[Timer]
-OnCalendar=*-*-* $EXPORT_TIME UTC
-RandomizedDelaySec=300
-Persistent=true
-
-[Install]
-WantedBy=timers.target
-UNIT
-
+  # A changed unit file needs systemd told, and a changed timer needs a restart
   if [ "$changed" = 1 ]; then
     systemctl daemon-reload || return 1
   fi
@@ -328,7 +293,7 @@ UNIT
   else
     systemctl start tanach-export-content.timer || return 1
   fi
-  echo "Content export timer is on (daily at $EXPORT_TIME UTC)"
+  echo "Content export timer is on"
 }
 
 ensure_network

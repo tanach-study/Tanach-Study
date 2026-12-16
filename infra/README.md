@@ -20,7 +20,7 @@ needs a terminal or an AWS login on their own machine.
 | `cdn.tf` | `cdn.tanachstudy.com`, imported: the S3 bucket (files public by policy, public listing closed by ignoring public ACLs, no origin access control), the CloudFront distribution `ELTAW1I0NAYKJ` in front of it, and the `cdn.tanachstudy.com` certificate. All three have `prevent_destroy` |
 | `datadog.tf` | CloudFront access logs to Datadog: standard logging (v2), a Firehose stream, its role, and a bucket for failed deliveries |
 | `dumps.tf` | The private bucket `dev.tanachstudy.com` for the daily content dump (`db-dumps/`), the app role's write-only policy on it, and the `tanach-study-dump-read` policy for people |
-| `files/` | The boot script, `tanach-deploy` (deploys on the server, and installs the dump timer) |
+| `files/` | The boot script, `tanach-deploy` (deploys on the server; it also installs the dump timer and the Agent check, whose files are in `tssite/export_timer/` and `tssite/agent_checks/`, shipped in the app image) |
 
 Not managed by Terraform: the other S3 buckets (only `cdn.tanachstudy.com`, the
 Firehose backup bucket and the dump bucket are), DNS records, the Datadog account, and the hand-made pieces below.
@@ -215,12 +215,17 @@ A dump of the site's **content** for testing, made once a day and kept for a wee
   prefix, nothing else (no read, no delete). Reading is the managed policy
   `tanach-study-dump-read` (output `dump_read_policy_arn`): attach it to your own IAM
   user or role. No access key is created by Terraform.
-- **When**: `tanach-deploy` installs `tanach-export-content.service` and `.timer` on
-  every Deploy (idempotent; a failure only prints a warning). The timer runs daily at
-  10:17 UTC (2:17 or 3:17am Pacific) and `/usr/local/bin/tanach-export-content` runs
-  `docker exec tanach-study python manage.py export_content --upload` (with a 15-minute
-  timeout), once more after a minute if it fails. Logs: `journalctl -u tanach-export-content`. Run it now with
-  `sudo systemctl start tanach-export-content.service` (or the `docker exec` line alone).
+- **When**: `tssite/export_timer/` holds the three files that run it: the script
+  `tanach-export-content`, `tanach-export-content.service` and
+  `tanach-export-content.timer`. They ship in the app image, and on every Deploy
+  `tanach-deploy` copies them out of the image, puts them in `/usr/local/bin` and
+  `/etc/systemd/system` only if they changed, and enables the timer (idempotent; a
+  failure only prints a warning). The timer runs daily at 10:17 UTC (2:17 or 3:17am
+  Pacific): change the `OnCalendar=` line in the repository to move it. The script runs
+  `docker exec tanach-study python manage.py export_content --upload` (15-minute
+  timeout), once more after a minute if it fails. Logs: `journalctl -u
+  tanach-export-content`. Run it now with `sudo systemctl start
+  tanach-export-content.service` (or the `docker exec` line alone).
 - **Monitoring**: every export records how it went in
   `/var/lib/tanach-study/export/state.json` on the server (mounted into the app container
   as `/var/lib/tanach-export`, `CONTENT_EXPORT_STATE_DIR`): status, time of the last
