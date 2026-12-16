@@ -113,3 +113,4 @@ class StaffAdminTests(TestCase):
         )
         response = self.client.get(reverse("admin:tssite_schedule_changelist"))
         self.assertContains(response, "Daily")
+        self.assertContains(response, '<td class="field-pause_count">1</td>', html=True)
