@@ -20,6 +20,7 @@ from .views import (
     talmud,
     tanach,
     teachers,
+    this_week,
 )
 
 
@@ -66,6 +67,7 @@ urlpatterns = [
     # (without this, "/home" first gets APPEND_SLASH's redirect to "/home/")
     re_path(r"^home/?$", RedirectView.as_view(url="/", permanent=True)),
     path("manifest.webmanifest", static_page(pages.manifest)),
+    path("this-week/", db_page(this_week.this_week)),
     path("mishna-study/parts/", static_page(pages.mishna_parts)),
     path("talmud-study/", static_page(pages.talmud_parts)),
     path("talmud-study/parts/", static_page(pages.talmud_parts)),
