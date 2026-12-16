@@ -15,6 +15,21 @@
     <input type="range" min="0" max="0" step="1" value="0" data-dock-seek aria-label="Seek">
     <span data-dock-total>0:00</span>
   </div>
+  <div class="ts-dock-extras">
+    <label class="ts-dock-pick">Speed
+      <select data-dock-speed aria-label="Playback speed">
+        <option value="0.5">0.5x</option>
+        <option value="0.75">0.75x</option>
+        <option value="0.9">0.9x</option>
+        <option value="1" selected>1x</option>
+        <option value="1.1">1.1x</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+        <option value="1.75">1.75x</option>
+        <option value="2">2x</option>
+      </select>
+    </label>
+  </div>
   <button type="button" class="ts-dock-btn ts-dock-close" data-dock-action="close" aria-label="Close player">&times;</button>
   <span class="ts-dock-status" data-dock-status role="status" aria-live="polite"></span>
 </div>

@@ -179,6 +179,11 @@ Navigations are normal page loads; the dock restores itself on each one.
   next perek (the page's `rel="next"` link, set by the Tanach perek page only): the
   record carries `advance` and the next page starts its first recording. Anywhere
   else, or with no next perek, the record is cleared.
+- **Skip and speed.** The dock has back and forward 15 seconds and a speed selector
+  (0.5x to 2x). `web/static/web/js/dock-prefs.js` keeps the speed apart from `ts.dock`:
+  it is a preference under its own `localStorage` key `ts.speed` (one of the offered
+  speeds, validated on every read, deleted if not), applied to every recording
+  including the next part.
 - The dock's audio carries `data-recording`, so `position.js` reports a docked
   recording's position too.
 
