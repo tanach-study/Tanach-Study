@@ -1,5 +1,5 @@
 {% if part.teamim %}
-<div class="col l6 m12 s12"{% if part.hidden %} hidden{% endif %} data-part="{{ part.index }}">
+<div class="{{ columns|default:'col l6 m12 s12' }}"{% if part.hidden %} hidden{% endif %} data-part="{{ part.index }}">
   <div class="card">
     <div class="card-content">
       {% for item in part.teamim %}
@@ -7,7 +7,7 @@
         <span class="card-title grey-text text-darken-4">Perek read by {{ item.name }}</span>
         <br>
         {% if item.src %}
-        <audio src="{{ item.src }}" controls></audio>
+        <audio src="{{ item.src }}" data-title="{{ page_title }} (read by {{ item.name }})" data-kind="reading" controls preload="none"></audio>
         {% else %}
         {% include "web/partials/no_recording.html" %}
         {% endif %}

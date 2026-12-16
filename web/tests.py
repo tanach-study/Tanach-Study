@@ -25,7 +25,7 @@ class DataFileTests(SimpleTestCase):
         self.assertTrue(yerushalmi().torah)
 
 
-class MarketingPagesTests(SimpleTestCase):
+class MarketingPagesTests(TestCase):
     def test_every_marketing_page_renders(self) -> None:
         for key, page in marketing_pages().items():
             with self.subTest(path=page.path):
@@ -219,6 +219,19 @@ class ScheduleTests(TestCase):
         items = started.get_classes(until=monday)
         self.assertEqual([d for d, _ in items], [monday])
 
+    def test_daily_tanach_shows_two_perakim_a_day(self) -> None:
+        daily = Schedule.objects.create(
+            name="Daily Tanach", start_date=self.today, pace=2
+        )
+        response = self.client.get(f"/schedules/{daily.id}/")
+        self.assertContains(response, "2 classes a day")
+        # the first learning days (in the list of what is coming)
+        self.assertContains(response, "Yehoshua 1, 2")
+        self.assertContains(response, "Yehoshua 3, 4")
+        self.assertContains(self.client.get("/schedules/"), "2 classes a day")
+        feed = self.client.get(f"/feeds/rss/schedule/{daily.id}")
+        self.assertEqual(feed.status_code, 200)
+
     def test_a_schedule_that_has_not_started_has_no_classes(self) -> None:
         later = Schedule.objects.create(
             name="Later", start_date=self.today + datetime.timedelta(days=3)
@@ -275,7 +288,9 @@ class NoRecordingNoticeTests(TestCase):
         make_recording(unit="1", audio=None)
         response = self.client.get("/tanach-study/perakim/yehoshua/1/")
         self.assertContains(response, "No recording yet.")
-        self.assertNotContains(response, "<audio")
+        # the dock's own <audio data-dock-audio> is on every page; a card player
+        # carries data-title
+        self.assertNotContains(response, "<audio src=")
         self.assertNotContains(response, "speed-selector")
 
     def test_perek_with_audio_keeps_its_player(self) -> None:
@@ -288,3 +303,61 @@ class NoRecordingNoticeTests(TestCase):
         make_recording(unit="1", audio=None)
         response = self.client.get("/tanach-study/perakim/yehoshua/9/")
         self.assertEqual(response.status_code, 404)
+
+
+class NoAutoplayTests(SimpleTestCase):
+    """Nothing on the site plays sound until the learner presses play."""
+
+    def test_templates_never_autoplay(self) -> None:
+        root = Path(__file__).parent / "templates"
+        for path in root.rglob("*.html"):
+            text = path.read_text(encoding="utf-8").lower()
+            self.assertNotIn("autoplay", text, f"{path} mentions autoplay")
+
+    def test_players_do_not_preload_audio(self) -> None:
+        root = Path(__file__).parent / "templates" / "web"
+        for name in ("audio_player.html", "combo_player.html", "teamim_card.html"):
+            text = (root / "partials" / name).read_text(encoding="utf-8")
+            self.assertIn('preload="none"', text, name)
+
+
+class PerekNavigationTests(TestCase):
+    """Breadcrumbs and Previous/Next on a Tanach perek page."""
+
+    def setUp(self) -> None:
+        for sefer, title in (("yehoshua", "Yehoshua"), ("shofetim", "Shofetim")):
+            for n in (1, 2, 3):
+                make_recording(section=sefer, section_title=title, unit=str(n))
+
+    def get(self, sefer: str, perek: str) -> str:
+        response = self.client.get(f"/tanach-study/perakim/{sefer}/{perek}/")
+        self.assertEqual(response.status_code, 200)
+        return response.content.decode()
+
+    def test_breadcrumbs_lead_back_up(self) -> None:
+        html = self.get("yehoshua", "2")
+        self.assertIn('aria-label="Breadcrumb"', html)
+        self.assertIn('<a href="/tanach-study/">Tanach Study</a>', html)
+        self.assertIn('<a href="/tanach-study/sefarim/yehoshua/">Yehoshua</a>', html)
+        self.assertIn('aria-current="page">Perek 2</span>', html)
+
+    def test_previous_and_next_name_the_perek(self) -> None:
+        html = self.get("yehoshua", "2")
+        self.assertIn('href="/tanach-study/perakim/yehoshua/1/"', html)
+        self.assertIn('<span class="perek-step-name">Perek 1</span>', html)
+        self.assertIn('href="/tanach-study/perakim/yehoshua/3/"', html)
+        self.assertIn('<span class="perek-step-name">Perek 3</span>', html)
+
+    def test_next_crosses_into_the_next_sefer(self) -> None:
+        html = self.get("yehoshua", "3")
+        self.assertIn('href="/tanach-study/perakim/shofetim/1/"', html)
+        self.assertIn('<span class="perek-step-name">Shofetim 1</span>', html)
+
+    def test_previous_crosses_into_the_previous_sefer(self) -> None:
+        html = self.get("shofetim", "1")
+        self.assertIn('href="/tanach-study/perakim/yehoshua/3/"', html)
+        self.assertIn('<span class="perek-step-name">Yehoshua 3</span>', html)
+
+    def test_no_link_past_the_ends_of_nach(self) -> None:
+        self.assertNotIn('rel="prev"', self.get("yehoshua", "1"))
+        self.assertNotIn('rel="next"', self.get("shofetim", "3"))

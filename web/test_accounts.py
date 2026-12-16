@@ -120,7 +120,7 @@ class AccountsTests(TestCase):
     def test_first_sign_in_creates_an_account_from_the_google_profile(self) -> None:
         response = self.sign_in_with_google(google_user())
         self.assertRedirects(
-            response, "/accounts/profile/", fetch_redirect_response=False
+            response, "/accounts/today/", fetch_redirect_response=False
         )
         user = get_user_model().objects.get()
         self.assertEqual(user.email, "learner@example.com")
@@ -177,7 +177,7 @@ class AccountsTests(TestCase):
         self.sign_in_with_google(google_user())
         response = self.client.get("/accounts/login/")
         self.assertRedirects(
-            response, "/accounts/profile/", fetch_redirect_response=False
+            response, "/accounts/today/", fetch_redirect_response=False
         )
 
     def test_signing_out_needs_a_post(self) -> None:
@@ -192,7 +192,12 @@ class AccountsTests(TestCase):
 
     def test_account_pages_are_never_cached_or_indexed(self) -> None:
         self.sign_in_with_google(google_user())
-        for path in ("/accounts/login/", "/accounts/profile/", "/accounts/logout/"):
+        for path in (
+            "/accounts/login/",
+            "/accounts/profile/",
+            "/accounts/today/",
+            "/accounts/logout/",
+        ):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 cache_control = response["Cache-Control"]
