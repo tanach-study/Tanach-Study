@@ -1,7 +1,8 @@
+{% load web_tags %}{% with now_playing=player.now_playing|trim %}
 <div class="{{ columns|default:'col l6 m12 s12' }}"{% if player.hidden %} hidden{% endif %}{% if player.index is not None %} data-part="{{ player.index }}"{% endif %}>
   <div class="card">
     <div class="card-content">
-      <h4 class="grey-text text-darken-4">Now Playing: {{ player.now_playing }}</h4>
+      {% if now_playing %}<h4 class="grey-text text-darken-4">{{ now_playing }}</h4>{% endif %}
       <h5>{{ player.title|default_if_none:"" }}</h5>
       <div class="section">
         <div class="row valign-wrapper">
@@ -14,7 +15,7 @@
       </div>
       {% if player.audio %}
       <div class="row">
-        <audio src="{{ player.audio }}" data-title="{{ page_title|default:player.now_playing }}" data-teacher="{{ player.teacher }}" controls preload="none" class="col l12 m12 s12"{% if player.recording_id %} data-recording="{{ player.recording_id }}"{% endif %}></audio>
+        <audio src="{{ player.audio }}" data-title="{{ page_title|default:now_playing }}" data-teacher="{{ player.teacher }}" controls preload="none" class="col l12 m12 s12"{% if player.recording_id %} data-recording="{{ player.recording_id }}"{% endif %}></audio>
       </div>
       {% else %}
       {% include "web/partials/no_recording.html" %}
@@ -29,3 +30,4 @@
     {% endif %}
   </div>
 </div>
+{% endwith %}
