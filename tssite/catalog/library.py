@@ -2,8 +2,7 @@
 
 One query for a page of rows (the teacher and the nodes above each recording
 come with it), one for the count and one for each filter list, however many
-recordings there are. Drawn from the Launch Day 4 library (PR #276), rewritten
-for the models on `main`.
+recordings there are.
 """
 
 from dataclasses import dataclass

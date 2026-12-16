@@ -1,0 +1,36 @@
+{% extends "web/base.html" %}
+{% block head %}<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ canonical }}">{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="section">
+    <h2 class="center">This week</h2>
+    {% if weekly %}
+    <h3 class="center">Parashat {{ weekly.name_en }} <span lang="he" dir="rtl">{{ weekly.name_he }}</span></h3>
+    <h5 class="center">Shabbat {{ weekly.shabbat|date:"F j, Y" }}</h5>
+  </div>
+  <div class="card"><div class="card-content">
+    <h4>Haftara</h4>
+    <p>{% for t in traditions %}{% if t.key == tradition %}<b>{{ t.label }}</b>{% else %}<a href="{{ t.url }}">{{ t.label }}</a>{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+    {% if haftara %}
+    <p><b>{{ haftara }}</b></p>
+    {% for other in others %}<p class="grey-text">{{ other.label }} reads {{ other.reading }}.</p>{% endfor %}
+    <p class="grey-text">Haftara tables from <a href="https://github.com/hebcal/hebcal-leyning">Hebcal</a>.</p>
+    {% else %}<p>No haftara is listed for this Shabbat.</p>{% endif %}
+  </div></div>
+  {% for section in sections %}
+  <div class="section">
+    <h4>Parashat {{ section.label }}</h4>
+    <p><a href="{{ section.url }}">Open the full parasha page, with the text</a></p>
+    <div class="row">
+      {% for player in section.players %}{% include "web/partials/audio_player.html" with columns="col l6 m12 s12" %}{% endfor %}
+      {% if not section.players %}<p>No classes are recorded for this parasha yet.</p>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+  {% else %}
+  <p class="center">The coming Shabbat has a holiday reading instead of a parasha.</p>
+  </div>
+  <p class="center"><a href="/parasha-study/">Browse Parasha Study</a></p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -39,9 +39,7 @@ def sefer(request: HttpRequest, track: str, sefer: str) -> HttpResponse:
                 "hidden": i != 0,
                 "label": label,
                 "has_video": has_video,
-                # (the audio-only player shows "Now Playing: <name> <part>" with
-                # an empty part, so its name is followed by a space)
-                "now_playing": title if has_video else f"{title} ",
+                "now_playing": title,
                 "title": f"Parashat {title}",
                 "image": teacher.image_url if teacher else None,
                 "teacher": player_name(*names),

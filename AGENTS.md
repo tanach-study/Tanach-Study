@@ -16,6 +16,7 @@ uv run ruff format --check .
 CI=true SECRET_KEY=x uv run mypy .
 uv run lint-imports
 CI=true SECRET_KEY=x uv run python manage.py makemigrations --check --dry-run
+node --test web/jstests/*.test.js
 ```
 
 `CI=true` switches Django to SQLite. CI also builds the Docker image and
