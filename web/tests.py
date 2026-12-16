@@ -364,15 +364,24 @@ class PerekNavigationTests(TestCase):
         self.assertNotIn('rel="next"', self.get("shofetim", "3"))
 
 
+@override_settings(
+    STORAGES={
+        "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        },
+    }
+)
 class PlayerCardHeadingTests(TestCase):
     """A card shows its perek, daf or part as a plain heading; it does not claim
     that anything is playing (the dock does that once something is)."""
 
     def setUp(self) -> None:
         self.pages: dict[str, str] = {}
-        make_recording(unit="3")
+        make_recording(audio="a.mp3", unit="3")
         self.pages["tanach"] = "/tanach-study/perakim/yehoshua/3/"
         part = make_recording(
+            audio="a.mp3",
             division="torah",
             section="bereshit",
             section_title="Bereshit",
@@ -384,6 +393,7 @@ class PlayerCardHeadingTests(TestCase):
         part.save()
         self.pages["parasha"] = "/parasha-study/perakim/bereshit/miketz/"
         make_recording(
+            audio="a.mp3",
             division="talmud",
             segment="moed",
             section="shabbat",
@@ -392,6 +402,7 @@ class PlayerCardHeadingTests(TestCase):
         )
         self.pages["talmud"] = "/talmud-study/dapim/moed/shabbat/5/"
         named = make_recording(
+            audio="a.mp3",
             division="mishna",
             segment="zeraim",
             section="berachot",
@@ -402,6 +413,7 @@ class PlayerCardHeadingTests(TestCase):
         named.part.name = "Mishna"
         named.part.save()
         make_recording(
+            audio="a.mp3",
             division="mishna",
             segment="zeraim",
             section="berachot",
@@ -411,6 +423,7 @@ class PlayerCardHeadingTests(TestCase):
         )
         self.pages["mishna"] = "/mishna-study/perek/zeraim/berachot/1/"
         make_recording(
+            audio="a.mp3",
             division="parasha",
             segment="plus",
             section="bereshit",
@@ -458,7 +471,7 @@ class PlayerCardHeadingTests(TestCase):
         self.assertContains(response, 'aria-label="Now playing"')
 
     def test_without_a_page_title_the_dock_title_is_the_trimmed_name(self) -> None:
-        player = {"now_playing": "Miketz ", "audio": "", "teacher": ""}
+        player = {"now_playing": "Miketz ", "audio": "a.mp3", "teacher": ""}
         html = render_to_string("web/partials/audio_player.html", {"player": player})
         self.assertIn('data-title="Miketz"', html)
         self.assertIn(">Miketz</h4>", html)
@@ -466,7 +479,7 @@ class PlayerCardHeadingTests(TestCase):
     def test_a_blank_name_renders_no_heading(self) -> None:
         for name in ("", "  ", None):
             with self.subTest(name=name):
-                player = {"now_playing": name, "audio": "", "teacher": ""}
+                player = {"now_playing": name, "audio": "a.mp3", "teacher": ""}
                 html = render_to_string(
                     "web/partials/audio_player.html", {"player": player}
                 )
