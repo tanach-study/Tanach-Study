@@ -68,6 +68,11 @@ urlpatterns = [
     re_path(r"^home/?$", RedirectView.as_view(url="/", permanent=True)),
     path("manifest.webmanifest", static_page(pages.manifest)),
     path("this-week/", db_page(this_week.this_week)),
+    path(
+        "this-week/ashkenazi/",
+        db_page(this_week.this_week),
+        {"tradition": "ashkenazi"},
+    ),
     path("mishna-study/parts/", static_page(pages.mishna_parts)),
     path("talmud-study/", static_page(pages.talmud_parts)),
     path("talmud-study/parts/", static_page(pages.talmud_parts)),

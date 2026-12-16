@@ -9,10 +9,12 @@
   </div>
   <div class="card"><div class="card-content">
     <h4>Haftara</h4>
+    <p>{% for t in traditions %}{% if t.key == tradition %}<b>{{ t.label }}</b>{% else %}<a href="{{ t.url }}">{{ t.label }}</a>{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
     {% if haftara %}
-    <p><b>{{ haftara }}</b> ({{ haftara_tradition }})</p>
-    <p class="grey-text">{{ haftara_note }}</p>
-    {% else %}<p>No regular haftara is listed for this Shabbat.</p>{% endif %}
+    <p><b>{{ haftara }}</b></p>
+    {% if other_haftara %}<p class="grey-text">The other tradition reads {{ other_haftara }}.</p>{% endif %}
+    <p class="grey-text">Verse references from <a href="https://www.sefaria.org">Sefaria</a>'s calendar.</p>
+    {% else %}<p>No haftara is listed for this Shabbat.</p>{% endif %}
   </div></div>
   {% for section in sections %}
   <div class="section">

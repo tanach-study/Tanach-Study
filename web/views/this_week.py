@@ -13,6 +13,8 @@ from web.schemas import haftarot
 from .common import Context, render_page
 
 PROGRAM = "parashastudy"
+TRADITIONS = ("sephardic", "ashkenazi")
+DEFAULT_TRADITION = TRADITIONS[0]
 
 
 def _part_order(part: Lesson) -> int:
@@ -53,15 +55,28 @@ def _today() -> datetime.date:
     return datetime.date.today()
 
 
-def this_week(request: HttpRequest) -> HttpResponse:
+def this_week(request: HttpRequest, tradition: str = DEFAULT_TRADITION) -> HttpResponse:
     weekly = parasha_of_week(_today())
     context: Context = {"weekly": weekly}
     if weekly:
-        slugs = [slug for _, slug in weekly.parashot]
-        data = haftarot()
-        context["haftara"] = data.haftarot.get("+".join(slugs))
-        context["haftara_note"] = data.note
-        context["haftara_tradition"] = data.tradition
+        row = haftarot().shabbatot.get(weekly.shabbat.isoformat())
+        if row:
+            mine = row.ashkenazi if tradition == "ashkenazi" else row.sephardic
+            other = row.sephardic if tradition == "ashkenazi" else row.ashkenazi
+            context["haftara"] = mine
+            context["other_haftara"] = other if other != mine else None
+        context["tradition"] = tradition
+        context["traditions"] = [
+            {
+                "key": key,
+                "label": key.title(),
+                "url": "/this-week/"
+                if key == DEFAULT_TRADITION
+                else f"/this-week/{key}/",
+            }
+            for key in TRADITIONS
+        ]
+        context["source"] = haftarot().source
         context["sections"] = [
             {
                 "label": slug.replace("-", " ").title(),

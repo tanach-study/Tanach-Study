@@ -60,7 +60,7 @@ Terraform and sends no security headers.
 | `/tanach-study/...`, `/parasha-study/...`, `/mishna-study/parts/`, `/mishna-study/masechet/...`, `/parasha-plus-study/...`, `/talmud-study/...`, `/yerushalmi/`, `/teachers/...` | Public pages (`web/`) |
 | `/`, `/about/`, `/events/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, `/privacy/` (privacy policy) and `/terms/` (terms of use), and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/sefer-study/` | Marketing pages (`web/data/marketing/pages.json`) |
 | `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...`, `/events/...` and a few unlinked draft pages | More marketing pages, kept at their Squarespace addresses |
-| `/this-week/` | This week's parasha (from `hdate`, `tssite/schedules/weekly.py`), its haftara (`web/data/haftarot.json`, Ashkenazi, regular weeks only) and the parasha's classes (`web/views/this_week.py`) |
+| `/this-week/`, `/this-week/ashkenazi/` | This week's parasha (from `hdate`, `tssite/schedules/weekly.py`), its haftara in the Sephardic (default) or Ashkenazi tradition, and the parasha's classes (`web/views/this_week.py`). Each tradition has its own address, so CloudFront never serves one reader the other's page; both are `db_page` |
 | `/accounts/...` | Sign in with Google and the account page (see [Accounts](#accounts)); off until configured |
 | `/accounts/today/`, `/accounts/position/` | The learner's Today page and where the player reports its place (`web/views/today.py`) |
 | `/accounts/whoami/`, `/accounts/progress/`, `/accounts/progress/learned/` (and `.../undo/`) | JSON endpoints behind "Mark learned" on the perek page (`web/private_urls.py`) |
@@ -197,6 +197,16 @@ Pages are cached and the same for everyone, so they carry both sets of marks;
 `web/static/web/js/text-prefs.js` removes the ones the reader switched off
 (default: ניקוד on, טעמים off; saved in `localStorage` key `ts.text`). Hebrew in
 templates goes in `<span class="he-text">`. Mishna text is unchanged.
+
+## Haftarot
+
+`web/data/haftarot.json` holds each Shabbat's haftara (Ashkenazi and Sephardic) by
+date, copied from Sefaria's calendar API with `manage.py import_haftarot`
+(verse references only; the app never calls Sefaria). It records its source,
+import date and range; Sefaria's calendar ends in 2030 and has no tradition
+beyond these two. Specials (Chanukah, Shekalim and so on) and double parashot are
+exact because the lookup is by date. A Shabbat outside the file shows no haftara:
+rerun the command when the range runs out. The page credits Sefaria.
 
 ## Caching
 
