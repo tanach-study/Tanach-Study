@@ -12,6 +12,7 @@ from web.schemas import TodayBlock, marketing_pages
 
 from .views import (
     daily_parasha,
+    library,
     marketing,
     mishna,
     pages,
@@ -103,6 +104,7 @@ urlpatterns = [
         "schedule/<uuid:schedule_id>",
         _old_schedule_address,
     ),
+    path("library/", db_page(library.library_page)),
     path("teachers/", db_page(teachers.teacher_list)),
     path("teachers/<str:slug>/", db_page(teachers.teacher_page)),
 ]

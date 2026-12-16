@@ -1,0 +1,59 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block head %}
+<link rel="stylesheet" href="{% static 'web/css/library.css' %}">
+<title>Library · Tanach Study</title>
+{% endblock %}
+{% block content %}
+<div class="container library-page">
+  <h1 class="library-title">Library</h1>
+  <p class="library-lede">Every recording, from every program and teacher.</p>
+
+  <div class="program-chips" role="navigation" aria-label="Program">
+    {% for chip in chips %}<a class="chip{% if chip.active %} is-on{% endif %}" href="{{ chip.url }}"{% if chip.active %} aria-current="page"{% endif %}>{{ chip.name }}</a>{% endfor %}
+  </div>
+
+  <form class="library-filters" action="/library/" method="get">
+    {% if filters.program %}<input type="hidden" name="program" value="{{ filters.program }}">{% endif %}
+    <label>Teacher
+      <select name="teacher" class="browser-default">
+        <option value="">Anyone</option>
+        {% for option in page.teachers %}<option value="{{ option.value }}"{% if option.value == filters.teacher %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Sefer
+      <select name="sefer" class="browser-default">
+        <option value="">Any</option>
+        {% for option in page.sefarim %}<option value="{{ option.value }}"{% if option.value == filters.sefer %} selected{% endif %}>{{ option.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="btn">Show</button>
+    {% if narrowed %}<a class="library-reset" href="{{ reset_url }}">Clear filters</a>{% endif %}
+  </form>
+
+  {% if page.rows %}
+  <p class="library-count">{{ first }}–{{ last }} of {{ page.total }} recording{{ page.total|pluralize }}</p>
+  <ol class="library-list">
+    {% for row in page.rows %}
+    <li>
+      <div class="library-row-main">
+        <a class="library-row-title" href="{{ row.url }}">{{ row.title }}</a>
+        <span class="library-row-meta">{{ row.program }}{% if row.teacher %} · <a href="{{ row.teacher_url }}">{{ row.teacher }}</a>{% endif %}{% if row.date %} · {{ row.date }}{% endif %}</span>
+      </div>
+      {% if row.audio %}<audio controls preload="none" src="{{ row.audio }}"></audio>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  <div class="library-pages" role="navigation" aria-label="Pages">
+    {% if previous_url %}<a href="{{ previous_url }}" rel="prev">← Previous</a>{% else %}<span></span>{% endif %}
+    <span>Page {{ page.number }} of {{ page.pages }}</span>
+    {% if next_url %}<a href="{{ next_url }}" rel="next">Next →</a>{% else %}<span></span>{% endif %}
+  </div>
+  {% else %}
+  <div class="library-empty">
+    <p>No recordings match these filters.</p>
+    <p><a class="btn" href="{{ reset_url }}">Show everything{% if filters.program %} in this program{% endif %}</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

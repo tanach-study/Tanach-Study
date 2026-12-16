@@ -56,6 +56,7 @@ Terraform and sends no security headers.
 | `/admin/` | Django admin |
 | `/all` | JSON of all classes |
 | `/feeds/rss/...`, `/feeds/atom/...`, `/feeds/podcast/...` | Feeds (`tssite/feeds/`) |
+| `/library/` | Every recording with filters for program, teacher and sefer (`?program=&teacher=&sefer=&page=`), 50 a page, newest-site order; the query is `tssite/catalog/library.py`, the page `web/views/library.py`. Cached like the other database pages |
 | `/schedules/`, `/schedules/<id>/` | Schedules: a list, and a page for each with today's perek, a calendar and list, and its pauses (`web/views/schedules.py`). `/schedule/<id>` and `/schedules` redirect here |
 | `/parasha-study/daily/` (`?calendar=israel`) | The daily parasha: today's part of this week's parasha, and the week (see [The daily parasha](#the-daily-parasha)) |
 | `/tanach-study/...`, `/parasha-study/...`, `/mishna-study/parts/`, `/mishna-study/masechet/...`, `/parasha-plus-study/...`, `/talmud-study/...`, `/yerushalmi/`, `/teachers/...` | Public pages (`web/`) |
