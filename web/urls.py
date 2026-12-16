@@ -8,7 +8,7 @@ from django.urls import path, re_path
 from django.views.decorators.cache import cache_control
 from django.views.generic import RedirectView, TemplateView
 
-from web.schemas import marketing_pages
+from web.schemas import TodayBlock, marketing_pages
 
 from .views import (
     daily_parasha,
@@ -21,6 +21,7 @@ from .views import (
     talmud,
     tanach,
     teachers,
+    this_week,
 )
 
 
@@ -67,6 +68,7 @@ urlpatterns = [
     # (without this, "/home" first gets APPEND_SLASH's redirect to "/home/")
     re_path(r"^home/?$", RedirectView.as_view(url="/", permanent=True)),
     path("manifest.webmanifest", static_page(pages.manifest)),
+    path("this-week/", db_page(this_week.this_week)),
     path("mishna-study/parts/", static_page(pages.mishna_parts)),
     path("talmud-study/", static_page(pages.talmud_parts)),
     path("talmud-study/parts/", static_page(pages.talmud_parts)),
@@ -109,10 +111,14 @@ urlpatterns = [
 
 # The marketing pages: one route per entry in web/data/marketing/pages.json
 for _key, _page in marketing_pages().items():
+    # A page with a Today block reads the database, so it is cached for less
+    _cache = (
+        db_page if any(isinstance(b, TodayBlock) for b in _page.blocks) else static_page
+    )
     urlpatterns.append(
         path(
             _page.path.lstrip("/"),
-            static_page(marketing.marketing_page),
+            _cache(marketing.marketing_page),
             {"key": _key},
         )
     )

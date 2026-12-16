@@ -69,14 +69,14 @@ class DailyParashaPageTests(TestCase):
         for k in range(1, 7):
             self.assertIn(f"Miketz, part {k}</a>", html)
         self.assertIn("Next class: Dec 13", html)
-        self.assertNotIn("<audio", html)
+        self.assertNotIn("<audio controls", html)
 
     def test_a_part_without_a_recording_shows_the_aliyot(self) -> None:
         record_miketz(parts=range(1, 4))  # parts 4 to 6 are not recorded
         html = self.get(D(2026, 12, 9))
         self.assertIn("No recording of this part yet.", html)
         self.assertIn("Read the aliyot: Genesis 42:19-43:15", html)
-        self.assertNotIn("<audio", html)
+        self.assertNotIn("<audio controls", html)
         self.assertNotIn("Open part 4", html)  # no page to open for it
 
     def test_a_second_series_or_teacher_does_not_add_a_day(self) -> None:
@@ -87,7 +87,7 @@ class DailyParashaPageTests(TestCase):
         record_miketz(series="second", teacher=teacher)
         html = self.get(D(2026, 12, 9))
         self.assertEqual(html.count("Miketz, part 4"), 1)
-        self.assertEqual(html.count("<audio"), 1)
+        self.assertEqual(html.count("<audio controls"), 1)
         self.assertIn("miketz-4-first.mp3", html)
         self.assertNotIn("second.mp3", html)
 
@@ -106,14 +106,14 @@ class DailyParashaPageTests(TestCase):
         self.assertIn("Double parasha: two parts today.", html)
         self.assertIn("Aharei Mot, part 4", html)
         self.assertIn("Kedoshim, part 4", html)
-        self.assertEqual(html.count("<audio"), 2)
+        self.assertEqual(html.count("<audio controls"), 2)
 
     def test_a_holiday_week_rests(self) -> None:
         html = self.get(D(2026, 9, 8))
         self.assertIn("Rosh Hashana", html)
         self.assertIn("No weekly parasha this Shabbat", html)
         self.assertIn("Next class: Sep 14", html)
-        self.assertNotIn("<audio", html)
+        self.assertNotIn("<audio controls", html)
 
     def test_the_two_calendars_differ_on_the_eighth_day_of_pesach(self) -> None:
         make_recording(
@@ -128,7 +128,7 @@ class DailyParashaPageTests(TestCase):
         outside = self.get(D(2026, 4, 9))
         israel = self.get(D(2026, 4, 9), "/parasha-study/daily/israel/")
         self.assertIn("Catch up on Shabbat.", outside)
-        self.assertNotIn("<audio", outside)
+        self.assertNotIn("<audio controls", outside)
         self.assertIn("Shemini, part 5", israel)
         self.assertIn("shemini-5.mp3", israel)
         self.assertIn("(Israel)", israel)

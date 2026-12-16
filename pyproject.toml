@@ -134,6 +134,7 @@ unmatched_ignore_imports_alerting = "none"
 ignore_imports = [
     "web.tests -> **",
     "web.test_accounts -> **",
+    "web.test_home_today -> **",
     "tssite.tests -> **",
 ]
 
@@ -166,6 +167,7 @@ ignore_imports = [
     "tssite.** -> tssite.catalog.api",
     "web.tests -> **",
     "web.test_accounts -> **",
+    "web.test_home_today -> **",
     "tssite.tests -> **",
 ]
 
@@ -181,6 +183,7 @@ ignore_imports = [
     "tssite.** -> tssite.media.api",
     "web.tests -> **",
     "web.test_accounts -> **",
+    "web.test_home_today -> **",
     "tssite.tests -> **",
 ]
 
@@ -196,6 +199,7 @@ ignore_imports = [
     "tssite.** -> tssite.library.api",
     "web.tests -> **",
     "web.test_accounts -> **",
+    "web.test_home_today -> **",
     "tssite.tests -> **",
 ]
 
@@ -211,6 +215,7 @@ ignore_imports = [
     "tssite.** -> tssite.people.api",
     "web.tests -> **",
     "web.test_accounts -> **",
+    "web.test_home_today -> **",
     "tssite.tests -> **",
 ]
 
@@ -226,6 +231,7 @@ ignore_imports = [
     "tssite.** -> tssite.schedules.api",
     "web.tests -> **",
     "web.test_accounts -> **",
+    "web.test_home_today -> **",
     "tssite.tests -> **",
 ]
 
@@ -239,5 +245,6 @@ unmatched_ignore_imports_alerting = "none"
 ignore_imports = [
     "web.tests -> **",
     "web.test_accounts -> **",
+    "web.test_home_today -> **",
     "tssite.tests -> **",
 ]

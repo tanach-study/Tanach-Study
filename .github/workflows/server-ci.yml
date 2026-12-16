@@ -85,6 +85,10 @@ jobs:
         SECRET_KEY: ci-only
       run: uv run --offline python manage.py test
 
+    - name: Run JavaScript tests
+      if: steps.scope.outputs.code == 'true'
+      run: node --test web/jstests/*.test.js
+
     - name: Run Django migration check
       if: steps.scope.outputs.code == 'true'
       run: uv run --offline python manage.py makemigrations --check --dry-run

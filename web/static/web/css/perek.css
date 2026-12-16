@@ -39,3 +39,6 @@
   .perek-text [data-language-variant="heb"] { font-size: 1.25rem; }
   .perek-read .row > .center .btn { flex: 1 1 100%; }
 }
+.crumbs ol { list-style: none; display: flex; flex-wrap: wrap; margin: 0; padding: 0; font-size: .95rem; color: var(--perek-muted); }
+.crumbs li + li::before { content: "\203A"; margin: 0 .5rem; }
+.crumbs a { color: inherit; text-decoration: underline; }

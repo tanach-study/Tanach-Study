@@ -12,9 +12,10 @@ from tssite.schedules.holidays import (
 from tssite.schedules.models import Schedule, SchedulePause
 from tssite.schedules.parasha import Week, week_for, weeks_credit
 from tssite.schedules.parasha import daily_plan as daily_parasha_plan
-from tssite.schedules.weekly import WeeklyParasha, parasha_of_week
+from tssite.schedules.weekly import PARASHOT, WeeklyParasha, parasha_of_week
 
 __all__ = [
+    "PARASHOT",
     "DailyPlan",
     "DayKind",
     "DayPlan",

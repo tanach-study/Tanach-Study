@@ -1,11 +1,17 @@
 {% extends "web/base.html" %}
 {% load static %}
-{% block head %}<link rel="stylesheet" href="{% static 'web/css/learned.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek.css' %}">{% endblock %}
-{% block scripts %}<script src="{% static 'web/js/private.js' %}" defer></script><script src="{% static 'web/js/learned.js' %}" defer></script><script src="{% static 'web/js/position.js' %}" defer></script>{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/learned.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek.css' %}"><link rel="stylesheet" href="{% static 'web/css/text.css' %}"><script>document.documentElement.classList.add("js")</script>{% endblock %}
+{% block scripts %}<script src="{% static 'web/js/private.js' %}" defer></script><script src="{% static 'web/js/learned.js' %}" defer></script><script src="{% static 'web/js/position.js' %}" defer></script><script src="{% static 'web/js/text-prefs.js' %}" defer></script>{% endblock %}
 {% block content %}
 <div class="container perek-page">
   <header class="perek-head">
-    <a class="perek-back" href="{{ sefer_url }}">&larr; {{ section_label }}</a>
+    <div class="crumbs" role="navigation" aria-label="Breadcrumb">
+      <ol>
+        {% for crumb in breadcrumbs %}
+        <li>{% if crumb.url %}<a href="{{ crumb.url }}">{{ crumb.label }}</a>{% else %}<span aria-current="page">{{ crumb.label }}</span>{% endif %}</li>
+        {% endfor %}
+      </ol>
+    </div>
     <h1 class="perek-title">{{ unit_label }}</h1>
   </header>
 
@@ -15,9 +21,10 @@
     <span class="learned-count" data-learned-count></span>
   </div>{% endif %}
 
+  {# Previous/Next cross into the neighbouring sefer at its ends. A div, not a nav: Materialize paints every nav red. #}
   <div class="perek-steps" role="navigation" aria-label="Perek navigation">
-    {% if previous_url %}<a class="perek-step perek-step-prev" href="{{ previous_url }}" rel="prev">&larr; Previous Perek</a>{% else %}<span></span>{% endif %}
-    {% if next_url %}<a class="perek-step perek-step-next" href="{{ next_url }}" rel="next">Next Perek &rarr;</a>{% endif %}
+    {% if previous_step %}<a class="perek-step perek-step-prev" href="{{ previous_step.url }}" rel="prev">&larr; Previous: <span class="perek-step-name">{{ previous_step.label }}</span></a>{% else %}<span></span>{% endif %}
+    {% if next_step %}<a class="perek-step perek-step-next" href="{{ next_step.url }}" rel="next">Next: <span class="perek-step-name">{{ next_step.label }}</span> &rarr;</a>{% endif %}
   </div>
 
   {# Phone only (CSS hides it on a desktop): one panel at a time. Without script both panels show, stacked. #}
@@ -27,9 +34,10 @@
   </div>
 
   <div class="perek-hub" data-perek-hub data-view="listen">
-    <section id="read" class="perek-read" aria-labelledby="tab-read" data-text-viewer>
+    <section id="read" class="perek-read" aria-labelledby="tab-read" data-text-viewer data-text-prefs>
       <h2 class="perek-section-title">Read</h2>
       {% include "web/partials/language_selector.html" with button_class=program.background_class %}
+      {% include "web/partials/text_toolbar.html" %}
       <div class="perek-text">
         <div class="card"><div class="card-content">{% include "web/partials/verse_text.html" %}</div></div>
       </div>
