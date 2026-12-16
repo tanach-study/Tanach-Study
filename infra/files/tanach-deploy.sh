@@ -73,6 +73,29 @@ fi
 # by name without publishing the Agent's port on the host.
 NETWORK=tanach-net
 
+# image_file <path in the image> <destination>: copy one file out of the app image
+# (docker cannot copy from an image directly, so make a container that never runs).
+image_file() {
+  local cid
+  cid=$(docker create "$IMAGE") || return 1
+  docker cp "$cid:$1" "$2"
+  local status=$?
+  docker rm -f "$cid" >/dev/null 2>&1 || true
+  return $status
+}
+
+# Where the content export records how it went (see tssite/content_export.py). The
+# app container writes it, the Datadog Agent reads it. The directory is world
+# writable because the app runs as an unprivileged user whose id is the image's
+# business; the host has no other users (shell access is SSM only).
+EXPORT_STATE_DIR="${EXPORT_STATE_DIR:-/var/lib/tanach-study/export}"
+
+ensure_export_state_dir() {
+  install -d -m 0777 "$EXPORT_STATE_DIR" || return 1
+  # Until the first export succeeds, the Agent measures the age from this file
+  [ -e "$EXPORT_STATE_DIR/installed" ] || touch "$EXPORT_STATE_DIR/installed"
+}
+
 ensure_network() {
   docker network inspect "$NETWORK" >/dev/null 2>&1 \
     || docker network create "$NETWORK" >/dev/null
@@ -100,6 +123,8 @@ run_container() {
     --label "com.datadoghq.tags.version=$version" \
     -e DD_SERVICE=tanach-study-app -e DD_ENV=prod -e DD_VERSION="$version" \
     "${trace[@]}" \
+    -v "$EXPORT_STATE_DIR:/var/lib/tanach-export" \
+    -e CONTENT_EXPORT_STATE_DIR=/var/lib/tanach-export \
     --env-file "$ENV_FILE" -p 8080:8000 "$1" >/dev/null
 }
 
@@ -190,6 +215,25 @@ YAML
     echo "No $DD_SSM_PATH/DD_POSTGRES_PASSWORD; the Datadog Postgres check is off" >&2
   fi
 
+  # Custom check: the age of the last good content dump, as a gauge every minute.
+  # Its files are in the repository (tssite/agent_checks/) and so in the app image;
+  # copy them out of the image we just pulled. An image without them (an older one,
+  # on a rollback) just leaves the check out.
+  mkdir -p "$DD_DIR/checks.d" "$DD_DIR/conf.d/tanach_content_export.d"
+  if image_file /app/tssite/agent_checks/tanach_content_export.py "$DD_DIR/checks.d/" \
+    && image_file /app/tssite/agent_checks/tanach_content_export.yaml \
+      "$DD_DIR/conf.d/tanach_content_export.d/conf.yaml"; then
+    # The check reads the export's state file, so the Agent gets that directory
+    # read-only (see ensure_export_state_dir).
+    mounts+=(
+      -v "$DD_DIR/checks.d:/etc/datadog-agent/checks.d:ro"
+      -v "$DD_DIR/conf.d/tanach_content_export.d:/etc/datadog-agent/conf.d/tanach_content_export.d:ro"
+      -v "$EXPORT_STATE_DIR:/var/lib/tanach-export:ro"
+    )
+  else
+    echo "This image has no content export check; not starting it in the Agent" >&2
+  fi
+
   # The Agent remembers how far it has read each log here, so a restart does
   # not send lines twice.
   mkdir -p /opt/datadog-agent/run
@@ -211,8 +255,51 @@ YAML
   echo "Started the Datadog Agent ($DD_IMAGE)"
 }
 
+# The daily content dump: a systemd timer runs `manage.py export_content --upload`
+# inside the running app container. The command records how it went in
+# EXPORT_STATE_DIR, and a small check in the Datadog Agent (see ensure_datadog_agent)
+# turns that into a metric every minute; see infra/README.md. The timer, its service
+# and the script it runs are files in the repository (tssite/export_timer/), copied
+# out of the app image here. Like the Agent, this must never fail a deploy: the
+# caller treats any failure as a warning.
+EXPORT_SRC=/app/tssite/export_timer
+
+# install_changed <file name> <mode> <destination folder>: copy one of the files above
+# from the image, and put it in place only if it differs from what is there. Sets
+# `changed` (the caller's variable) when it did.
+install_changed() {
+  local tmp
+  tmp=$(mktemp) || return 1
+  image_file "$EXPORT_SRC/$1" "$tmp" || { rm -f "$tmp"; return 1; }
+  if ! cmp -s "$tmp" "$3/$1"; then
+    install -m "$2" "$tmp" "$3/$1" && changed=1
+  fi
+  rm -f "$tmp"
+}
+
+ensure_export_timer() {
+  local changed=0
+  install_changed tanach-export-content 0755 /usr/local/bin || return 1
+  install_changed tanach-export-content.service 0644 /etc/systemd/system || return 1
+  install_changed tanach-export-content.timer 0644 /etc/systemd/system || return 1
+
+  # A changed unit file needs systemd told, and a changed timer needs a restart
+  if [ "$changed" = 1 ]; then
+    systemctl daemon-reload || return 1
+  fi
+  systemctl enable tanach-export-content.timer >/dev/null 2>&1 || return 1
+  if [ "$changed" = 1 ]; then
+    systemctl restart tanach-export-content.timer || return 1
+  else
+    systemctl start tanach-export-content.timer || return 1
+  fi
+  echo "Content export timer is on"
+}
+
 ensure_network
+ensure_export_state_dir || echo "Could not create $EXPORT_STATE_DIR; the content export will not report" >&2
 ensure_datadog_agent || echo "Datadog Agent not started; the app deploy is unaffected" >&2
+ensure_export_timer || echo "Content export timer not installed; the app deploy is unaffected" >&2
 
 run_container "$IMAGE"
 if healthy; then

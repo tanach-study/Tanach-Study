@@ -57,12 +57,18 @@ Terraform and sends no security headers.
 | `/all` | JSON of all classes |
 | `/feeds/rss/...`, `/feeds/atom/...`, `/feeds/podcast/...` | Feeds (`tssite/feeds/`) |
 | `/schedules/`, `/schedules/<id>/` | Schedules: a list, and a page for each with today's perek, a calendar and list, and its pauses (`web/views/schedules.py`). `/schedule/<id>` and `/schedules` redirect here |
+| `/parasha-study/daily/` (`?calendar=israel`) | The daily parasha: today's part of this week's parasha, and the week (see [The daily parasha](#the-daily-parasha)) |
 | `/tanach-study/...`, `/parasha-study/...`, `/mishna-study/parts/`, `/mishna-study/masechet/...`, `/parasha-plus-study/...`, `/talmud-study/...`, `/yerushalmi/`, `/teachers/...` | Public pages (`web/`) |
 | `/`, `/about/`, `/events/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, `/privacy/` (privacy policy) and `/terms/` (terms of use), and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/sefer-study/` | Marketing pages (`web/data/marketing/pages.json`) |
 | `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...`, `/events/...` and a few unlinked draft pages | More marketing pages, kept at their Squarespace addresses |
+| `/this-week/` | This week's parasha (from `hdate`, `tssite/schedules/weekly.py`), its haftara in the Sephardic (default), Ashkenazi or Chabad custom (`?tradition=`), and the parasha's classes (`web/views/this_week.py`) |
 | `/accounts/...` | Sign in with Google and the account page (see [Accounts](#accounts)); off until configured |
+| `/accounts/today/`, `/accounts/position/` | The learner's Today page and where the player reports its place (`web/views/today.py`) |
+| `/accounts/whoami/`, `/accounts/progress/`, `/accounts/progress/learned/` (and `.../undo/`) | JSON endpoints behind "Mark learned" on the perek page (`web/private_urls.py`) |
 | `/robots.txt` | Crawler file: allows everything, the same on every host |
 | `/manifest.webmanifest` | Web app manifest |
+
+The Tanach perek page (`web/templates/web/tanach/perek.html`) shows breadcrumbs (Tanach Study › sefer › perek) and Previous/Next links. `catalog.perek_steps` makes the steps cross sefer boundaries: Next from a sefer's last perek is the first perek of the next sefer, and Previous from the first perek is the last of the previous one, labelled with the sefer's name (none at the ends of Nach). Use `div role="navigation"` for such bars, not `<nav>`, which Materialize paints as the red top bar.
 
 Public page URLs end in a slash; a request without one is redirected
 (`APPEND_SLASH`).
@@ -84,12 +90,72 @@ enclosure length is 0 (the database does not store sizes). The `itunes:owner` em
 
 ## Schedules and holidays
 
-`Schedule.get_classes` skips Shabbat, yom tov, Purim and Tisha B'Av. The holiday
-dates are in `tssite/data/skip_days.json` (2020 to 2036), read once per process by
-`tssite/holidays.py`; asking `hdate` per day took about 10 ms each and made a
+The proposed rework (lessons, inclusive pauses, per-learner pace, a fixed release clock) is
+specified in [design/schedule-model.md](design/schedule-model.md); what follows is
+how it works today.
+
+`Schedule.get_classes` gives each learning day `Schedule.pace` classes (1 by default; 2 is
+"Daily Tanach", the WhatsApp group's pace, set in the admin) and skips the days its rules
+skip. A schedule's rules are options on the schedule, set in the admin: `calendar`
+(`diaspora`, the default, or `israel`, which keeps one day of yom tov where the diaspora
+keeps two) and `skip_days`, the types of day with no class, one entry each: `shabbat`,
+`rosh_hashanah`, `yom_kippur`, `sukkot`, `hol_hamoed_sukkot`, `shemini_atzeret`,
+`simhat_torah`, `purim`, `pesah`, `hol_hamoed_pesah`, `shavuot`, `tisha_bav`
+(`holidays.DAY_TYPES`). The default is every schedule's behaviour so far: Shabbat, yom tov,
+Purim and Tisha B'Av, not Hol HaMoed. In the admin each type is a tick box, and "Also skip
+all of" ticks a group at once (yom tov; hol hamoed). `skip_days` is a comma-separated
+string so its database default is a plain value, and the previous version's code can still
+insert a schedule. They are read as `Schedule.skip_rules` (`holidays.SkipRules`). A class is one part: a perek split into parts takes a day per part and
+an introduction is a day. A part with several recordings counts once, as the one with the
+lowest series sequence, then the lowest id (`catalog.schedule_lessons`). The schedule's day
+rolls over at 05:00 New York time without daylight saving, i.e. 09:00 UTC all year
+(`holidays.schedule_today`). A pause is checked on save (not before the schedule starts, not
+ending before it starts, no overlap) and goes with its schedule when that is deleted. The holiday
+dates, one list per calendar, are in `tssite/schedules/data/skip_days.json` (2020 to
+2036), read once per process by `tssite/schedules/holidays.py`; asking `hdate` per day took about 10 ms each and made a
 long-running schedule take seconds. Dates outside the file fall back to `hdate`.
 A test fails a year before the file runs out: raise `LAST_YEAR` in
-`tssite/holidays.py`, run `manage.py generate_skip_days`, and commit the result.
+`tssite/schedules/holidays.py`, run `manage.py generate_skip_days`, and commit the result.
+
+The daily parasha (below) always skips the default types, on the calendar of its page.
+
+## The daily parasha
+
+`/parasha-study/daily/` shows one part of this week's parasha a day. It is a
+calendar-driven schedule: a pure function of the date and the calendar
+(`tssite/schedules/parasha.py`, `daily_plan`), with no start date, pace or pauses and
+nothing stored.
+
+A Diaspora / Israel switch (a radio group) picks the calendar. Both calendars are in
+the page; `?calendar=israel` (anything else is the diaspora's, with no redirect) only
+sets which one shows first, and `web/static/web/js/daily-parasha.js` shows the other
+without a request and keeps `?calendar=` in the address with `history.replaceState`.
+Nothing is stored (no cookie, no localStorage), and without JavaScript the switch is a
+plain form that reloads the page with the query. CloudFront keys each query string
+separately, so each variant is cached on its own. Remembering the choice is a profile setting, ticket
+#570.
+
+- The week runs Sunday to Friday; day k is Part k of the six-part Parasha Study
+  recording of the parasha read that Shabbat. Shabbat is for review: all six parts.
+- A double parasha is two parts a day (Part k of both), and 12 on Shabbat.
+- A week whose Shabbat is yom tov or chol hamoed has no parasha: it rests, and the page shows no list of days. A weekday
+  yom tov rests that day ("catch up on Shabbat"), and Israel, with one day of yom tov,
+  learns on the second day the diaspora rests.
+- The plan names *units* (`PartRef`: sefer, parasha, part number), never recordings.
+  The page finds the recording (`torah.daily_parts`: the first series, one recording
+  a part, so a second teacher or series never adds a day). A part with no recording
+  shows the aliyot to read instead (`Week.aliyot_for`: 1+2, 3, 4, 5, 6, 7).
+- A day's class is released at 05:00 New York time **without** daylight saving: a
+  fixed UTC-4 offset, so 09:00 UTC all year, for everyone. The calendar (diaspora or
+  Israel) is chosen by the page, not by the offset. Per-user time zones are not built
+  yet (default UTC-4 until a user setting exists). Both pages are `db_page`s, so
+  CloudFront may show yesterday's page for up to five minutes after the release.
+- Each Shabbat's reading is in `tssite/schedules/data/parasha_weeks.json` (2020 to
+  2036, both calendars), written by `manage.py generate_parasha_weeks` from
+  [Hebcal](https://www.hebcal.com/) (CC BY 4.0; the daily pages carry no credit of their own). It is the only
+  thing that calls Hebcal (through `tssite/management/commands/_hebcal.py`, which lives
+  beside the command and is not part of `tssite.schedules`); the site reads the file. A test fails a year before it runs
+  out: raise `LAST_YEAR` in `parasha.py`, run the command and commit the file.
 
 ## Public pages (`web/`)
 
@@ -103,13 +169,110 @@ A test fails a year before the file runs out: raise `LAST_YEAR` in
   and orders the classes) and from the JSON files in `web/data/` (the Tanach and
   Mishna text, part lists). There is no client-side data fetching; a small
   `site.js` handles the tabs, language selector, player and mobile navigation.
+  Nothing autoplays: no template sets `autoplay`, audio is `preload="none"`, the video iframes do not
+  grant `autoplay`, and `site.js` strips one if it ever appears (a test guards the templates).
 - Each page picks one of the program themes in `web/programs.py` (Tanach,
   Mishna, Parasha, Parasha Plus, Talmud); the default theme is Tanach.
+- The Tanach perek page (`web/templates/web/tanach/perek.html`, `perek.css`, `perek.js`) puts the text on the left and a sticky Listen rail (player, teamim reading) on the right; at 992 px and below it shows one panel at a time, Listen first, switched by Listen/Read tabs (`#listen`, `#read` deep links). Without script both panels show, stacked.
 - Teacher URLs are built by one function (`web/people.py`), used everywhere.
 - The marketing pages (home, About, the program landings and so on) are entries in
   `web/data/marketing/pages.json`: a title and a list of content blocks, drawn by
   `web/templates/marketing/page.html` with its own stylesheet (`marketing.css`).
   Their images are on the CDN under `assets/marketing/`.
+- The home page has a `today` block (`web/views/home_today.py`,
+  `marketing/today.html`): the date, today's two perakim (the daily Tanach from
+  `daily_plan`, the same plan as the signed-in Today page, with the same New York
+  day released at 05:00) and a "Start today's learning" button. With no class
+  today (Shabbat, a holiday, before the start date) it shows the reason and a
+  "Start learning" link. It is the same for every visitor. Because it reads the
+  database, a marketing page that contains this block is cached with `db_page`
+  (5 minutes), not `static_page`.
+
+### The player dock
+
+`web/static/web/js/dock.js` plays every recording in one `<audio>` that lives in the
+dock (`web/partials/dock.html`), which every page of both layouts renders.
+Navigations are normal page loads; the dock restores itself on each one.
+
+- **Always in the dock.** A page's own player is never shown. Each `<audio>` stays
+  in the page (it holds the recording's address and `data-title` / `data-teacher`,
+  and is still the player when there is no script; `dock-boot.js` in `<head>` sets
+  `html.ts-dock-on`, which hides it) and is followed by a play button with the
+  recording's length, read from its metadata without playing it. Pressing the button
+  starts the recording in the dock (it resumes it if it is already docked). While
+  that recording is playing the button is disabled, looks flat and muted (no
+  shadows), has `aria-pressed="true"` and the tooltip "Playing"; pausing is done in
+  the dock only. A teamim reading has `data-kind="reading"`: it plays in the dock
+  but does not move on when it ends.
+- **One stored record.** `web/static/web/js/dock-store.js` keeps what the dock
+  holds as a single record under the single `localStorage` key `ts.dock`, always
+  overwritten (never a list, never a key per recording): version, recording
+  address, title, teacher, recording id, page and next-perek paths, position,
+  playing, a one-time `advance` flag, the writing tab's id and the time. Every
+  read validates it (exactly those fields, version 1, `http(s)` address, same-site
+  paths only, plausible position, not older than a day, not from the future) and
+  deletes it if it is not valid; every write is validated too. It is removed when
+  the dock is closed or a recording ends with nothing after it. The module is plain
+  JavaScript so `node --test web/jstests/*.test.js` runs its tests (CI does too).
+- **Restoring.** On each page `dock.js` reads the record and shows the same
+  recording at the same place. If it was playing in this tab (the tab id is kept in
+  `sessionStorage`) within the last 20 seconds, it carries on; if the browser
+  refuses to start sound without a press, the dock stays ready to resume (E4:
+  nothing is forced). A record written by another tab is shown paused.
+- **Several tabs.** The record is shared. A tab writes it only after something the
+  visitor did there (play, pause, seek, skip) or while it is the one playing; when
+  another tab writes it, a tab that was playing pauses and shows what the other tab
+  is playing (the `storage` event; last writer wins). A tab that only shows another
+  tab's recording never overwrites it.
+- **Moving on.** When a recording ends, the next part of the same perek plays. After
+  the last part, if the visitor is still on that perek's page, the dock opens the
+  next perek (the page's `rel="next"` link, set by the Tanach perek page only): the
+  record carries `advance` and the next page starts its first recording. Anywhere
+  else, or with no next perek, the record is cleared.
+- **Skip and speed.** The dock has back and forward 15 seconds and a speed selector
+  (0.5x to 2x). `web/static/web/js/dock-prefs.js` keeps the speed apart from `ts.dock`:
+  it is a preference under its own `localStorage` key `ts.speed` (one of the offered
+  speeds, validated on every read, deleted if not), applied to every recording
+  including the next part.
+- The dock's audio carries `data-recording`, so `position.js` reports a docked
+  recording's position too.
+
+## Hebrew text: ניקוד and טעמים
+
+The Tanakh text is copied into the repository from Sefaria's public export, never
+fetched at runtime: the Hebrew is "Miqra according to the Masorah" (nikud and
+te'amim, CC BY-SA 4.0) and the English is JPS 1917 (public domain), in
+`tssite/library/data/tanach/`. `sources.json` there records every file's Sefaria
+version, licence, source address, export commit and import date, and
+`tanach/README.md` describes what the import changes and how to rerun it
+(`manage.py import_sefaria_text`). The files are parsed by pydantic models in
+`tssite/library/schemas.py`. The footer credits both texts.
+
+Pages are cached and the same for everyone, so they carry both sets of marks;
+`web/static/web/js/text-prefs.js` removes the ones the reader switched off
+(default: ניקוד on, טעמים off; saved in `localStorage` key `ts.text`). Hebrew in
+templates goes in `<span class="he-text">`. Mishna text is unchanged.
+
+## Haftarot
+
+`web/data/haftarot.json` holds each Shabbat's haftara in the Ashkenazi, Sephardic
+and Chabad customs, by date (2026 to 2036, diaspora). It is generated by
+`scripts/generate_haftarot.mjs`, which runs Hebcal's `@hebcal/leyning` (BSD-2-Clause;
+its `@hebcal/core` dependency is GPL-2.0-or-later, so only the computed verse
+references are copied, never package code) and writes the file with a source record
+(package versions, import date). The licence text is `web/data/HEBCAL-LICENSE.txt`,
+and the page credits Hebcal. Nothing in the app depends on Hebcal or the script at
+runtime. To extend the range or pick up corrections, install the package into an
+empty folder outside the repository, run the script (usage is in its header) and
+commit the result. The lookup is by date, so special Shabbatot (Shekalim, Zachor,
+Chanukah and so on) and double parashot are exact; a Shabbat outside the file shows
+no haftara. `sephardic` and `chabad` repeat the Ashkenazi reading where Hebcal lists
+no difference.
+
+`/this-week/` takes `?tradition=sephardic|ashkenazi|chabad`; a missing or unknown
+value shows the Sephardic default. CloudFront keys its cache on the whole query
+string, so each tradition is its own cached page (the page is a `db_page`, sets no
+cookie and does not vary on one).
 
 ## Caching
 
@@ -134,6 +297,23 @@ only while the Agent is up). CloudFront's access logs reach Datadog through a
 Firehose stream (`infra/datadog.tf`). Secrets are in Parameter
 Store under `/tanach-study/datadog/`, separate from the app's `prod/` parameters.
 See [../infra/README.md](../infra/README.md#monitoring-datadog) for the details.
+
+## Content dump
+
+`manage.py export_content` (`tssite/content_export.py`) wraps `dumpdata` over an
+allowlist of content models and writes a gzipped JSON fixture; it never includes users,
+sessions, allauth data or anything a learner did (see `EXCLUDED_MODELS`). With `--upload`
+it puts the file in the `dev.tanachstudy.com` bucket under `db-dumps/`. It records how it went in `CONTENT_EXPORT_STATE_DIR` (set on the server only), which a
+Datadog Agent check turns into an age metric. A systemd timer on
+the server runs it daily; see [../infra/README.md](../infra/README.md#daily-content-dump).
+
+- One-off dump now, on the server: `sudo docker exec tanach-study python manage.py
+  export_content --upload`. Anywhere: `manage.py export_content --output dump.json.gz`.
+- Load a dump locally: `aws s3 cp s3://dev.tanachstudy.com/db-dumps/latest.json.gz .`
+  (needs the `tanach-study-dump-read` policy), then, on a migrated empty database,
+  `CI=true SECRET_KEY=dev uv run python manage.py loaddata latest.json.gz`
+  (`loaddata` reads `.gz` directly). Primary keys are kept, so load into an empty database.
+- Add a model: put it in `CONTENT_MODELS` or `EXCLUDED_MODELS`; a test fails until you do.
 
 ## Configuration
 
@@ -186,9 +366,49 @@ keeps its own username and password login.
 - **Only the profile is stored**: name, email and the picture's URL (the image is
   loaded from `lh3.googleusercontent.com` with `referrerpolicy="no-referrer"`).
   Google's tokens are not stored.
+- **Mark a perek learned.** A signed-in learner sees a "Mark learned" pill on the
+  perek page. The page is cached and the same for everyone: the pill is in the
+  HTML but `hidden`, and `learned.js` shows it only when the `ts_signed_in` hint
+  cookie is present (set and cleared by `AccountsMiddleware` on `/accounts/`
+  responses; no secret in it). The script then asks `/accounts/progress/` how many
+  times the learner learned this perek and posts to `/accounts/progress/learned/`
+  (or `.../undo/`, which takes back the latest). Each mark is a row in
+  `tssite.progress.UnitCompletion` (append-only, so the row count is "learned
+  N times"; every part of a perek counts toward the same perek) and adds to that
+  day's `LearningDay`. Visitors who are not signed in cause no request. The
+  endpoints live in `web/private_urls.py`, answer 401 JSON to signed-out callers
+  and are never cached.
 - The templates are in `web/templates/account/`, `socialaccount/`, `accounts/` and
   `allauth/layouts/`; the last makes any allauth page we did not override use the
   site layout.
+
+### Today page
+
+`/accounts/today/` (where sign-in now lands) shows the learner a "continue where you
+stopped" card, today's two perakim and this week's parasha (`web/views/today.py`). It
+is under `/accounts/`, so it is `no-store, private` and CloudFront never caches it
+(`web/test_today.py` checks the headers).
+
+- **Continue card:** `tssite.progress.RecordingPosition` keeps one row per learner and
+  recording. `web/static/web/js/position.js` on the perek pages posts
+  `{recording, position, duration}` through `tsPrivate` to `/accounts/position/` every
+  15 seconds and on pause (no request at all unless signed in). A recording that is
+  95% heard or has under 20 seconds left is forgotten.
+- **Two perakim a day:** `tssite/schedules/daily.py`. From `DAILY_TANACH_START` (2026-10-03,
+  Shemini Atzeret and Simhat Torah in Israel) every day brings the next two perakim of
+  Neviim and Ketuvim, in order, as one list across the sefarim. It follows the Shnayim
+  Layom Program's annual study calendar 5787: Shabbat, yom tov and Purim are study days
+  and only Tisha B'Av has none (`DAILY_RULES`, a `SkipRules` with the Israel calendar and only `tisha_bav` skipped).
+  After Divrei HaYamim Bet 35-36 (2027-10-09) there is no class until the next Simhat
+  Torah (2027-10-23), when it begins again at Yehoshua 1-2, as the calendar does; a
+  later cycle runs the same way from its own Simhat Torah, but only 5787 has been
+  checked against a calendar. `tssite/test_schedule_rules.py` checks all 386 days of the
+  calendar, 2026-10-03 to 2027-10-23, against `tssite/testdata/shnayim_layom_5787.json`.
+  The same for every learner.
+- **This week's parasha:** `tssite/schedules/weekly.py`, from `hdate` (diaspora
+  calendar); a holiday Shabbat has none.
+- **The day:** until learners have a time zone setting, a fixed UTC-4 (no daylight
+  saving) and a new day at 05:00 there (09:00 UTC).
 
 ### Setting up Google sign-in
 
@@ -265,6 +485,7 @@ split into packages so people can work in parallel; `web` holds the pages.
 ```
 tssite.urls
 web | tssite.views | tssite.feeds          presentation: pages, /all, RSS/Atom/podcast
+tssite.progress                            what a signed-in learner has done: UnitCompletion, LearningDay, RecordingPosition
 tssite.schedules                           Schedule, SchedulePause, holiday skip days
 tssite.catalog                             what the pages ask: books, perakim, recordings, teachers (as Lesson objects)
 tssite.media                               Recording, TeamimReading, the transcoder

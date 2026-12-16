@@ -125,6 +125,12 @@ class SocialBlock(_Model):
     type: Literal["social"]
 
 
+class TodayBlock(_Model):
+    """Today's class and a one-tap start; filled from the database by web/views/today.py."""
+
+    type: Literal["today"]
+
+
 Block = Annotated[
     TextBlock
     | ButtonBlock
@@ -139,7 +145,8 @@ Block = Annotated[
     | FormBlock
     | IframeBlock
     | DonorboxBlock
-    | SocialBlock,
+    | SocialBlock
+    | TodayBlock,
     Field(discriminator="type"),
 ]
 
@@ -212,3 +219,35 @@ def parts_file(
 @cache
 def yerushalmi() -> Yerushalmi:
     return Yerushalmi.model_validate_json(_read(DATA_DIR / "yerushalmi.json"))
+
+
+# --- haftarot.json ----------------------------------------------------------
+
+
+class HaftaraSource(_Model):
+    name: str
+    url: str
+    package: str
+    note: str
+    imported_on: str
+
+
+class ShabbatHaftara(_Model):
+    name: str
+    ashkenazi: str
+    sephardic: str
+    chabad: str
+
+
+class Haftarot(_Model):
+    """Each Shabbat's haftara by date, copied from Sefaria (see the source record)."""
+
+    source: HaftaraSource
+    first: str
+    last: str
+    shabbatot: dict[str, ShabbatHaftara]
+
+
+@cache
+def haftarot() -> Haftarot:
+    return Haftarot.model_validate_json(_read(DATA_DIR / "haftarot.json"))

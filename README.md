@@ -21,7 +21,7 @@ container on EC2 behind CloudFront.
 | `infra/` | Terraform for the server, CloudFront and CI roles (see [infra/README.md](infra/README.md)) |
 | `.github/workflows/` | CI, image build, deploy and Terraform workflows |
 | `scripts/` | Helper scripts (`install-system-deps.sh`); not part of the image |
-| `docs/` | Architecture notes (see [docs/architecture.md](docs/architecture.md)) and the long-lived design specs in `docs/design/` (data model, typing and module boundaries: [docs/design/data-model-and-boundaries.md](docs/design/data-model-and-boundaries.md); a reviewable copy is the artifact <https://claude.ai/artifact/QzN6Buo15p3YY9WggEvxTF>) |
+| `docs/` | Architecture notes (see [docs/architecture.md](docs/architecture.md)) and the long-lived design specs in `docs/design/` (data model, typing and module boundaries: [docs/design/data-model-and-boundaries.md](docs/design/data-model-and-boundaries.md); a reviewable copy is the artifact <https://claude.ai/artifact/QzN6Buo15p3YY9WggEvxTF>; the schedule model: [docs/design/schedule-model.md](docs/design/schedule-model.md)) |
 
 ## Running locally
 
@@ -39,7 +39,9 @@ set; see [Accounts](docs/architecture.md#accounts).
 
 `CI=true` makes Django use a local SQLite file (`db.sqlite3`) instead of
 PostgreSQL. The public pages read the database, so most pages need data; load
-it from a database dump or point `DB_*` at a PostgreSQL database instead.
+it from the daily content dump (`manage.py loaddata latest.json.gz`, see
+[Content dump](docs/architecture.md#content-dump)) or point `DB_*` at a PostgreSQL
+database instead.
 
 Checks that CI runs on every push:
 

@@ -45,3 +45,13 @@ output "wildcard_certificate_validation_records" {
     }
   ]
 }
+
+output "dump_bucket" {
+  description = "Where the daily content dump goes"
+  value       = aws_s3_bucket.dumps.bucket
+}
+
+output "dump_read_policy_arn" {
+  description = "Attach this to a person or role that needs to download the dumps"
+  value       = aws_iam_policy.dump_read.arn
+}

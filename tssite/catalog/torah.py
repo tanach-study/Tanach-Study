@@ -183,3 +183,26 @@ def torah_text(
             }
         )
     return chapters
+
+
+def daily_parts(sefer: str, parasha: str) -> dict[int, Lesson]:
+    """The numbered parts (1 to 6) of a parasha for the daily parasha: one
+    recording for each part number, from the parasha's first series.
+
+    A part is a unit learned once, however many teachers recorded it, so a second
+    series or a second teacher never adds a day. Parts without a number are not
+    part of the daily parasha.
+    """
+    queryset = where(torah_classes(), section=sefer, unit=parasha).order_by(
+        "series__sequence", "series__slug", "part__sequence", "part__slug", "id"
+    )
+    parts: dict[int, Lesson] = {}
+    series: str | None = None
+    for lesson in lessons(queryset):
+        if lesson.part is None or not lesson.part.isdigit():
+            continue
+        if series is None:
+            series = lesson.series
+        if lesson.series == series:
+            parts.setdefault(int(lesson.part), lesson)
+    return parts
