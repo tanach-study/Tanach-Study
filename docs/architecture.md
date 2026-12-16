@@ -334,13 +334,15 @@ is under `/accounts/`, so it is `no-store, private` and CloudFront never caches 
   95% heard or has under 20 seconds left is forgotten.
 - **Two perakim a day:** `tssite/schedules/daily.py`. From `DAILY_TANACH_START` (2026-10-03,
   Shemini Atzeret and Simchat Torah in Israel) every day brings the next two perakim of
-  Neviim and Ketuvim, in order, as one list across the sefarim, and at the end it begins
-  again at once. It follows the Shnayim Layom Program's annual study calendar 5787: Shabbat,
-  yom tov and Purim are study days and only Tisha B'Av has none (`DAILY_RULES`, a `SkipRules`
-  with the Israel calendar). `tssite/test_schedule_rules.py` checks every day from 2026-10-03
-  to 2027-10-09 against `tssite/testdata/shnayim_layom_5787.json`, written from that
-  calendar. The calendar leaves 10 to 22 October 2027 blank and starts again on Simchat Torah
-  5788; the site does not wait. The same for every learner.
+  Neviim and Ketuvim, in order, as one list across the sefarim. It follows the Shnayim
+  Layom Program's annual study calendar 5787: Shabbat, yom tov and Purim are study days
+  and only Tisha B'Av has none (`DAILY_RULES`, a `SkipRules` with the Israel calendar).
+  After Divrei HaYamim Bet 35-36 (2027-10-09) there is no class until the next Simchat
+  Torah (2027-10-23), when it begins again at Yehoshua 1-2, as the calendar does; a
+  later cycle runs the same way from its own Simchat Torah, but only 5787 has been
+  checked against a calendar. `tssite/test_schedule_rules.py` checks all 386 days of the
+  calendar, 2026-10-03 to 2027-10-23, against `tssite/testdata/shnayim_layom_5787.json`.
+  The same for every learner.
 - **This week's parasha:** `tssite/schedules/weekly.py`, from `hdate` (diaspora
   calendar); a holiday Shabbat has none.
 - **The day:** until learners have a time zone setting, a fixed UTC-4 (no daylight

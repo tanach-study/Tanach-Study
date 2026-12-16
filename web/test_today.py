@@ -24,7 +24,7 @@ def clock(day: datetime.date, hour: int = 9) -> AbstractContextManager[object]:
 
 class ScheduleRuleTests(TestCase):
     def setUp(self) -> None:
-        for unit in range(1, 7):
+        for unit in range(1, 31):
             make_recording(unit=str(unit))
 
     def test_two_perakim_a_day_in_order_every_day_but_tisha_bav(self) -> None:
@@ -32,23 +32,21 @@ class ScheduleRuleTests(TestCase):
             daily_plan(START, START).perakim,
             (("yehoshua", "1"), ("yehoshua", "2")),
         )
-        self.assertEqual(
-            daily_plan(START + datetime.timedelta(days=5), START).perakim,
-            (("yehoshua", "5"), ("yehoshua", "6")),  # Friday, the 6th learning day
-        )
-        # Shabbat is a study day, and the pairs wrap to the start
-        saturday = daily_plan(START + datetime.timedelta(days=6), START)
-        self.assertEqual(saturday.perakim, (("yehoshua", "1"), ("yehoshua", "2")))
-        self.assertEqual(
-            daily_plan(START + datetime.timedelta(days=7), START).perakim,
-            (("yehoshua", "3"), ("yehoshua", "4")),
-        )
-        # Tisha B'Av has none, and the day after carries on where it left off
-        tisha_bav = datetime.date(2027, 8, 12)
-        self.assertEqual(daily_plan(tisha_bav, START).perakim, ())
-        before = daily_plan(tisha_bav - datetime.timedelta(days=1), START)
-        after = daily_plan(tisha_bav + datetime.timedelta(days=1), START)
-        self.assertNotEqual(before.perakim, after.perakim)
+
+        def on(days: int) -> tuple[tuple[str, str], ...]:
+            return daily_plan(START + datetime.timedelta(days=days), START).perakim
+
+        self.assertEqual(on(5), (("yehoshua", "11"), ("yehoshua", "12")))  # a Friday
+        # Shabbat is a study day
+        self.assertEqual(on(6), (("yehoshua", "13"), ("yehoshua", "14")))
+        self.assertEqual(on(7), (("yehoshua", "15"), ("yehoshua", "16")))
+        # the last pair, then nothing until the next Simchat Torah
+        self.assertEqual(on(14), (("yehoshua", "29"), ("yehoshua", "30")))
+        gap = daily_plan(START + datetime.timedelta(days=15), START)
+        self.assertEqual(gap.perakim, ())
+        self.assertEqual(gap.note, "The next cycle starts October 23")
+        # Tisha B'Av has none
+        self.assertEqual(daily_plan(datetime.date(2027, 8, 12), START).perakim, ())
 
     def test_before_the_start_there_is_no_class(self) -> None:
         plan = daily_plan(START - datetime.timedelta(days=1), START)
@@ -81,8 +79,8 @@ class TodayPageTests(TestCase):
             "dina", first_name="Dina", password="x"
         )
         self.first = make_recording(unit="1")
-        make_recording(unit="2")
-        make_recording(unit="3")
+        for unit in range(2, 31):
+            make_recording(unit=str(unit))
         make_recording(
             division="torah",
             section="bereshit",
@@ -121,9 +119,9 @@ class TodayPageTests(TestCase):
 
     def test_a_day_off_says_so(self) -> None:
         self.client.force_login(self.user)
-        with clock(datetime.date(2027, 8, 12)):  # Tisha B'Av
+        with clock(datetime.date(2027, 8, 12)):  # Tisha B'Av, and between cycles
             response = self.client.get("/accounts/today/")
-        self.assertContains(response, "No class today")
+        self.assertContains(response, "The next cycle starts October 23")
 
     def test_continue_card_offers_the_recording_they_stopped(self) -> None:
         self.client.force_login(self.user)

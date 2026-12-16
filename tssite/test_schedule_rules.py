@@ -168,18 +168,19 @@ class DailyTanachCalendarTests(SimpleTestCase):
 
         self.assertEqual(settings.DAILY_TANACH_START, self.start)
 
-    def test_every_day_of_the_cycle_matches_the_calendar(self) -> None:
-        last = datetime.date(2027, 10, 9)  # Divrei HaYamim Bet 35-36
+    def test_every_day_of_the_calendar_matches(self) -> None:
+        # 386 days: the cycle, then the blank days of Tishrei, then Simchat Torah 5788
         day, checked = self.start, 0
-        while day <= last:
-            expected = self.calendar[day]
+        while day in self.calendar:
             plan = daily.plan_for(day, self.start)
             actual = written(plan.perakim) if plan.perakim else ""
-            self.assertEqual(actual, expected, day)
+            self.assertEqual(actual, self.calendar[day], day)
             checked += 1
             day += datetime.timedelta(days=1)
-        self.assertEqual(checked, 372)
-        self.assertEqual(self.calendar[last], "Divrei HaYamim Bet 35–36")
+        self.assertEqual(checked, 386)
+        self.assertEqual(
+            self.calendar[datetime.date(2027, 10, 9)], "Divrei HaYamim Bet 35–36"
+        )
 
     def test_shabbat_yom_tov_and_purim_are_study_days(self) -> None:
         for day in (
@@ -201,12 +202,19 @@ class DailyTanachCalendarTests(SimpleTestCase):
             for d in self.calendar
             if d <= datetime.date(2027, 10, 9) and not daily.is_learning_day(d)
         ]
-        self.assertEqual(skipped, [tisha_bav])
+        self.assertEqual(skipped, [tisha_bav])  # the only day off in the cycle
 
-    def test_after_the_last_perek_the_cycle_begins_again_at_once(self) -> None:
-        # The calendar leaves 10 to 22 October 2027 (Yom Kippur to Sukkot) blank and
-        # begins again on Simchat Torah; the site does not wait.
-        plan = daily.plan_for(datetime.date(2027, 10, 10), self.start)
-        self.assertEqual(written(plan.perakim), "Yehoshua 1–2")
-        self.assertEqual(self.calendar[datetime.date(2027, 10, 10)], "")
-        self.assertEqual(self.calendar[datetime.date(2027, 10, 23)], "Yehoshua 1–2")
+    def test_after_the_last_perek_it_waits_for_simchat_torah(self) -> None:
+        last = datetime.date(2027, 10, 9)
+        self.assertEqual(
+            written(daily.plan_for(last, self.start).perakim),
+            "Divrei HaYamim Bet 35–36",
+        )
+        for day in (datetime.date(2027, 10, 10), datetime.date(2027, 10, 22)):
+            plan = daily.plan_for(day, self.start)
+            self.assertEqual(plan.perakim, ())
+            self.assertEqual(plan.note, "The next cycle starts October 23")
+        restart = daily.plan_for(datetime.date(2027, 10, 23), self.start)
+        self.assertEqual(written(restart.perakim), "Yehoshua 1–2")
+        again = daily.plan_for(datetime.date(2027, 10, 24), self.start)
+        self.assertEqual(written(again.perakim), "Yehoshua 3–4")
