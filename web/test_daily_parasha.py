@@ -38,11 +38,18 @@ LOCAL_FILES = {
 
 @override_settings(STORAGES=LOCAL_FILES)
 class DailyParashaPageTests(TestCase):
-    def get(self, day: D, path: str = "/parasha-study/daily/") -> str:
+    def page(self, day: D, query: str = "") -> str:
         with mock.patch("web.views.daily_parasha.today_in", return_value=day):
-            response = self.client.get(path)
+            response = self.client.get("/parasha-study/daily/" + query)
         self.assertEqual(response.status_code, 200)
         return response.content.decode()
+
+    def get(self, day: D, calendar: str = "diaspora") -> str:
+        """What one calendar shows (both are in the page)."""
+        html = self.page(day)
+        start = html.index(f'data-calendar-panel="{calendar}"')
+        end = html.find("data-calendar-panel=", start + 1)
+        return html[start : end if end != -1 else html.index("</main>")]
 
     def test_today_is_part_k_of_this_weeks_parasha(self) -> None:
         record_miketz()
@@ -128,13 +135,11 @@ class DailyParashaPageTests(TestCase):
             audio="archives/Torah/Vayikra/shemini-5.mp3",
         )
         outside = self.get(D(2026, 4, 9))
-        israel = self.get(D(2026, 4, 9), "/parasha-study/daily/israel/")
+        israel = self.get(D(2026, 4, 9), "israel")
         self.assertIn("Catch up on Shabbat.", outside)
         self.assertNotIn("<audio controls", outside)
         self.assertIn("Shemini, part 5", israel)
         self.assertIn("shemini-5.mp3", israel)
-        self.assertIn("(Israel)", israel)
-        self.assertNotIn('href="/parasha-study/daily/israel/"', outside)
 
     def test_a_class_is_released_at_0500_utc_minus_4_all_year(self) -> None:
         from web.views import daily_parasha
@@ -158,12 +163,51 @@ class DailyParashaPageTests(TestCase):
         html = self.get(D(2040, 1, 1))
         self.assertIn("The calendar ends here", html)
 
-    def test_no_attribution_and_no_calendar_switch_on_the_page(self) -> None:
-        html = self.get(D(2026, 12, 9))
+    def test_no_attribution_on_the_page(self) -> None:
+        html = self.page(D(2026, 12, 9))
         self.assertNotIn("Hebcal", html)
-        self.assertNotIn("Following the calendar", html)
-        self.assertNotIn("In Israel?", html)
         self.assertNotIn("six parts again", html)
+
+    def test_the_switch_is_a_radio_group_with_the_calendar_in_the_query(self) -> None:
+        for query, checked, shown in (
+            ("", "diaspora", "diaspora"),
+            ("?calendar=diaspora", "diaspora", "diaspora"),
+            ("?calendar=israel", "israel", "israel"),
+            ("?calendar=nonsense", "diaspora", "diaspora"),  # no redirect
+        ):
+            html = self.page(D(2026, 12, 9), query)
+            with self.subTest(query=query):
+                self.assertIn("Diaspora</span>", html)
+                self.assertIn("Israel</span>", html)
+                self.assertIn(f'value="{checked}" checked', html)
+                self.assertEqual(html.count(" checked"), 1)
+                other = "israel" if shown == "diaspora" else "diaspora"
+                self.assertIn(f'data-calendar-panel="{other}" hidden', html)
+                self.assertNotIn(f'data-calendar-panel="{shown}" hidden', html)
+                # a form that works without JavaScript
+                self.assertIn('method="get"', html)
+                self.assertIn("<noscript>", html)
+
+    def test_both_calendars_are_in_the_page_and_nothing_is_stored(self) -> None:
+        record_miketz()
+        with mock.patch(
+            "web.views.daily_parasha.today_in", return_value=D(2026, 12, 9)
+        ):
+            response = self.client.get("/parasha-study/daily/?calendar=israel")
+        html = response.content.decode()
+        self.assertEqual(html.count("Miketz, part 4"), 2)
+        self.assertNotIn("Set-Cookie", response)
+        self.assertNotIn("Vary", response)
+        self.assertNotIn("localStorage", html)
+        self.assertContains(response, "daily-parasha.js")
+
+    def test_the_old_israel_address_goes_to_the_query(self) -> None:
+        self.assertRedirects(
+            self.client.get("/parasha-study/daily/israel/"),
+            "/parasha-study/daily/?calendar=israel",
+            status_code=301,
+            fetch_redirect_response=False,
+        )
 
     def test_cached_like_the_other_database_pages(self) -> None:
         response = self.client.get("/parasha-study/daily/")

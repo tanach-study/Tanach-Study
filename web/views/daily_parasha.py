@@ -1,8 +1,7 @@
 """The daily parasha: this week's parasha in six parts, Sunday to Friday, with
 Shabbat for review (rule and edge cases in `tssite.schedules.parasha`).
 
-Two pages, one for the diaspora calendar and one for Israel's (the two differ
-on yom tov, and on the weeks around it). A day's class is released at the fixed
+One page for both calendars (the two differ on yom tov, and on the weeks around it). A day's class is released at the fixed
 time `schedule_today` uses (05:00 at UTC-4 all year), for everyone; the calendar is
 chosen by the page, not by the offset. The page reads the database (the recordings), so it is a `db_page`: CloudFront may show a visitor
 yesterday's page for the first minutes after midnight.
@@ -30,7 +29,8 @@ from .common import Context
 from .marketing import base_context
 
 WEEKDAY = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Shabbat")
-PATH = {"diaspora": "/parasha-study/daily/", "israel": "/parasha-study/daily/israel/"}
+PATH = "/parasha-study/daily/"
+CALENDARS: tuple[Calendar, ...] = ("diaspora", "israel")
 
 
 def today_in(
@@ -129,13 +129,11 @@ def _week_rows(
     return rows
 
 
-def daily_parasha(
-    request: HttpRequest, calendar: Calendar = "diaspora"
-) -> HttpResponse:
+def _panel(calendar: Calendar, recordings: _Recordings) -> Context:
+    """Everything the page shows for one calendar."""
     today = today_in(calendar)
     plan = daily_parasha_plan(today, calendar)
     week = week_for(today, calendar)
-    recordings = _Recordings()
 
     steps: list[Context] = []
     review: list[Context] = []
@@ -146,27 +144,38 @@ def daily_parasha(
         elif plan.kind is DayKind.REST:
             # A day off shows no parts (a weekday yom tov: "catch up on Shabbat")
             steps = []
+    return {
+        "calendar": calendar,
+        "today": today,
+        "headline": _headline(plan, week),
+        "plan": plan,
+        "kind": plan.kind.value,
+        "week": week,
+        "steps": steps,
+        "review": review,
+        # A holiday week has no parasha: no list of days to show
+        "rows": _week_rows(today, week, calendar, recordings)
+        if week and not week.is_holiday
+        else [],
+        "next_day": _day_label(plan.next_day) if plan.next_day else "",
+    }
 
-    context = base_context(request, "Daily Parasha", PATH[calendar], wide=True)
-    context.update(
-        {
-            "calendar": calendar,
-            "today": today,
-            "headline": _headline(plan, week),
-            "plan": plan,
-            "kind": plan.kind.value,
-            "week": week,
-            "steps": steps,
-            "review": review,
-            # A holiday week has no parasha: no list of days to show
-            "rows": _week_rows(today, week, calendar, recordings)
-            if week and not week.is_holiday
-            else [],
-            "next_day": _day_label(plan.next_day) if plan.next_day else "",
-        }
-    )
+
+def selected_calendar(value: str | None) -> Calendar:
+    """The calendar a `?calendar=` value names; anything else is the diaspora's."""
+    return "israel" if value == "israel" else "diaspora"
+
+
+def daily_parasha(request: HttpRequest) -> HttpResponse:
+    """Both calendars are in the page, so the switch can change calendar without a
+    request; `?calendar=` only chooses the one that is showing first (and is the
+    switch's fallback without JavaScript). The page is the same for everyone and
+    carries no cookie."""
+    selected = selected_calendar(request.GET.get("calendar"))
+    recordings = _Recordings()
+    panels = [_panel(calendar, recordings) for calendar in CALENDARS]
+    for panel in panels:
+        panel["selected"] = panel["calendar"] == selected
+    context = base_context(request, "Daily Parasha", PATH, wide=True)
+    context.update({"panels": panels, "selected": selected})
     return render(request, "web/daily_parasha.html", context)
-
-
-def daily_parasha_israel(request: HttpRequest) -> HttpResponse:
-    return daily_parasha(request, "israel")

@@ -121,11 +121,20 @@ The daily parasha (below) always skips the default types, on the calendar of its
 
 ## The daily parasha
 
-`/parasha-study/daily/` (outside Israel) and `/parasha-study/daily/israel/` show one
-part of this week's parasha a day. The page does not let a visitor switch calendars; a
-profile setting for it is ticket #570. It is a calendar-driven schedule: a pure function
-of the date and the calendar (`tssite/schedules/parasha.py`, `daily_plan`), with no
-start date, pace or pauses and nothing stored.
+`/parasha-study/daily/` shows one part of this week's parasha a day. It is a
+calendar-driven schedule: a pure function of the date and the calendar
+(`tssite/schedules/parasha.py`, `daily_plan`), with no start date, pace or pauses and
+nothing stored.
+
+A Diaspora / Israel switch (a radio group) picks the calendar. Both calendars are in
+the page; `?calendar=israel` (anything else is the diaspora's, with no redirect) only
+sets which one shows first, and `web/static/web/js/daily-parasha.js` shows the other
+without a request and keeps `?calendar=` in the address with `history.replaceState`.
+Nothing is stored (no cookie, no localStorage), and without JavaScript the switch is a
+plain form that reloads the page with the query. CloudFront keys each query string
+separately, so each variant is cached on its own. `/parasha-study/daily/israel/`
+redirects to `?calendar=israel`. Remembering the choice is a profile setting, ticket
+#570.
 
 - The week runs Sunday to Friday; day k is Part k of the six-part Parasha Study
   recording of the parasha read that Shabbat. Shabbat is for review: all six parts.
