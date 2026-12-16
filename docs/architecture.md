@@ -153,7 +153,8 @@ separately, so each variant is cached on its own. Remembering the choice is a pr
 - Each Shabbat's reading is in `tssite/schedules/data/parasha_weeks.json` (2020 to
   2036, both calendars), written by `manage.py generate_parasha_weeks` from
   [Hebcal](https://www.hebcal.com/) (CC BY 4.0; the daily pages carry no credit of their own). It is the only
-  thing that calls Hebcal; the site reads the file. A test fails a year before it runs
+  thing that calls Hebcal (through `tssite/management/commands/_hebcal.py`, which lives
+  beside the command and is not part of `tssite.schedules`); the site reads the file. A test fails a year before it runs
   out: raise `LAST_YEAR` in `parasha.py`, run the command and commit the file.
 
 ## Public pages (`web/`)

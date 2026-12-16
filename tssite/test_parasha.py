@@ -6,8 +6,9 @@ from itertools import pairwise
 from django.test import SimpleTestCase
 from hdate import HDate
 
+from tssite.management.commands import _hebcal as hebcal
 from tssite.management.commands.generate_parasha_weeks import dump, weeks_from
-from tssite.schedules import hebcal, holidays, parasha
+from tssite.schedules import holidays, parasha
 from tssite.schedules.days import DayKind, PartRef
 from tssite.schedules.holidays import CALENDARS
 from tssite.schedules.weekly import PARASHOT, SHABBAT
