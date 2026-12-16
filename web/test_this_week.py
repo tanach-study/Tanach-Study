@@ -72,18 +72,18 @@ class ThisWeekTests(TestCase):
             'rel="canonical" href="http://testserver/this-week/?tradition=chabad"',
         )
 
-    def test_other_query_strings_redirect_to_the_canonical_address(self) -> None:
-        for path, target in {
-            "/this-week/?tradition=sephardic": "/this-week/",
-            "/this-week/?tradition=bogus": "/this-week/",
-            "/this-week/?tradition=": "/this-week/",
-            "/this-week/?utm=1": "/this-week/",
-            "/this-week/?tradition=a&tradition=chabad": "/this-week/?tradition=chabad",
-            "/this-week/?tradition=ashkenazi&utm=1": "/this-week/?tradition=ashkenazi",
-        }.items():
+    def test_an_unknown_tradition_renders_the_default(self) -> None:
+        for path in (
+            "/this-week/?tradition=bogus",
+            "/this-week/?tradition=",
+            "/this-week/?utm=1",
+        ):
             response = _get(self.client, path)
-            assert response.status_code == 301, path
-            assert response["Location"] == target, path
+            assert response.status_code == 200, path
+            self.assertContains(response, "<b>Hosea 11:7-12:12</b>")
+            self.assertContains(
+                response, 'rel="canonical" href="http://testserver/this-week/"'
+            )
 
     def test_pages_are_cacheable_and_do_not_vary(self) -> None:
         for path in ("/this-week/", "/this-week/?tradition=chabad"):

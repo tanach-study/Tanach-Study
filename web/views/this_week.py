@@ -2,7 +2,7 @@
 
 import datetime
 
-from django.http import HttpRequest, HttpResponse, HttpResponsePermanentRedirect
+from django.http import HttpRequest, HttpResponse
 
 from tssite.catalog.api import Lesson, torah
 from tssite.core.files import file_url
@@ -71,15 +71,10 @@ def _reading(row: ShabbatHaftara, tradition: str) -> str:
 
 
 def this_week(request: HttpRequest) -> HttpResponse:
-    # Every query string is its own CloudFront cache entry, so only the canonical
-    # ones are served: anything else (an unknown tradition, the default spelled
-    # out, repeated or extra parameters) is redirected to its canonical address.
     tradition = request.GET.get("tradition", DEFAULT_TRADITION)
     if tradition not in TRADITIONS:
         tradition = DEFAULT_TRADITION
     canonical = _address(tradition)
-    if request.get_full_path() != canonical:
-        return HttpResponsePermanentRedirect(canonical)
     weekly = parasha_of_week(_today())
     context: Context = {"weekly": weekly}
     context["tradition"] = tradition
