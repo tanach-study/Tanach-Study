@@ -224,12 +224,28 @@ def yerushalmi() -> Yerushalmi:
 # --- haftarot.json ----------------------------------------------------------
 
 
-class Haftarot(_Model):
-    """The regular haftara of each Shabbat, by parasha slug ("a+b" for a double)."""
-
-    tradition: str
+class HaftaraSource(_Model):
+    name: str
+    url: str
+    package: str
     note: str
-    haftarot: dict[str, str]
+    imported_on: str
+
+
+class ShabbatHaftara(_Model):
+    name: str
+    ashkenazi: str
+    sephardic: str
+    chabad: str
+
+
+class Haftarot(_Model):
+    """Each Shabbat's haftara by date, copied from Sefaria (see the source record)."""
+
+    source: HaftaraSource
+    first: str
+    last: str
+    shabbatot: dict[str, ShabbatHaftara]
 
 
 @cache

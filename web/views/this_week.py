@@ -8,11 +8,13 @@ from tssite.catalog.api import Lesson, torah
 from tssite.core.files import file_url
 from tssite.people.api import player_name
 from tssite.schedules.api import parasha_of_week
-from web.schemas import haftarot
+from web.schemas import ShabbatHaftara, haftarot
 
 from .common import Context, render_page
 
 PROGRAM = "parashastudy"
+TRADITIONS = ("sephardic", "ashkenazi", "chabad")
+DEFAULT_TRADITION = TRADITIONS[0]
 
 
 def _part_order(part: Lesson) -> int:
@@ -53,15 +55,49 @@ def _today() -> datetime.date:
     return datetime.date.today()
 
 
+def _address(tradition: str) -> str:
+    """The one address of a tradition's page (the default has no query string)."""
+    if tradition == DEFAULT_TRADITION:
+        return "/this-week/"
+    return f"/this-week/?tradition={tradition}"
+
+
+def _reading(row: ShabbatHaftara, tradition: str) -> str:
+    if tradition == "ashkenazi":
+        return row.ashkenazi
+    if tradition == "chabad":
+        return row.chabad
+    return row.sephardic
+
+
 def this_week(request: HttpRequest) -> HttpResponse:
+    tradition = request.GET.get("tradition", DEFAULT_TRADITION)
+    if tradition not in TRADITIONS:
+        tradition = DEFAULT_TRADITION
+    canonical = _address(tradition)
     weekly = parasha_of_week(_today())
     context: Context = {"weekly": weekly}
+    context["tradition"] = tradition
+    context["canonical"] = canonical
+    context["traditions"] = [
+        {
+            "key": key,
+            "label": key.title(),
+            "url": _address(key),
+        }
+        for key in TRADITIONS
+    ]
     if weekly:
-        slugs = [slug for _, slug in weekly.parashot]
-        data = haftarot()
-        context["haftara"] = data.haftarot.get("+".join(slugs))
-        context["haftara_note"] = data.note
-        context["haftara_tradition"] = data.tradition
+        row = haftarot().shabbatot.get(weekly.shabbat.isoformat())
+        if row:
+            mine = _reading(row, tradition)
+            context["haftara"] = mine
+            context["others"] = [
+                {"label": key.title(), "reading": _reading(row, key)}
+                for key in TRADITIONS
+                if key != tradition and _reading(row, key) != mine
+            ]
+        context["source"] = haftarot().source
         context["sections"] = [
             {
                 "label": slug.replace("-", " ").title(),
