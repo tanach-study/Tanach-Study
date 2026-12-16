@@ -13,8 +13,6 @@ function fakeStorage() {
   };
 }
 
-const NOW = 1_800_000_000_000;
-
 test('speed defaults to 1 and round-trips an offered speed', () => {
   const s = fakeStorage();
   assert.strictEqual(prefs.readSpeed(s), 1);
@@ -38,32 +36,4 @@ test('speed storage that throws or is missing is ignored', () => {
   assert.strictEqual(prefs.readSpeed(broken), 1);
   assert.strictEqual(prefs.writeSpeed(broken, 2), true);
   assert.strictEqual(prefs.readSpeed(null), 1);
-});
-
-test('a sleep timer in minutes keeps its time and expires', () => {
-  const s = fakeStorage();
-  assert.deepStrictEqual(prefs.startSleep(s, 15, NOW), { until: NOW + 15 * 60000 });
-  assert.deepStrictEqual(prefs.readSleep(s, NOW + 1000), { until: NOW + 15 * 60000 });
-  assert.strictEqual(prefs.readSleep(s, NOW + 16 * 60000), null);
-  assert.strictEqual(s.data.has(prefs.SLEEP_KEY), false);
-});
-
-test('end-of-recording timer', () => {
-  const s = fakeStorage();
-  assert.deepStrictEqual(prefs.startSleep(s, 'end', NOW), { end: true });
-  assert.deepStrictEqual(prefs.readSleep(s, NOW), { end: true });
-  prefs.clearSleep(s);
-  assert.strictEqual(prefs.readSleep(s, NOW), null);
-});
-
-test('only offered minutes start a timer; bad stored values are deleted', () => {
-  const s = fakeStorage();
-  assert.strictEqual(prefs.startSleep(s, 7, NOW), null);
-  assert.strictEqual(s.data.size, 0);
-  const farOff = String(NOW + 3 * 3600000);
-  for (const bad of ['soon', '123', farOff, '-5', '1.8e12', 'end ', '']) {
-    s.setItem(prefs.SLEEP_KEY, bad);
-    assert.strictEqual(prefs.readSleep(s, NOW), null, bad);
-    assert.strictEqual(s.data.has(prefs.SLEEP_KEY), false, bad);
-  }
 });

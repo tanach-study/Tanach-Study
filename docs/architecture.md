@@ -179,18 +179,11 @@ Navigations are normal page loads; the dock restores itself on each one.
   next perek (the page's `rel="next"` link, set by the Tanach perek page only): the
   record carries `advance` and the next page starts its first recording. Anywhere
   else, or with no next perek, the record is cleared.
-- **Skip, speed, sleep timer.** The dock has back and forward 15 seconds, a speed
-  selector (0.5x to 2x) and a sleep timer (5 to 60 minutes, or the end of the
-  recording). `web/static/web/js/dock-prefs.js` keeps them apart from `ts.dock`: the
-  speed is a preference under its own `localStorage` key `ts.speed` (one of the
-  offered speeds, validated on every read, deleted if not), applied to every
-  recording including the next part. The timer is under `sessionStorage` key
-  `ts.sleep` (a time, or `end`), so it carries on across the page loads of one visit
-  and is forgotten with the tab; it counts wall-clock time whether or not the sound
-  is playing, only ever pauses (nothing starts by itself), and ends by pausing the
-  dock. "End of recording" stops at the end of the recording that is playing instead
-  of moving on to the next part or perek, leaving it at the start, paused. Closing
-  the dock cancels the timer.
+- **Skip and speed.** The dock has back and forward 15 seconds and a speed selector
+  (0.5x to 2x). `web/static/web/js/dock-prefs.js` keeps the speed apart from `ts.dock`:
+  it is a preference under its own `localStorage` key `ts.speed` (one of the offered
+  speeds, validated on every read, deleted if not), applied to every recording
+  including the next part.
 - The dock's audio carries `data-recording`, so `position.js` reports a docked
   recording's position too.
 

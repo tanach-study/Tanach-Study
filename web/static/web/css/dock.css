@@ -200,7 +200,7 @@ html.ts-dock-on main audio {
   }
 }
 
-/* Speed and sleep timer */
+/* Speed */
 .ts-dock-extras {
   display: flex;
   align-items: center;
@@ -230,10 +230,6 @@ html.ts-dock-on main audio {
 .ts-dock-pick select:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
-}
-
-.ts-dock-sleep-left {
-  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 600px) {

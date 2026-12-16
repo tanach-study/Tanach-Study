@@ -18,9 +18,8 @@
  *   page's rel="next" link) is opened and its first recording plays; otherwise the
  *   record is cleared.
  *
- * - Speed and a sleep timer live in the dock too (dock-prefs.js): the speed is kept
- *   in its own localStorage key, the timer in sessionStorage so it carries on across
- *   the page loads of one visit. The timer only ever stops playback.
+ * - The playback speed is chosen in the dock and kept in its own localStorage key
+ *   (dock-prefs.js), apart from the record.
  *
  * Nothing is sent to the server.
  */
@@ -48,9 +47,7 @@
     elapsed: dock.querySelector('[data-dock-elapsed]'),
     total: dock.querySelector('[data-dock-total]'),
     status: dock.querySelector('[data-dock-status]'),
-    speed: dock.querySelector('[data-dock-speed]'),
-    sleep: dock.querySelector('[data-dock-sleep]'),
-    sleepLeft: dock.querySelector('[data-dock-sleep-left]')
+    speed: dock.querySelector('[data-dock-speed]')
   };
 
   // Reading area('localStorage') itself can throw when storage is blocked
@@ -200,90 +197,17 @@
     }
   }
 
-  // --- Speed and the sleep timer -----------------------------------------------
+  // --- Speed ---------------------------------------------------------------------
 
-  var sleepTimer = null; // {end: true} or {until: ms}
-  var sleepTick = null;
-
-  // A new recording starts again at the default speed unless the default is set too
+  // A new recording starts at the default speed, so set that too
   function applySpeed(speed) {
     audio.defaultPlaybackRate = speed;
     audio.playbackRate = speed;
     els.speed.value = String(speed);
   }
 
-  function renderSleep() {
-    if (!sleepTimer) {
-      els.sleep.value = '0';
-    } else if (sleepTimer.end) {
-      els.sleep.value = 'end';
-    } else if (els.sleep.value === '0' || els.sleep.value === 'end') {
-      els.sleep.value = 'running'; // a timer restored on a new page: the time left is shown beside it
-    }
-    if (!sleepTimer || sleepTimer.end) {
-      els.sleepLeft.textContent = sleepTimer ? 'at the end' : '';
-      return;
-    }
-    var left = Math.max(0, Math.ceil((sleepTimer.until - Date.now()) / 1000));
-    els.sleepLeft.textContent = format(left) + ' left';
-  }
-
-  function stopSleep() {
-    window.clearInterval(sleepTick);
-    sleepTick = null;
-    sleepTimer = null;
-    prefs.clearSleep(area('sessionStorage'));
-    renderSleep();
-  }
-
-  // The timer ran out: pause, and say so. It never starts anything.
-  function sleepEnded() {
-    stopSleep();
-    if (current && !audio.paused) {
-      isOwner = true;
-      audio.pause();
-      save();
-    }
-    announce('Sleep timer ended. Paused.');
-  }
-
-  function tickSleep() {
-    if (!sleepTimer || sleepTimer.end) {
-      return;
-    }
-    if (Date.now() >= sleepTimer.until) {
-      sleepEnded();
-    } else {
-      renderSleep();
-    }
-  }
-
-  function runSleep() {
-    window.clearInterval(sleepTick);
-    sleepTick = null;
-    if (sleepTimer && !sleepTimer.end) {
-      sleepTick = window.setInterval(tickSleep, 1000);
-    }
-    renderSleep();
-  }
-
-  function setSleep(value) {
-    var minutes = value === 'end' ? 'end' : parseInt(value, 10);
-    var timer = value === '0' ? null : prefs.startSleep(area('sessionStorage'), minutes, Date.now());
-    if (!timer) {
-      stopSleep();
-      return;
-    }
-    sleepTimer = timer;
-    runSleep();
-    announce(timer.end ? 'Sleep timer: stops at the end of this recording' :
-      'Sleep timer: stops in ' + minutes + ' minutes');
-  }
-
   function restorePrefs() {
     applySpeed(prefs.readSpeed(area('localStorage')));
-    sleepTimer = prefs.readSleep(area('sessionStorage'), Date.now());
-    runSleep();
   }
 
   // --- The one stored record ---------------------------------------------------
@@ -315,7 +239,6 @@
     current = null;
     pendingTime = 0;
     isOwner = false;
-    stopSleep();
     store.clear(area('localStorage'));
     render();
   }
@@ -434,21 +357,6 @@
 
   function ended() {
     if (!current) {
-      return;
-    }
-    if (sleepTimer && sleepTimer.end) {
-      // Sleep timer "end of recording": stay here, at the start, paused
-      stopSleep();
-      isOwner = true;
-      try {
-        audio.currentTime = 0;
-      } catch (e) {
-        // Applied when the metadata arrives
-      }
-      pendingTime = 0;
-      renderTime();
-      save();
-      announce('Sleep timer ended. Paused.');
       return;
     }
     var onItsPage = current.pageUrl === here();
@@ -599,9 +507,6 @@
     if (prefs.writeSpeed(area('localStorage'), speed)) {
       applySpeed(speed);
     }
-  });
-  els.sleep.addEventListener('change', function () {
-    setSleep(els.sleep.value);
   });
 
   els.seek.addEventListener('input', function () {
