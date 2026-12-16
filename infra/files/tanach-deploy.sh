@@ -158,6 +158,7 @@ DD_EC2_PREFER_IMDSV2=true
 DD_APM_ENABLED=true
 DD_APM_NON_LOCAL_TRAFFIC=true
 DD_PROCESS_AGENT_ENABLED=false
+DD_DOGSTATSD_NON_LOCAL_TRAFFIC=true
 DD_LOGS_ENABLED=true
 DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL=true
 DD_CONTAINER_EXCLUDE=name:datadog-agent
@@ -211,8 +212,124 @@ YAML
   echo "Started the Datadog Agent ($DD_IMAGE)"
 }
 
+# The daily content dump: a systemd timer runs `manage.py export_content --upload`
+# inside the running app container and reports the result to the Datadog Agent
+# as DogStatsD metrics (a monitor alerts when there has been no success for a
+# day; see infra/README.md). Installed here so it is code in the repository and
+# every deploy restores it. Like the Agent, it must never fail a deploy: the
+# caller treats any failure as a warning.
+EXPORT_BIN=/usr/local/bin/tanach-export-content
+EXPORT_UNIT_DIR=/etc/systemd/system
+EXPORT_TIME="${EXPORT_TIME:-10:17:00}" # UTC: 02:17 or 03:17 in Pacific, outside 6-9am
+
+# install_if_changed <mode> <path>: write stdin to <path> unless it already
+# holds exactly that. Returns 0 if it wrote the file, 1 if it was already there.
+install_if_changed() {
+  local mode="$1" path="$2" tmp
+  tmp=$(mktemp) || return 2
+  cat > "$tmp"
+  if [ -f "$path" ] && cmp -s "$tmp" "$path"; then
+    rm -f "$tmp"
+    return 1
+  fi
+  install -m "$mode" "$tmp" "$path" && rm -f "$tmp"
+}
+
+ensure_export_timer() {
+  local changed=0
+
+  install_if_changed 0755 "$EXPORT_BIN" <<'EXPORT_SCRIPT' && changed=1
+#!/bin/bash
+# Usage: tanach-export-content
+# Dumps the site's content to S3 from inside the app container, then reports
+# tanach_study.content_export.{success,failure,duration_seconds} to the local
+# Datadog Agent's DogStatsD. Exits with the export's status.
+set -uo pipefail
+
+NAME=tanach-study
+NETWORK=tanach-net
+TAGS="#env:prod,service:tanach-study-app"
+
+report() {
+  local ip
+  ip=$(docker inspect --format "{{(index .NetworkSettings.Networks \"$NETWORK\").IPAddress}}" \
+    datadog-agent 2>/dev/null) || ip=""
+  if [ -z "$ip" ]; then
+    echo "Datadog Agent is not running; not reporting the export result" >&2
+    return 0
+  fi
+  # Bash's /dev/udp sends one datagram per line. A failure to send is only a
+  # warning.
+  { printf '%s\n' \
+      "tanach_study.content_export.$1:1|c|$TAGS" \
+      "tanach_study.content_export.duration_seconds:$2|g|$TAGS" \
+      > "/dev/udp/$ip/8125"; } 2>/dev/null \
+    || echo "Could not send the export result to the Datadog Agent" >&2
+}
+
+run_export() {
+  timeout 15m docker exec "$NAME" python manage.py export_content --upload
+}
+
+start=$(date +%s)
+if run_export; then
+  status=0
+else
+  status=$?
+  echo "Export failed ($status); trying once more in a minute" >&2
+  sleep 60
+  if run_export; then status=0; else status=$?; fi
+fi
+duration=$(($(date +%s) - start))
+
+if [ "$status" -eq 0 ]; then
+  report success "$duration"
+else
+  report failure "$duration"
+fi
+exit "$status"
+EXPORT_SCRIPT
+
+  install_if_changed 0644 "$EXPORT_UNIT_DIR/tanach-export-content.service" <<UNIT && changed=1
+[Unit]
+Description=Dump the site's content to S3 for testing
+After=docker.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=$EXPORT_BIN
+TimeoutStartSec=20min
+UNIT
+
+  install_if_changed 0644 "$EXPORT_UNIT_DIR/tanach-export-content.timer" <<UNIT && changed=1
+[Unit]
+Description=Daily content dump
+
+[Timer]
+OnCalendar=*-*-* $EXPORT_TIME UTC
+RandomizedDelaySec=300
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+
+  if [ "$changed" = 1 ]; then
+    systemctl daemon-reload || return 1
+  fi
+  systemctl enable tanach-export-content.timer >/dev/null 2>&1 || return 1
+  if [ "$changed" = 1 ]; then
+    systemctl restart tanach-export-content.timer || return 1
+  else
+    systemctl start tanach-export-content.timer || return 1
+  fi
+  echo "Content export timer is on (daily at $EXPORT_TIME UTC)"
+}
+
 ensure_network
 ensure_datadog_agent || echo "Datadog Agent not started; the app deploy is unaffected" >&2
+ensure_export_timer || echo "Content export timer not installed; the app deploy is unaffected" >&2
 
 run_container "$IMAGE"
 if healthy; then

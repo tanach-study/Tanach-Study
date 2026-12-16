@@ -19,10 +19,11 @@ needs a terminal or an AWS login on their own machine.
 | `cloudfront.tf` | The CloudFront distribution (Terraform name `staging`) serving `www.tanachstudy.com` |
 | `cdn.tf` | `cdn.tanachstudy.com`, imported: the S3 bucket (files public by policy, public listing closed by ignoring public ACLs, no origin access control), the CloudFront distribution `ELTAW1I0NAYKJ` in front of it, and the `cdn.tanachstudy.com` certificate. All three have `prevent_destroy` |
 | `datadog.tf` | CloudFront access logs to Datadog: standard logging (v2), a Firehose stream, its role, and a bucket for failed deliveries |
-| `files/` | The boot script, `tanach-deploy` (deploys on the server) |
+| `dumps.tf` | The private bucket `dev.tanachstudy.com` for the daily content dump (`db-dumps/`), the app role's write-only policy on it, and the `tanach-study-dump-read` policy for people |
+| `files/` | The boot script, `tanach-deploy` (deploys on the server, and installs the dump timer) |
 
-Not managed by Terraform: the other S3 buckets (only `cdn.tanachstudy.com` and the
-Firehose backup bucket are), DNS records, the Datadog account, and the hand-made pieces below.
+Not managed by Terraform: the other S3 buckets (only `cdn.tanachstudy.com`, the
+Firehose backup bucket and the dump bucket are), DNS records, the Datadog account, and the hand-made pieces below.
 
 **Imported resources.** Things that predate Terraform are brought in with an
 `import` block (`import { to = ..., id = ... }`) next to the resource's
@@ -154,6 +155,10 @@ charges):
 Problems with the Agent never fail or roll back a Deploy: `tanach-deploy` prints
 a warning and carries on.
 
+The Agent also receives DogStatsD from the content dump timer (below), which is why
+its environment sets `DD_DOGSTATSD_NON_LOCAL_TRAFFIC=true`; its port stays
+unpublished on the host.
+
 ### Secrets and hand-made pieces
 
 None of the keys are in the repository. They live in Parameter Store under
@@ -187,6 +192,56 @@ aws firehose update-destination --delivery-stream-name $S \
 (Use the same URL as `datadog_firehose_url`.) Until the key is set, Firehose
 cannot deliver and logs pile up in the backup bucket for two weeks. To rotate a
 key, change the parameter, run the commands above (Firehose) and Deploy (Agent).
+
+## Daily content dump
+
+A dump of the site's **content** for testing, made once a day and kept for a week.
+
+- **What**: `manage.py export_content --upload` writes a gzipped JSON fixture of the
+  models listed in `CONTENT_MODELS` (`tssite/content_export.py`): the library, series,
+  sponsors, teachers, recordings, teamim readings, schedules and pauses. Everything
+  else is excluded and the reason is next to it in `EXCLUDED_MODELS`: auth users,
+  groups and permissions, allauth accounts, emails and tokens, sessions, the admin
+  log, content types, and what learners did (`UnitCompletion`, `RecordingPosition`,
+  `LearningDay`). Tests fail if a new model is in neither list, or if a listed model
+  has a user foreign key, an email field or a foreign key to an unlisted model.
+- **Where**: the private bucket `dev.tanachstudy.com` (`dumps.tf`): all public access
+  blocked, no website hosting (the dots are only a name), versioning off, AES256
+  encryption, TLS only. Objects are `db-dumps/tanach-study-content-YYYY-MM-DD.json.gz`
+  and `db-dumps/latest.json.gz` (rewritten each day). A lifecycle rule deletes objects
+  under `db-dumps/` after 8 days, so about 7 daily dumps remain.
+- **Who**: the app's instance role may `PutObject` under `db-dumps/` and list that
+  prefix, nothing else (no read, no delete). Reading is the managed policy
+  `tanach-study-dump-read` (output `dump_read_policy_arn`): attach it to your own IAM
+  user or role. No access key is created by Terraform.
+- **When**: `tanach-deploy` installs `tanach-export-content.service` and `.timer` on
+  every Deploy (idempotent; a failure only prints a warning). The timer runs daily at
+  10:17 UTC (2:17 or 3:17am Pacific) and `/usr/local/bin/tanach-export-content` runs
+  `docker exec tanach-study python manage.py export_content --upload`, once more after a
+  minute if it fails. Logs: `journalctl -u tanach-export-content`. Run it now with
+  `sudo systemctl start tanach-export-content.service` (or the `docker exec` line alone).
+- **Monitoring**: the wrapper sends `tanach_study.content_export.success` or
+  `.failure` (a count of 1) and `.duration_seconds` to the Agent's DogStatsD, tagged
+  `env:prod`, `service:tanach-study-app`. Datadog is not managed by Terraform, so the
+  monitor is made by hand (Monitors > New > Metric, or the API) from this definition:
+
+```json
+{
+  "name": "Content export: no successful dump in 26 hours",
+  "type": "query alert",
+  "query": "sum(last_1d):sum:tanach_study.content_export.success{env:prod}.as_count() < 1",
+  "message": "The daily content dump has not succeeded for a day. Check `journalctl -u tanach-export-content` on the server.",
+  "tags": ["service:tanach-study-app", "env:prod"],
+  "options": {"thresholds": {"critical": 1}, "notify_no_data": true, "no_data_timeframe": 1560, "require_full_window": false}
+}
+```
+
+  It alerts on a failed run, and (through no-data after 26 hours) on a missing one,
+  including a stopped Agent.
+- **First run after merging**: apply Terraform (the bucket must exist first), run
+  **Deploy** (installs the timer and restarts the Agent with DogStatsD on), then
+  `sudo systemctl start tanach-export-content.service` and check `aws s3 ls
+  s3://dev.tanachstudy.com/db-dumps/` and the metric in Datadog.
 
 ## Moving www.tanachstudy.com from Squarespace to this site
 

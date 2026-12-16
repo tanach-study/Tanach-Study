@@ -257,6 +257,22 @@ Firehose stream (`infra/datadog.tf`). Secrets are in Parameter
 Store under `/tanach-study/datadog/`, separate from the app's `prod/` parameters.
 See [../infra/README.md](../infra/README.md#monitoring-datadog) for the details.
 
+## Content dump
+
+`manage.py export_content` (`tssite/content_export.py`) wraps `dumpdata` over an
+allowlist of content models and writes a gzipped JSON fixture; it never includes users,
+sessions, allauth data or anything a learner did (see `EXCLUDED_MODELS`). With `--upload`
+it puts the file in the `dev.tanachstudy.com` bucket under `db-dumps/`. A systemd timer on
+the server runs it daily; see [../infra/README.md](../infra/README.md#daily-content-dump).
+
+- One-off dump now, on the server: `sudo docker exec tanach-study python manage.py
+  export_content --upload`. Anywhere: `manage.py export_content --output dump.json.gz`.
+- Load a dump locally: `aws s3 cp s3://dev.tanachstudy.com/db-dumps/latest.json.gz .`
+  (needs the `tanach-study-dump-read` policy), then, on a migrated empty database,
+  `CI=true SECRET_KEY=dev uv run python manage.py loaddata latest.json.gz`
+  (`loaddata` reads `.gz` directly). Primary keys are kept, so load into an empty database.
+- Add a model: put it in `CONTENT_MODELS` or `EXCLUDED_MODELS`; a test fails until you do.
+
 ## Configuration
 
 Set in Parameter Store under `/tanach-study/prod/` (one SecureString each):
