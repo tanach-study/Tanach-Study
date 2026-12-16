@@ -4,7 +4,8 @@ import re
 
 from django.core.management.base import BaseCommand, CommandParser
 
-from tssite.schedules import hebcal, parasha, weekly
+from tssite.management.commands import _hebcal as hebcal
+from tssite.schedules import parasha, weekly
 
 
 def _text(value: hebcal.JsonValue) -> str:
