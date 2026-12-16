@@ -227,12 +227,13 @@ def yerushalmi() -> Yerushalmi:
 class HaftaraSource(_Model):
     name: str
     url: str
+    package: str
     note: str
     imported_on: str
 
 
 class ShabbatHaftara(_Model):
-    parasha: str
+    name: str
     ashkenazi: str
     sephardic: str
     chabad: str

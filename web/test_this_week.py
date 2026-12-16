@@ -22,7 +22,17 @@ class HaftarotDataTests(TestCase):
         row = haftarot().shabbatot["2026-11-21"]
         assert row.ashkenazi == "Hosea 12:13-14:10"
         assert row.sephardic == "Hosea 11:7-12:12"
-        assert row.chabad
+        assert row.chabad == "Hosea 12:13-14:10"
+
+    def test_special_shabbatot_and_doubles_are_exact(self) -> None:
+        shabbatot = haftarot().shabbatot
+        assert shabbatot["2026-12-12"].ashkenazi == "I Kings 7:40-50"  # Chanukah
+        assert shabbatot["2027-03-06"].ashkenazi == "II Kings 12:1-17"  # Shekalim
+        assert shabbatot["2027-03-20"].ashkenazi == "I Samuel 15:2-34"  # Zachor
+        assert shabbatot["2026-03-14"].name == "Vayakhel-Pekudei"
+        # a double parasha that is also Shabbat HaChodesh
+        assert shabbatot["2026-03-14"].ashkenazi == "Ezekiel 45:16-46:18"
+        assert shabbatot["2026-03-14"].sephardic == "Ezekiel 45:18-46:15"
 
 
 def _get(client: Client, path: str) -> HttpResponse:
