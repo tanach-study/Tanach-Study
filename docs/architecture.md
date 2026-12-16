@@ -158,6 +158,17 @@ separately, so each variant is cached on its own. Remembering the choice is a pr
   beside the command and is not part of `tssite.schedules`); the site reads the file. A test fails a year before it runs
   out: raise `LAST_YEAR` in `parasha.py`, run the command and commit the file.
 
+## Staff admin (`/admin/`)
+
+Staff upload audio on a **Recording** (the file goes to S3 under a path built from
+the part, series and teacher, so the form requires a teacher with the audio).
+The recording list filters by audio (has/none), corpus, series and teacher, has a
+date drill-down and searches teacher names. **Teachers** list their recording
+counts and are searchable (the recording form's teacher field autocompletes from
+them). **Schedules** list start date and pause count, with pauses edited inline.
+No migration: this is admin configuration only (`tssite/admin.py`,
+`tssite/test_admin.py`).
+
 ## Public pages (`web/`)
 
 - The schedule pages are cached like the other database pages. Schedules belong
@@ -431,7 +442,8 @@ and the dev client's values set (and `DEBUG=1`).
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic
-  Transcoder) does not work.
+  Transcoder) does not work. The admin now saves the upload anyway and shows a
+  warning instead of a 500.
 - Parasha Plus and Talmud masechet pages have no previous/next links.
 - Teacher cards and pages show empty short-bio and "Sefarim taught" sections.
 - On Parasha Study, the "Entire Parasha" text tab is empty, and a part that
