@@ -1,0 +1,16 @@
+#!/bin/bash
+# Usage: tanach-export-content
+# Dumps the site's content to S3 from inside the app container, and once more after
+# a minute if that fails. The export records how it went itself (see
+# tssite/agent_checks/); this exits with its status, so systemd shows a failure.
+# Installed at /usr/local/bin by tanach-deploy; run by tanach-export-content.service.
+set -uo pipefail
+
+run_export() {
+  timeout 15m docker exec tanach-study python manage.py export_content --upload
+}
+
+run_export && exit 0
+echo "Export failed ($?); trying once more in a minute" >&2
+sleep 60
+run_export

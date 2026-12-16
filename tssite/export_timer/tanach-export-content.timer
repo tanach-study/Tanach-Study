@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily content dump
+
+[Timer]
+# Every day at 10:17 UTC, which is 2:17 or 3:17am Pacific (outside 6-9am). Change the
+# time here; the next deploy installs it.
+OnCalendar=*-*-* 10:17:00 UTC
+RandomizedDelaySec=300
+Persistent=true
+
+[Install]
+WantedBy=timers.target
