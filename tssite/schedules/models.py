@@ -8,7 +8,12 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 from tssite.catalog.api import Lesson, schedule_lessons
-from tssite.schedules.holidays import is_holiday_skip, schedule_today
+from tssite.schedules.holidays import (
+    DAY_TYPE_KEYS,
+    DEFAULT_SKIP,
+    SkipRules,
+    schedule_today,
+)
 
 
 class Schedule(models.Model):
@@ -23,11 +28,48 @@ class Schedule(models.Model):
         validators=[MinValueValidator(1), MaxValueValidator(10)],
     )
 
+    # Which days hold no class. The defaults are how every schedule has run: the
+    # diaspora's calendar, and every kind of day skipped.
+    calendar = models.CharField(
+        max_length=8,
+        choices=[("diaspora", "Diaspora"), ("israel", "Israel")],
+        default="diaspora",
+        db_default="diaspora",
+        help_text="Israel keeps one day of yom tov where the diaspora keeps two.",
+    )
+    # The types of day that hold no class (see holidays.DAY_TYPES), as a comma-separated
+    # list so the database default is a plain string. The default is every schedule's
+    # behaviour so far: Shabbat, yom tov, Purim and Tisha B'Av.
+    skip_days = models.CharField(
+        max_length=300,
+        blank=True,
+        default=",".join(DEFAULT_SKIP),
+        db_default=",".join(DEFAULT_SKIP),
+        help_text="Types of day with no class, separated by commas.",
+    )
+
     class Meta:
         ordering = ["start_date", "name"]
 
     def __str__(self) -> str:
         return f"{self.name} ({self.id})"
+
+    @property
+    def skip_rules(self) -> SkipRules:
+        return SkipRules(
+            calendar="israel" if self.calendar == "israel" else "diaspora",
+            skip=frozenset(self.skip_day_types),
+        )
+
+    @property
+    def skip_day_types(self) -> list[str]:
+        """The types of day this schedule skips, as a list."""
+        return [kind for kind in self.skip_days.split(",") if kind]
+
+    def clean(self) -> None:
+        unknown = [kind for kind in self.skip_day_types if kind not in DAY_TYPE_KEYS]
+        if unknown:
+            raise ValidationError(f"Unknown types of day: {', '.join(unknown)}.")
 
     def get_classes(
         self, until: datetime.date | None = None
@@ -52,6 +94,7 @@ class Schedule(models.Model):
         curr_date = start_date + datetime.timedelta(days=date_iterator)
 
         schedule_pauses = self.schedulepause_set.all()
+        rules = self.skip_rules
 
         to_return: list[tuple[datetime.date, list[Lesson]]] = []
         while curr_date <= today and class_iterator < len(classes):
@@ -67,14 +110,8 @@ class Schedule(models.Model):
                     date_iterator += skipped_days
                     curr_date = start_date + datetime.timedelta(days=date_iterator)
 
-            # always skip saturdays and yom tov
-            skip_date = False
-            if curr_date.weekday() == 5:  # Monday = 0; Sunday = 6
-                skip_date = True
-            if is_holiday_skip(curr_date):
-                skip_date = True
-
-            if skip_date:
+            # skip the days this schedule's rules skip
+            if rules.skips(curr_date):
                 date_iterator += 1
                 curr_date = start_date + datetime.timedelta(days=date_iterator)
                 continue
