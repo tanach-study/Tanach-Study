@@ -299,6 +299,7 @@
  "home": {"path": "/", "title": "Tanach Study", "wide": true, "image": "assets/marketing/a03a015a-Tanach-Study-Logo-CLEAN.png",
   "blocks": [
    {"type": "program", "animated": true, "image": "assets/marketing/ee718a68-Tanach-Study-Logo-CLEAN.png", "alt": "Tanach Study"},
+   {"type": "today"},
    {"type": "text", "html": "<h2>Fusing Modern Technologies<br>With Ancient Texts.</h2>"},
    {"type": "button", "label": "Sign Up", "href": "/signup/"},
    {"type": "rule"},

@@ -1,0 +1,400 @@
+{
+ "export_repository": "https://github.com/Sefaria/Sefaria-Export",
+ "export_commit": "b271cadec2cb978599a7742a7626eefc37a41cfa",
+ "export_index_generated_at": "2026-12-02T06:04:40Z",
+ "imported_on": "2026-12-15",
+ "files": {
+  "torah": {
+   "hebrew": {
+    "books": {
+     "bereshit": {
+      "sefaria_title": "Genesis",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Torah/Genesis/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "shemot": {
+      "sefaria_title": "Exodus",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Torah/Exodus/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "vayikra": {
+      "sefaria_title": "Leviticus",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Torah/Leviticus/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "bemidbar": {
+      "sefaria_title": "Numbers",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Torah/Numbers/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "devarim": {
+      "sefaria_title": "Deuteronomy",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Torah/Deuteronomy/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     }
+    },
+    "version_title": "Miqra according to the Masorah",
+    "license": "CC-BY-SA",
+    "version_source": "https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%AA%D7%9E%D7%A9:Dovi/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94"
+   },
+   "english": {
+    "books": {
+     "bereshit": {
+      "sefaria_title": "Genesis",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Torah/Genesis/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "shemot": {
+      "sefaria_title": "Exodus",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Torah/Exodus/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "vayikra": {
+      "sefaria_title": "Leviticus",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Torah/Leviticus/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "bemidbar": {
+      "sefaria_title": "Numbers",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Torah/Numbers/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "devarim": {
+      "sefaria_title": "Deuteronomy",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Torah/Deuteronomy/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     }
+    },
+    "version_title": "The Holy Scriptures: A New Translation (JPS 1917)",
+    "license": "Public Domain",
+    "version_source": "http://opensiddur.org/2010/08/%D7%AA%D7%A0%D7%B4%D7%9A-the-holy-scriptures-a-new-translation-jps-1917/"
+   }
+  },
+  "neviim_rishonim": {
+   "hebrew": {
+    "books": {
+     "yehoshua": {
+      "sefaria_title": "Joshua",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Joshua/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "shofetim": {
+      "sefaria_title": "Judges",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Judges/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "shemuel1": {
+      "sefaria_title": "I Samuel",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/I%20Samuel/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "shemuel2": {
+      "sefaria_title": "II Samuel",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/II%20Samuel/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "melachim1": {
+      "sefaria_title": "I Kings",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/I%20Kings/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "melachim2": {
+      "sefaria_title": "II Kings",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/II%20Kings/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     }
+    },
+    "version_title": "Miqra according to the Masorah",
+    "license": "CC-BY-SA",
+    "version_source": "https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%AA%D7%9E%D7%A9:Dovi/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94"
+   },
+   "english": {
+    "books": {
+     "yehoshua": {
+      "sefaria_title": "Joshua",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Joshua/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "shofetim": {
+      "sefaria_title": "Judges",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Judges/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "shemuel1": {
+      "sefaria_title": "I Samuel",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/I%20Samuel/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "shemuel2": {
+      "sefaria_title": "II Samuel",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/II%20Samuel/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "melachim1": {
+      "sefaria_title": "I Kings",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/I%20Kings/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "melachim2": {
+      "sefaria_title": "II Kings",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/II%20Kings/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     }
+    },
+    "version_title": "The Holy Scriptures: A New Translation (JPS 1917)",
+    "license": "Public Domain",
+    "version_source": "http://opensiddur.org/2010/08/%D7%AA%D7%A0%D7%B4%D7%9A-the-holy-scriptures-a-new-translation-jps-1917/"
+   }
+  },
+  "neviim_aharonim": {
+   "hebrew": {
+    "books": {
+     "yeshayahu": {
+      "sefaria_title": "Isaiah",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Isaiah/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "yirmiyahu": {
+      "sefaria_title": "Jeremiah",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Jeremiah/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "yehezkel": {
+      "sefaria_title": "Ezekiel",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Ezekiel/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     }
+    },
+    "version_title": "Miqra according to the Masorah",
+    "license": "CC-BY-SA",
+    "version_source": "https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%AA%D7%9E%D7%A9:Dovi/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94"
+   },
+   "english": {
+    "books": {
+     "yeshayahu": {
+      "sefaria_title": "Isaiah",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Isaiah/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "yirmiyahu": {
+      "sefaria_title": "Jeremiah",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Jeremiah/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "yehezkel": {
+      "sefaria_title": "Ezekiel",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Ezekiel/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     }
+    },
+    "version_title": "The Holy Scriptures: A New Translation (JPS 1917)",
+    "license": "Public Domain",
+    "version_source": "http://opensiddur.org/2010/08/%D7%AA%D7%A0%D7%B4%D7%9A-the-holy-scriptures-a-new-translation-jps-1917/"
+   }
+  },
+  "tere_assar": {
+   "hebrew": {
+    "books": {
+     "hoshea": {
+      "sefaria_title": "Hosea",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Hosea/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "yoel": {
+      "sefaria_title": "Joel",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Joel/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "amos": {
+      "sefaria_title": "Amos",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Amos/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "ovadia": {
+      "sefaria_title": "Obadiah",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Obadiah/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "yonah": {
+      "sefaria_title": "Jonah",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Jonah/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "michah": {
+      "sefaria_title": "Micah",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Micah/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "nahum": {
+      "sefaria_title": "Nahum",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Nahum/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "habakuk": {
+      "sefaria_title": "Habakkuk",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Habakkuk/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "sephania": {
+      "sefaria_title": "Zephaniah",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Zephaniah/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "hagai": {
+      "sefaria_title": "Haggai",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Haggai/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "zecharia": {
+      "sefaria_title": "Zechariah",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Zechariah/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "malachi": {
+      "sefaria_title": "Malachi",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Malachi/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     }
+    },
+    "version_title": "Miqra according to the Masorah",
+    "license": "CC-BY-SA",
+    "version_source": "https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%AA%D7%9E%D7%A9:Dovi/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94"
+   },
+   "english": {
+    "books": {
+     "hoshea": {
+      "sefaria_title": "Hosea",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Hosea/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "yoel": {
+      "sefaria_title": "Joel",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Joel/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "amos": {
+      "sefaria_title": "Amos",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Amos/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "ovadia": {
+      "sefaria_title": "Obadiah",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Obadiah/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "yonah": {
+      "sefaria_title": "Jonah",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Jonah/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "michah": {
+      "sefaria_title": "Micah",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Micah/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "nahum": {
+      "sefaria_title": "Nahum",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Nahum/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "habakuk": {
+      "sefaria_title": "Habakkuk",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Habakkuk/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "sephania": {
+      "sefaria_title": "Zephaniah",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Zephaniah/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "hagai": {
+      "sefaria_title": "Haggai",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Haggai/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "zecharia": {
+      "sefaria_title": "Zechariah",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Zechariah/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "malachi": {
+      "sefaria_title": "Malachi",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Prophets/Malachi/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     }
+    },
+    "version_title": "The Holy Scriptures: A New Translation (JPS 1917)",
+    "license": "Public Domain",
+    "version_source": "http://opensiddur.org/2010/08/%D7%AA%D7%A0%D7%B4%D7%9A-the-holy-scriptures-a-new-translation-jps-1917/"
+   }
+  },
+  "ketuvim": {
+   "hebrew": {
+    "books": {
+     "divre-hayamim-1": {
+      "sefaria_title": "I Chronicles",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/I%20Chronicles/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "divre-hayamim-2": {
+      "sefaria_title": "II Chronicles",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/II%20Chronicles/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "tehillim": {
+      "sefaria_title": "Psalms",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Psalms/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "mishle": {
+      "sefaria_title": "Proverbs",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Proverbs/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "iyov": {
+      "sefaria_title": "Job",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Job/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "shir-hashirim": {
+      "sefaria_title": "Song of Songs",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Song%20of%20Songs/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "ruth": {
+      "sefaria_title": "Ruth",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Ruth/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "eichah": {
+      "sefaria_title": "Lamentations",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Lamentations/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "kohelet": {
+      "sefaria_title": "Ecclesiastes",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Ecclesiastes/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "esther": {
+      "sefaria_title": "Esther",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Esther/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "daniel": {
+      "sefaria_title": "Daniel",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Daniel/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "ezra": {
+      "sefaria_title": "Ezra",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Ezra/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     },
+     "nehemya": {
+      "sefaria_title": "Nehemiah",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Nehemiah/Hebrew/Miqra%20according%20to%20the%20Masorah.json"
+     }
+    },
+    "version_title": "Miqra according to the Masorah",
+    "license": "CC-BY-SA",
+    "version_source": "https://he.wikisource.org/wiki/%D7%9E%D7%A9%D7%AA%D7%9E%D7%A9:Dovi/%D7%9E%D7%A7%D7%A8%D7%90_%D7%A2%D7%9C_%D7%A4%D7%99_%D7%94%D7%9E%D7%A1%D7%95%D7%A8%D7%94"
+   },
+   "english": {
+    "books": {
+     "divre-hayamim-1": {
+      "sefaria_title": "I Chronicles",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/I%20Chronicles/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "divre-hayamim-2": {
+      "sefaria_title": "II Chronicles",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/II%20Chronicles/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "tehillim": {
+      "sefaria_title": "Psalms",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Psalms/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "mishle": {
+      "sefaria_title": "Proverbs",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Proverbs/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "iyov": {
+      "sefaria_title": "Job",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Job/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "shir-hashirim": {
+      "sefaria_title": "Song of Songs",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Song%20of%20Songs/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "ruth": {
+      "sefaria_title": "Ruth",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Ruth/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "eichah": {
+      "sefaria_title": "Lamentations",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Lamentations/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "kohelet": {
+      "sefaria_title": "Ecclesiastes",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Ecclesiastes/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "esther": {
+      "sefaria_title": "Esther",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Esther/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "daniel": {
+      "sefaria_title": "Daniel",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Daniel/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "ezra": {
+      "sefaria_title": "Ezra",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Ezra/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     },
+     "nehemya": {
+      "sefaria_title": "Nehemiah",
+      "export_url": "https://storage.googleapis.com/sefaria-export/json/Tanakh/Writings/Nehemiah/English/The%20Holy%20Scriptures%20A%20New%20Translation%20JPS%201917.json"
+     }
+    },
+    "version_title": "The Holy Scriptures: A New Translation (JPS 1917)",
+    "license": "Public Domain",
+    "version_source": "http://opensiddur.org/2010/08/%D7%AA%D7%A0%D7%B4%D7%9A-the-holy-scriptures-a-new-translation-jps-1917/"
+   }
+  }
+ }
+}

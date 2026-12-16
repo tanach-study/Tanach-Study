@@ -60,9 +60,14 @@ Terraform and sends no security headers.
 | `/tanach-study/...`, `/parasha-study/...`, `/mishna-study/parts/`, `/mishna-study/masechet/...`, `/parasha-plus-study/...`, `/talmud-study/...`, `/yerushalmi/`, `/teachers/...` | Public pages (`web/`) |
 | `/`, `/about/`, `/events/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, `/privacy/` (privacy policy) and `/terms/` (terms of use), and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/sefer-study/` | Marketing pages (`web/data/marketing/pages.json`) |
 | `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...`, `/events/...` and a few unlinked draft pages | More marketing pages, kept at their Squarespace addresses |
+| `/this-week/` | This week's parasha (from `hdate`, `tssite/schedules/weekly.py`), its haftara (`web/data/haftarot.json`, Ashkenazi, regular weeks only) and the parasha's classes (`web/views/this_week.py`) |
 | `/accounts/...` | Sign in with Google and the account page (see [Accounts](#accounts)); off until configured |
+| `/accounts/today/`, `/accounts/position/` | The learner's Today page and where the player reports its place (`web/views/today.py`) |
+| `/accounts/whoami/`, `/accounts/progress/`, `/accounts/progress/learned/` (and `.../undo/`) | JSON endpoints behind "Mark learned" on the perek page (`web/private_urls.py`) |
 | `/robots.txt` | Crawler file: allows everything, the same on every host |
 | `/manifest.webmanifest` | Web app manifest |
+
+The Tanach perek page (`web/templates/web/tanach/perek.html`) shows breadcrumbs (Tanach Study › sefer › perek) and Previous/Next links. `catalog.perek_steps` makes the steps cross sefer boundaries: Next from a sefer's last perek is the first perek of the next sefer, and Previous from the first perek is the last of the previous one, labelled with the sefer's name (none at the ends of Nach). Use `div role="navigation"` for such bars, not `<nav>`, which Materialize paints as the red top bar.
 
 Public page URLs end in a slash; a request without one is redirected
 (`APPEND_SLASH`).
@@ -84,7 +89,18 @@ enclosure length is 0 (the database does not store sizes). The `itunes:owner` em
 
 ## Schedules and holidays
 
-`Schedule.get_classes` skips Shabbat, yom tov, Purim and Tisha B'Av. The holiday
+The proposed rework (lessons, inclusive pauses, per-learner pace, a fixed release clock) is
+specified in [design/schedule-model.md](design/schedule-model.md); what follows is
+how it works today.
+
+`Schedule.get_classes` gives each learning day `Schedule.pace` classes (1 by default; 2 is
+"Daily Tanach", the WhatsApp group's pace, set in the admin) and skips Shabbat, yom tov,
+Purim and Tisha B'Av. A class is one part: a perek split into parts takes a day per part and
+an introduction is a day. A part with several recordings counts once, as the one with the
+lowest series sequence, then the lowest id (`catalog.schedule_lessons`). The schedule's day
+rolls over at 05:00 New York time without daylight saving, i.e. 09:00 UTC all year
+(`holidays.schedule_today`). A pause is checked on save (not before the schedule starts, not
+ending before it starts, no overlap) and goes with its schedule when that is deleted. The holiday
 dates are in `tssite/data/skip_days.json` (2020 to 2036), read once per process by
 `tssite/holidays.py`; asking `hdate` per day took about 10 ms each and made a
 long-running schedule take seconds. Dates outside the file fall back to `hdate`.
@@ -93,7 +109,6 @@ A test fails a year before the file runs out: raise `LAST_YEAR` in
 
 ## Public pages (`web/`)
 
-- **Player controls**: every audio player card (`partials/audio_player.html`, `speed_select.html`) has skip back/forward 15 seconds, a playback speed remembered in `localStorage` and applied to every player on the page, and a sleep timer (5 to 60 minutes, or end of recording), all in `web/static/web/js/player.js`. Without script only the speed selector shows.
 - The schedule pages are cached like the other database pages. Schedules belong
   to nobody yet, so every visitor sees the same page. The "Add a pause" and "New
   schedule" forms are only shown: their submit buttons are disabled until login
@@ -104,13 +119,96 @@ A test fails a year before the file runs out: raise `LAST_YEAR` in
   and orders the classes) and from the JSON files in `web/data/` (the Tanach and
   Mishna text, part lists). There is no client-side data fetching; a small
   `site.js` handles the tabs, language selector, player and mobile navigation.
+  Nothing autoplays: no template sets `autoplay`, audio is `preload="none"`, the video iframes do not
+  grant `autoplay`, and `site.js` strips one if it ever appears (a test guards the templates).
 - Each page picks one of the program themes in `web/programs.py` (Tanach,
   Mishna, Parasha, Parasha Plus, Talmud); the default theme is Tanach.
+- The Tanach perek page (`web/templates/web/tanach/perek.html`, `perek.css`, `perek.js`) puts the text on the left and a sticky Listen rail (player, teamim reading) on the right; at 992 px and below it shows one panel at a time, Listen first, switched by Listen/Read tabs (`#listen`, `#read` deep links). Without script both panels show, stacked.
 - Teacher URLs are built by one function (`web/people.py`), used everywhere.
 - The marketing pages (home, About, the program landings and so on) are entries in
   `web/data/marketing/pages.json`: a title and a list of content blocks, drawn by
   `web/templates/marketing/page.html` with its own stylesheet (`marketing.css`).
   Their images are on the CDN under `assets/marketing/`.
+- The home page has a `today` block (`web/views/home_today.py`,
+  `marketing/today.html`): the date, today's two perakim (the daily Tanach from
+  `daily_plan`, the same plan as the signed-in Today page, with the same New York
+  day released at 05:00) and a "Start today's learning" button. With no class
+  today (Shabbat, a holiday, before the start date) it shows the reason and a
+  "Start learning" link. It is the same for every visitor. Because it reads the
+  database, a marketing page that contains this block is cached with `db_page`
+  (5 minutes), not `static_page`.
+
+### The player dock
+
+`web/static/web/js/dock.js` plays every recording in one `<audio>` that lives in the
+dock (`web/partials/dock.html`), which every page of both layouts renders.
+Navigations are normal page loads; the dock restores itself on each one.
+
+- **Always in the dock.** A page's own player is never shown. Each `<audio>` stays
+  in the page (it holds the recording's address and `data-title` / `data-teacher`,
+  and is still the player when there is no script; `dock-boot.js` in `<head>` sets
+  `html.ts-dock-on`, which hides it) and is followed by a play button with the
+  recording's length, read from its metadata without playing it. Pressing the button
+  starts the recording in the dock (it resumes it if it is already docked). While
+  that recording is playing the button is disabled, looks flat and muted (no
+  shadows), has `aria-pressed="true"` and the tooltip "Playing"; pausing is done in
+  the dock only. A teamim reading has `data-kind="reading"`: it plays in the dock
+  but does not move on when it ends.
+- **One stored record.** `web/static/web/js/dock-store.js` keeps what the dock
+  holds as a single record under the single `localStorage` key `ts.dock`, always
+  overwritten (never a list, never a key per recording): version, recording
+  address, title, teacher, recording id, page and next-perek paths, position,
+  playing, a one-time `advance` flag, the writing tab's id and the time. Every
+  read validates it (exactly those fields, version 1, `http(s)` address, same-site
+  paths only, plausible position, not older than a day, not from the future) and
+  deletes it if it is not valid; every write is validated too. It is removed when
+  the dock is closed or a recording ends with nothing after it. The module is plain
+  JavaScript so `node --test web/jstests/*.test.js` runs its tests (CI does too).
+- **Restoring.** On each page `dock.js` reads the record and shows the same
+  recording at the same place. If it was playing in this tab (the tab id is kept in
+  `sessionStorage`) within the last 20 seconds, it carries on; if the browser
+  refuses to start sound without a press, the dock stays ready to resume (E4:
+  nothing is forced). A record written by another tab is shown paused.
+- **Several tabs.** The record is shared. A tab writes it only after something the
+  visitor did there (play, pause, seek, skip) or while it is the one playing; when
+  another tab writes it, a tab that was playing pauses and shows what the other tab
+  is playing (the `storage` event; last writer wins). A tab that only shows another
+  tab's recording never overwrites it.
+- **Moving on.** When a recording ends, the next part of the same perek plays. After
+  the last part, if the visitor is still on that perek's page, the dock opens the
+  next perek (the page's `rel="next"` link, set by the Tanach perek page only): the
+  record carries `advance` and the next page starts its first recording. Anywhere
+  else, or with no next perek, the record is cleared.
+- **Skip, speed, sleep timer.** The dock has back and forward 15 seconds, a speed
+  selector (0.5x to 2x) and a sleep timer (5 to 60 minutes, or the end of the
+  recording). `web/static/web/js/dock-prefs.js` keeps them apart from `ts.dock`: the
+  speed is a preference under its own `localStorage` key `ts.speed` (one of the
+  offered speeds, validated on every read, deleted if not), applied to every
+  recording including the next part. The timer is under `sessionStorage` key
+  `ts.sleep` (a time, or `end`), so it carries on across the page loads of one visit
+  and is forgotten with the tab; it counts wall-clock time whether or not the sound
+  is playing, only ever pauses (nothing starts by itself), and ends by pausing the
+  dock. "End of recording" stops at the end of the recording that is playing instead
+  of moving on to the next part or perek, leaving it at the start, paused. Closing
+  the dock cancels the timer.
+- The dock's audio carries `data-recording`, so `position.js` reports a docked
+  recording's position too.
+
+## Hebrew text: ניקוד and טעמים
+
+The Tanakh text is copied into the repository from Sefaria's public export, never
+fetched at runtime: the Hebrew is "Miqra according to the Masorah" (nikud and
+te'amim, CC BY-SA 4.0) and the English is JPS 1917 (public domain), in
+`tssite/library/data/tanach/`. `sources.json` there records every file's Sefaria
+version, licence, source address, export commit and import date, and
+`tanach/README.md` describes what the import changes and how to rerun it
+(`manage.py import_sefaria_text`). The files are parsed by pydantic models in
+`tssite/library/schemas.py`. The footer credits both texts.
+
+Pages are cached and the same for everyone, so they carry both sets of marks;
+`web/static/web/js/text-prefs.js` removes the ones the reader switched off
+(default: ניקוד on, טעמים off; saved in `localStorage` key `ts.text`). Hebrew in
+templates goes in `<span class="he-text">`. Mishna text is unchanged.
 
 ## Caching
 
@@ -187,9 +285,42 @@ keeps its own username and password login.
 - **Only the profile is stored**: name, email and the picture's URL (the image is
   loaded from `lh3.googleusercontent.com` with `referrerpolicy="no-referrer"`).
   Google's tokens are not stored.
+- **Mark a perek learned.** A signed-in learner sees a "Mark learned" pill on the
+  perek page. The page is cached and the same for everyone: the pill is in the
+  HTML but `hidden`, and `learned.js` shows it only when the `ts_signed_in` hint
+  cookie is present (set and cleared by `AccountsMiddleware` on `/accounts/`
+  responses; no secret in it). The script then asks `/accounts/progress/` how many
+  times the learner learned this perek and posts to `/accounts/progress/learned/`
+  (or `.../undo/`, which takes back the latest). Each mark is a row in
+  `tssite.progress.UnitCompletion` (append-only, so the row count is "learned
+  N times"; every part of a perek counts toward the same perek) and adds to that
+  day's `LearningDay`. Visitors who are not signed in cause no request. The
+  endpoints live in `web/private_urls.py`, answer 401 JSON to signed-out callers
+  and are never cached.
 - The templates are in `web/templates/account/`, `socialaccount/`, `accounts/` and
   `allauth/layouts/`; the last makes any allauth page we did not override use the
   site layout.
+
+### Today page
+
+`/accounts/today/` (where sign-in now lands) shows the learner a "continue where you
+stopped" card, today's two perakim and this week's parasha (`web/views/today.py`). It
+is under `/accounts/`, so it is `no-store, private` and CloudFront never caches it
+(`web/test_today.py` checks the headers).
+
+- **Continue card:** `tssite.progress.RecordingPosition` keeps one row per learner and
+  recording. `web/static/web/js/position.js` on the perek pages posts
+  `{recording, position, duration}` through `tsPrivate` to `/accounts/position/` every
+  15 seconds and on pause (no request at all unless signed in). A recording that is
+  95% heard or has under 20 seconds left is forgotten.
+- **Two perakim a day:** `tssite/schedules/daily.py`. From `DAILY_TANACH_START` (the
+  day after Shemini Atzeret, 2026-10-04) each learning day (not Shabbat or yom tov)
+  brings the next two perakim of Neviim and Ketuvim, in order, wrapping at the end.
+  The same for every learner.
+- **This week's parasha:** `tssite/schedules/weekly.py`, from `hdate` (diaspora
+  calendar); a holiday Shabbat has none.
+- **The day:** until learners have a time zone setting, a fixed UTC-4 (no daylight
+  saving) and a new day at 05:00 there (09:00 UTC).
 
 ### Setting up Google sign-in
 
@@ -243,6 +374,7 @@ split into packages so people can work in parallel; `web` holds the pages.
 ```
 tssite.urls
 web | tssite.views | tssite.feeds          presentation: pages, /all, RSS/Atom/podcast
+tssite.progress                            what a signed-in learner has done: UnitCompletion, LearningDay, RecordingPosition
 tssite.schedules                           Schedule, SchedulePause, holiday skip days
 tssite.catalog                             what the pages ask: books, perakim, recordings, teachers (as Lesson objects)
 tssite.media                               Recording, TeamimReading, the transcoder

@@ -17,7 +17,7 @@ needs a terminal or an AWS login on their own machine.
 | `rds.tf` | The production database `studydata` (Postgres 18, db.t4g.micro, encrypted gp3, 20 GB) and the security group `TS-Data` (the unencrypted Postgres 16 original was replaced and deleted in December 2026; its final snapshot is `studydata-final`). All have `prevent_destroy`, and no password is in Terraform: `studydata`'s lives in Parameter Store, and its first one was an ephemeral write-only throwaway (see the comments in the file) |
 | `edge.tf` | Elastic IP, the origin port (8080, open to CloudFront only), and the wildcard certificate `*.tanachstudy.com` |
 | `cloudfront.tf` | The CloudFront distribution (Terraform name `staging`) serving `www.tanachstudy.com` |
-| `cdn.tf` | `cdn.tanachstudy.com`, imported: the S3 bucket (public read, no origin access control), the CloudFront distribution `ELTAW1I0NAYKJ` in front of it, and the `cdn.tanachstudy.com` certificate. All three have `prevent_destroy` |
+| `cdn.tf` | `cdn.tanachstudy.com`, imported: the S3 bucket (files public by policy, public listing closed by ignoring public ACLs, no origin access control), the CloudFront distribution `ELTAW1I0NAYKJ` in front of it, and the `cdn.tanachstudy.com` certificate. All three have `prevent_destroy` |
 | `datadog.tf` | CloudFront access logs to Datadog: standard logging (v2), a Firehose stream, its role, and a bucket for failed deliveries |
 | `files/` | The boot script, `tanach-deploy` (deploys on the server) |
 

@@ -1,0 +1,246 @@
+/* The player dock (web/static/web/js/dock.js): a bar fixed to the bottom of every
+   page while a recording is docked. */
+.ts-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 1rem;
+  background: #12343f;
+  color: #fff;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.25);
+  font-family: inherit;
+}
+
+.ts-dock[hidden] {
+  display: none;
+}
+
+body.has-dock {
+  padding-bottom: 5.5rem;
+}
+
+.ts-dock-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.ts-dock-title {
+  color: #fff;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ts-dock-teacher {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ts-dock-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.ts-dock-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 22px;
+  background: transparent;
+  color: #fff;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ts-dock-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.ts-dock-btn:focus-visible,
+.ts-dock-title:focus-visible,
+.ts-dock-seek input:focus-visible {
+  outline: 3px solid #7fd6ea;
+  outline-offset: 2px;
+}
+
+.ts-dock-play {
+  background: #fff;
+  color: #12343f;
+}
+
+.ts-dock-play:hover {
+  background: #dff3f8;
+}
+
+.ts-dock-seek {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 2 1 14rem;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ts-dock-seek input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.ts-dock-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* A page's own players are replaced by a play button and the recording's length
+   (the <audio> stays in the page as data; without script it is still the player).
+   The class is set by a script in <head>, so no native control ever flashes. */
+html.ts-dock-on main audio {
+  display: none !important;
+}
+
+.ts-play-wrap {
+  display: inline-block;
+  margin: 0.5rem 0;
+}
+
+.ts-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid #12343f;
+  border-radius: 22px;
+  background: #12343f;
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ts-play:hover:not(:disabled) {
+  background: #1d4b5a;
+}
+
+.ts-play:focus-visible {
+  outline: 3px solid #00748d;
+  outline-offset: 2px;
+}
+
+.ts-play-length {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.ts-play-length:empty {
+  display: none;
+}
+
+/* Playing in the dock: a lighter, flatter button (no shadows), not clickable */
+.ts-play:disabled {
+  cursor: default;
+}
+
+.ts-play.is-playing {
+  background: #e3edf0;
+  border-color: #b6c8ce;
+  color: #4a6670;
+}
+
+/* A phone: the title and teacher, the controls and the seek bar are centred,
+   one row each; the close button stays in the corner */
+@media (max-width: 600px) {
+  .ts-dock {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    padding: 0.5rem 0.75rem 0.65rem;
+  }
+  .ts-dock-info {
+    flex: 0 0 auto;
+    align-items: center;
+    padding: 0 2.75rem; /* room for the close button on both sides keeps the text centred */
+    text-align: center;
+  }
+  .ts-dock-controls {
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .ts-dock-seek {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+  .ts-dock-close {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.5rem;
+    min-width: 36px;
+    min-height: 36px;
+    border: 0;
+  }
+}
+
+/* Speed and sleep timer */
+.ts-dock-extras {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.ts-dock-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ts-dock-pick select {
+  display: block;
+  width: auto;
+  height: 2rem;
+  padding: 0 0.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  background: #1b4a5a;
+  color: #fff;
+  font: inherit;
+}
+
+.ts-dock-pick select:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.ts-dock-sleep-left {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+  .ts-dock-extras {
+    justify-content: center;
+  }
+  body.has-dock {
+    padding-bottom: 13rem;
+  }
+}
