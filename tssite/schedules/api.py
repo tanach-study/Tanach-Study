@@ -14,7 +14,7 @@ from tssite.schedules.holidays import (
     schedule_today,
 )
 from tssite.schedules.models import Schedule, SchedulePause
-from tssite.schedules.parasha import Week, week_for, weeks_credit
+from tssite.schedules.parasha import Week, week_for
 from tssite.schedules.parasha import daily_plan as daily_parasha_plan
 from tssite.schedules.weekly import PARASHOT, WeeklyParasha, parasha_of_week
 
@@ -40,5 +40,4 @@ __all__ = [
     "parasha_of_week",
     "schedule_today",
     "week_for",
-    "weeks_credit",
 ]

@@ -58,7 +58,7 @@ class DailyParashaPageTests(TestCase):
         html = self.get(D(2026, 12, 9))
         for text in ("Sunday", "Friday", "Shabbat", "Miketz part 1", "Miketz part 6"):
             self.assertIn(text, html)
-        self.assertIn("Review the six parts", html)
+        self.assertIn("Review", html)
         self.assertEqual(html.count('aria-current="date"'), 1)
         self.assertIn('class="learn now"', html)
 
@@ -75,7 +75,7 @@ class DailyParashaPageTests(TestCase):
         record_miketz(parts=range(1, 4))  # parts 4 to 6 are not recorded
         html = self.get(D(2026, 12, 9))
         self.assertIn("No recording of this part yet.", html)
-        self.assertIn("Read the aliyot: Genesis 42:19-43:15", html)
+        self.assertIn("Read the aliyot: Bereshit 42:19-43:15", html)
         self.assertNotIn("<audio controls", html)
         self.assertNotIn("Open part 4", html)  # no page to open for it
 
@@ -110,7 +110,9 @@ class DailyParashaPageTests(TestCase):
 
     def test_a_holiday_week_rests(self) -> None:
         html = self.get(D(2026, 9, 8))
-        self.assertIn("Rosh Hashana", html)
+        self.assertIn("Rosh HaShanah", html)
+        self.assertNotIn("This week</h2>", html)  # no list of days in a holiday week
+        self.assertNotIn("<table", html)
         self.assertIn("No weekly parasha this Shabbat", html)
         self.assertIn("Next class: Sep 14", html)
         self.assertNotIn("<audio controls", html)
@@ -132,8 +134,7 @@ class DailyParashaPageTests(TestCase):
         self.assertIn("Shemini, part 5", israel)
         self.assertIn("shemini-5.mp3", israel)
         self.assertIn("(Israel)", israel)
-        self.assertIn('href="/parasha-study/daily/israel/"', outside)
-        self.assertIn('href="/parasha-study/daily/"', israel)
+        self.assertNotIn('href="/parasha-study/daily/israel/"', outside)
 
     def test_a_class_is_released_at_0500_utc_minus_4_all_year(self) -> None:
         from web.views import daily_parasha
@@ -157,8 +158,12 @@ class DailyParashaPageTests(TestCase):
         html = self.get(D(2040, 1, 1))
         self.assertIn("The calendar ends here", html)
 
-    def test_credits_hebcal(self) -> None:
-        self.assertIn("Hebcal.com (CC BY 4.0)", self.get(D(2026, 12, 9)))
+    def test_no_attribution_and_no_calendar_switch_on_the_page(self) -> None:
+        html = self.get(D(2026, 12, 9))
+        self.assertNotIn("Hebcal", html)
+        self.assertNotIn("Following the calendar", html)
+        self.assertNotIn("In Israel?", html)
+        self.assertNotIn("six parts again", html)
 
     def test_cached_like_the_other_database_pages(self) -> None:
         response = self.client.get("/parasha-study/daily/")

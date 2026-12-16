@@ -91,3 +91,4 @@ table.list tr.paused td { color: #6b5200; font-style: italic; background: repeat
 .daily table.week tr.review td, .daily table.week tr.rest td { color: var(--muted); }
 .daily table.week tr.now td { color: #000; }
 .daily table.week td:nth-child(2) { white-space: nowrap; }
+.daily .app.single { grid-template-columns: minmax(0, 1fr); max-width: 520px; }

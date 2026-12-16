@@ -6,7 +6,7 @@
   <p class="crumbs"><a href="/parasha-study/">‹ Parasha Study</a></p>
   <h1>Daily Parasha{% if calendar == "israel" %} <span class="muted small">(Israel)</span>{% endif %}</h1>
   <p class="muted">This week's parasha in six parts: Sunday to Friday, one part a day. Shabbat is for review.</p>
-  <div class="app">
+  <div class="app{% if not rows %} single{% endif %}">
     <div class="rail">
       <div class="card2" data-kind="{{ kind }}">
         <span class="small muted">TODAY · {{ today|date:"D M j"|upper }}</span>
@@ -25,7 +25,6 @@
         </div>
         {% endfor %}
         {% if review %}
-        <p class="small muted">The six parts again, in order.</p>
         <ol class="review">
           {% for s in review %}
           <li>{% if s.recorded %}<a href="{{ s.url }}">{{ s.parasha }}, part {{ s.number }}</a>{% else %}{{ s.parasha }}, part {{ s.number }} <span class="small muted">(no recording yet)</span>{% endif %}</li>
@@ -34,8 +33,8 @@
         {% endif %}
         {% if next_day %}<p class="small muted">Next class: {{ next_day }}</p>{% endif %}
       </div>
-      <p class="small">{% if calendar == "israel" %}Following the calendar in Israel (one day of yom tov).{% else %}Following the calendar outside Israel (two days of yom tov).{% endif %} <a href="{{ other_url }}">In {{ other_name }}?</a></p>
     </div>
+    {% if rows %}
     <div>
       <div class="main-h"><h2>This week</h2></div>
       <table class="list week">
@@ -43,12 +42,10 @@
         <tr class="{{ r.kind }}{% if r.today %} now{% endif %}{% if r.past %} past{% endif %}"{% if r.today %} aria-current="date"{% endif %}>
           <td>{{ r.weekday }}</td><td class="muted">{{ r.date }}</td><td>{{ r.text }}</td>
         </tr>
-        {% empty %}
-        <tr><td class="muted">The calendar has no reading for this week.</td></tr>
         {% endfor %}
       </table>
-      <p class="small muted">{{ credit }}</p>
     </div>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

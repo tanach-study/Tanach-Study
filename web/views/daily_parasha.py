@@ -24,7 +24,6 @@ from tssite.schedules.api import (
     daily_parasha_plan,
     schedule_today,
     week_for,
-    weeks_credit,
 )
 
 from .common import Context
@@ -77,7 +76,7 @@ def _step(ref: PartRef, week: Week, recordings: _Recordings) -> Context:
         "aliyot": "",
     }
     if lesson is None:
-        step["aliyot"] = week.aliyot_for(ref.number)
+        step["aliyot"] = week.aliyot_for(ref.number, torah.to_title_case)
         return step
     step["audio"] = file_url(lesson.audio) or cdn_url(lesson.audio_url)
     step["title"] = lesson.part_title or ""
@@ -89,10 +88,15 @@ def _headline(plan: DayPlan, week: Week | None) -> str:
     if plan.kind is DayKind.FINISHED or week is None:
         return "The calendar ends here"
     if plan.kind is DayKind.REVIEW:
-        return f"Shabbat: review Parashat {week.name_en}"
+        return f"Shabbat: review Parashat {_week_name(week)}"
     if plan.kind is DayKind.REST:
         return plan.reason[0] if plan.reason else "No class today"
-    return f"Parashat {week.name_en}"
+    return f"Parashat {_week_name(week)}"
+
+
+def _week_name(week: Week) -> str:
+    """The week's parasha as the site spells it, two joined by a hyphen."""
+    return "-".join(torah.to_title_case(slug) for _, slug in week.parashot)
 
 
 def _week_rows(
@@ -109,7 +113,7 @@ def _week_rows(
                 f"{_parasha_name(ref)} part {ref.number}" for ref in plan.parts
             )
         elif plan.kind is DayKind.REVIEW:
-            text = "Review the six parts"
+            text = "Review"
         else:
             text = plan.reason[0] if plan.reason else "No class"
         rows.append(
@@ -154,11 +158,11 @@ def daily_parasha(
             "week": week,
             "steps": steps,
             "review": review,
-            "rows": _week_rows(today, week, calendar, recordings) if week else [],
+            # A holiday week has no parasha: no list of days to show
+            "rows": _week_rows(today, week, calendar, recordings)
+            if week and not week.is_holiday
+            else [],
             "next_day": _day_label(plan.next_day) if plan.next_day else "",
-            "other_url": PATH["israel" if calendar == "diaspora" else "diaspora"],
-            "other_name": "Israel" if calendar == "diaspora" else "outside Israel",
-            "credit": weeks_credit(),
         }
     )
     return render(request, "web/daily_parasha.html", context)

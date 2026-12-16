@@ -122,14 +122,15 @@ The daily parasha (below) always skips the default types, on the calendar of its
 ## The daily parasha
 
 `/parasha-study/daily/` (outside Israel) and `/parasha-study/daily/israel/` show one
-part of this week's parasha a day. It is a calendar-driven schedule: a pure function
+part of this week's parasha a day. The page does not let a visitor switch calendars; a
+profile setting for it is ticket #570. It is a calendar-driven schedule: a pure function
 of the date and the calendar (`tssite/schedules/parasha.py`, `daily_plan`), with no
 start date, pace or pauses and nothing stored.
 
 - The week runs Sunday to Friday; day k is Part k of the six-part Parasha Study
   recording of the parasha read that Shabbat. Shabbat is for review: all six parts.
 - A double parasha is two parts a day (Part k of both), and 12 on Shabbat.
-- A week whose Shabbat is yom tov or chol hamoed has no parasha: it rests. A weekday
+- A week whose Shabbat is yom tov or chol hamoed has no parasha: it rests, and the page shows no list of days. A weekday
   yom tov rests that day ("catch up on Shabbat"), and Israel, with one day of yom tov,
   learns on the second day the diaspora rests.
 - The plan names *units* (`PartRef`: sefer, parasha, part number), never recordings.
@@ -143,7 +144,7 @@ start date, pace or pauses and nothing stored.
   CloudFront may show yesterday's page for up to five minutes after the release.
 - Each Shabbat's reading is in `tssite/schedules/data/parasha_weeks.json` (2020 to
   2036, both calendars), written by `manage.py generate_parasha_weeks` from
-  [Hebcal](https://www.hebcal.com/) (CC BY 4.0, credited on the page). It is the only
+  [Hebcal](https://www.hebcal.com/) (CC BY 4.0; the daily pages carry no credit of their own). It is the only
   thing that calls Hebcal; the site reads the file. A test fails a year before it runs
   out: raise `LAST_YEAR` in `parasha.py`, run the command and commit the file.
 

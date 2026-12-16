@@ -2,7 +2,7 @@
 
 Each Shabbat's reading, outside Israel and in Israel, is in
 `data/parasha_weeks.json`, written by `manage.py generate_parasha_weeks` from
-Hebcal (CC BY 4.0, credited on the page). Nothing calls Hebcal while the site
+Hebcal (CC BY 4.0). Nothing calls Hebcal while the site
 runs; the tests fail a year before the file runs out.
 
 The rule: the week runs Sunday to Friday; day k plays Part k of
@@ -21,6 +21,7 @@ a pure function of the date and the calendar, no start date, pace or pauses.
 """
 
 import datetime
+from collections.abc import Callable
 from functools import cache
 from pathlib import Path
 
@@ -38,15 +39,25 @@ WEEKS_FILE = Path(__file__).resolve().parent / "data" / "parasha_weeks.json"
 FIRST_YEAR = 2020
 LAST_YEAR = 2036
 DAYS = 6  # Sunday to Friday: one part each
+# Hebcal's English name of each book, as the sefer slug of the site's pages
+BOOK_SEFER = {
+    "Genesis": "bereshit",
+    "Exodus": "shemot",
+    "Leviticus": "vayikra",
+    "Numbers": "bemidbar",
+    "Deuteronomy": "devarim",
+}
 
 # How the page names a day off for a holiday: (English, Hebrew), by type of day
 HOLIDAY_LABELS: dict[str, tuple[str, str]] = {
-    "rosh_hashanah": ("Rosh Hashana", "ראש השנה"),
+    "rosh_hashanah": ("Rosh HaShanah", "ראש השנה"),
     "yom_kippur": ("Yom Kippur", "יום כיפור"),
     "sukkot": ("Sukkot", "סוכות"),
+    "hol_hamoed_sukkot": ("Hol HaMoed Sukkot", "חול המועד סוכות"),
     "shemini_atzeret": ("Shemini Atzeret", "שמיני עצרת"),
-    "simhat_torah": ("Simchat Torah", "שמחת תורה"),
-    "pesah": ("Pesach", "פסח"),
+    "simhat_torah": ("Simhat Torah", "שמחת תורה"),
+    "pesah": ("Pesah", "פסח"),
+    "hol_hamoed_pesah": ("Hol HaMoed Pesah", "חול המועד פסח"),
     "shavuot": ("Shavuot", "שבועות"),
     "purim": ("Purim", "פורים"),
     "tisha_bav": ("Tisha B'Av", "תשעה באב"),
@@ -84,12 +95,20 @@ class Week(BaseModel):
     def is_double(self) -> bool:
         return len(self.parashot) > 1
 
-    def aliyot_for(self, number: int) -> str:
-        """The aliyot of day `number`: 1+2, 3, 4, 5, 6, 7."""
+    def aliyot_for(self, number: int, sefer_name: Callable[[str], str]) -> str:
+        """The aliyot of day `number`: 1+2, 3, 4, 5, 6, 7.
+
+        Hebcal names the book in English ("Genesis 44:18-44:30"); `sefer_name`
+        turns the sefer's slug ("bereshit") into the name the site shows."""
         picks = {1: (0, 1), 2: (2,), 3: (3,), 4: (4,), 5: (5,), 6: (6,)}
-        return ", ".join(
-            self.aliyot[i] for i in picks.get(number, ()) if i < len(self.aliyot)
-        )
+        names: list[str] = []
+        for i in picks.get(number, ()):
+            if i >= len(self.aliyot):
+                continue
+            book, _, verses = self.aliyot[i].partition(" ")
+            sefer = BOOK_SEFER.get(book)
+            names.append(f"{sefer_name(sefer)} {verses}" if sefer else self.aliyot[i])
+        return ", ".join(names)
 
 
 class WeeksFile(BaseModel):
@@ -153,7 +172,8 @@ def daily_plan(day: datetime.date, calendar: Calendar = "diaspora") -> DayPlan:
         return DayPlan(
             day,
             DayKind.REST,
-            reason=(
+            reason=holiday_label(week.shabbat, calendar)
+            or (
                 week.holiday_en.removesuffix(" (on Shabbat)") or "Yom Tov",
                 week.holiday_he or "יום טוב",
             ),
@@ -168,7 +188,6 @@ def daily_plan(day: datetime.date, calendar: Calendar = "diaspora") -> DayPlan:
             tuple(ref for k in range(1, DAYS + 1) for ref in parts_of(week, k)),
             reason=("Shabbat", "שבת"),
             next_day=_next_learning_day(day, calendar),
-            note=f"Review the week: Parashat {week.name_en}.",
         )
     parts = parts_of(week, number)
     if is_holiday_skip(day, calendar):
@@ -182,8 +201,3 @@ def daily_plan(day: datetime.date, calendar: Calendar = "diaspora") -> DayPlan:
         )
     note = "Double parasha: two parts today." if week.is_double else ""
     return DayPlan(day, DayKind.LEARN, parts, note=note)
-
-
-def weeks_credit() -> str:
-    """The credit Hebcal's licence (CC BY 4.0) asks for, shown on the page."""
-    return weeks_file().source

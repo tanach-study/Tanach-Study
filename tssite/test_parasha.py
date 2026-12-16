@@ -132,8 +132,8 @@ class IsraelHolidaysTests(SimpleTestCase):
 
     def test_holiday_names_in_both_calendars(self) -> None:
         label = parasha.holiday_label
-        self.assertEqual(label(D(2026, 4, 9), "diaspora"), ("Pesach", "פסח"))
-        self.assertEqual(label(D(2026, 4, 8), "israel"), ("Pesach", "פסח"))
+        self.assertEqual(label(D(2026, 4, 9), "diaspora"), ("Pesah", "פסח"))
+        self.assertEqual(label(D(2026, 4, 8), "israel"), ("Pesah", "פסח"))
         self.assertIsNone(label(D(2026, 4, 9), "israel"))
         self.assertIsNone(label(D(2026, 12, 9), "diaspora"))
 
@@ -166,7 +166,7 @@ class DailyPlanTests(SimpleTestCase):
             plan.parts, tuple(PartRef("bereshit", "miketz", k) for k in range(1, 7))
         )
         self.assertEqual(plan.next_day, D(2026, 12, 13))
-        self.assertIn("Miketz", plan.note)
+        self.assertEqual(plan.note, "")
 
     def test_a_double_parasha_is_two_parts_a_day(self) -> None:
         plan = parasha.daily_plan(D(2026, 4, 22))  # Wednesday: part 4 of both
@@ -197,14 +197,14 @@ class DailyPlanTests(SimpleTestCase):
                     plan.next_day, D(2026, 9, 14)
                 )  # the 13th is Rosh Hashana II
         self.assertIn(
-            "Rosh Hashana", (parasha.daily_plan(D(2026, 9, 7)).reason or ("",))[0]
+            "Rosh HaShanah", (parasha.daily_plan(D(2026, 9, 7)).reason or ("",))[0]
         )
 
     def test_a_weekday_yom_tov_rests_and_is_caught_up_on_shabbat(self) -> None:
         # The eighth day of Pesach, Thursday April 9 2026, is outside Israel only
         diaspora = parasha.daily_plan(D(2026, 4, 9))
         self.assertEqual(diaspora.kind, DayKind.REST)
-        self.assertEqual(diaspora.reason, ("Pesach", "פסח"))
+        self.assertEqual(diaspora.reason, ("Pesah", "פסח"))
         self.assertEqual(diaspora.note, "Catch up on Shabbat.")
         self.assertEqual(diaspora.next_day, D(2026, 4, 10))
         israel = parasha.daily_plan(D(2026, 4, 9), "israel")
@@ -244,6 +244,13 @@ class DailyPlanTests(SimpleTestCase):
     def test_aliyot_stand_in_for_a_missing_part(self) -> None:
         week = parasha.week_for(D(2026, 12, 9))
         assert week is not None
-        self.assertEqual(week.aliyot_for(1), f"{week.aliyot[0]}, {week.aliyot[1]}")
-        self.assertEqual(week.aliyot_for(2), week.aliyot[2])
-        self.assertEqual(week.aliyot_for(6), week.aliyot[6])
+        self.assertEqual(
+            week.aliyot_for(1, str.title),
+            f"{week.aliyot[0]}, {week.aliyot[1]}".replace("Genesis", "Bereshit"),
+        )
+        self.assertEqual(
+            week.aliyot_for(2, str.title), week.aliyot[2].replace("Genesis", "Bereshit")
+        )
+        self.assertEqual(
+            week.aliyot_for(6, str.title), week.aliyot[6].replace("Genesis", "Bereshit")
+        )
