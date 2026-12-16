@@ -1,0 +1,17 @@
+.library-title { margin-bottom: 0; }
+.library-lede { margin-top: 0.25rem; color: #555; }
+.program-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+.program-chips .chip { padding: 0 1rem; line-height: 2rem; border-radius: 1rem; background: #eee; color: #222; }
+.program-chips .chip.is-on { background: #009fc1; color: #fff; }
+.library-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; margin-bottom: 1rem; }
+.library-filters label { display: flex; flex-direction: column; font-size: 0.9rem; min-width: 12rem; }
+.library-reset { align-self: center; }
+.library-list { list-style: none; margin: 0; padding: 0; }
+.library-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid #ddd; }
+.library-row-main { display: flex; flex-direction: column; min-width: 0; }
+.library-row-title { font-weight: 700; }
+.library-row-meta { color: #555; font-size: 0.9rem; }
+.library-list audio { width: 100%; max-width: 20rem; height: 36px; }
+.library-pages { display: flex; justify-content: space-between; margin: 1.5rem 0; }
+.library-empty { text-align: center; padding: 3rem 0; }
+@media (max-width: 600px) { .library-list audio { max-width: none; } .library-filters label { min-width: 100%; } }
