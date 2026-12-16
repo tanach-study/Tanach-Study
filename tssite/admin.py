@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib import admin
 from django.forms import BaseModelFormSet, ModelForm
 from django.http import HttpRequest
@@ -17,6 +18,7 @@ from tssite.models import (
     TeamimReading,
     Unit,
 )
+from tssite.schedules.api import DAY_TYPE_KEYS, DAY_TYPES, GROUPS
 
 
 @admin.register(Sponsor)
@@ -129,8 +131,54 @@ class SchedulePauseInline(admin.TabularInline[SchedulePause, Schedule]):
     model = SchedulePause
 
 
+class ScheduleForm(forms.ModelForm[Schedule]):
+    """The days a schedule skips as one tick box per type of day, and shortcuts that
+    tick a whole group of them."""
+
+    skip_days = forms.MultipleChoiceField(
+        label="Days with no class",
+        choices=list(DAY_TYPES),
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+    )
+    also_skip = forms.MultipleChoiceField(
+        label="Also skip all of",
+        choices=[
+            (
+                "yom_tov",
+                "Yom tov (Rosh Hashanah, Yom Kippur, Sukkot, Shemini Atzeret, "
+                "Simchat Torah, Pesach, Shavuot)",
+            ),
+            ("chol_hamoed", "Chol HaMoed (Sukkot and Pesach)"),
+        ],
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+        help_text="A shortcut: it ticks every day in the group when you save.",
+    )
+
+    class Meta:
+        model = Schedule
+        fields = ("name", "start_date", "pace", "calendar", "skip_days")
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        super().__init__(*args, **kwargs)  # type: ignore[arg-type]  # Django's own signature
+        self.initial["skip_days"] = self.instance.skip_day_types
+
+    def clean(self) -> dict[str, object]:
+        cleaned = super().clean() or {}
+        chosen = set(cleaned.get("skip_days") or [])
+        for group in cleaned.get("also_skip") or []:
+            chosen.update(GROUPS[group])
+        # one string, in the order of the year
+        cleaned["skip_days"] = ",".join(
+            kind for kind in DAY_TYPE_KEYS if kind in chosen
+        )
+        return cleaned
+
+
 @admin.register(Schedule)
 class ScheduleAdmin(admin.ModelAdmin[Schedule]):
+    form = ScheduleForm
     inlines = [SchedulePauseInline]
     list_display = ("name", "start_date", "pace", "calendar")
 

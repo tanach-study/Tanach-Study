@@ -97,10 +97,14 @@ how it works today.
 "Daily Tanach", the WhatsApp group's pace, set in the admin) and skips the days its rules
 skip. A schedule's rules are options on the schedule, set in the admin: `calendar`
 (`diaspora`, the default, or `israel`, which keeps one day of yom tov where the diaspora
-keeps two) and one switch for each kind of day: `skip_shabbat`, `skip_yom_tov`,
-`skip_purim` and `skip_tisha_bav`, all on by default, which is how every schedule has
-run. They are read as `Schedule.skip_rules` (`holidays.SkipRules`; the columns have
-database defaults, so the previous version's code can still insert a schedule). A class is one part: a perek split into parts takes a day per part and
+keeps two) and `skip_days`, the types of day with no class, one entry each: `shabbat`,
+`rosh_hashanah`, `yom_kippur`, `sukkot`, `chol_hamoed_sukkot`, `shemini_atzeret`,
+`simchat_torah`, `purim`, `pesach`, `chol_hamoed_pesach`, `shavuot`, `tisha_bav`
+(`holidays.DAY_TYPES`). The default is every schedule's behaviour so far: Shabbat, yom tov,
+Purim and Tisha B'Av, not Chol HaMoed. In the admin each type is a tick box, and "Also skip
+all of" ticks a group at once (yom tov; chol hamoed). `skip_days` is a comma-separated
+string so its database default is a plain value, and the previous version's code can still
+insert a schedule. They are read as `Schedule.skip_rules` (`holidays.SkipRules`). A class is one part: a perek split into parts takes a day per part and
 an introduction is a day. A part with several recordings counts once, as the one with the
 lowest series sequence, then the lowest id (`catalog.schedule_lessons`). The schedule's day
 rolls over at 05:00 New York time without daylight saving, i.e. 09:00 UTC all year
@@ -336,7 +340,7 @@ is under `/accounts/`, so it is `no-store, private` and CloudFront never caches 
   Shemini Atzeret and Simchat Torah in Israel) every day brings the next two perakim of
   Neviim and Ketuvim, in order, as one list across the sefarim. It follows the Shnayim
   Layom Program's annual study calendar 5787: Shabbat, yom tov and Purim are study days
-  and only Tisha B'Av has none (`DAILY_RULES`, a `SkipRules` with the Israel calendar).
+  and only Tisha B'Av has none (`DAILY_RULES`, a `SkipRules` with the Israel calendar and only `tisha_bav` skipped).
   After Divrei HaYamim Bet 35-36 (2027-10-09) there is no class until the next Simchat
   Torah (2027-10-23), when it begins again at Yehoshua 1-2, as the calendar does; a
   later cycle runs the same way from its own Simchat Torah, but only 5787 has been

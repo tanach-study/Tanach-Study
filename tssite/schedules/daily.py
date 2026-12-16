@@ -13,13 +13,11 @@ from dataclasses import dataclass
 from functools import cache
 
 from tssite.catalog.api import schedule_perakim
-from tssite.schedules.holidays import SkipRules, holiday_name
+from tssite.schedules.holidays import SkipRules, holiday_type
 
 PER_DAY = 2
 # The Israel calendar; Shabbat, yom tov and Purim are study days; Tisha B'Av is not.
-DAILY_RULES = SkipRules(
-    calendar="israel", shabbat=False, yom_tov=False, purim=False, tisha_bav=True
-)
+DAILY_RULES = SkipRules(calendar="israel", skip=frozenset({"tisha_bav"}))
 
 
 @dataclass(frozen=True)
@@ -61,7 +59,7 @@ def cycle_end(cycle_start: datetime.date, learning_days: int) -> datetime.date:
 def next_cycle_start(after: datetime.date) -> datetime.date:
     """Simchat Torah in Israel (22 Tishrei) after `after`: the next cycle begins there."""
     day = after + datetime.timedelta(days=1)
-    while holiday_name(day, "israel") != "shmini_atzeret":
+    while holiday_type(day, "israel") != "shemini_atzeret":
         day += datetime.timedelta(days=1)
     return day
 

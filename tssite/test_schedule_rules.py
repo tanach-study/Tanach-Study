@@ -6,9 +6,11 @@ import json
 from pathlib import Path
 from unittest import mock
 
+from django.core.exceptions import ValidationError
 from django.db import connection
 from django.test import SimpleTestCase, TestCase
 
+from tssite.admin import ScheduleForm
 from tssite.models import Schedule
 from tssite.schedules import daily, holidays
 from tssite.schedules.api import SkipRules
@@ -85,35 +87,60 @@ class SkipRulesTests(SimpleTestCase):
         second_day = datetime.date(2026, 10, 4)  # Simchat Torah in the diaspora
         self.assertTrue(SkipRules().skips(second_day))
         self.assertFalse(SkipRules(calendar="israel").skips(second_day))
-        first_day = datetime.date(2026, 10, 3)  # Shemini Atzeret, in both
-        self.assertTrue(SkipRules(calendar="israel", shabbat=False).skips(first_day))
+        first_day = datetime.date(2026, 10, 3)  # Shemini Atzeret, and Shabbat
+        self.assertTrue(
+            SkipRules(calendar="israel", skip=frozenset({"shemini_atzeret"})).skips(
+                first_day
+            )
+        )
         # every Israel day is a diaspora day
         _, _, israel = holidays.skip_table("israel")
         _, _, diaspora = holidays.skip_table("diaspora")
         self.assertLess(israel, diaspora)
 
-    def test_each_kind_of_day_is_its_own_option(self) -> None:
-        def only(kind: str) -> SkipRules:
-            return SkipRules(
-                shabbat=kind == "shabbat",
-                yom_tov=kind == "yom_tov",
-                purim=kind == "purim",
-                tisha_bav=kind == "tisha_bav",
-            )
-
+    def test_each_type_of_day_is_its_own_option(self) -> None:
         cases = {
             "shabbat": datetime.date(2026, 12, 12),
-            "yom_tov": datetime.date(2026, 4, 2),  # the first day of Pesach
+            "rosh_hashanah": datetime.date(2026, 9, 12),
+            "yom_kippur": datetime.date(2026, 9, 21),
+            "sukkot": datetime.date(2026, 9, 26),
+            "chol_hamoed_sukkot": datetime.date(2026, 9, 29),
+            "shemini_atzeret": datetime.date(2026, 10, 3),
+            "simchat_torah": datetime.date(2026, 10, 4),
             "purim": datetime.date(2026, 3, 3),
-            "tisha_bav": datetime.date(2027, 8, 12),
+            "pesach": datetime.date(2026, 4, 2),
+            "chol_hamoed_pesach": datetime.date(2026, 4, 5),
+            "shavuot": datetime.date(2026, 5, 22),
+            "tisha_bav": datetime.date(2026, 7, 23),
         }
+        self.assertEqual(set(cases), set(holidays.DAY_TYPE_KEYS))
         for kind, day in cases.items():
             with self.subTest(kind=kind):
-                self.assertFalse(only("").skips(day))
-                self.assertTrue(only(kind).skips(day))
+                rules = SkipRules(skip=frozenset({kind}))
+                self.assertTrue(rules.skips(day))
+                self.assertFalse(SkipRules(skip=frozenset()).skips(day))
                 for other, other_day in cases.items():
-                    if other != kind:
-                        self.assertFalse(only(kind).skips(other_day), other)
+                    # Shabbat 12 December is the only day that is also a Shabbat
+                    if other != kind and other_day.weekday() != 5:
+                        self.assertFalse(rules.skips(other_day), other)
+
+    def test_a_holiday_on_shabbat_is_skipped_for_either(self) -> None:
+        day = datetime.date(2026, 10, 3)  # Shemini Atzeret falls on Shabbat
+        self.assertTrue(SkipRules(skip=frozenset({"shabbat"})).skips(day))
+        self.assertTrue(SkipRules(skip=frozenset({"shemini_atzeret"})).skips(day))
+        self.assertFalse(SkipRules(skip=frozenset({"purim"})).skips(day))
+
+    def test_chol_hamoed_is_not_skipped_by_default(self) -> None:
+        for day in (datetime.date(2026, 4, 5), datetime.date(2026, 9, 29)):
+            self.assertFalse(SkipRules().skips(day))
+            self.assertTrue(SkipRules(skip=frozenset(holidays.CHOL_HAMOED)).skips(day))
+
+    def test_the_default_list_is_what_schedules_always_skipped(self) -> None:
+        self.assertEqual(
+            set(holidays.DEFAULT_SKIP),
+            {"shabbat", "purim", "tisha_bav", *holidays.YOM_TOV},
+        )
+        self.assertFalse(set(holidays.CHOL_HAMOED) & set(holidays.DEFAULT_SKIP))
 
 
 class ScheduleOptionsTests(TestCase):
@@ -123,10 +150,11 @@ class ScheduleOptionsTests(TestCase):
         for n in range(1, 30):
             make_recording(unit=str(n))
 
-    def dates(self, skip_shabbat: bool = True) -> list[int]:
-        schedule = Schedule.objects.create(
-            name="S", start_date=self.MONDAY, skip_shabbat=skip_shabbat
-        )
+    def dates(self, skip_days: str | None = None) -> list[int]:
+        schedule = Schedule.objects.create(name="S", start_date=self.MONDAY)
+        if skip_days is not None:
+            schedule.skip_days = skip_days
+            schedule.save()
         until = self.MONDAY + datetime.timedelta(days=7)
         return [d.day for d, _ in schedule.get_classes(until)]
 
@@ -134,9 +162,39 @@ class ScheduleOptionsTests(TestCase):
         self.assertEqual(self.dates(), [23, 24, 25, 26, 27, 29, 30])
 
     def test_shabbat_can_be_a_study_day(self) -> None:
+        self.assertEqual(self.dates(skip_days=""), [23, 24, 25, 26, 27, 28, 29, 30])
+
+    def test_an_unknown_type_of_day_is_refused(self) -> None:
+        schedule = Schedule(name="S", start_date=self.MONDAY, skip_days="shabbat,xyz")
+        with self.assertRaisesMessage(ValidationError, "xyz"):
+            schedule.full_clean()
+
+    def test_the_admin_form_expands_the_group_shortcuts(self) -> None:
+        def form(**data: object) -> ScheduleForm:
+            return ScheduleForm(
+                {
+                    "name": "S",
+                    "start_date": "2026-11-23",
+                    "pace": 1,
+                    "calendar": "israel",
+                    **data,
+                }
+            )
+
+        plain = form(skip_days=["shabbat", "tisha_bav"])
+        self.assertTrue(plain.is_valid(), plain.errors)
+        self.assertEqual(plain.cleaned_data["skip_days"], "shabbat,tisha_bav")
+
+        grouped = form(skip_days=["tisha_bav"], also_skip=["yom_tov", "chol_hamoed"])
+        self.assertTrue(grouped.is_valid(), grouped.errors)
         self.assertEqual(
-            self.dates(skip_shabbat=False), [23, 24, 25, 26, 27, 28, 29, 30]
+            grouped.cleaned_data["skip_days"],
+            "rosh_hashanah,yom_kippur,sukkot,chol_hamoed_sukkot,shemini_atzeret,"
+            "simchat_torah,pesach,chol_hamoed_pesach,shavuot,tisha_bav",
         )
+        saved = grouped.save()
+        self.assertEqual(saved.calendar, "israel")
+        self.assertIn("pesach", saved.skip_day_types)
 
     def test_a_row_the_previous_version_inserts_keeps_the_old_rules(self) -> None:
         # the previous version's code does not know the new columns

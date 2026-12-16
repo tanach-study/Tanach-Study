@@ -3,6 +3,9 @@
 from tssite.schedules.daily import DailyPlan
 from tssite.schedules.daily import plan_for as daily_plan
 from tssite.schedules.holidays import (
+    DAY_TYPE_KEYS,
+    DAY_TYPES,
+    GROUPS,
     SkipRules,
     compute_skip_days,
     is_holiday_skip,
@@ -12,6 +15,9 @@ from tssite.schedules.models import Schedule, SchedulePause
 from tssite.schedules.weekly import PARASHOT, WeeklyParasha, parasha_of_week
 
 __all__ = [
+    "DAY_TYPES",
+    "DAY_TYPE_KEYS",
+    "GROUPS",
     "PARASHOT",
     "DailyPlan",
     "Schedule",
