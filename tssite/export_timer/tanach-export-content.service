@@ -1,0 +1,9 @@
+[Unit]
+Description=Dump the site's content to S3 for testing
+After=docker.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/tanach-export-content
+TimeoutStartSec=20min

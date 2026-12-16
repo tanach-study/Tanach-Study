@@ -75,3 +75,21 @@ variable "db_instance_class" {
   type        = string
   default     = "db.t4g.micro"
 }
+
+variable "dump_bucket_name" {
+  description = "Private bucket for the daily content dump (db-dumps/). The dots are just a name: it has no website hosting and no public access"
+  type        = string
+  default     = "dev.tanachstudy.com"
+}
+
+variable "dump_prefix" {
+  description = "Key prefix of the dumps in the bucket; the app role may write only here"
+  type        = string
+  default     = "db-dumps/"
+}
+
+variable "dump_days_to_keep" {
+  description = "Days a dump is kept. A dump a day, so 8 keeps the last 7 plus the one being replaced"
+  type        = number
+  default     = 8
+}

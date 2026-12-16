@@ -48,10 +48,10 @@ class TodayBlockTests(TestCase):
         self.assertIn("/tanach-study/perakim/yehoshua/3/", html)
         self.assertNotIn("/tanach-study/perakim/yehoshua/1/", html)
 
-    def test_shabbat_has_no_class_but_still_a_start(self) -> None:
-        self._seed()
-        html = self._get(_at(START + datetime.timedelta(days=3)))
-        self.assertIn("No class today", html)
+    def test_after_the_last_perek_it_says_when_the_next_cycle_starts(self) -> None:
+        self._seed()  # six perakim: three days, then none until Simhat Torah
+        html = self._get(_at(START + datetime.timedelta(days=10)))
+        self.assertIn("The next cycle starts October 23", html)
         self.assertIn('href="/tanach-study/">Start learning', html)
 
     def test_before_the_start_date_it_says_when_it_starts(self) -> None:

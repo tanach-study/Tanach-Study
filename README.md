@@ -39,7 +39,9 @@ set; see [Accounts](docs/architecture.md#accounts).
 
 `CI=true` makes Django use a local SQLite file (`db.sqlite3`) instead of
 PostgreSQL. The public pages read the database, so most pages need data; load
-it from a database dump or point `DB_*` at a PostgreSQL database instead.
+it from the daily content dump (`manage.py loaddata latest.json.gz`, see
+[Content dump](docs/architecture.md#content-dump)) or point `DB_*` at a PostgreSQL
+database instead.
 
 Checks that CI runs on every push:
 
