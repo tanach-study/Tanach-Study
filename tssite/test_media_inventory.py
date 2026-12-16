@@ -68,6 +68,20 @@ class InventoryTests(TestCase):
         self.video2.video_url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
         self.video2.save()
 
+    def test_without_media_and_conflicts(self) -> None:
+        fake = Teacher.objects.create(
+            title="Test", fname="Test", lname="Testing", short_bio="", long_bio=""
+        )
+        make_recording(unit="8", teacher=fake)
+        make_recording(unit="9", teacher=self.teacher, date=WHEN)
+        odd = make_recording(unit="10", teacher=self.teacher, audio="archives/a.mp3")
+        odd.audio_url = "https://cdn.tanachstudy.com/archives/b.mp3"
+        odd.save()
+        inv = build_inventory()
+        self.assertEqual(inv.without_media, 2)
+        self.assertEqual(inv.placeholders, 1)
+        self.assertEqual(inv.audio_conflicts, [odd.pk])
+
     def test_unlabeled(self) -> None:
         inv = build_inventory()
         self.assertEqual(inv.recordings, 5)

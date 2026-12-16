@@ -112,6 +112,9 @@ class Command(BaseCommand):
         yt = inv.youtube
         out(f"Recordings                     {inv.recordings:>7}")
         out(f"  with an MP3                  {inv.recordings_with_mp3:>7}")
+        out(f"No audio and no video         {inv.without_media:>7}")
+        out(f"  placeholder test rows        {inv.placeholders:>7}")
+        out(f"File and address differ        {len(inv.audio_conflicts):>7}")
         out(f"Unlabeled MP3s                 {len(inv.unlabeled):>7}")
         for reason, n in inv.unlabeled_by_reason().items():
             out(f"  missing {reason:<20} {n:>7}")

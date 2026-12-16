@@ -124,6 +124,12 @@ class Inventory:
     bucket_mp3s: int | None  # None: no bucket listing was given
     unused: list[str] | None
     youtube: YoutubeSummary
+    # Recordings with no audio, audio address or video; the placeholder ones
+    # (teacher "Testing") are the empty test rows.
+    without_media: int = 0
+    placeholders: int = 0
+    # Recordings whose uploaded file and `audio_url` point to different keys.
+    audio_conflicts: list[int] = field(default_factory=list)
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -131,6 +137,9 @@ class Inventory:
             "recordings_with_mp3": self.recordings_with_mp3,
             "unlabeled_mp3s": len(self.unlabeled),
             "unlabeled_by_reason": self.unlabeled_by_reason(),
+            "without_media": self.without_media,
+            "placeholders": self.placeholders,
+            "audio_conflicts": self.audio_conflicts,
             "referenced_mp3s": self.referenced_mp3s,
             "bucket_mp3s": self.bucket_mp3s,
             "unused_mp3s": None if self.unused is None else len(self.unused),
@@ -245,6 +254,9 @@ def build_inventory(
     with_mp3 = 0
     total = 0
     youtube = YoutubeSummary()
+    without_media = 0
+    placeholders = 0
+    conflicts: list[int] = []
     by_video: dict[str, list[Recording]] = defaultdict(list)
 
     for recording in recordings.iterator():
@@ -258,6 +270,15 @@ def build_inventory(
             if k is not None
         ]
         mp3_keys = [k for k in keys if _is_mp3(k)]
+        if len(set(keys)) > 1:
+            conflicts.append(recording.pk)
+        if not keys and not (recording.video_url or "").strip():
+            without_media += 1
+            if (
+                recording.teacher is not None
+                and recording.teacher.lname == PLACEHOLDER_TEACHER
+            ):
+                placeholders += 1
         referenced.update(keys)
         if mp3_keys:
             with_mp3 += 1
@@ -331,6 +352,9 @@ def build_inventory(
         bucket_mp3s=bucket_mp3s,
         unused=unused,
         youtube=youtube,
+        without_media=without_media,
+        placeholders=placeholders,
+        audio_conflicts=conflicts,
     )
 
 
