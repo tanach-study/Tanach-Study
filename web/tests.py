@@ -5,6 +5,7 @@ from pathlib import Path
 
 import gunicorn
 from django.conf import settings
+from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase, override_settings
 
 from tssite.models import Schedule, SchedulePause, Sponsor
@@ -272,6 +273,39 @@ class ParashaSponsorTests(TestCase):
         self.assertContains(response, '<h4 class="center">In Memory of A</h4>')
 
 
+@override_settings(
+    STORAGES={
+        "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        },
+    }
+)
+class NoRecordingNoticeTests(TestCase):
+    """A perek whose recording or te'amim reading has no file says so, in place of
+    a player with nothing to play."""
+
+    def test_perek_without_audio_shows_a_notice_and_no_player(self) -> None:
+        make_recording(unit="1", audio=None)
+        response = self.client.get("/tanach-study/perakim/yehoshua/1/")
+        self.assertContains(response, "No recording yet.")
+        # the dock's own <audio data-dock-audio> is on every page; a card player
+        # carries data-title
+        self.assertNotContains(response, "<audio src=")
+        self.assertNotContains(response, "speed-selector")
+
+    def test_perek_with_audio_keeps_its_player(self) -> None:
+        make_recording(unit="2", audio="archives/Nach/yehoshua-2.mp3")
+        response = self.client.get("/tanach-study/perakim/yehoshua/2/")
+        self.assertContains(response, "<audio src=")
+        self.assertNotContains(response, "No recording yet.")
+
+    def test_a_missing_perek_is_still_a_404_not_a_neighbour(self) -> None:
+        make_recording(unit="1", audio=None)
+        response = self.client.get("/tanach-study/perakim/yehoshua/9/")
+        self.assertEqual(response.status_code, 404)
+
+
 class NoAutoplayTests(SimpleTestCase):
     """Nothing on the site plays sound until the learner presses play."""
 
@@ -328,3 +362,125 @@ class PerekNavigationTests(TestCase):
     def test_no_link_past_the_ends_of_nach(self) -> None:
         self.assertNotIn('rel="prev"', self.get("yehoshua", "1"))
         self.assertNotIn('rel="next"', self.get("shofetim", "3"))
+
+
+@override_settings(
+    STORAGES={
+        "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        },
+    }
+)
+class PlayerCardHeadingTests(TestCase):
+    """A card shows its perek, daf or part as a plain heading; it does not claim
+    that anything is playing (the dock does that once something is)."""
+
+    def setUp(self) -> None:
+        self.pages: dict[str, str] = {}
+        make_recording(audio="a.mp3", unit="3")
+        self.pages["tanach"] = "/tanach-study/perakim/yehoshua/3/"
+        part = make_recording(
+            audio="a.mp3",
+            division="torah",
+            section="bereshit",
+            section_title="Bereshit",
+            unit="miketz",
+            unit_title="Miketz",
+            part="2",
+        ).part
+        part.name = "Miketz"
+        part.save()
+        self.pages["parasha"] = "/parasha-study/perakim/bereshit/miketz/"
+        make_recording(
+            audio="a.mp3",
+            division="talmud",
+            segment="moed",
+            section="shabbat",
+            section_title="Shabbat",
+            unit="5",
+        )
+        self.pages["talmud"] = "/talmud-study/dapim/moed/shabbat/5/"
+        named = make_recording(
+            audio="a.mp3",
+            division="mishna",
+            segment="zeraim",
+            section="berachot",
+            section_title="Berachot",
+            unit="1",
+            part="1",
+        )
+        named.part.name = "Mishna"
+        named.part.save()
+        make_recording(
+            audio="a.mp3",
+            division="mishna",
+            segment="zeraim",
+            section="berachot",
+            section_title="Berachot",
+            unit="1",
+            part="2",
+        )
+        self.pages["mishna"] = "/mishna-study/perek/zeraim/berachot/1/"
+        make_recording(
+            audio="a.mp3",
+            division="parasha",
+            segment="plus",
+            section="bereshit",
+            section_title="Bereshit",
+            unit="miketz",
+            unit_title="Miketz",
+        )
+        self.pages["parasha plus"] = "/parasha-plus-study/sefarim/plus/bereshit/"
+
+    def test_no_card_says_now_playing(self) -> None:
+        for name, url in self.pages.items():
+            with self.subTest(page=name):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertNotContains(response, "Now Playing")
+
+    def test_the_heading_is_just_the_name(self) -> None:
+        for name, url, heading in (
+            ("tanach", self.pages["tanach"], "Perek 3"),
+            ("parasha", self.pages["parasha"], "Miketz 2"),
+            ("talmud", self.pages["talmud"], "Daf 5"),
+            ("mishna", self.pages["mishna"], "Mishna"),
+            ("parasha plus", self.pages["parasha plus"], "Miketz"),
+        ):
+            with self.subTest(page=name):
+                self.assertContains(
+                    self.client.get(url),
+                    f'<h4 class="grey-text text-darken-4">{heading}</h4>',
+                )
+
+    def test_no_card_has_an_empty_heading(self) -> None:
+        for name, url in self.pages.items():
+            with self.subTest(page=name):
+                html = self.client.get(url).content.decode()
+                self.assertNotRegex(html, r'<h4 class="grey-text[^>]*>\s*</h4>')
+
+    def test_a_mishna_without_a_part_name_has_no_heading(self) -> None:
+        html = self.client.get(self.pages["mishna"]).content.decode()
+        # The named mishna has an audio and a video heading; the unnamed one none
+        self.assertEqual(html.count('<h4 class="grey-text'), 2)
+
+    def test_the_dock_title_stays_the_page_title(self) -> None:
+        response = self.client.get(self.pages["tanach"])
+        self.assertContains(response, 'data-title="Sefer Yehoshua Perek 3"')
+        self.assertContains(response, 'aria-label="Now playing"')
+
+    def test_without_a_page_title_the_dock_title_is_the_trimmed_name(self) -> None:
+        player = {"now_playing": "Miketz ", "audio": "a.mp3", "teacher": ""}
+        html = render_to_string("web/partials/audio_player.html", {"player": player})
+        self.assertIn('data-title="Miketz"', html)
+        self.assertIn(">Miketz</h4>", html)
+
+    def test_a_blank_name_renders_no_heading(self) -> None:
+        for name in ("", "  ", None):
+            with self.subTest(name=name):
+                player = {"now_playing": name, "audio": "a.mp3", "teacher": ""}
+                html = render_to_string(
+                    "web/partials/audio_player.html", {"player": player}
+                )
+                self.assertNotIn("<h4", html)

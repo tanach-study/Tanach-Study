@@ -1,8 +1,11 @@
-"""The days on which a schedule holds no class because of a holiday.
+"""The days on which a schedule can hold no class, and the rules that choose them.
 
-Yom tov, Purim and Tisha B'Av, as kept in the diaspora (the default, what every
-schedule has always done) or in Israel (one day of yom tov). Shabbat is not here;
-the schedules skip it themselves.
+A day can be Shabbat (the weekday) and can be a holiday from the table
+described next (Rosh HaShanah, Yom Kippur, Sukkot, Hol HaMoed Sukkot, Shemini Atzeret,
+Simhat Torah, Pesah, Hol HaMoed Pesah, Shavuot, Purim, Tisha B'Av). A schedule has
+`SkipRules`: which calendar it keeps (the diaspora's two-day yom tov or Israel's one)
+and the set of day types it skips. `YOM_TOV` and `HOL_HAMOED` name groups of types,
+as shortcuts for choosing them together.
 
 `hdate` rebuilds a whole year's table of holidays every time it is asked about a
 single day, about 10 ms a call, so a schedule that has run for two years took
@@ -14,17 +17,76 @@ regenerated.
 """
 
 import datetime
+from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
-from typing import Protocol
+from typing import Literal, Protocol, get_args
 
 from hdate import HDate
-from hdate.htables import HolidayTypes
 from pydantic import BaseModel, ConfigDict
 
 SKIP_DAYS_FILE = Path(__file__).resolve().parent / "data" / "skip_days.json"
 FIRST_YEAR = 2020  # the first class on the site is from 2020
 LAST_YEAR = 2036
+
+Calendar = Literal["diaspora", "israel"]
+CALENDARS: tuple[Calendar, ...] = get_args(Calendar)
+
+# The types of day, in the order they come in the year, with how they are named.
+DAY_TYPES: tuple[tuple[str, str], ...] = (
+    ("shabbat", "Shabbat"),
+    ("rosh_hashanah", "Rosh HaShanah"),
+    ("yom_kippur", "Yom Kippur"),
+    ("sukkot", "Sukkot (yom tov days)"),
+    ("hol_hamoed_sukkot", "Hol HaMoed Sukkot"),
+    ("shemini_atzeret", "Shemini Atzeret (with Simhat Torah in Israel)"),
+    ("simhat_torah", "Simhat Torah (diaspora)"),
+    ("purim", "Purim"),
+    ("pesah", "Pesah (yom tov days)"),
+    ("hol_hamoed_pesah", "Hol HaMoed Pesah"),
+    ("shavuot", "Shavuot"),
+    ("tisha_bav", "Tisha B'Av"),
+)
+DAY_TYPE_KEYS = tuple(key for key, _ in DAY_TYPES)
+# Groups of types, as shortcuts for choosing them together.
+YOM_TOV = (
+    "rosh_hashanah",
+    "yom_kippur",
+    "sukkot",
+    "shemini_atzeret",
+    "simhat_torah",
+    "pesah",
+    "shavuot",
+)
+HOL_HAMOED = ("hol_hamoed_sukkot", "hol_hamoed_pesah")
+GROUPS = {"yom_tov": YOM_TOV, "hol_hamoed": HOL_HAMOED}
+# What every schedule skipped before the types could be chosen: Shabbat, yom tov,
+# Purim and Tisha B'Av.
+DEFAULT_SKIP: tuple[str, ...] = tuple(
+    key for key in DAY_TYPE_KEYS if key in ("shabbat", "purim", "tisha_bav", *YOM_TOV)
+)
+
+# The type of a day, by the name `hdate` gives its holiday.
+_HOLIDAY_TYPES = {
+    "rosh_hashana_i": "rosh_hashanah",
+    "rosh_hashana_ii": "rosh_hashanah",
+    "yom_kippur": "yom_kippur",
+    "sukkot": "sukkot",
+    "sukkot_ii": "sukkot",
+    "hol_hamoed_sukkot": "hol_hamoed_sukkot",
+    "hoshana_raba": "hol_hamoed_sukkot",
+    "shmini_atzeret": "shemini_atzeret",
+    "simchat_torah": "simhat_torah",
+    "purim": "purim",
+    "pesach": "pesah",
+    "pesach_ii": "pesah",
+    "pesach_vii": "pesah",
+    "pesach_viii": "pesah",
+    "hol_hamoed_pesach": "hol_hamoed_pesah",
+    "shavuot": "shavuot",
+    "shavuot_ii": "shavuot",
+    "tisha_bav": "tisha_bav",
+}
 
 
 class Holiday(Protocol):
@@ -44,136 +106,112 @@ class SkipDays(BaseModel):
 
     first: str
     last: str
-    days: dict[str, str]
+    # {calendar: {date: type of day}}
+    calendars: dict[Calendar, dict[str, str]]
 
 
-def _skipped_name(entries: list[Holiday]) -> str | None:
-    """The name of the holiday if a class is skipped for it, else None.
+def _day_type(entries: list[Holiday]) -> str | None:
+    """The type of a day that has a holiday, else None.
 
-    This is `HDate.is_yom_tov` and `HDate.holiday_name`, including their quirk
-    that a day with more than one holiday counts as neither.
+    A day with more than one holiday has none, as `HDate.is_yom_tov` and
+    `HDate.holiday_name` treat it.
     """
     if len(entries) != 1:
         return None
-    holiday = entries[0]
-    if holiday.type == HolidayTypes.YOM_TOV:
-        return holiday.name
-    if holiday.type != HolidayTypes.NONE and holiday.name in ("purim", "tisha_bav"):
-        return holiday.name
-    return None
+    return _HOLIDAY_TYPES.get(entries[0].name)
 
 
 @cache
-def _year_skips(
-    hebrew_year: int, any_day: datetime.date, diaspora: bool = True
+def _year_days(
+    hebrew_year: int, any_day: datetime.date, calendar: Calendar
 ) -> dict[datetime.date, str]:
-    """{date: holiday name} for one Hebrew year, straight from `hdate`."""
+    """{date: type of day} for the holidays of one Hebrew year, straight from `hdate`."""
     by_day: dict[datetime.date, list[Holiday]] = {}
-    for holiday, day in HDate(any_day, diaspora=diaspora).get_holidays_for_year():
+    for holiday, day in HDate(
+        any_day, diaspora=calendar == "diaspora"
+    ).get_holidays_for_year():
         by_day.setdefault(day.gdate, []).append(holiday)
-    skips: dict[datetime.date, str] = {}
+    days: dict[datetime.date, str] = {}
     for day, entries in by_day.items():
-        name = _skipped_name(entries)
-        if name:
-            skips[day] = name
-    return skips
+        kind = _day_type(entries)
+        if kind:
+            days[day] = kind
+    return days
 
 
 def compute_skip_days(
-    first_year: int = FIRST_YEAR, last_year: int = LAST_YEAR
+    first_year: int = FIRST_YEAR,
+    last_year: int = LAST_YEAR,
+    calendar: Calendar = "diaspora",
 ) -> dict[datetime.date, str]:
-    """{date: holiday name} for the Gregorian years first_year to last_year."""
+    """{date: type of day} for the holidays of the Gregorian years first_year to last_year."""
     start = datetime.date(first_year, 1, 1)
     end = datetime.date(last_year, 12, 31)
-    skips: dict[datetime.date, str] = {}
+    days: dict[datetime.date, str] = {}
     day = start
     while day <= end:
-        hebrew_year = HDate(day, diaspora=True).hdate.year
-        skips.update(_year_skips(hebrew_year, day))
+        hebrew_year = HDate(day, diaspora=calendar == "diaspora").hdate.year
+        days.update(_year_days(hebrew_year, day, calendar))
         # jump to the next Hebrew year: Rosh Hashana is in September or October
         day += datetime.timedelta(days=200)
-    return {d: n for d, n in sorted(skips.items()) if start <= d <= end}
+    return {d: n for d, n in sorted(days.items()) if start <= d <= end}
 
 
 @cache
-def skip_table() -> tuple[datetime.date, datetime.date, frozenset[datetime.date]]:
+def _table() -> tuple[
+    datetime.date, datetime.date, dict[Calendar, dict[datetime.date, str]]
+]:
     data = SkipDays.model_validate_json(SKIP_DAYS_FILE.read_bytes())
     return (
         datetime.date.fromisoformat(data.first),
         datetime.date.fromisoformat(data.last),
-        frozenset(datetime.date.fromisoformat(d) for d in data.days),
+        {
+            calendar: {datetime.date.fromisoformat(d): name for d, name in days.items()}
+            for calendar, days in data.calendars.items()
+        },
     )
 
 
-@cache
-def _named_table() -> dict[datetime.date, str]:
-    data = SkipDays.model_validate_json(SKIP_DAYS_FILE.read_bytes())
-    return {datetime.date.fromisoformat(d): n for d, n in data.days.items()}
+def skip_table(
+    calendar: Calendar = "diaspora",
+) -> tuple[datetime.date, datetime.date, frozenset[datetime.date]]:
+    first, last, calendars = _table()
+    return first, last, frozenset(calendars[calendar])
 
 
-# How the learner's pages name a day off (English, Hebrew)
-HOLIDAY_NAMES: dict[str, tuple[str, str]] = {
-    "rosh_hashana": ("Rosh Hashana", "ראש השנה"),
-    "yom_kippur": ("Yom Kippur", "יום כיפור"),
-    "sukkot": ("Sukkot", "סוכות"),
-    "shmini_atzeret": ("Shemini Atzeret", "שמיני עצרת"),
-    "simchat_torah": ("Simchat Torah", "שמחת תורה"),
-    "pesach": ("Pesach", "פסח"),
-    "shavuot": ("Shavuot", "שבועות"),
-    "purim": ("Purim", "פורים"),
-    "tisha_bav": ("Tisha B'Av", "תשעה באב"),
-}
-
-
-def holiday_name(
-    day: datetime.date, calendar: str = "diaspora"
-) -> tuple[str, str] | None:
-    """(English, Hebrew) name of the holiday no class is held for on this date."""
-    first, last, _days = skip_table()
-    if calendar == "israel":
-        key = _israel_skips(day.year).get(day)
-    elif first <= day <= last:
-        key = _named_table().get(day)
-    else:
-        key = _year_skips(HDate(day, diaspora=True).hdate.year, day).get(day)
-    if key is None:
-        return None
-    # "pesach_vii" and "rosh_hashana_ii" are named for their holiday
-    for prefix, names in HOLIDAY_NAMES.items():
-        if key == prefix or key.startswith(prefix + "_"):
-            return names
-    return (key.replace("_", " ").title(), "")
-
-
-@cache
-def _israel_skips(gregorian_year: int) -> dict[datetime.date, str]:
-    """The skip days of a Gregorian year as kept in Israel (one day of yom tov).
-
-    Israel keeps a subset of the diaspora's days, so this is worked out with
-    `hdate` (a year at a time, cached) rather than stored in a second file.
-    """
-    days: dict[datetime.date, str] = {}
-    for probe in (
-        datetime.date(gregorian_year, 1, 1),
-        datetime.date(gregorian_year, 10, 15),
-    ):
-        hebrew_year = HDate(probe, diaspora=False).hdate.year
-        days.update(_year_skips(hebrew_year, probe, False))
-        days.update(
-            _year_skips(hebrew_year - 1, probe - datetime.timedelta(days=380), False)
-        )
-    return {d: name for d, name in days.items() if d.year == gregorian_year}
-
-
-def is_holiday_skip(day: datetime.date, calendar: str = "diaspora") -> bool:
-    """Whether no class is held on this date for a holiday, outside Israel (the
-    default, what every schedule has always done) or in Israel."""
-    if calendar == "israel":
-        return day in _israel_skips(day.year)
-    first, last, days = skip_table()
+def holiday_type(day: datetime.date, calendar: Calendar = "diaspora") -> str | None:
+    """The type of holiday on a day, or None for a day with none (Shabbat is not one)."""
+    first, last, calendars = _table()
     if first <= day <= last:
-        return day in days
-    return day in _year_skips(HDate(day, diaspora=True).hdate.year, day)
+        return calendars[calendar].get(day)
+    hebrew_year = HDate(day, diaspora=calendar == "diaspora").hdate.year
+    return _year_days(hebrew_year, day, calendar).get(day)
+
+
+def is_holiday_skip(day: datetime.date, calendar: Calendar = "diaspora") -> bool:
+    """Whether no class is held on this date for yom tov, Purim or Tisha B'Av (what
+    every schedule has always skipped besides Shabbat)."""
+    kind = holiday_type(day, calendar)
+    return kind is not None and kind in DEFAULT_SKIP
+
+
+SHABBAT = 5  # datetime.date.weekday()
+
+
+@dataclass(frozen=True)
+class SkipRules:
+    """Which days a schedule holds no class: a calendar and the types of day skipped.
+    The defaults are how schedules have always run: the diaspora's calendar, and
+    Shabbat, yom tov, Purim and Tisha B'Av skipped."""
+
+    calendar: Calendar = "diaspora"
+    skip: frozenset[str] = frozenset(DEFAULT_SKIP)
+
+    def skips(self, day: datetime.date) -> bool:
+        if "shabbat" in self.skip and day.weekday() == SHABBAT:
+            return True
+        kind = holiday_type(day, self.calendar)
+        return kind is not None and kind in self.skip
 
 
 # A class is released at 05:00 in New York, without daylight saving: a fixed UTC-4

@@ -201,19 +201,6 @@
     }
   });
 
-  // The playback speed selector changes the speed of the audio in its card.
-  document.addEventListener('change', function (event) {
-    var el = event.target;
-    if (!el.matches || !el.matches('[data-action="change-speed"]')) {
-      return;
-    }
-    var content = el.closest('.card-content');
-    var audio = content && content.querySelector('audio');
-    if (audio) {
-      audio.playbackRate = parseFloat(el.value);
-    }
-  });
-
   // Never autoplay with sound: nothing on the site starts playing until the
   // learner presses play. Templates carry no autoplay attribute (and the video
   // iframes do not grant it); this removes one if a future edit adds it, and

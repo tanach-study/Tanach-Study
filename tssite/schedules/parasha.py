@@ -27,14 +27,36 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict
 
 from tssite.schedules.days import DayKind, DayPlan, PartRef
-from tssite.schedules.holidays import holiday_name, is_holiday_skip
+from tssite.schedules.holidays import (
+    Calendar,
+    holiday_type,
+    is_holiday_skip,
+)
 from tssite.schedules.weekly import SHABBAT, shabbat_of
 
 WEEKS_FILE = Path(__file__).resolve().parent / "data" / "parasha_weeks.json"
 FIRST_YEAR = 2020
 LAST_YEAR = 2036
 DAYS = 6  # Sunday to Friday: one part each
-CALENDARS = ("diaspora", "israel")
+
+# How the page names a day off for a holiday: (English, Hebrew), by type of day
+HOLIDAY_LABELS: dict[str, tuple[str, str]] = {
+    "rosh_hashanah": ("Rosh Hashana", "ראש השנה"),
+    "yom_kippur": ("Yom Kippur", "יום כיפור"),
+    "sukkot": ("Sukkot", "סוכות"),
+    "shemini_atzeret": ("Shemini Atzeret", "שמיני עצרת"),
+    "simhat_torah": ("Simchat Torah", "שמחת תורה"),
+    "pesah": ("Pesach", "פסח"),
+    "shavuot": ("Shavuot", "שבועות"),
+    "purim": ("Purim", "פורים"),
+    "tisha_bav": ("Tisha B'Av", "תשעה באב"),
+}
+
+
+def holiday_label(day: datetime.date, calendar: Calendar) -> tuple[str, str] | None:
+    """(English, Hebrew) name of the holiday on `day`, if it is one."""
+    kind = holiday_type(day, calendar)
+    return HOLIDAY_LABELS.get(kind) if kind else None
 
 
 class Week(BaseModel):
@@ -86,13 +108,13 @@ def weeks_file() -> WeeksFile:
 
 
 @cache
-def _by_shabbat(calendar: str) -> dict[datetime.date, Week]:
+def _by_shabbat(calendar: Calendar) -> dict[datetime.date, Week]:
     data = weeks_file()
     weeks = data.israel if calendar == "israel" else data.diaspora
     return {week.shabbat: week for week in weeks}
 
 
-def week_for(day: datetime.date, calendar: str = "diaspora") -> Week | None:
+def week_for(day: datetime.date, calendar: Calendar = "diaspora") -> Week | None:
     """The reading of the week `day` is in, or None outside the file."""
     return _by_shabbat(calendar).get(shabbat_of(day))
 
@@ -107,7 +129,7 @@ def parts_of(week: Week, number: int) -> tuple[PartRef, ...]:
     return tuple(PartRef(sefer, slug, number) for sefer, slug in week.parashot)
 
 
-def _next_learning_day(day: datetime.date, calendar: str) -> datetime.date | None:
+def _next_learning_day(day: datetime.date, calendar: Calendar) -> datetime.date | None:
     for n in range(1, 30):
         later = day + datetime.timedelta(days=n)
         week = week_for(later, calendar)
@@ -122,7 +144,7 @@ def _next_learning_day(day: datetime.date, calendar: str) -> datetime.date | Non
     return None
 
 
-def daily_plan(day: datetime.date, calendar: str = "diaspora") -> DayPlan:
+def daily_plan(day: datetime.date, calendar: Calendar = "diaspora") -> DayPlan:
     """What the daily parasha has on `day`."""
     week = week_for(day, calendar)
     if week is None:
@@ -154,7 +176,7 @@ def daily_plan(day: datetime.date, calendar: str = "diaspora") -> DayPlan:
             day,
             DayKind.REST,
             parts,
-            reason=holiday_name(day, calendar) or ("Yom Tov", "יום טוב"),
+            reason=holiday_label(day, calendar) or ("Yom Tov", "יום טוב"),
             next_day=_next_learning_day(day, calendar),
             note="Catch up on Shabbat.",
         )

@@ -16,6 +16,7 @@ from django.shortcuts import render
 from tssite.catalog.api import Lesson, torah
 from tssite.core.files import cdn_url, file_url
 from tssite.schedules.api import (
+    Calendar,
     DayKind,
     DayPlan,
     PartRef,
@@ -34,7 +35,7 @@ PATH = {"diaspora": "/parasha-study/daily/", "israel": "/parasha-study/daily/isr
 
 
 def today_in(
-    calendar: str = "diaspora", now: datetime.datetime | None = None
+    calendar: Calendar = "diaspora", now: datetime.datetime | None = None
 ) -> datetime.date:
     """The day whose class is out now (`schedule_today`: the day rolls over at the
     release time). `calendar` does not change the day, only which holidays apply."""
@@ -95,7 +96,7 @@ def _headline(plan: DayPlan, week: Week | None) -> str:
 
 
 def _week_rows(
-    today: datetime.date, week: Week, calendar: str, recordings: _Recordings
+    today: datetime.date, week: Week, calendar: Calendar, recordings: _Recordings
 ) -> list[Context]:
     """Sunday to Shabbat of the week of `today`."""
     sunday = today - datetime.timedelta(days=(today.weekday() + 1) % 7)
@@ -124,7 +125,9 @@ def _week_rows(
     return rows
 
 
-def daily_parasha(request: HttpRequest, calendar: str = "diaspora") -> HttpResponse:
+def daily_parasha(
+    request: HttpRequest, calendar: Calendar = "diaspora"
+) -> HttpResponse:
     today = today_in(calendar)
     plan = daily_parasha_plan(today, calendar)
     week = week_for(today, calendar)

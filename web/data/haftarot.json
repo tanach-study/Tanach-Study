@@ -1,66 +1,3457 @@
 {
-  "tradition": "Ashkenazi",
-  "note": "The regular haftara. On Shabbat Shekalim, Zachor, Parah, HaChodesh, Rosh Chodesh, the Three of Rebuke and Shuva it is replaced.",
-  "haftarot": {
-    "bereshit": "Yeshayahu 42:5-43:10",
-    "noah": "Yeshayahu 54:1-55:5",
-    "lech-lecha": "Yeshayahu 40:27-41:16",
-    "vayera": "Melachim II 4:1-37",
-    "haye-sarah": "Melachim I 1:1-31",
-    "toledot": "Malachi 1:1-2:7",
-    "vayetze": "Hoshea 12:13-14:10",
-    "vayishlah": "Hoshea 11:7-12:12",
-    "vayeshev": "Amos 2:6-3:8",
-    "miketz": "Melachim I 3:15-4:1",
-    "vayigash": "Yechezkel 37:15-28",
-    "vayhi": "Melachim I 2:1-12",
-    "shemot": "Yeshayahu 27:6-28:13; 29:22-23",
-    "vaera": "Yechezkel 28:25-29:21",
-    "bo": "Yirmiyahu 46:13-28",
-    "beshalah": "Shoftim 4:4-5:31",
-    "yitro": "Yeshayahu 6:1-7:6; 9:5-6",
-    "mishpatim": "Yirmiyahu 34:8-22; 33:25-26",
-    "teruma": "Melachim I 5:26-6:13",
-    "tetzave": "Yechezkel 43:10-27",
-    "ki-tisa": "Melachim I 18:1-39",
-    "vayakhel": "Melachim I 7:40-50",
-    "pekude": "Melachim I 7:51-8:21",
-    "vayakhel+pekude": "Melachim I 7:51-8:21",
-    "vayikra": "Yeshayahu 43:21-44:23",
-    "tzav": "Yirmiyahu 7:21-8:3; 9:22-23",
-    "shemini": "Shmuel II 6:1-7:17",
-    "tazria": "Melachim II 4:42-5:19",
-    "metzora": "Melachim II 7:3-20",
-    "tazria+metzora": "Melachim II 7:3-20",
-    "aharei-mot": "Yechezkel 22:1-16",
-    "kedoshim": "Amos 9:7-15",
-    "aharei-mot+kedoshim": "Amos 9:7-15",
-    "emor": "Yechezkel 44:15-31",
-    "behar": "Yirmiyahu 32:6-27",
-    "behukotai": "Yirmiyahu 16:19-17:14",
-    "behar+behukotai": "Yirmiyahu 16:19-17:14",
-    "bemidbar": "Hoshea 2:1-22",
-    "naso": "Shoftim 13:2-25",
-    "behaalotecha": "Zecharia 2:14-4:7",
-    "shelah": "Yehoshua 2:1-24",
-    "korah": "Shmuel I 11:14-12:22",
-    "hukat": "Shoftim 11:1-33",
-    "balak": "Micha 5:6-6:8",
-    "hukat+balak": "Micha 5:6-6:8",
-    "pinehas": "Melachim I 18:46-19:21",
-    "matot": "Yirmiyahu 1:1-2:3",
-    "masei": "Yirmiyahu 2:4-28; 3:4",
-    "matot+masei": "Yirmiyahu 2:4-28; 3:4",
-    "devarim": "Yeshayahu 1:1-27",
-    "vaethanan": "Yeshayahu 40:1-26",
-    "ekev": "Yeshayahu 49:14-51:3",
-    "re": "Yeshayahu 54:11-55:5",
-    "shofetim": "Yeshayahu 51:12-52:12",
-    "ki-tetze": "Yeshayahu 54:1-10",
-    "ki-tavo": "Yeshayahu 60:1-22",
-    "nitzavim": "Yeshayahu 61:10-63:9",
-    "vayelech": "Hoshea 14:2-10; Micha 7:18-20",
-    "nitzavim+vayelech": "Yeshayahu 61:10-63:9",
-    "haazinu": "Shmuel II 22:1-51"
+ "source": {
+  "name": "Hebcal",
+  "url": "https://github.com/hebcal/hebcal-leyning",
+  "package": "@hebcal/leyning 10.1.1 (BSD-2-Clause), with @hebcal/core 6.17.1 (GPL-2.0-or-later) and @hebcal/hdate 0.23.1",
+  "note": "Verse references only, computed for the diaspora schedule by Hebcal's getLeyningOnDate. Special Shabbatot (Shekalim, Zachor, Parah, HaChodesh, HaGadol, Chanukah, Rosh Chodesh) and Shabbatot with a holiday reading are as Hebcal reports them. 'sephardic' and 'chabad' repeat the Ashkenazi reading where Hebcal lists no difference.",
+  "imported_on": "2026-12-16"
+ },
+ "first": "2026-01-03",
+ "last": "2036-12-27",
+ "shabbatot": {
+  "2026-01-03": {
+   "name": "Vayechi",
+   "ashkenazi": "I Kings 2:1-12",
+   "sephardic": "I Kings 2:1-12",
+   "chabad": "I Kings 2:1-12"
+  },
+  "2026-01-10": {
+   "name": "Shemot",
+   "ashkenazi": "Isaiah 27:6-28:13, 29:22-23",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Isaiah 27:6-28:13, 29:22-23"
+  },
+  "2026-01-17": {
+   "name": "Vaera",
+   "ashkenazi": "Ezekiel 28:25-29:21",
+   "sephardic": "Ezekiel 28:25-29:21",
+   "chabad": "Ezekiel 28:25-29:21"
+  },
+  "2026-01-24": {
+   "name": "Bo",
+   "ashkenazi": "Jeremiah 46:13-28",
+   "sephardic": "Jeremiah 46:13-28",
+   "chabad": "Jeremiah 46:13-28"
+  },
+  "2026-01-31": {
+   "name": "Beshalach",
+   "ashkenazi": "Judges 4:4-5:31",
+   "sephardic": "Judges 5:1-31",
+   "chabad": "Judges 4:4-5:31"
+  },
+  "2026-02-07": {
+   "name": "Yitro",
+   "ashkenazi": "Isaiah 6:1-7:6, 9:5-6",
+   "sephardic": "Isaiah 6:1-13",
+   "chabad": "Isaiah 6:1-7:6, 9:5-6"
+  },
+  "2026-02-14": {
+   "name": "Mishpatim",
+   "ashkenazi": "II Kings 12:1-17",
+   "sephardic": "II Kings 11:17-12:17",
+   "chabad": "II Kings 12:1-17"
+  },
+  "2026-02-21": {
+   "name": "Terumah",
+   "ashkenazi": "I Kings 5:26-6:13",
+   "sephardic": "I Kings 5:26-6:13",
+   "chabad": "I Kings 5:26-6:13"
+  },
+  "2026-02-28": {
+   "name": "Tetzaveh",
+   "ashkenazi": "I Samuel 15:2-34",
+   "sephardic": "I Samuel 15:1-34",
+   "chabad": "I Samuel 15:2-34"
+  },
+  "2026-03-07": {
+   "name": "Ki Tisa",
+   "ashkenazi": "Ezekiel 36:16-38",
+   "sephardic": "Ezekiel 36:16-36",
+   "chabad": "Ezekiel 36:16-38"
+  },
+  "2026-03-14": {
+   "name": "Vayakhel-Pekudei",
+   "ashkenazi": "Ezekiel 45:16-46:18",
+   "sephardic": "Ezekiel 45:18-46:15",
+   "chabad": "Ezekiel 45:18-46:16"
+  },
+  "2026-03-21": {
+   "name": "Vayikra",
+   "ashkenazi": "Isaiah 43:21-44:23",
+   "sephardic": "Isaiah 43:21-44:23",
+   "chabad": "Isaiah 43:21-44:23"
+  },
+  "2026-03-28": {
+   "name": "Tzav",
+   "ashkenazi": "Malachi 3:4-24",
+   "sephardic": "Malachi 3:4-24",
+   "chabad": "Malachi 3:4-24"
+  },
+  "2026-04-04": {
+   "name": "Pesach Shabbat Chol ha-Moed",
+   "ashkenazi": "Ezekiel 37:1-14",
+   "sephardic": "Ezekiel 37:1-14",
+   "chabad": "Ezekiel 37:1-14"
+  },
+  "2026-04-11": {
+   "name": "Shmini",
+   "ashkenazi": "II Samuel 6:1-7:17",
+   "sephardic": "II Samuel 6:1-19",
+   "chabad": "II Samuel 6:1-7:17"
+  },
+  "2026-04-18": {
+   "name": "Tazria-Metzora",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2026-04-25": {
+   "name": "Achrei Mot-Kedoshim",
+   "ashkenazi": "Amos 9:7-15",
+   "sephardic": "Ezekiel 20:2-20",
+   "chabad": "Amos 9:7-15"
+  },
+  "2026-05-02": {
+   "name": "Emor",
+   "ashkenazi": "Ezekiel 44:15-31",
+   "sephardic": "Ezekiel 44:15-31",
+   "chabad": "Ezekiel 44:15-31"
+  },
+  "2026-05-09": {
+   "name": "Behar-Bechukotai",
+   "ashkenazi": "Jeremiah 16:19-17:14",
+   "sephardic": "Jeremiah 16:19-17:14",
+   "chabad": "Jeremiah 16:19-17:14"
+  },
+  "2026-05-16": {
+   "name": "Bamidbar",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2026-05-23": {
+   "name": "Shavuot II (on Shabbat)",
+   "ashkenazi": "Habakkuk 3:1-19",
+   "sephardic": "Habakkuk 2:20-3:19",
+   "chabad": "Habakkuk 3:1-19"
+  },
+  "2026-05-30": {
+   "name": "Nasso",
+   "ashkenazi": "Judges 13:2-25",
+   "sephardic": "Judges 13:2-25",
+   "chabad": "Judges 13:2-25"
+  },
+  "2026-06-06": {
+   "name": "Beha'alotcha",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2026-06-13": {
+   "name": "Sh'lach",
+   "ashkenazi": "Joshua 2:1-24",
+   "sephardic": "Joshua 2:1-24",
+   "chabad": "Joshua 2:1-24"
+  },
+  "2026-06-20": {
+   "name": "Korach",
+   "ashkenazi": "I Samuel 11:14-12:22",
+   "sephardic": "I Samuel 11:14-12:22",
+   "chabad": "I Samuel 11:14-12:22"
+  },
+  "2026-06-27": {
+   "name": "Chukat-Balak",
+   "ashkenazi": "Micah 5:6-6:8",
+   "sephardic": "Micah 5:6-6:8",
+   "chabad": "Micah 5:6-6:8"
+  },
+  "2026-07-04": {
+   "name": "Pinchas",
+   "ashkenazi": "Jeremiah 1:1-2:3",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Jeremiah 1:1-2:3"
+  },
+  "2026-07-11": {
+   "name": "Matot-Masei",
+   "ashkenazi": "Jeremiah 2:4-28, 3:4",
+   "sephardic": "Jeremiah 2:4-28, 4:1-2",
+   "chabad": "Jeremiah 2:4-28, 3:4"
+  },
+  "2026-07-18": {
+   "name": "Devarim",
+   "ashkenazi": "Isaiah 1:1-27",
+   "sephardic": "Isaiah 1:1-27",
+   "chabad": "Isaiah 1:1-27"
+  },
+  "2026-07-25": {
+   "name": "Vaetchanan",
+   "ashkenazi": "Isaiah 40:1-26",
+   "sephardic": "Isaiah 40:1-26",
+   "chabad": "Isaiah 40:1-26"
+  },
+  "2026-08-01": {
+   "name": "Eikev",
+   "ashkenazi": "Isaiah 49:14-51:3",
+   "sephardic": "Isaiah 49:14-51:3",
+   "chabad": "Isaiah 49:14-51:3"
+  },
+  "2026-08-08": {
+   "name": "Re'eh",
+   "ashkenazi": "Isaiah 54:11-55:5",
+   "sephardic": "Isaiah 54:11-55:5",
+   "chabad": "Isaiah 54:11-55:5"
+  },
+  "2026-08-15": {
+   "name": "Shoftim",
+   "ashkenazi": "Isaiah 51:12-52:12",
+   "sephardic": "Isaiah 51:12-52:12",
+   "chabad": "Isaiah 51:12-52:12"
+  },
+  "2026-08-22": {
+   "name": "Ki Teitzei",
+   "ashkenazi": "Isaiah 54:1-10",
+   "sephardic": "Isaiah 54:1-10",
+   "chabad": "Isaiah 54:1-10"
+  },
+  "2026-08-29": {
+   "name": "Ki Tavo",
+   "ashkenazi": "Isaiah 60:1-22",
+   "sephardic": "Isaiah 60:1-22",
+   "chabad": "Isaiah 60:1-22"
+  },
+  "2026-09-05": {
+   "name": "Nitzavim-Vayeilech",
+   "ashkenazi": "Isaiah 61:10-63:9",
+   "sephardic": "Isaiah 61:10-63:9",
+   "chabad": "Isaiah 61:10-63:9"
+  },
+  "2026-09-12": {
+   "name": "Rosh Hashana I (on Shabbat)",
+   "ashkenazi": "I Samuel 1:1-2:10",
+   "sephardic": "I Samuel 1:1-2:10",
+   "chabad": "I Samuel 1:1-2:10"
+  },
+  "2026-09-19": {
+   "name": "Ha'azinu",
+   "ashkenazi": "Hosea 14:2-10; Joel 2:15-27",
+   "sephardic": "Hosea 14:2-10; Micah 7:18-20",
+   "chabad": "Hosea 14:2-10; Joel 2:15-27"
+  },
+  "2026-09-26": {
+   "name": "Sukkot I (on Shabbat)",
+   "ashkenazi": "Zechariah 14:1-21",
+   "sephardic": "Zechariah 14:1-21",
+   "chabad": "Zechariah 14:1-21"
+  },
+  "2026-10-03": {
+   "name": "Shmini Atzeret (on Shabbat)",
+   "ashkenazi": "I Kings 8:54-66",
+   "sephardic": "I Kings 8:54-66",
+   "chabad": "I Kings 8:54-66"
+  },
+  "2026-10-10": {
+   "name": "Bereshit",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2026-10-17": {
+   "name": "Noach",
+   "ashkenazi": "Isaiah 54:1-55:5",
+   "sephardic": "Isaiah 54:1-10",
+   "chabad": "Isaiah 54:1-55:5"
+  },
+  "2026-10-24": {
+   "name": "Lech-Lecha",
+   "ashkenazi": "Isaiah 40:27-41:16",
+   "sephardic": "Isaiah 40:27-41:16",
+   "chabad": "Isaiah 40:27-41:16"
+  },
+  "2026-10-31": {
+   "name": "Vayera",
+   "ashkenazi": "II Kings 4:1-37",
+   "sephardic": "II Kings 4:1-23",
+   "chabad": "II Kings 4:1-37"
+  },
+  "2026-11-07": {
+   "name": "Chayei Sara",
+   "ashkenazi": "I Kings 1:1-31",
+   "sephardic": "I Kings 1:1-31",
+   "chabad": "I Kings 1:1-31"
+  },
+  "2026-11-14": {
+   "name": "Toldot",
+   "ashkenazi": "Malachi 1:1-2:7",
+   "sephardic": "Malachi 1:1-2:7",
+   "chabad": "Malachi 1:1-2:7"
+  },
+  "2026-11-21": {
+   "name": "Vayetzei",
+   "ashkenazi": "Hosea 12:13-14:10",
+   "sephardic": "Hosea 11:7-12:12",
+   "chabad": "Hosea 12:13-14:10"
+  },
+  "2026-11-28": {
+   "name": "Vayishlach",
+   "ashkenazi": "Obadiah 1:1-21",
+   "sephardic": "Obadiah 1:1-21",
+   "chabad": "Obadiah 1:1-21"
+  },
+  "2026-12-05": {
+   "name": "Vayeshev",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2026-12-12": {
+   "name": "Miketz",
+   "ashkenazi": "I Kings 7:40-50",
+   "sephardic": "I Kings 7:40-50",
+   "chabad": "I Kings 7:40-50"
+  },
+  "2026-12-19": {
+   "name": "Vayigash",
+   "ashkenazi": "Ezekiel 37:15-28",
+   "sephardic": "Ezekiel 37:15-28",
+   "chabad": "Ezekiel 37:15-28"
+  },
+  "2026-12-26": {
+   "name": "Vayechi",
+   "ashkenazi": "I Kings 2:1-12",
+   "sephardic": "I Kings 2:1-12",
+   "chabad": "I Kings 2:1-12"
+  },
+  "2027-01-02": {
+   "name": "Shemot",
+   "ashkenazi": "Isaiah 27:6-28:13, 29:22-23",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Isaiah 27:6-28:13, 29:22-23"
+  },
+  "2027-01-09": {
+   "name": "Vaera",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2027-01-16": {
+   "name": "Bo",
+   "ashkenazi": "Jeremiah 46:13-28",
+   "sephardic": "Jeremiah 46:13-28",
+   "chabad": "Jeremiah 46:13-28"
+  },
+  "2027-01-23": {
+   "name": "Beshalach",
+   "ashkenazi": "Judges 4:4-5:31",
+   "sephardic": "Judges 5:1-31",
+   "chabad": "Judges 4:4-5:31"
+  },
+  "2027-01-30": {
+   "name": "Yitro",
+   "ashkenazi": "Isaiah 6:1-7:6, 9:5-6",
+   "sephardic": "Isaiah 6:1-13",
+   "chabad": "Isaiah 6:1-7:6, 9:5-6"
+  },
+  "2027-02-06": {
+   "name": "Mishpatim",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2027-02-13": {
+   "name": "Terumah",
+   "ashkenazi": "I Kings 5:26-6:13",
+   "sephardic": "I Kings 5:26-6:13",
+   "chabad": "I Kings 5:26-6:13"
+  },
+  "2027-02-20": {
+   "name": "Tetzaveh",
+   "ashkenazi": "Ezekiel 43:10-27",
+   "sephardic": "Ezekiel 43:10-27",
+   "chabad": "Ezekiel 43:10-27"
+  },
+  "2027-02-27": {
+   "name": "Ki Tisa",
+   "ashkenazi": "I Kings 18:1-39",
+   "sephardic": "I Kings 18:20-39",
+   "chabad": "I Kings 18:1-39"
+  },
+  "2027-03-06": {
+   "name": "Vayakhel",
+   "ashkenazi": "II Kings 12:1-17",
+   "sephardic": "II Kings 11:17-12:17",
+   "chabad": "II Kings 12:1-17"
+  },
+  "2027-03-13": {
+   "name": "Pekudei",
+   "ashkenazi": "I Kings 7:51-8:21",
+   "sephardic": "I Kings 7:40-50",
+   "chabad": "I Kings 7:51-8:21"
+  },
+  "2027-03-20": {
+   "name": "Vayikra",
+   "ashkenazi": "I Samuel 15:2-34",
+   "sephardic": "I Samuel 15:1-34",
+   "chabad": "I Samuel 15:2-34"
+  },
+  "2027-03-27": {
+   "name": "Tzav",
+   "ashkenazi": "Ezekiel 36:16-38",
+   "sephardic": "Ezekiel 36:16-36",
+   "chabad": "Ezekiel 36:16-38"
+  },
+  "2027-04-03": {
+   "name": "Shmini",
+   "ashkenazi": "Ezekiel 45:16-46:18",
+   "sephardic": "Ezekiel 45:18-46:15",
+   "chabad": "Ezekiel 45:18-46:16"
+  },
+  "2027-04-10": {
+   "name": "Tazria",
+   "ashkenazi": "II Kings 4:42-5:19",
+   "sephardic": "II Kings 4:42-5:19",
+   "chabad": "II Kings 4:42-5:19"
+  },
+  "2027-04-17": {
+   "name": "Metzora",
+   "ashkenazi": "Malachi 3:4-24",
+   "sephardic": "Malachi 3:4-24",
+   "chabad": "Malachi 3:4-24"
+  },
+  "2027-04-24": {
+   "name": "Pesach Shabbat Chol ha-Moed",
+   "ashkenazi": "Ezekiel 37:1-14",
+   "sephardic": "Ezekiel 37:1-14",
+   "chabad": "Ezekiel 37:1-14"
+  },
+  "2027-05-01": {
+   "name": "Achrei Mot",
+   "ashkenazi": "Amos 9:7-15",
+   "sephardic": "Ezekiel 22:1-16",
+   "chabad": "Amos 9:7-15"
+  },
+  "2027-05-08": {
+   "name": "Kedoshim",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2027-05-15": {
+   "name": "Emor",
+   "ashkenazi": "Ezekiel 44:15-31",
+   "sephardic": "Ezekiel 44:15-31",
+   "chabad": "Ezekiel 44:15-31"
+  },
+  "2027-05-22": {
+   "name": "Behar",
+   "ashkenazi": "Jeremiah 32:6-27",
+   "sephardic": "Jeremiah 32:6-27",
+   "chabad": "Jeremiah 32:6-22"
+  },
+  "2027-05-29": {
+   "name": "Bechukotai",
+   "ashkenazi": "Jeremiah 16:19-17:14",
+   "sephardic": "Jeremiah 16:19-17:14",
+   "chabad": "Jeremiah 16:19-17:14"
+  },
+  "2027-06-05": {
+   "name": "Bamidbar",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2027-06-12": {
+   "name": "Shavuot II (on Shabbat)",
+   "ashkenazi": "Habakkuk 3:1-19",
+   "sephardic": "Habakkuk 2:20-3:19",
+   "chabad": "Habakkuk 3:1-19"
+  },
+  "2027-06-19": {
+   "name": "Nasso",
+   "ashkenazi": "Judges 13:2-25",
+   "sephardic": "Judges 13:2-25",
+   "chabad": "Judges 13:2-25"
+  },
+  "2027-06-26": {
+   "name": "Beha'alotcha",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2027-07-03": {
+   "name": "Sh'lach",
+   "ashkenazi": "Joshua 2:1-24",
+   "sephardic": "Joshua 2:1-24",
+   "chabad": "Joshua 2:1-24"
+  },
+  "2027-07-10": {
+   "name": "Korach",
+   "ashkenazi": "I Samuel 11:14-12:22",
+   "sephardic": "I Samuel 11:14-12:22",
+   "chabad": "I Samuel 11:14-12:22"
+  },
+  "2027-07-17": {
+   "name": "Chukat-Balak",
+   "ashkenazi": "Micah 5:6-6:8",
+   "sephardic": "Micah 5:6-6:8",
+   "chabad": "Micah 5:6-6:8"
+  },
+  "2027-07-24": {
+   "name": "Pinchas",
+   "ashkenazi": "Jeremiah 1:1-2:3",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Jeremiah 1:1-2:3"
+  },
+  "2027-07-31": {
+   "name": "Matot-Masei",
+   "ashkenazi": "Jeremiah 2:4-28, 3:4",
+   "sephardic": "Jeremiah 2:4-28, 4:1-2",
+   "chabad": "Jeremiah 2:4-28, 3:4"
+  },
+  "2027-08-07": {
+   "name": "Devarim",
+   "ashkenazi": "Isaiah 1:1-27",
+   "sephardic": "Isaiah 1:1-27",
+   "chabad": "Isaiah 1:1-27"
+  },
+  "2027-08-14": {
+   "name": "Vaetchanan",
+   "ashkenazi": "Isaiah 40:1-26",
+   "sephardic": "Isaiah 40:1-26",
+   "chabad": "Isaiah 40:1-26"
+  },
+  "2027-08-21": {
+   "name": "Eikev",
+   "ashkenazi": "Isaiah 49:14-51:3",
+   "sephardic": "Isaiah 49:14-51:3",
+   "chabad": "Isaiah 49:14-51:3"
+  },
+  "2027-08-28": {
+   "name": "Re'eh",
+   "ashkenazi": "Isaiah 54:11-55:5",
+   "sephardic": "Isaiah 54:11-55:5",
+   "chabad": "Isaiah 54:11-55:5"
+  },
+  "2027-09-04": {
+   "name": "Shoftim",
+   "ashkenazi": "Isaiah 51:12-52:12",
+   "sephardic": "Isaiah 51:12-52:12",
+   "chabad": "Isaiah 51:12-52:12"
+  },
+  "2027-09-11": {
+   "name": "Ki Teitzei",
+   "ashkenazi": "Isaiah 54:1-10",
+   "sephardic": "Isaiah 54:1-10",
+   "chabad": "Isaiah 54:1-10"
+  },
+  "2027-09-18": {
+   "name": "Ki Tavo",
+   "ashkenazi": "Isaiah 60:1-22",
+   "sephardic": "Isaiah 60:1-22",
+   "chabad": "Isaiah 60:1-22"
+  },
+  "2027-09-25": {
+   "name": "Nitzavim-Vayeilech",
+   "ashkenazi": "Isaiah 61:10-63:9",
+   "sephardic": "Isaiah 61:10-63:9",
+   "chabad": "Isaiah 61:10-63:9"
+  },
+  "2027-10-02": {
+   "name": "Rosh Hashana I (on Shabbat)",
+   "ashkenazi": "I Samuel 1:1-2:10",
+   "sephardic": "I Samuel 1:1-2:10",
+   "chabad": "I Samuel 1:1-2:10"
+  },
+  "2027-10-09": {
+   "name": "Ha'azinu",
+   "ashkenazi": "Hosea 14:2-10; Joel 2:15-27",
+   "sephardic": "Hosea 14:2-10; Micah 7:18-20",
+   "chabad": "Hosea 14:2-10; Joel 2:15-27"
+  },
+  "2027-10-16": {
+   "name": "Sukkot I (on Shabbat)",
+   "ashkenazi": "Zechariah 14:1-21",
+   "sephardic": "Zechariah 14:1-21",
+   "chabad": "Zechariah 14:1-21"
+  },
+  "2027-10-23": {
+   "name": "Shmini Atzeret (on Shabbat)",
+   "ashkenazi": "I Kings 8:54-66",
+   "sephardic": "I Kings 8:54-66",
+   "chabad": "I Kings 8:54-66"
+  },
+  "2027-10-30": {
+   "name": "Bereshit",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2027-11-06": {
+   "name": "Noach",
+   "ashkenazi": "Isaiah 54:1-55:5",
+   "sephardic": "Isaiah 54:1-10",
+   "chabad": "Isaiah 54:1-55:5"
+  },
+  "2027-11-13": {
+   "name": "Lech-Lecha",
+   "ashkenazi": "Isaiah 40:27-41:16",
+   "sephardic": "Isaiah 40:27-41:16",
+   "chabad": "Isaiah 40:27-41:16"
+  },
+  "2027-11-20": {
+   "name": "Vayera",
+   "ashkenazi": "II Kings 4:1-37",
+   "sephardic": "II Kings 4:1-23",
+   "chabad": "II Kings 4:1-37"
+  },
+  "2027-11-27": {
+   "name": "Chayei Sara",
+   "ashkenazi": "I Kings 1:1-31",
+   "sephardic": "I Kings 1:1-31",
+   "chabad": "I Kings 1:1-31"
+  },
+  "2027-12-04": {
+   "name": "Toldot",
+   "ashkenazi": "Malachi 1:1-2:7",
+   "sephardic": "Malachi 1:1-2:7",
+   "chabad": "Malachi 1:1-2:7"
+  },
+  "2027-12-11": {
+   "name": "Vayetzei",
+   "ashkenazi": "Hosea 12:13-14:10",
+   "sephardic": "Hosea 11:7-12:12",
+   "chabad": "Hosea 12:13-14:10"
+  },
+  "2027-12-18": {
+   "name": "Vayishlach",
+   "ashkenazi": "Obadiah 1:1-21",
+   "sephardic": "Obadiah 1:1-21",
+   "chabad": "Obadiah 1:1-21"
+  },
+  "2027-12-25": {
+   "name": "Vayeshev",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2028-01-01": {
+   "name": "Miketz",
+   "ashkenazi": "I Kings 7:40-50",
+   "sephardic": "I Kings 7:40-50",
+   "chabad": "I Kings 7:40-50"
+  },
+  "2028-01-08": {
+   "name": "Vayigash",
+   "ashkenazi": "Ezekiel 37:15-28",
+   "sephardic": "Ezekiel 37:15-28",
+   "chabad": "Ezekiel 37:15-28"
+  },
+  "2028-01-15": {
+   "name": "Vayechi",
+   "ashkenazi": "I Kings 2:1-12",
+   "sephardic": "I Kings 2:1-12",
+   "chabad": "I Kings 2:1-12"
+  },
+  "2028-01-22": {
+   "name": "Shemot",
+   "ashkenazi": "Isaiah 27:6-28:13, 29:22-23",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Isaiah 27:6-28:13, 29:22-23"
+  },
+  "2028-01-29": {
+   "name": "Vaera",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2028-02-05": {
+   "name": "Bo",
+   "ashkenazi": "Jeremiah 46:13-28",
+   "sephardic": "Jeremiah 46:13-28",
+   "chabad": "Jeremiah 46:13-28"
+  },
+  "2028-02-12": {
+   "name": "Beshalach",
+   "ashkenazi": "Judges 4:4-5:31",
+   "sephardic": "Judges 5:1-31",
+   "chabad": "Judges 4:4-5:31"
+  },
+  "2028-02-19": {
+   "name": "Yitro",
+   "ashkenazi": "Isaiah 6:1-7:6, 9:5-6",
+   "sephardic": "Isaiah 6:1-13",
+   "chabad": "Isaiah 6:1-7:6, 9:5-6"
+  },
+  "2028-02-26": {
+   "name": "Mishpatim",
+   "ashkenazi": "II Kings 12:1-17",
+   "sephardic": "II Kings 11:17-12:17",
+   "chabad": "II Kings 12:1-17"
+  },
+  "2028-03-04": {
+   "name": "Terumah",
+   "ashkenazi": "I Kings 5:26-6:13",
+   "sephardic": "I Kings 5:26-6:13",
+   "chabad": "I Kings 5:26-6:13"
+  },
+  "2028-03-11": {
+   "name": "Tetzaveh",
+   "ashkenazi": "I Samuel 15:2-34",
+   "sephardic": "I Samuel 15:1-34",
+   "chabad": "I Samuel 15:2-34"
+  },
+  "2028-03-18": {
+   "name": "Ki Tisa",
+   "ashkenazi": "Ezekiel 36:16-38",
+   "sephardic": "Ezekiel 36:16-36",
+   "chabad": "Ezekiel 36:16-38"
+  },
+  "2028-03-25": {
+   "name": "Vayakhel-Pekudei",
+   "ashkenazi": "Ezekiel 45:16-46:18",
+   "sephardic": "Ezekiel 45:18-46:15",
+   "chabad": "Ezekiel 45:18-46:16"
+  },
+  "2028-04-01": {
+   "name": "Vayikra",
+   "ashkenazi": "Isaiah 43:21-44:23",
+   "sephardic": "Isaiah 43:21-44:23",
+   "chabad": "Isaiah 43:21-44:23"
+  },
+  "2028-04-08": {
+   "name": "Tzav",
+   "ashkenazi": "Malachi 3:4-24",
+   "sephardic": "Malachi 3:4-24",
+   "chabad": "Malachi 3:4-24"
+  },
+  "2028-04-15": {
+   "name": "Pesach Shabbat Chol ha-Moed",
+   "ashkenazi": "Ezekiel 37:1-14",
+   "sephardic": "Ezekiel 37:1-14",
+   "chabad": "Ezekiel 37:1-14"
+  },
+  "2028-04-22": {
+   "name": "Shmini",
+   "ashkenazi": "II Samuel 6:1-7:17",
+   "sephardic": "II Samuel 6:1-19",
+   "chabad": "II Samuel 6:1-7:17"
+  },
+  "2028-04-29": {
+   "name": "Tazria-Metzora",
+   "ashkenazi": "II Kings 7:3-20",
+   "sephardic": "II Kings 7:3-20",
+   "chabad": "II Kings 7:3-20"
+  },
+  "2028-05-06": {
+   "name": "Achrei Mot-Kedoshim",
+   "ashkenazi": "Amos 9:7-15",
+   "sephardic": "Ezekiel 20:2-20",
+   "chabad": "Amos 9:7-15"
+  },
+  "2028-05-13": {
+   "name": "Emor",
+   "ashkenazi": "Ezekiel 44:15-31",
+   "sephardic": "Ezekiel 44:15-31",
+   "chabad": "Ezekiel 44:15-31"
+  },
+  "2028-05-20": {
+   "name": "Behar-Bechukotai",
+   "ashkenazi": "Jeremiah 16:19-17:14",
+   "sephardic": "Jeremiah 16:19-17:14",
+   "chabad": "Jeremiah 16:19-17:14"
+  },
+  "2028-05-27": {
+   "name": "Bamidbar",
+   "ashkenazi": "Hosea 2:1-22",
+   "sephardic": "Hosea 2:1-22",
+   "chabad": "Hosea 2:1-22"
+  },
+  "2028-06-03": {
+   "name": "Nasso",
+   "ashkenazi": "Judges 13:2-25",
+   "sephardic": "Judges 13:2-25",
+   "chabad": "Judges 13:2-25"
+  },
+  "2028-06-10": {
+   "name": "Beha'alotcha",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2028-06-17": {
+   "name": "Sh'lach",
+   "ashkenazi": "Joshua 2:1-24",
+   "sephardic": "Joshua 2:1-24",
+   "chabad": "Joshua 2:1-24"
+  },
+  "2028-06-24": {
+   "name": "Korach",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2028-07-01": {
+   "name": "Chukat",
+   "ashkenazi": "Judges 11:1-33",
+   "sephardic": "Judges 11:1-33",
+   "chabad": "Judges 11:1-33"
+  },
+  "2028-07-08": {
+   "name": "Balak",
+   "ashkenazi": "Micah 5:6-6:8",
+   "sephardic": "Micah 5:6-6:8",
+   "chabad": "Micah 5:6-6:8"
+  },
+  "2028-07-15": {
+   "name": "Pinchas",
+   "ashkenazi": "Jeremiah 1:1-2:3",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Jeremiah 1:1-2:3"
+  },
+  "2028-07-22": {
+   "name": "Matot-Masei",
+   "ashkenazi": "Jeremiah 2:4-28, 3:4",
+   "sephardic": "Jeremiah 2:4-28, 4:1-2",
+   "chabad": "Jeremiah 2:4-28, 3:4"
+  },
+  "2028-07-29": {
+   "name": "Devarim",
+   "ashkenazi": "Isaiah 1:1-27",
+   "sephardic": "Isaiah 1:1-27",
+   "chabad": "Isaiah 1:1-27"
+  },
+  "2028-08-05": {
+   "name": "Vaetchanan",
+   "ashkenazi": "Isaiah 40:1-26",
+   "sephardic": "Isaiah 40:1-26",
+   "chabad": "Isaiah 40:1-26"
+  },
+  "2028-08-12": {
+   "name": "Eikev",
+   "ashkenazi": "Isaiah 49:14-51:3",
+   "sephardic": "Isaiah 49:14-51:3",
+   "chabad": "Isaiah 49:14-51:3"
+  },
+  "2028-08-19": {
+   "name": "Re'eh",
+   "ashkenazi": "Isaiah 54:11-55:5",
+   "sephardic": "Isaiah 54:11-55:5",
+   "chabad": "Isaiah 54:11-55:5"
+  },
+  "2028-08-26": {
+   "name": "Shoftim",
+   "ashkenazi": "Isaiah 51:12-52:12",
+   "sephardic": "Isaiah 51:12-52:12",
+   "chabad": "Isaiah 51:12-52:12"
+  },
+  "2028-09-02": {
+   "name": "Ki Teitzei",
+   "ashkenazi": "Isaiah 54:1-10",
+   "sephardic": "Isaiah 54:1-10",
+   "chabad": "Isaiah 54:1-10"
+  },
+  "2028-09-09": {
+   "name": "Ki Tavo",
+   "ashkenazi": "Isaiah 60:1-22",
+   "sephardic": "Isaiah 60:1-22",
+   "chabad": "Isaiah 60:1-22"
+  },
+  "2028-09-16": {
+   "name": "Nitzavim-Vayeilech",
+   "ashkenazi": "Isaiah 61:10-63:9",
+   "sephardic": "Isaiah 61:10-63:9",
+   "chabad": "Isaiah 61:10-63:9"
+  },
+  "2028-09-23": {
+   "name": "Ha'azinu",
+   "ashkenazi": "Hosea 14:2-10; Joel 2:15-27",
+   "sephardic": "Hosea 14:2-10; Micah 7:18-20",
+   "chabad": "Hosea 14:2-10; Joel 2:15-27"
+  },
+  "2028-09-30": {
+   "name": "Yom Kippur (on Shabbat)",
+   "ashkenazi": "Isaiah 57:14-58:14",
+   "sephardic": "Isaiah 57:14-58:14",
+   "chabad": "Isaiah 57:14-58:14"
+  },
+  "2028-10-07": {
+   "name": "Sukkot Shabbat Chol ha-Moed",
+   "ashkenazi": "Ezekiel 38:18-39:16",
+   "sephardic": "Ezekiel 38:18-39:16",
+   "chabad": "Ezekiel 38:18-39:16"
+  },
+  "2028-10-14": {
+   "name": "Bereshit",
+   "ashkenazi": "Isaiah 42:5-43:10",
+   "sephardic": "Isaiah 42:5-21",
+   "chabad": "Isaiah 42:5-43:10"
+  },
+  "2028-10-21": {
+   "name": "Noach",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2028-10-28": {
+   "name": "Lech-Lecha",
+   "ashkenazi": "Isaiah 40:27-41:16",
+   "sephardic": "Isaiah 40:27-41:16",
+   "chabad": "Isaiah 40:27-41:16"
+  },
+  "2028-11-04": {
+   "name": "Vayera",
+   "ashkenazi": "II Kings 4:1-37",
+   "sephardic": "II Kings 4:1-23",
+   "chabad": "II Kings 4:1-37"
+  },
+  "2028-11-11": {
+   "name": "Chayei Sara",
+   "ashkenazi": "I Kings 1:1-31",
+   "sephardic": "I Kings 1:1-31",
+   "chabad": "I Kings 1:1-31"
+  },
+  "2028-11-18": {
+   "name": "Toldot",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2028-11-25": {
+   "name": "Vayetzei",
+   "ashkenazi": "Hosea 12:13-14:10",
+   "sephardic": "Hosea 11:7-12:12",
+   "chabad": "Hosea 12:13-14:10"
+  },
+  "2028-12-02": {
+   "name": "Vayishlach",
+   "ashkenazi": "Obadiah 1:1-21",
+   "sephardic": "Obadiah 1:1-21",
+   "chabad": "Obadiah 1:1-21"
+  },
+  "2028-12-09": {
+   "name": "Vayeshev",
+   "ashkenazi": "Amos 2:6-3:8",
+   "sephardic": "Amos 2:6-3:8",
+   "chabad": "Amos 2:6-3:8"
+  },
+  "2028-12-16": {
+   "name": "Miketz",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2028-12-23": {
+   "name": "Vayigash",
+   "ashkenazi": "Ezekiel 37:15-28",
+   "sephardic": "Ezekiel 37:15-28",
+   "chabad": "Ezekiel 37:15-28"
+  },
+  "2028-12-30": {
+   "name": "Vayechi",
+   "ashkenazi": "I Kings 2:1-12",
+   "sephardic": "I Kings 2:1-12",
+   "chabad": "I Kings 2:1-12"
+  },
+  "2029-01-06": {
+   "name": "Shemot",
+   "ashkenazi": "Isaiah 27:6-28:13, 29:22-23",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Isaiah 27:6-28:13, 29:22-23"
+  },
+  "2029-01-13": {
+   "name": "Vaera",
+   "ashkenazi": "Ezekiel 28:25-29:21",
+   "sephardic": "Ezekiel 28:25-29:21",
+   "chabad": "Ezekiel 28:25-29:21"
+  },
+  "2029-01-20": {
+   "name": "Bo",
+   "ashkenazi": "Jeremiah 46:13-28",
+   "sephardic": "Jeremiah 46:13-28",
+   "chabad": "Jeremiah 46:13-28"
+  },
+  "2029-01-27": {
+   "name": "Beshalach",
+   "ashkenazi": "Judges 4:4-5:31",
+   "sephardic": "Judges 5:1-31",
+   "chabad": "Judges 4:4-5:31"
+  },
+  "2029-02-03": {
+   "name": "Yitro",
+   "ashkenazi": "Isaiah 6:1-7:6, 9:5-6",
+   "sephardic": "Isaiah 6:1-13",
+   "chabad": "Isaiah 6:1-7:6, 9:5-6"
+  },
+  "2029-02-10": {
+   "name": "Mishpatim",
+   "ashkenazi": "II Kings 12:1-17",
+   "sephardic": "II Kings 11:17-12:17",
+   "chabad": "II Kings 12:1-17"
+  },
+  "2029-02-17": {
+   "name": "Terumah",
+   "ashkenazi": "I Kings 5:26-6:13",
+   "sephardic": "I Kings 5:26-6:13",
+   "chabad": "I Kings 5:26-6:13"
+  },
+  "2029-02-24": {
+   "name": "Tetzaveh",
+   "ashkenazi": "I Samuel 15:2-34",
+   "sephardic": "I Samuel 15:1-34",
+   "chabad": "I Samuel 15:2-34"
+  },
+  "2029-03-03": {
+   "name": "Ki Tisa",
+   "ashkenazi": "I Kings 18:1-39",
+   "sephardic": "I Kings 18:20-39",
+   "chabad": "I Kings 18:1-39"
+  },
+  "2029-03-10": {
+   "name": "Vayakhel-Pekudei",
+   "ashkenazi": "Ezekiel 36:16-38",
+   "sephardic": "Ezekiel 36:16-36",
+   "chabad": "Ezekiel 36:16-38"
+  },
+  "2029-03-17": {
+   "name": "Vayikra",
+   "ashkenazi": "Ezekiel 45:16-46:18",
+   "sephardic": "Ezekiel 45:18-46:15",
+   "chabad": "Ezekiel 45:16-46:18"
+  },
+  "2029-03-24": {
+   "name": "Tzav",
+   "ashkenazi": "Malachi 3:4-24",
+   "sephardic": "Malachi 3:4-24",
+   "chabad": "Malachi 3:4-24"
+  },
+  "2029-03-31": {
+   "name": "Pesach I (on Shabbat)",
+   "ashkenazi": "Joshua 3:5-7, 5:2-6:1, 6:27",
+   "sephardic": "Joshua 5:2-6:1, 6:27",
+   "chabad": "Joshua 3:5-7, 5:2-6:1, 6:27"
+  },
+  "2029-04-07": {
+   "name": "Pesach VIII (on Shabbat)",
+   "ashkenazi": "Isaiah 10:32-12:6",
+   "sephardic": "Isaiah 10:32-12:6",
+   "chabad": "Isaiah 10:32-12:6"
+  },
+  "2029-04-14": {
+   "name": "Shmini",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2029-04-21": {
+   "name": "Tazria-Metzora",
+   "ashkenazi": "II Kings 7:3-20",
+   "sephardic": "II Kings 7:3-20",
+   "chabad": "II Kings 7:3-20"
+  },
+  "2029-04-28": {
+   "name": "Achrei Mot-Kedoshim",
+   "ashkenazi": "Amos 9:7-15",
+   "sephardic": "Ezekiel 20:2-20",
+   "chabad": "Amos 9:7-15"
+  },
+  "2029-05-05": {
+   "name": "Emor",
+   "ashkenazi": "Ezekiel 44:15-31",
+   "sephardic": "Ezekiel 44:15-31",
+   "chabad": "Ezekiel 44:15-31"
+  },
+  "2029-05-12": {
+   "name": "Behar-Bechukotai",
+   "ashkenazi": "Jeremiah 16:19-17:14",
+   "sephardic": "Jeremiah 16:19-17:14",
+   "chabad": "Jeremiah 16:19-17:14"
+  },
+  "2029-05-19": {
+   "name": "Bamidbar",
+   "ashkenazi": "Hosea 2:1-22",
+   "sephardic": "Hosea 2:1-22",
+   "chabad": "Hosea 2:1-22"
+  },
+  "2029-05-26": {
+   "name": "Nasso",
+   "ashkenazi": "Judges 13:2-25",
+   "sephardic": "Judges 13:2-25",
+   "chabad": "Judges 13:2-25"
+  },
+  "2029-06-02": {
+   "name": "Beha'alotcha",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2029-06-09": {
+   "name": "Sh'lach",
+   "ashkenazi": "Joshua 2:1-24",
+   "sephardic": "Joshua 2:1-24",
+   "chabad": "Joshua 2:1-24"
+  },
+  "2029-06-16": {
+   "name": "Korach",
+   "ashkenazi": "I Samuel 11:14-12:22",
+   "sephardic": "I Samuel 11:14-12:22",
+   "chabad": "I Samuel 11:14-12:22"
+  },
+  "2029-06-23": {
+   "name": "Chukat",
+   "ashkenazi": "Judges 11:1-33",
+   "sephardic": "Judges 11:1-33",
+   "chabad": "Judges 11:1-33"
+  },
+  "2029-06-30": {
+   "name": "Balak",
+   "ashkenazi": "Micah 5:6-6:8",
+   "sephardic": "Micah 5:6-6:8",
+   "chabad": "Micah 5:6-6:8"
+  },
+  "2029-07-07": {
+   "name": "Pinchas",
+   "ashkenazi": "Jeremiah 1:1-2:3",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Jeremiah 1:1-2:3"
+  },
+  "2029-07-14": {
+   "name": "Matot-Masei",
+   "ashkenazi": "Jeremiah 2:4-28, 3:4",
+   "sephardic": "Jeremiah 2:4-28, 4:1-2",
+   "chabad": "Jeremiah 2:4-28, 3:4"
+  },
+  "2029-07-21": {
+   "name": "Devarim",
+   "ashkenazi": "Isaiah 1:1-27",
+   "sephardic": "Isaiah 1:1-27",
+   "chabad": "Isaiah 1:1-27"
+  },
+  "2029-07-28": {
+   "name": "Vaetchanan",
+   "ashkenazi": "Isaiah 40:1-26",
+   "sephardic": "Isaiah 40:1-26",
+   "chabad": "Isaiah 40:1-26"
+  },
+  "2029-08-04": {
+   "name": "Eikev",
+   "ashkenazi": "Isaiah 49:14-51:3",
+   "sephardic": "Isaiah 49:14-51:3",
+   "chabad": "Isaiah 49:14-51:3"
+  },
+  "2029-08-11": {
+   "name": "Re'eh",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2029-08-18": {
+   "name": "Shoftim",
+   "ashkenazi": "Isaiah 51:12-52:12",
+   "sephardic": "Isaiah 51:12-52:12",
+   "chabad": "Isaiah 51:12-52:12"
+  },
+  "2029-08-25": {
+   "name": "Ki Teitzei",
+   "ashkenazi": "Isaiah 54:1-10, 54:11-55:5",
+   "sephardic": "Isaiah 54:1-10, 54:11-55:5",
+   "chabad": "Isaiah 54:1-10, 54:11-55:5"
+  },
+  "2029-09-01": {
+   "name": "Ki Tavo",
+   "ashkenazi": "Isaiah 60:1-22",
+   "sephardic": "Isaiah 60:1-22",
+   "chabad": "Isaiah 60:1-22"
+  },
+  "2029-09-08": {
+   "name": "Nitzavim",
+   "ashkenazi": "Isaiah 61:10-63:9",
+   "sephardic": "Isaiah 61:10-63:9",
+   "chabad": "Isaiah 61:10-63:9"
+  },
+  "2029-09-15": {
+   "name": "Vayeilech",
+   "ashkenazi": "Hosea 14:2-10; Micah 7:18-20",
+   "sephardic": "Hosea 14:2-10; Micah 7:18-20",
+   "chabad": "Hosea 14:2-10; Micah 7:18-20"
+  },
+  "2029-09-22": {
+   "name": "Ha'azinu",
+   "ashkenazi": "II Samuel 22:1-51",
+   "sephardic": "II Samuel 22:1-51",
+   "chabad": "II Samuel 22:1-51"
+  },
+  "2029-09-29": {
+   "name": "Sukkot Shabbat Chol ha-Moed",
+   "ashkenazi": "Ezekiel 38:18-39:16",
+   "sephardic": "Ezekiel 38:18-39:16",
+   "chabad": "Ezekiel 38:18-39:16"
+  },
+  "2029-10-06": {
+   "name": "Bereshit",
+   "ashkenazi": "Isaiah 42:5-43:10",
+   "sephardic": "Isaiah 42:5-21",
+   "chabad": "Isaiah 42:5-43:10"
+  },
+  "2029-10-13": {
+   "name": "Noach",
+   "ashkenazi": "Isaiah 54:1-55:5",
+   "sephardic": "Isaiah 54:1-10",
+   "chabad": "Isaiah 54:1-55:5"
+  },
+  "2029-10-20": {
+   "name": "Lech-Lecha",
+   "ashkenazi": "Isaiah 40:27-41:16",
+   "sephardic": "Isaiah 40:27-41:16",
+   "chabad": "Isaiah 40:27-41:16"
+  },
+  "2029-10-27": {
+   "name": "Vayera",
+   "ashkenazi": "II Kings 4:1-37",
+   "sephardic": "II Kings 4:1-23",
+   "chabad": "II Kings 4:1-37"
+  },
+  "2029-11-03": {
+   "name": "Chayei Sara",
+   "ashkenazi": "I Kings 1:1-31",
+   "sephardic": "I Kings 1:1-31",
+   "chabad": "I Kings 1:1-31"
+  },
+  "2029-11-10": {
+   "name": "Toldot",
+   "ashkenazi": "Malachi 1:1-2:7",
+   "sephardic": "Malachi 1:1-2:7",
+   "chabad": "Malachi 1:1-2:7"
+  },
+  "2029-11-17": {
+   "name": "Vayetzei",
+   "ashkenazi": "Hosea 12:13-14:10",
+   "sephardic": "Hosea 11:7-12:12",
+   "chabad": "Hosea 12:13-14:10"
+  },
+  "2029-11-24": {
+   "name": "Vayishlach",
+   "ashkenazi": "Obadiah 1:1-21",
+   "sephardic": "Obadiah 1:1-21",
+   "chabad": "Obadiah 1:1-21"
+  },
+  "2029-12-01": {
+   "name": "Vayeshev",
+   "ashkenazi": "Amos 2:6-3:8",
+   "sephardic": "Amos 2:6-3:8",
+   "chabad": "Amos 2:6-3:8"
+  },
+  "2029-12-08": {
+   "name": "Miketz",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2029-12-15": {
+   "name": "Vayigash",
+   "ashkenazi": "Ezekiel 37:15-28",
+   "sephardic": "Ezekiel 37:15-28",
+   "chabad": "Ezekiel 37:15-28"
+  },
+  "2029-12-22": {
+   "name": "Vayechi",
+   "ashkenazi": "I Kings 2:1-12",
+   "sephardic": "I Kings 2:1-12",
+   "chabad": "I Kings 2:1-12"
+  },
+  "2029-12-29": {
+   "name": "Shemot",
+   "ashkenazi": "Isaiah 27:6-28:13, 29:22-23",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Isaiah 27:6-28:13, 29:22-23"
+  },
+  "2030-01-05": {
+   "name": "Vaera",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2030-01-12": {
+   "name": "Bo",
+   "ashkenazi": "Jeremiah 46:13-28",
+   "sephardic": "Jeremiah 46:13-28",
+   "chabad": "Jeremiah 46:13-28"
+  },
+  "2030-01-19": {
+   "name": "Beshalach",
+   "ashkenazi": "Judges 4:4-5:31",
+   "sephardic": "Judges 5:1-31",
+   "chabad": "Judges 4:4-5:31"
+  },
+  "2030-01-26": {
+   "name": "Yitro",
+   "ashkenazi": "Isaiah 6:1-7:6, 9:5-6",
+   "sephardic": "Isaiah 6:1-13",
+   "chabad": "Isaiah 6:1-7:6, 9:5-6"
+  },
+  "2030-02-02": {
+   "name": "Mishpatim",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2030-02-09": {
+   "name": "Terumah",
+   "ashkenazi": "I Kings 5:26-6:13",
+   "sephardic": "I Kings 5:26-6:13",
+   "chabad": "I Kings 5:26-6:13"
+  },
+  "2030-02-16": {
+   "name": "Tetzaveh",
+   "ashkenazi": "Ezekiel 43:10-27",
+   "sephardic": "Ezekiel 43:10-27",
+   "chabad": "Ezekiel 43:10-27"
+  },
+  "2030-02-23": {
+   "name": "Ki Tisa",
+   "ashkenazi": "I Kings 18:1-39",
+   "sephardic": "I Kings 18:20-39",
+   "chabad": "I Kings 18:1-39"
+  },
+  "2030-03-02": {
+   "name": "Vayakhel",
+   "ashkenazi": "II Kings 12:1-17",
+   "sephardic": "II Kings 11:17-12:17",
+   "chabad": "II Kings 12:1-17"
+  },
+  "2030-03-09": {
+   "name": "Pekudei",
+   "ashkenazi": "I Kings 7:51-8:21",
+   "sephardic": "I Kings 7:40-50",
+   "chabad": "I Kings 7:51-8:21"
+  },
+  "2030-03-16": {
+   "name": "Vayikra",
+   "ashkenazi": "I Samuel 15:2-34",
+   "sephardic": "I Samuel 15:1-34",
+   "chabad": "I Samuel 15:2-34"
+  },
+  "2030-03-23": {
+   "name": "Tzav",
+   "ashkenazi": "Ezekiel 36:16-38",
+   "sephardic": "Ezekiel 36:16-36",
+   "chabad": "Ezekiel 36:16-38"
+  },
+  "2030-03-30": {
+   "name": "Shmini",
+   "ashkenazi": "Ezekiel 45:16-46:18",
+   "sephardic": "Ezekiel 45:18-46:15",
+   "chabad": "Ezekiel 45:18-46:16"
+  },
+  "2030-04-06": {
+   "name": "Tazria",
+   "ashkenazi": "II Kings 4:42-5:19",
+   "sephardic": "II Kings 4:42-5:19",
+   "chabad": "II Kings 4:42-5:19"
+  },
+  "2030-04-13": {
+   "name": "Metzora",
+   "ashkenazi": "Malachi 3:4-24",
+   "sephardic": "Malachi 3:4-24",
+   "chabad": "Malachi 3:4-24"
+  },
+  "2030-04-20": {
+   "name": "Pesach Shabbat Chol ha-Moed",
+   "ashkenazi": "Ezekiel 37:1-14",
+   "sephardic": "Ezekiel 37:1-14",
+   "chabad": "Ezekiel 37:1-14"
+  },
+  "2030-04-27": {
+   "name": "Achrei Mot",
+   "ashkenazi": "Amos 9:7-15",
+   "sephardic": "Ezekiel 22:1-16",
+   "chabad": "Amos 9:7-15"
+  },
+  "2030-05-04": {
+   "name": "Kedoshim",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2030-05-11": {
+   "name": "Emor",
+   "ashkenazi": "Ezekiel 44:15-31",
+   "sephardic": "Ezekiel 44:15-31",
+   "chabad": "Ezekiel 44:15-31"
+  },
+  "2030-05-18": {
+   "name": "Behar",
+   "ashkenazi": "Jeremiah 32:6-27",
+   "sephardic": "Jeremiah 32:6-27",
+   "chabad": "Jeremiah 32:6-22"
+  },
+  "2030-05-25": {
+   "name": "Bechukotai",
+   "ashkenazi": "Jeremiah 16:19-17:14",
+   "sephardic": "Jeremiah 16:19-17:14",
+   "chabad": "Jeremiah 16:19-17:14"
+  },
+  "2030-06-01": {
+   "name": "Bamidbar",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2030-06-08": {
+   "name": "Shavuot II (on Shabbat)",
+   "ashkenazi": "Habakkuk 3:1-19",
+   "sephardic": "Habakkuk 2:20-3:19",
+   "chabad": "Habakkuk 3:1-19"
+  },
+  "2030-06-15": {
+   "name": "Nasso",
+   "ashkenazi": "Judges 13:2-25",
+   "sephardic": "Judges 13:2-25",
+   "chabad": "Judges 13:2-25"
+  },
+  "2030-06-22": {
+   "name": "Beha'alotcha",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2030-06-29": {
+   "name": "Sh'lach",
+   "ashkenazi": "Joshua 2:1-24",
+   "sephardic": "Joshua 2:1-24",
+   "chabad": "Joshua 2:1-24"
+  },
+  "2030-07-06": {
+   "name": "Korach",
+   "ashkenazi": "I Samuel 11:14-12:22",
+   "sephardic": "I Samuel 11:14-12:22",
+   "chabad": "I Samuel 11:14-12:22"
+  },
+  "2030-07-13": {
+   "name": "Chukat-Balak",
+   "ashkenazi": "Micah 5:6-6:8",
+   "sephardic": "Micah 5:6-6:8",
+   "chabad": "Micah 5:6-6:8"
+  },
+  "2030-07-20": {
+   "name": "Pinchas",
+   "ashkenazi": "Jeremiah 1:1-2:3",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Jeremiah 1:1-2:3"
+  },
+  "2030-07-27": {
+   "name": "Matot-Masei",
+   "ashkenazi": "Jeremiah 2:4-28, 3:4",
+   "sephardic": "Jeremiah 2:4-28, 4:1-2",
+   "chabad": "Jeremiah 2:4-28, 3:4"
+  },
+  "2030-08-03": {
+   "name": "Devarim",
+   "ashkenazi": "Isaiah 1:1-27",
+   "sephardic": "Isaiah 1:1-27",
+   "chabad": "Isaiah 1:1-27"
+  },
+  "2030-08-10": {
+   "name": "Vaetchanan",
+   "ashkenazi": "Isaiah 40:1-26",
+   "sephardic": "Isaiah 40:1-26",
+   "chabad": "Isaiah 40:1-26"
+  },
+  "2030-08-17": {
+   "name": "Eikev",
+   "ashkenazi": "Isaiah 49:14-51:3",
+   "sephardic": "Isaiah 49:14-51:3",
+   "chabad": "Isaiah 49:14-51:3"
+  },
+  "2030-08-24": {
+   "name": "Re'eh",
+   "ashkenazi": "Isaiah 54:11-55:5",
+   "sephardic": "Isaiah 54:11-55:5",
+   "chabad": "Isaiah 54:11-55:5"
+  },
+  "2030-08-31": {
+   "name": "Shoftim",
+   "ashkenazi": "Isaiah 51:12-52:12",
+   "sephardic": "Isaiah 51:12-52:12",
+   "chabad": "Isaiah 51:12-52:12"
+  },
+  "2030-09-07": {
+   "name": "Ki Teitzei",
+   "ashkenazi": "Isaiah 54:1-10",
+   "sephardic": "Isaiah 54:1-10",
+   "chabad": "Isaiah 54:1-10"
+  },
+  "2030-09-14": {
+   "name": "Ki Tavo",
+   "ashkenazi": "Isaiah 60:1-22",
+   "sephardic": "Isaiah 60:1-22",
+   "chabad": "Isaiah 60:1-22"
+  },
+  "2030-09-21": {
+   "name": "Nitzavim-Vayeilech",
+   "ashkenazi": "Isaiah 61:10-63:9",
+   "sephardic": "Isaiah 61:10-63:9",
+   "chabad": "Isaiah 61:10-63:9"
+  },
+  "2030-09-28": {
+   "name": "Rosh Hashana I (on Shabbat)",
+   "ashkenazi": "I Samuel 1:1-2:10",
+   "sephardic": "I Samuel 1:1-2:10",
+   "chabad": "I Samuel 1:1-2:10"
+  },
+  "2030-10-05": {
+   "name": "Ha'azinu",
+   "ashkenazi": "Hosea 14:2-10; Joel 2:15-27",
+   "sephardic": "Hosea 14:2-10; Micah 7:18-20",
+   "chabad": "Hosea 14:2-10; Joel 2:15-27"
+  },
+  "2030-10-12": {
+   "name": "Sukkot I (on Shabbat)",
+   "ashkenazi": "Zechariah 14:1-21",
+   "sephardic": "Zechariah 14:1-21",
+   "chabad": "Zechariah 14:1-21"
+  },
+  "2030-10-19": {
+   "name": "Shmini Atzeret (on Shabbat)",
+   "ashkenazi": "I Kings 8:54-66",
+   "sephardic": "I Kings 8:54-66",
+   "chabad": "I Kings 8:54-66"
+  },
+  "2030-10-26": {
+   "name": "Bereshit",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2030-11-02": {
+   "name": "Noach",
+   "ashkenazi": "Isaiah 54:1-55:5",
+   "sephardic": "Isaiah 54:1-10",
+   "chabad": "Isaiah 54:1-55:5"
+  },
+  "2030-11-09": {
+   "name": "Lech-Lecha",
+   "ashkenazi": "Isaiah 40:27-41:16",
+   "sephardic": "Isaiah 40:27-41:16",
+   "chabad": "Isaiah 40:27-41:16"
+  },
+  "2030-11-16": {
+   "name": "Vayera",
+   "ashkenazi": "II Kings 4:1-37",
+   "sephardic": "II Kings 4:1-23",
+   "chabad": "II Kings 4:1-37"
+  },
+  "2030-11-23": {
+   "name": "Chayei Sara",
+   "ashkenazi": "I Kings 1:1-31",
+   "sephardic": "I Kings 1:1-31",
+   "chabad": "I Kings 1:1-31"
+  },
+  "2030-11-30": {
+   "name": "Toldot",
+   "ashkenazi": "Malachi 1:1-2:7",
+   "sephardic": "Malachi 1:1-2:7",
+   "chabad": "Malachi 1:1-2:7"
+  },
+  "2030-12-07": {
+   "name": "Vayetzei",
+   "ashkenazi": "Hosea 12:13-14:10",
+   "sephardic": "Hosea 11:7-12:12",
+   "chabad": "Hosea 12:13-14:10"
+  },
+  "2030-12-14": {
+   "name": "Vayishlach",
+   "ashkenazi": "Obadiah 1:1-21",
+   "sephardic": "Obadiah 1:1-21",
+   "chabad": "Obadiah 1:1-21"
+  },
+  "2030-12-21": {
+   "name": "Vayeshev",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2030-12-28": {
+   "name": "Miketz",
+   "ashkenazi": "I Kings 7:40-50",
+   "sephardic": "I Kings 7:40-50",
+   "chabad": "I Kings 7:40-50"
+  },
+  "2031-01-04": {
+   "name": "Vayigash",
+   "ashkenazi": "Ezekiel 37:15-28",
+   "sephardic": "Ezekiel 37:15-28",
+   "chabad": "Ezekiel 37:15-28"
+  },
+  "2031-01-11": {
+   "name": "Vayechi",
+   "ashkenazi": "I Kings 2:1-12",
+   "sephardic": "I Kings 2:1-12",
+   "chabad": "I Kings 2:1-12"
+  },
+  "2031-01-18": {
+   "name": "Shemot",
+   "ashkenazi": "Isaiah 27:6-28:13, 29:22-23",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Isaiah 27:6-28:13, 29:22-23"
+  },
+  "2031-01-25": {
+   "name": "Vaera",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2031-02-01": {
+   "name": "Bo",
+   "ashkenazi": "Jeremiah 46:13-28",
+   "sephardic": "Jeremiah 46:13-28",
+   "chabad": "Jeremiah 46:13-28"
+  },
+  "2031-02-08": {
+   "name": "Beshalach",
+   "ashkenazi": "Judges 4:4-5:31",
+   "sephardic": "Judges 5:1-31",
+   "chabad": "Judges 4:4-5:31"
+  },
+  "2031-02-15": {
+   "name": "Yitro",
+   "ashkenazi": "Isaiah 6:1-7:6, 9:5-6",
+   "sephardic": "Isaiah 6:1-13",
+   "chabad": "Isaiah 6:1-7:6, 9:5-6"
+  },
+  "2031-02-22": {
+   "name": "Mishpatim",
+   "ashkenazi": "II Kings 12:1-17",
+   "sephardic": "II Kings 11:17-12:17",
+   "chabad": "II Kings 12:1-17"
+  },
+  "2031-03-01": {
+   "name": "Terumah",
+   "ashkenazi": "I Kings 5:26-6:13",
+   "sephardic": "I Kings 5:26-6:13",
+   "chabad": "I Kings 5:26-6:13"
+  },
+  "2031-03-08": {
+   "name": "Tetzaveh",
+   "ashkenazi": "I Samuel 15:2-34",
+   "sephardic": "I Samuel 15:1-34",
+   "chabad": "I Samuel 15:2-34"
+  },
+  "2031-03-15": {
+   "name": "Ki Tisa",
+   "ashkenazi": "Ezekiel 36:16-38",
+   "sephardic": "Ezekiel 36:16-36",
+   "chabad": "Ezekiel 36:16-38"
+  },
+  "2031-03-22": {
+   "name": "Vayakhel-Pekudei",
+   "ashkenazi": "Ezekiel 45:16-46:18",
+   "sephardic": "Ezekiel 45:18-46:15",
+   "chabad": "Ezekiel 45:18-46:16"
+  },
+  "2031-03-29": {
+   "name": "Vayikra",
+   "ashkenazi": "Isaiah 43:21-44:23",
+   "sephardic": "Isaiah 43:21-44:23",
+   "chabad": "Isaiah 43:21-44:23"
+  },
+  "2031-04-05": {
+   "name": "Tzav",
+   "ashkenazi": "Malachi 3:4-24",
+   "sephardic": "Malachi 3:4-24",
+   "chabad": "Malachi 3:4-24"
+  },
+  "2031-04-12": {
+   "name": "Pesach Shabbat Chol ha-Moed",
+   "ashkenazi": "Ezekiel 37:1-14",
+   "sephardic": "Ezekiel 37:1-14",
+   "chabad": "Ezekiel 37:1-14"
+  },
+  "2031-04-19": {
+   "name": "Shmini",
+   "ashkenazi": "II Samuel 6:1-7:17",
+   "sephardic": "II Samuel 6:1-19",
+   "chabad": "II Samuel 6:1-7:17"
+  },
+  "2031-04-26": {
+   "name": "Tazria-Metzora",
+   "ashkenazi": "II Kings 7:3-20",
+   "sephardic": "II Kings 7:3-20",
+   "chabad": "II Kings 7:3-20"
+  },
+  "2031-05-03": {
+   "name": "Achrei Mot-Kedoshim",
+   "ashkenazi": "Amos 9:7-15",
+   "sephardic": "Ezekiel 20:2-20",
+   "chabad": "Amos 9:7-15"
+  },
+  "2031-05-10": {
+   "name": "Emor",
+   "ashkenazi": "Ezekiel 44:15-31",
+   "sephardic": "Ezekiel 44:15-31",
+   "chabad": "Ezekiel 44:15-31"
+  },
+  "2031-05-17": {
+   "name": "Behar-Bechukotai",
+   "ashkenazi": "Jeremiah 16:19-17:14",
+   "sephardic": "Jeremiah 16:19-17:14",
+   "chabad": "Jeremiah 16:19-17:14"
+  },
+  "2031-05-24": {
+   "name": "Bamidbar",
+   "ashkenazi": "Hosea 2:1-22",
+   "sephardic": "Hosea 2:1-22",
+   "chabad": "Hosea 2:1-22"
+  },
+  "2031-05-31": {
+   "name": "Nasso",
+   "ashkenazi": "Judges 13:2-25",
+   "sephardic": "Judges 13:2-25",
+   "chabad": "Judges 13:2-25"
+  },
+  "2031-06-07": {
+   "name": "Beha'alotcha",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2031-06-14": {
+   "name": "Sh'lach",
+   "ashkenazi": "Joshua 2:1-24",
+   "sephardic": "Joshua 2:1-24",
+   "chabad": "Joshua 2:1-24"
+  },
+  "2031-06-21": {
+   "name": "Korach",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2031-06-28": {
+   "name": "Chukat",
+   "ashkenazi": "Judges 11:1-33",
+   "sephardic": "Judges 11:1-33",
+   "chabad": "Judges 11:1-33"
+  },
+  "2031-07-05": {
+   "name": "Balak",
+   "ashkenazi": "Micah 5:6-6:8",
+   "sephardic": "Micah 5:6-6:8",
+   "chabad": "Micah 5:6-6:8"
+  },
+  "2031-07-12": {
+   "name": "Pinchas",
+   "ashkenazi": "Jeremiah 1:1-2:3",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Jeremiah 1:1-2:3"
+  },
+  "2031-07-19": {
+   "name": "Matot-Masei",
+   "ashkenazi": "Jeremiah 2:4-28, 3:4",
+   "sephardic": "Jeremiah 2:4-28, 4:1-2",
+   "chabad": "Jeremiah 2:4-28, 3:4"
+  },
+  "2031-07-26": {
+   "name": "Devarim",
+   "ashkenazi": "Isaiah 1:1-27",
+   "sephardic": "Isaiah 1:1-27",
+   "chabad": "Isaiah 1:1-27"
+  },
+  "2031-08-02": {
+   "name": "Vaetchanan",
+   "ashkenazi": "Isaiah 40:1-26",
+   "sephardic": "Isaiah 40:1-26",
+   "chabad": "Isaiah 40:1-26"
+  },
+  "2031-08-09": {
+   "name": "Eikev",
+   "ashkenazi": "Isaiah 49:14-51:3",
+   "sephardic": "Isaiah 49:14-51:3",
+   "chabad": "Isaiah 49:14-51:3"
+  },
+  "2031-08-16": {
+   "name": "Re'eh",
+   "ashkenazi": "Isaiah 54:11-55:5",
+   "sephardic": "Isaiah 54:11-55:5",
+   "chabad": "Isaiah 54:11-55:5"
+  },
+  "2031-08-23": {
+   "name": "Shoftim",
+   "ashkenazi": "Isaiah 51:12-52:12",
+   "sephardic": "Isaiah 51:12-52:12",
+   "chabad": "Isaiah 51:12-52:12"
+  },
+  "2031-08-30": {
+   "name": "Ki Teitzei",
+   "ashkenazi": "Isaiah 54:1-10",
+   "sephardic": "Isaiah 54:1-10",
+   "chabad": "Isaiah 54:1-10"
+  },
+  "2031-09-06": {
+   "name": "Ki Tavo",
+   "ashkenazi": "Isaiah 60:1-22",
+   "sephardic": "Isaiah 60:1-22",
+   "chabad": "Isaiah 60:1-22"
+  },
+  "2031-09-13": {
+   "name": "Nitzavim-Vayeilech",
+   "ashkenazi": "Isaiah 61:10-63:9",
+   "sephardic": "Isaiah 61:10-63:9",
+   "chabad": "Isaiah 61:10-63:9"
+  },
+  "2031-09-20": {
+   "name": "Ha'azinu",
+   "ashkenazi": "Hosea 14:2-10; Joel 2:15-27",
+   "sephardic": "Hosea 14:2-10; Micah 7:18-20",
+   "chabad": "Hosea 14:2-10; Joel 2:15-27"
+  },
+  "2031-09-27": {
+   "name": "Yom Kippur (on Shabbat)",
+   "ashkenazi": "Isaiah 57:14-58:14",
+   "sephardic": "Isaiah 57:14-58:14",
+   "chabad": "Isaiah 57:14-58:14"
+  },
+  "2031-10-04": {
+   "name": "Sukkot Shabbat Chol ha-Moed",
+   "ashkenazi": "Ezekiel 38:18-39:16",
+   "sephardic": "Ezekiel 38:18-39:16",
+   "chabad": "Ezekiel 38:18-39:16"
+  },
+  "2031-10-11": {
+   "name": "Bereshit",
+   "ashkenazi": "Isaiah 42:5-43:10",
+   "sephardic": "Isaiah 42:5-21",
+   "chabad": "Isaiah 42:5-43:10"
+  },
+  "2031-10-18": {
+   "name": "Noach",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2031-10-25": {
+   "name": "Lech-Lecha",
+   "ashkenazi": "Isaiah 40:27-41:16",
+   "sephardic": "Isaiah 40:27-41:16",
+   "chabad": "Isaiah 40:27-41:16"
+  },
+  "2031-11-01": {
+   "name": "Vayera",
+   "ashkenazi": "II Kings 4:1-37",
+   "sephardic": "II Kings 4:1-23",
+   "chabad": "II Kings 4:1-37"
+  },
+  "2031-11-08": {
+   "name": "Chayei Sara",
+   "ashkenazi": "I Kings 1:1-31",
+   "sephardic": "I Kings 1:1-31",
+   "chabad": "I Kings 1:1-31"
+  },
+  "2031-11-15": {
+   "name": "Toldot",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2031-11-22": {
+   "name": "Vayetzei",
+   "ashkenazi": "Hosea 12:13-14:10",
+   "sephardic": "Hosea 11:7-12:12",
+   "chabad": "Hosea 12:13-14:10"
+  },
+  "2031-11-29": {
+   "name": "Vayishlach",
+   "ashkenazi": "Obadiah 1:1-21",
+   "sephardic": "Obadiah 1:1-21",
+   "chabad": "Obadiah 1:1-21"
+  },
+  "2031-12-06": {
+   "name": "Vayeshev",
+   "ashkenazi": "Amos 2:6-3:8",
+   "sephardic": "Amos 2:6-3:8",
+   "chabad": "Amos 2:6-3:8"
+  },
+  "2031-12-13": {
+   "name": "Miketz",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2031-12-20": {
+   "name": "Vayigash",
+   "ashkenazi": "Ezekiel 37:15-28",
+   "sephardic": "Ezekiel 37:15-28",
+   "chabad": "Ezekiel 37:15-28"
+  },
+  "2031-12-27": {
+   "name": "Vayechi",
+   "ashkenazi": "I Kings 2:1-12",
+   "sephardic": "I Kings 2:1-12",
+   "chabad": "I Kings 2:1-12"
+  },
+  "2032-01-03": {
+   "name": "Shemot",
+   "ashkenazi": "Isaiah 27:6-28:13, 29:22-23",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Isaiah 27:6-28:13, 29:22-23"
+  },
+  "2032-01-10": {
+   "name": "Vaera",
+   "ashkenazi": "Ezekiel 28:25-29:21",
+   "sephardic": "Ezekiel 28:25-29:21",
+   "chabad": "Ezekiel 28:25-29:21"
+  },
+  "2032-01-17": {
+   "name": "Bo",
+   "ashkenazi": "Jeremiah 46:13-28",
+   "sephardic": "Jeremiah 46:13-28",
+   "chabad": "Jeremiah 46:13-28"
+  },
+  "2032-01-24": {
+   "name": "Beshalach",
+   "ashkenazi": "Judges 4:4-5:31",
+   "sephardic": "Judges 5:1-31",
+   "chabad": "Judges 4:4-5:31"
+  },
+  "2032-01-31": {
+   "name": "Yitro",
+   "ashkenazi": "Isaiah 6:1-7:6, 9:5-6",
+   "sephardic": "Isaiah 6:1-13",
+   "chabad": "Isaiah 6:1-7:6, 9:5-6"
+  },
+  "2032-02-07": {
+   "name": "Mishpatim",
+   "ashkenazi": "II Kings 12:1-17",
+   "sephardic": "II Kings 11:17-12:17",
+   "chabad": "II Kings 12:1-17"
+  },
+  "2032-02-14": {
+   "name": "Terumah",
+   "ashkenazi": "I Kings 5:26-6:13",
+   "sephardic": "I Kings 5:26-6:13",
+   "chabad": "I Kings 5:26-6:13"
+  },
+  "2032-02-21": {
+   "name": "Tetzaveh",
+   "ashkenazi": "I Samuel 15:2-34",
+   "sephardic": "I Samuel 15:1-34",
+   "chabad": "I Samuel 15:2-34"
+  },
+  "2032-02-28": {
+   "name": "Ki Tisa",
+   "ashkenazi": "I Kings 18:1-39",
+   "sephardic": "I Kings 18:20-39",
+   "chabad": "I Kings 18:1-39"
+  },
+  "2032-03-06": {
+   "name": "Vayakhel-Pekudei",
+   "ashkenazi": "Ezekiel 36:16-38",
+   "sephardic": "Ezekiel 36:16-36",
+   "chabad": "Ezekiel 36:16-38"
+  },
+  "2032-03-13": {
+   "name": "Vayikra",
+   "ashkenazi": "Ezekiel 45:16-46:18",
+   "sephardic": "Ezekiel 45:18-46:15",
+   "chabad": "Ezekiel 45:16-46:18"
+  },
+  "2032-03-20": {
+   "name": "Tzav",
+   "ashkenazi": "Malachi 3:4-24",
+   "sephardic": "Malachi 3:4-24",
+   "chabad": "Malachi 3:4-24"
+  },
+  "2032-03-27": {
+   "name": "Pesach I (on Shabbat)",
+   "ashkenazi": "Joshua 3:5-7, 5:2-6:1, 6:27",
+   "sephardic": "Joshua 5:2-6:1, 6:27",
+   "chabad": "Joshua 3:5-7, 5:2-6:1, 6:27"
+  },
+  "2032-04-03": {
+   "name": "Pesach VIII (on Shabbat)",
+   "ashkenazi": "Isaiah 10:32-12:6",
+   "sephardic": "Isaiah 10:32-12:6",
+   "chabad": "Isaiah 10:32-12:6"
+  },
+  "2032-04-10": {
+   "name": "Shmini",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2032-04-17": {
+   "name": "Tazria-Metzora",
+   "ashkenazi": "II Kings 7:3-20",
+   "sephardic": "II Kings 7:3-20",
+   "chabad": "II Kings 7:3-20"
+  },
+  "2032-04-24": {
+   "name": "Achrei Mot-Kedoshim",
+   "ashkenazi": "Amos 9:7-15",
+   "sephardic": "Ezekiel 20:2-20",
+   "chabad": "Amos 9:7-15"
+  },
+  "2032-05-01": {
+   "name": "Emor",
+   "ashkenazi": "Ezekiel 44:15-31",
+   "sephardic": "Ezekiel 44:15-31",
+   "chabad": "Ezekiel 44:15-31"
+  },
+  "2032-05-08": {
+   "name": "Behar-Bechukotai",
+   "ashkenazi": "Jeremiah 16:19-17:14",
+   "sephardic": "Jeremiah 16:19-17:14",
+   "chabad": "Jeremiah 16:19-17:14"
+  },
+  "2032-05-15": {
+   "name": "Bamidbar",
+   "ashkenazi": "Hosea 2:1-22",
+   "sephardic": "Hosea 2:1-22",
+   "chabad": "Hosea 2:1-22"
+  },
+  "2032-05-22": {
+   "name": "Nasso",
+   "ashkenazi": "Judges 13:2-25",
+   "sephardic": "Judges 13:2-25",
+   "chabad": "Judges 13:2-25"
+  },
+  "2032-05-29": {
+   "name": "Beha'alotcha",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2032-06-05": {
+   "name": "Sh'lach",
+   "ashkenazi": "Joshua 2:1-24",
+   "sephardic": "Joshua 2:1-24",
+   "chabad": "Joshua 2:1-24"
+  },
+  "2032-06-12": {
+   "name": "Korach",
+   "ashkenazi": "I Samuel 11:14-12:22",
+   "sephardic": "I Samuel 11:14-12:22",
+   "chabad": "I Samuel 11:14-12:22"
+  },
+  "2032-06-19": {
+   "name": "Chukat",
+   "ashkenazi": "Judges 11:1-33",
+   "sephardic": "Judges 11:1-33",
+   "chabad": "Judges 11:1-33"
+  },
+  "2032-06-26": {
+   "name": "Balak",
+   "ashkenazi": "Micah 5:6-6:8",
+   "sephardic": "Micah 5:6-6:8",
+   "chabad": "Micah 5:6-6:8"
+  },
+  "2032-07-03": {
+   "name": "Pinchas",
+   "ashkenazi": "Jeremiah 1:1-2:3",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Jeremiah 1:1-2:3"
+  },
+  "2032-07-10": {
+   "name": "Matot-Masei",
+   "ashkenazi": "Jeremiah 2:4-28, 3:4",
+   "sephardic": "Jeremiah 2:4-28, 4:1-2",
+   "chabad": "Jeremiah 2:4-28, 3:4"
+  },
+  "2032-07-17": {
+   "name": "Devarim",
+   "ashkenazi": "Isaiah 1:1-27",
+   "sephardic": "Isaiah 1:1-27",
+   "chabad": "Isaiah 1:1-27"
+  },
+  "2032-07-24": {
+   "name": "Vaetchanan",
+   "ashkenazi": "Isaiah 40:1-26",
+   "sephardic": "Isaiah 40:1-26",
+   "chabad": "Isaiah 40:1-26"
+  },
+  "2032-07-31": {
+   "name": "Eikev",
+   "ashkenazi": "Isaiah 49:14-51:3",
+   "sephardic": "Isaiah 49:14-51:3",
+   "chabad": "Isaiah 49:14-51:3"
+  },
+  "2032-08-07": {
+   "name": "Re'eh",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2032-08-14": {
+   "name": "Shoftim",
+   "ashkenazi": "Isaiah 51:12-52:12",
+   "sephardic": "Isaiah 51:12-52:12",
+   "chabad": "Isaiah 51:12-52:12"
+  },
+  "2032-08-21": {
+   "name": "Ki Teitzei",
+   "ashkenazi": "Isaiah 54:1-10, 54:11-55:5",
+   "sephardic": "Isaiah 54:1-10, 54:11-55:5",
+   "chabad": "Isaiah 54:1-10, 54:11-55:5"
+  },
+  "2032-08-28": {
+   "name": "Ki Tavo",
+   "ashkenazi": "Isaiah 60:1-22",
+   "sephardic": "Isaiah 60:1-22",
+   "chabad": "Isaiah 60:1-22"
+  },
+  "2032-09-04": {
+   "name": "Nitzavim",
+   "ashkenazi": "Isaiah 61:10-63:9",
+   "sephardic": "Isaiah 61:10-63:9",
+   "chabad": "Isaiah 61:10-63:9"
+  },
+  "2032-09-11": {
+   "name": "Vayeilech",
+   "ashkenazi": "Hosea 14:2-10; Micah 7:18-20",
+   "sephardic": "Hosea 14:2-10; Micah 7:18-20",
+   "chabad": "Hosea 14:2-10; Micah 7:18-20"
+  },
+  "2032-09-18": {
+   "name": "Ha'azinu",
+   "ashkenazi": "II Samuel 22:1-51",
+   "sephardic": "II Samuel 22:1-51",
+   "chabad": "II Samuel 22:1-51"
+  },
+  "2032-09-25": {
+   "name": "Sukkot Shabbat Chol ha-Moed",
+   "ashkenazi": "Ezekiel 38:18-39:16",
+   "sephardic": "Ezekiel 38:18-39:16",
+   "chabad": "Ezekiel 38:18-39:16"
+  },
+  "2032-10-02": {
+   "name": "Bereshit",
+   "ashkenazi": "Isaiah 42:5-43:10",
+   "sephardic": "Isaiah 42:5-21",
+   "chabad": "Isaiah 42:5-43:10"
+  },
+  "2032-10-09": {
+   "name": "Noach",
+   "ashkenazi": "Isaiah 54:1-55:5",
+   "sephardic": "Isaiah 54:1-10",
+   "chabad": "Isaiah 54:1-55:5"
+  },
+  "2032-10-16": {
+   "name": "Lech-Lecha",
+   "ashkenazi": "Isaiah 40:27-41:16",
+   "sephardic": "Isaiah 40:27-41:16",
+   "chabad": "Isaiah 40:27-41:16"
+  },
+  "2032-10-23": {
+   "name": "Vayera",
+   "ashkenazi": "II Kings 4:1-37",
+   "sephardic": "II Kings 4:1-23",
+   "chabad": "II Kings 4:1-37"
+  },
+  "2032-10-30": {
+   "name": "Chayei Sara",
+   "ashkenazi": "I Kings 1:1-31",
+   "sephardic": "I Kings 1:1-31",
+   "chabad": "I Kings 1:1-31"
+  },
+  "2032-11-06": {
+   "name": "Toldot",
+   "ashkenazi": "Malachi 1:1-2:7",
+   "sephardic": "Malachi 1:1-2:7",
+   "chabad": "Malachi 1:1-2:7"
+  },
+  "2032-11-13": {
+   "name": "Vayetzei",
+   "ashkenazi": "Hosea 12:13-14:10",
+   "sephardic": "Hosea 11:7-12:12",
+   "chabad": "Hosea 12:13-14:10"
+  },
+  "2032-11-20": {
+   "name": "Vayishlach",
+   "ashkenazi": "Obadiah 1:1-21",
+   "sephardic": "Obadiah 1:1-21",
+   "chabad": "Obadiah 1:1-21"
+  },
+  "2032-11-27": {
+   "name": "Vayeshev",
+   "ashkenazi": "Amos 2:6-3:8",
+   "sephardic": "Amos 2:6-3:8",
+   "chabad": "Amos 2:6-3:8"
+  },
+  "2032-12-04": {
+   "name": "Miketz",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2032-12-11": {
+   "name": "Vayigash",
+   "ashkenazi": "Ezekiel 37:15-28",
+   "sephardic": "Ezekiel 37:15-28",
+   "chabad": "Ezekiel 37:15-28"
+  },
+  "2032-12-18": {
+   "name": "Vayechi",
+   "ashkenazi": "I Kings 2:1-12",
+   "sephardic": "I Kings 2:1-12",
+   "chabad": "I Kings 2:1-12"
+  },
+  "2032-12-25": {
+   "name": "Shemot",
+   "ashkenazi": "Isaiah 27:6-28:13, 29:22-23",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Isaiah 27:6-28:13, 29:22-23"
+  },
+  "2033-01-01": {
+   "name": "Vaera",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2033-01-08": {
+   "name": "Bo",
+   "ashkenazi": "Jeremiah 46:13-28",
+   "sephardic": "Jeremiah 46:13-28",
+   "chabad": "Jeremiah 46:13-28"
+  },
+  "2033-01-15": {
+   "name": "Beshalach",
+   "ashkenazi": "Judges 4:4-5:31",
+   "sephardic": "Judges 5:1-31",
+   "chabad": "Judges 4:4-5:31"
+  },
+  "2033-01-22": {
+   "name": "Yitro",
+   "ashkenazi": "Isaiah 6:1-7:6, 9:5-6",
+   "sephardic": "Isaiah 6:1-13",
+   "chabad": "Isaiah 6:1-7:6, 9:5-6"
+  },
+  "2033-01-29": {
+   "name": "Mishpatim",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2033-02-05": {
+   "name": "Terumah",
+   "ashkenazi": "I Kings 5:26-6:13",
+   "sephardic": "I Kings 5:26-6:13",
+   "chabad": "I Kings 5:26-6:13"
+  },
+  "2033-02-12": {
+   "name": "Tetzaveh",
+   "ashkenazi": "Ezekiel 43:10-27",
+   "sephardic": "Ezekiel 43:10-27",
+   "chabad": "Ezekiel 43:10-27"
+  },
+  "2033-02-19": {
+   "name": "Ki Tisa",
+   "ashkenazi": "I Kings 18:1-39",
+   "sephardic": "I Kings 18:20-39",
+   "chabad": "I Kings 18:1-39"
+  },
+  "2033-02-26": {
+   "name": "Vayakhel",
+   "ashkenazi": "II Kings 12:1-17",
+   "sephardic": "II Kings 11:17-12:17",
+   "chabad": "II Kings 12:1-17"
+  },
+  "2033-03-05": {
+   "name": "Pekudei",
+   "ashkenazi": "I Kings 7:51-8:21",
+   "sephardic": "I Kings 7:40-50",
+   "chabad": "I Kings 7:51-8:21"
+  },
+  "2033-03-12": {
+   "name": "Vayikra",
+   "ashkenazi": "I Samuel 15:2-34",
+   "sephardic": "I Samuel 15:1-34",
+   "chabad": "I Samuel 15:2-34"
+  },
+  "2033-03-19": {
+   "name": "Tzav",
+   "ashkenazi": "Ezekiel 36:16-38",
+   "sephardic": "Ezekiel 36:16-36",
+   "chabad": "Ezekiel 36:16-38"
+  },
+  "2033-03-26": {
+   "name": "Shmini",
+   "ashkenazi": "Ezekiel 45:16-46:18",
+   "sephardic": "Ezekiel 45:18-46:15",
+   "chabad": "Ezekiel 45:18-46:16"
+  },
+  "2033-04-02": {
+   "name": "Tazria",
+   "ashkenazi": "II Kings 4:42-5:19",
+   "sephardic": "II Kings 4:42-5:19",
+   "chabad": "II Kings 4:42-5:19"
+  },
+  "2033-04-09": {
+   "name": "Metzora",
+   "ashkenazi": "Malachi 3:4-24",
+   "sephardic": "Malachi 3:4-24",
+   "chabad": "Malachi 3:4-24"
+  },
+  "2033-04-16": {
+   "name": "Pesach Shabbat Chol ha-Moed",
+   "ashkenazi": "Ezekiel 37:1-14",
+   "sephardic": "Ezekiel 37:1-14",
+   "chabad": "Ezekiel 37:1-14"
+  },
+  "2033-04-23": {
+   "name": "Achrei Mot",
+   "ashkenazi": "Amos 9:7-15",
+   "sephardic": "Ezekiel 22:1-16",
+   "chabad": "Amos 9:7-15"
+  },
+  "2033-04-30": {
+   "name": "Kedoshim",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2033-05-07": {
+   "name": "Emor",
+   "ashkenazi": "Ezekiel 44:15-31",
+   "sephardic": "Ezekiel 44:15-31",
+   "chabad": "Ezekiel 44:15-31"
+  },
+  "2033-05-14": {
+   "name": "Behar",
+   "ashkenazi": "Jeremiah 32:6-27",
+   "sephardic": "Jeremiah 32:6-27",
+   "chabad": "Jeremiah 32:6-22"
+  },
+  "2033-05-21": {
+   "name": "Bechukotai",
+   "ashkenazi": "Jeremiah 16:19-17:14",
+   "sephardic": "Jeremiah 16:19-17:14",
+   "chabad": "Jeremiah 16:19-17:14"
+  },
+  "2033-05-28": {
+   "name": "Bamidbar",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2033-06-04": {
+   "name": "Shavuot II (on Shabbat)",
+   "ashkenazi": "Habakkuk 3:1-19",
+   "sephardic": "Habakkuk 2:20-3:19",
+   "chabad": "Habakkuk 3:1-19"
+  },
+  "2033-06-11": {
+   "name": "Nasso",
+   "ashkenazi": "Judges 13:2-25",
+   "sephardic": "Judges 13:2-25",
+   "chabad": "Judges 13:2-25"
+  },
+  "2033-06-18": {
+   "name": "Beha'alotcha",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2033-06-25": {
+   "name": "Sh'lach",
+   "ashkenazi": "Joshua 2:1-24",
+   "sephardic": "Joshua 2:1-24",
+   "chabad": "Joshua 2:1-24"
+  },
+  "2033-07-02": {
+   "name": "Korach",
+   "ashkenazi": "I Samuel 11:14-12:22",
+   "sephardic": "I Samuel 11:14-12:22",
+   "chabad": "I Samuel 11:14-12:22"
+  },
+  "2033-07-09": {
+   "name": "Chukat-Balak",
+   "ashkenazi": "Micah 5:6-6:8",
+   "sephardic": "Micah 5:6-6:8",
+   "chabad": "Micah 5:6-6:8"
+  },
+  "2033-07-16": {
+   "name": "Pinchas",
+   "ashkenazi": "Jeremiah 1:1-2:3",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Jeremiah 1:1-2:3"
+  },
+  "2033-07-23": {
+   "name": "Matot-Masei",
+   "ashkenazi": "Jeremiah 2:4-28, 3:4",
+   "sephardic": "Jeremiah 2:4-28, 4:1-2",
+   "chabad": "Jeremiah 2:4-28, 3:4"
+  },
+  "2033-07-30": {
+   "name": "Devarim",
+   "ashkenazi": "Isaiah 1:1-27",
+   "sephardic": "Isaiah 1:1-27",
+   "chabad": "Isaiah 1:1-27"
+  },
+  "2033-08-06": {
+   "name": "Vaetchanan",
+   "ashkenazi": "Isaiah 40:1-26",
+   "sephardic": "Isaiah 40:1-26",
+   "chabad": "Isaiah 40:1-26"
+  },
+  "2033-08-13": {
+   "name": "Eikev",
+   "ashkenazi": "Isaiah 49:14-51:3",
+   "sephardic": "Isaiah 49:14-51:3",
+   "chabad": "Isaiah 49:14-51:3"
+  },
+  "2033-08-20": {
+   "name": "Re'eh",
+   "ashkenazi": "Isaiah 54:11-55:5",
+   "sephardic": "Isaiah 54:11-55:5",
+   "chabad": "Isaiah 54:11-55:5"
+  },
+  "2033-08-27": {
+   "name": "Shoftim",
+   "ashkenazi": "Isaiah 51:12-52:12",
+   "sephardic": "Isaiah 51:12-52:12",
+   "chabad": "Isaiah 51:12-52:12"
+  },
+  "2033-09-03": {
+   "name": "Ki Teitzei",
+   "ashkenazi": "Isaiah 54:1-10",
+   "sephardic": "Isaiah 54:1-10",
+   "chabad": "Isaiah 54:1-10"
+  },
+  "2033-09-10": {
+   "name": "Ki Tavo",
+   "ashkenazi": "Isaiah 60:1-22",
+   "sephardic": "Isaiah 60:1-22",
+   "chabad": "Isaiah 60:1-22"
+  },
+  "2033-09-17": {
+   "name": "Nitzavim-Vayeilech",
+   "ashkenazi": "Isaiah 61:10-63:9",
+   "sephardic": "Isaiah 61:10-63:9",
+   "chabad": "Isaiah 61:10-63:9"
+  },
+  "2033-09-24": {
+   "name": "Rosh Hashana I (on Shabbat)",
+   "ashkenazi": "I Samuel 1:1-2:10",
+   "sephardic": "I Samuel 1:1-2:10",
+   "chabad": "I Samuel 1:1-2:10"
+  },
+  "2033-10-01": {
+   "name": "Ha'azinu",
+   "ashkenazi": "Hosea 14:2-10; Joel 2:15-27",
+   "sephardic": "Hosea 14:2-10; Micah 7:18-20",
+   "chabad": "Hosea 14:2-10; Joel 2:15-27"
+  },
+  "2033-10-08": {
+   "name": "Sukkot I (on Shabbat)",
+   "ashkenazi": "Zechariah 14:1-21",
+   "sephardic": "Zechariah 14:1-21",
+   "chabad": "Zechariah 14:1-21"
+  },
+  "2033-10-15": {
+   "name": "Shmini Atzeret (on Shabbat)",
+   "ashkenazi": "I Kings 8:54-66",
+   "sephardic": "I Kings 8:54-66",
+   "chabad": "I Kings 8:54-66"
+  },
+  "2033-10-22": {
+   "name": "Bereshit",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2033-10-29": {
+   "name": "Noach",
+   "ashkenazi": "Isaiah 54:1-55:5",
+   "sephardic": "Isaiah 54:1-10",
+   "chabad": "Isaiah 54:1-55:5"
+  },
+  "2033-11-05": {
+   "name": "Lech-Lecha",
+   "ashkenazi": "Isaiah 40:27-41:16",
+   "sephardic": "Isaiah 40:27-41:16",
+   "chabad": "Isaiah 40:27-41:16"
+  },
+  "2033-11-12": {
+   "name": "Vayera",
+   "ashkenazi": "II Kings 4:1-37",
+   "sephardic": "II Kings 4:1-23",
+   "chabad": "II Kings 4:1-37"
+  },
+  "2033-11-19": {
+   "name": "Chayei Sara",
+   "ashkenazi": "I Kings 1:1-31",
+   "sephardic": "I Kings 1:1-31",
+   "chabad": "I Kings 1:1-31"
+  },
+  "2033-11-26": {
+   "name": "Toldot",
+   "ashkenazi": "Malachi 1:1-2:7",
+   "sephardic": "Malachi 1:1-2:7",
+   "chabad": "Malachi 1:1-2:7"
+  },
+  "2033-12-03": {
+   "name": "Vayetzei",
+   "ashkenazi": "Hosea 12:13-14:10",
+   "sephardic": "Hosea 11:7-12:12",
+   "chabad": "Hosea 12:13-14:10"
+  },
+  "2033-12-10": {
+   "name": "Vayishlach",
+   "ashkenazi": "Obadiah 1:1-21",
+   "sephardic": "Obadiah 1:1-21",
+   "chabad": "Obadiah 1:1-21"
+  },
+  "2033-12-17": {
+   "name": "Vayeshev",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2033-12-24": {
+   "name": "Miketz",
+   "ashkenazi": "I Kings 7:40-50",
+   "sephardic": "I Kings 7:40-50",
+   "chabad": "I Kings 7:40-50"
+  },
+  "2033-12-31": {
+   "name": "Vayigash",
+   "ashkenazi": "Ezekiel 37:15-28",
+   "sephardic": "Ezekiel 37:15-28",
+   "chabad": "Ezekiel 37:15-28"
+  },
+  "2034-01-07": {
+   "name": "Vayechi",
+   "ashkenazi": "I Kings 2:1-12",
+   "sephardic": "I Kings 2:1-12",
+   "chabad": "I Kings 2:1-12"
+  },
+  "2034-01-14": {
+   "name": "Shemot",
+   "ashkenazi": "Isaiah 27:6-28:13, 29:22-23",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Isaiah 27:6-28:13, 29:22-23"
+  },
+  "2034-01-21": {
+   "name": "Vaera",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2034-01-28": {
+   "name": "Bo",
+   "ashkenazi": "Jeremiah 46:13-28",
+   "sephardic": "Jeremiah 46:13-28",
+   "chabad": "Jeremiah 46:13-28"
+  },
+  "2034-02-04": {
+   "name": "Beshalach",
+   "ashkenazi": "Judges 4:4-5:31",
+   "sephardic": "Judges 5:1-31",
+   "chabad": "Judges 4:4-5:31"
+  },
+  "2034-02-11": {
+   "name": "Yitro",
+   "ashkenazi": "Isaiah 6:1-7:6, 9:5-6",
+   "sephardic": "Isaiah 6:1-13",
+   "chabad": "Isaiah 6:1-7:6, 9:5-6"
+  },
+  "2034-02-18": {
+   "name": "Mishpatim",
+   "ashkenazi": "II Kings 12:1-17",
+   "sephardic": "II Kings 11:17-12:17",
+   "chabad": "II Kings 12:1-17"
+  },
+  "2034-02-25": {
+   "name": "Terumah",
+   "ashkenazi": "I Kings 5:26-6:13",
+   "sephardic": "I Kings 5:26-6:13",
+   "chabad": "I Kings 5:26-6:13"
+  },
+  "2034-03-04": {
+   "name": "Tetzaveh",
+   "ashkenazi": "I Samuel 15:2-34",
+   "sephardic": "I Samuel 15:1-34",
+   "chabad": "I Samuel 15:2-34"
+  },
+  "2034-03-11": {
+   "name": "Ki Tisa",
+   "ashkenazi": "Ezekiel 36:16-38",
+   "sephardic": "Ezekiel 36:16-36",
+   "chabad": "Ezekiel 36:16-38"
+  },
+  "2034-03-18": {
+   "name": "Vayakhel-Pekudei",
+   "ashkenazi": "Ezekiel 45:16-46:18",
+   "sephardic": "Ezekiel 45:18-46:15",
+   "chabad": "Ezekiel 45:18-46:16"
+  },
+  "2034-03-25": {
+   "name": "Vayikra",
+   "ashkenazi": "Isaiah 43:21-44:23",
+   "sephardic": "Isaiah 43:21-44:23",
+   "chabad": "Isaiah 43:21-44:23"
+  },
+  "2034-04-01": {
+   "name": "Tzav",
+   "ashkenazi": "Malachi 3:4-24",
+   "sephardic": "Malachi 3:4-24",
+   "chabad": "Malachi 3:4-24"
+  },
+  "2034-04-08": {
+   "name": "Pesach Shabbat Chol ha-Moed",
+   "ashkenazi": "Ezekiel 37:1-14",
+   "sephardic": "Ezekiel 37:1-14",
+   "chabad": "Ezekiel 37:1-14"
+  },
+  "2034-04-15": {
+   "name": "Shmini",
+   "ashkenazi": "II Samuel 6:1-7:17",
+   "sephardic": "II Samuel 6:1-19",
+   "chabad": "II Samuel 6:1-7:17"
+  },
+  "2034-04-22": {
+   "name": "Tazria-Metzora",
+   "ashkenazi": "II Kings 7:3-20",
+   "sephardic": "II Kings 7:3-20",
+   "chabad": "II Kings 7:3-20"
+  },
+  "2034-04-29": {
+   "name": "Achrei Mot-Kedoshim",
+   "ashkenazi": "Amos 9:7-15",
+   "sephardic": "Ezekiel 20:2-20",
+   "chabad": "Amos 9:7-15"
+  },
+  "2034-05-06": {
+   "name": "Emor",
+   "ashkenazi": "Ezekiel 44:15-31",
+   "sephardic": "Ezekiel 44:15-31",
+   "chabad": "Ezekiel 44:15-31"
+  },
+  "2034-05-13": {
+   "name": "Behar-Bechukotai",
+   "ashkenazi": "Jeremiah 16:19-17:14",
+   "sephardic": "Jeremiah 16:19-17:14",
+   "chabad": "Jeremiah 16:19-17:14"
+  },
+  "2034-05-20": {
+   "name": "Bamidbar",
+   "ashkenazi": "Hosea 2:1-22",
+   "sephardic": "Hosea 2:1-22",
+   "chabad": "Hosea 2:1-22"
+  },
+  "2034-05-27": {
+   "name": "Nasso",
+   "ashkenazi": "Judges 13:2-25",
+   "sephardic": "Judges 13:2-25",
+   "chabad": "Judges 13:2-25"
+  },
+  "2034-06-03": {
+   "name": "Beha'alotcha",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2034-06-10": {
+   "name": "Sh'lach",
+   "ashkenazi": "Joshua 2:1-24",
+   "sephardic": "Joshua 2:1-24",
+   "chabad": "Joshua 2:1-24"
+  },
+  "2034-06-17": {
+   "name": "Korach",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2034-06-24": {
+   "name": "Chukat",
+   "ashkenazi": "Judges 11:1-33",
+   "sephardic": "Judges 11:1-33",
+   "chabad": "Judges 11:1-33"
+  },
+  "2034-07-01": {
+   "name": "Balak",
+   "ashkenazi": "Micah 5:6-6:8",
+   "sephardic": "Micah 5:6-6:8",
+   "chabad": "Micah 5:6-6:8"
+  },
+  "2034-07-08": {
+   "name": "Pinchas",
+   "ashkenazi": "Jeremiah 1:1-2:3",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Jeremiah 1:1-2:3"
+  },
+  "2034-07-15": {
+   "name": "Matot-Masei",
+   "ashkenazi": "Jeremiah 2:4-28, 3:4",
+   "sephardic": "Jeremiah 2:4-28, 4:1-2",
+   "chabad": "Jeremiah 2:4-28, 3:4"
+  },
+  "2034-07-22": {
+   "name": "Devarim",
+   "ashkenazi": "Isaiah 1:1-27",
+   "sephardic": "Isaiah 1:1-27",
+   "chabad": "Isaiah 1:1-27"
+  },
+  "2034-07-29": {
+   "name": "Vaetchanan",
+   "ashkenazi": "Isaiah 40:1-26",
+   "sephardic": "Isaiah 40:1-26",
+   "chabad": "Isaiah 40:1-26"
+  },
+  "2034-08-05": {
+   "name": "Eikev",
+   "ashkenazi": "Isaiah 49:14-51:3",
+   "sephardic": "Isaiah 49:14-51:3",
+   "chabad": "Isaiah 49:14-51:3"
+  },
+  "2034-08-12": {
+   "name": "Re'eh",
+   "ashkenazi": "Isaiah 54:11-55:5",
+   "sephardic": "Isaiah 54:11-55:5",
+   "chabad": "Isaiah 54:11-55:5"
+  },
+  "2034-08-19": {
+   "name": "Shoftim",
+   "ashkenazi": "Isaiah 51:12-52:12",
+   "sephardic": "Isaiah 51:12-52:12",
+   "chabad": "Isaiah 51:12-52:12"
+  },
+  "2034-08-26": {
+   "name": "Ki Teitzei",
+   "ashkenazi": "Isaiah 54:1-10",
+   "sephardic": "Isaiah 54:1-10",
+   "chabad": "Isaiah 54:1-10"
+  },
+  "2034-09-02": {
+   "name": "Ki Tavo",
+   "ashkenazi": "Isaiah 60:1-22",
+   "sephardic": "Isaiah 60:1-22",
+   "chabad": "Isaiah 60:1-22"
+  },
+  "2034-09-09": {
+   "name": "Nitzavim-Vayeilech",
+   "ashkenazi": "Isaiah 61:10-63:9",
+   "sephardic": "Isaiah 61:10-63:9",
+   "chabad": "Isaiah 61:10-63:9"
+  },
+  "2034-09-16": {
+   "name": "Ha'azinu",
+   "ashkenazi": "Hosea 14:2-10; Joel 2:15-27",
+   "sephardic": "Hosea 14:2-10; Micah 7:18-20",
+   "chabad": "Hosea 14:2-10; Joel 2:15-27"
+  },
+  "2034-09-23": {
+   "name": "Yom Kippur (on Shabbat)",
+   "ashkenazi": "Isaiah 57:14-58:14",
+   "sephardic": "Isaiah 57:14-58:14",
+   "chabad": "Isaiah 57:14-58:14"
+  },
+  "2034-09-30": {
+   "name": "Sukkot Shabbat Chol ha-Moed",
+   "ashkenazi": "Ezekiel 38:18-39:16",
+   "sephardic": "Ezekiel 38:18-39:16",
+   "chabad": "Ezekiel 38:18-39:16"
+  },
+  "2034-10-07": {
+   "name": "Bereshit",
+   "ashkenazi": "Isaiah 42:5-43:10",
+   "sephardic": "Isaiah 42:5-21",
+   "chabad": "Isaiah 42:5-43:10"
+  },
+  "2034-10-14": {
+   "name": "Noach",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2034-10-21": {
+   "name": "Lech-Lecha",
+   "ashkenazi": "Isaiah 40:27-41:16",
+   "sephardic": "Isaiah 40:27-41:16",
+   "chabad": "Isaiah 40:27-41:16"
+  },
+  "2034-10-28": {
+   "name": "Vayera",
+   "ashkenazi": "II Kings 4:1-37",
+   "sephardic": "II Kings 4:1-23",
+   "chabad": "II Kings 4:1-37"
+  },
+  "2034-11-04": {
+   "name": "Chayei Sara",
+   "ashkenazi": "I Kings 1:1-31",
+   "sephardic": "I Kings 1:1-31",
+   "chabad": "I Kings 1:1-31"
+  },
+  "2034-11-11": {
+   "name": "Toldot",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2034-11-18": {
+   "name": "Vayetzei",
+   "ashkenazi": "Hosea 12:13-14:10",
+   "sephardic": "Hosea 11:7-12:12",
+   "chabad": "Hosea 12:13-14:10"
+  },
+  "2034-11-25": {
+   "name": "Vayishlach",
+   "ashkenazi": "Obadiah 1:1-21",
+   "sephardic": "Obadiah 1:1-21",
+   "chabad": "Obadiah 1:1-21"
+  },
+  "2034-12-02": {
+   "name": "Vayeshev",
+   "ashkenazi": "Amos 2:6-3:8",
+   "sephardic": "Amos 2:6-3:8",
+   "chabad": "Amos 2:6-3:8"
+  },
+  "2034-12-09": {
+   "name": "Miketz",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2034-12-16": {
+   "name": "Vayigash",
+   "ashkenazi": "Ezekiel 37:15-28",
+   "sephardic": "Ezekiel 37:15-28",
+   "chabad": "Ezekiel 37:15-28"
+  },
+  "2034-12-23": {
+   "name": "Vayechi",
+   "ashkenazi": "I Kings 2:1-12",
+   "sephardic": "I Kings 2:1-12",
+   "chabad": "I Kings 2:1-12"
+  },
+  "2034-12-30": {
+   "name": "Shemot",
+   "ashkenazi": "Isaiah 27:6-28:13, 29:22-23",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Isaiah 27:6-28:13, 29:22-23"
+  },
+  "2035-01-06": {
+   "name": "Vaera",
+   "ashkenazi": "Ezekiel 28:25-29:21",
+   "sephardic": "Ezekiel 28:25-29:21",
+   "chabad": "Ezekiel 28:25-29:21"
+  },
+  "2035-01-13": {
+   "name": "Bo",
+   "ashkenazi": "Jeremiah 46:13-28",
+   "sephardic": "Jeremiah 46:13-28",
+   "chabad": "Jeremiah 46:13-28"
+  },
+  "2035-01-20": {
+   "name": "Beshalach",
+   "ashkenazi": "Judges 4:4-5:31",
+   "sephardic": "Judges 5:1-31",
+   "chabad": "Judges 4:4-5:31"
+  },
+  "2035-01-27": {
+   "name": "Yitro",
+   "ashkenazi": "Isaiah 6:1-7:6, 9:5-6",
+   "sephardic": "Isaiah 6:1-13",
+   "chabad": "Isaiah 6:1-7:6, 9:5-6"
+  },
+  "2035-02-03": {
+   "name": "Mishpatim",
+   "ashkenazi": "Jeremiah 34:8-22, 33:25-26",
+   "sephardic": "Jeremiah 34:8-22, 33:25-26",
+   "chabad": "Jeremiah 34:8-22, 33:25-26"
+  },
+  "2035-02-10": {
+   "name": "Terumah",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2035-02-17": {
+   "name": "Tetzaveh",
+   "ashkenazi": "Ezekiel 43:10-27",
+   "sephardic": "Ezekiel 43:10-27",
+   "chabad": "Ezekiel 43:10-27"
+  },
+  "2035-02-24": {
+   "name": "Ki Tisa",
+   "ashkenazi": "I Kings 18:1-39",
+   "sephardic": "I Kings 18:20-39",
+   "chabad": "I Kings 18:1-39"
+  },
+  "2035-03-03": {
+   "name": "Vayakhel",
+   "ashkenazi": "I Kings 7:40-50",
+   "sephardic": "I Kings 7:13-26",
+   "chabad": "I Kings 7:40-50"
+  },
+  "2035-03-10": {
+   "name": "Pekudei",
+   "ashkenazi": "II Kings 12:1-17",
+   "sephardic": "II Kings 11:17-12:17",
+   "chabad": "II Kings 12:1-17"
+  },
+  "2035-03-17": {
+   "name": "Vayikra",
+   "ashkenazi": "Isaiah 43:21-44:23",
+   "sephardic": "Isaiah 43:21-44:23",
+   "chabad": "Isaiah 43:21-44:23"
+  },
+  "2035-03-24": {
+   "name": "Tzav",
+   "ashkenazi": "I Samuel 15:2-34",
+   "sephardic": "I Samuel 15:1-34",
+   "chabad": "I Samuel 15:2-34"
+  },
+  "2035-03-31": {
+   "name": "Shmini",
+   "ashkenazi": "Ezekiel 36:16-38",
+   "sephardic": "Ezekiel 36:16-36",
+   "chabad": "Ezekiel 36:16-38"
+  },
+  "2035-04-07": {
+   "name": "Tazria",
+   "ashkenazi": "Ezekiel 45:16-46:18",
+   "sephardic": "Ezekiel 45:18-46:15",
+   "chabad": "Ezekiel 45:18-46:16"
+  },
+  "2035-04-14": {
+   "name": "Metzora",
+   "ashkenazi": "II Kings 7:3-20",
+   "sephardic": "II Kings 7:3-20",
+   "chabad": "II Kings 7:3-20"
+  },
+  "2035-04-21": {
+   "name": "Achrei Mot",
+   "ashkenazi": "Malachi 3:4-24",
+   "sephardic": "Malachi 3:4-24",
+   "chabad": "Malachi 3:4-24"
+  },
+  "2035-04-28": {
+   "name": "Pesach Shabbat Chol ha-Moed",
+   "ashkenazi": "Ezekiel 37:1-14",
+   "sephardic": "Ezekiel 37:1-14",
+   "chabad": "Ezekiel 37:1-14"
+  },
+  "2035-05-05": {
+   "name": "Kedoshim",
+   "ashkenazi": "Amos 9:7-15",
+   "sephardic": "Ezekiel 20:2-20",
+   "chabad": "Amos 9:7-15"
+  },
+  "2035-05-12": {
+   "name": "Emor",
+   "ashkenazi": "Ezekiel 44:15-31",
+   "sephardic": "Ezekiel 44:15-31",
+   "chabad": "Ezekiel 44:15-31"
+  },
+  "2035-05-19": {
+   "name": "Behar",
+   "ashkenazi": "Jeremiah 32:6-27",
+   "sephardic": "Jeremiah 32:6-27",
+   "chabad": "Jeremiah 32:6-22"
+  },
+  "2035-05-26": {
+   "name": "Bechukotai",
+   "ashkenazi": "Jeremiah 16:19-17:14",
+   "sephardic": "Jeremiah 16:19-17:14",
+   "chabad": "Jeremiah 16:19-17:14"
+  },
+  "2035-06-02": {
+   "name": "Bamidbar",
+   "ashkenazi": "Hosea 2:1-22",
+   "sephardic": "Hosea 2:1-22",
+   "chabad": "Hosea 2:1-22"
+  },
+  "2035-06-09": {
+   "name": "Nasso",
+   "ashkenazi": "Judges 13:2-25",
+   "sephardic": "Judges 13:2-25",
+   "chabad": "Judges 13:2-25"
+  },
+  "2035-06-16": {
+   "name": "Beha'alotcha",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2035-06-23": {
+   "name": "Sh'lach",
+   "ashkenazi": "Joshua 2:1-24",
+   "sephardic": "Joshua 2:1-24",
+   "chabad": "Joshua 2:1-24"
+  },
+  "2035-06-30": {
+   "name": "Korach",
+   "ashkenazi": "I Samuel 11:14-12:22",
+   "sephardic": "I Samuel 11:14-12:22",
+   "chabad": "I Samuel 11:14-12:22"
+  },
+  "2035-07-07": {
+   "name": "Chukat",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2035-07-14": {
+   "name": "Balak",
+   "ashkenazi": "Micah 5:6-6:8",
+   "sephardic": "Micah 5:6-6:8",
+   "chabad": "Micah 5:6-6:8"
+  },
+  "2035-07-21": {
+   "name": "Pinchas",
+   "ashkenazi": "I Kings 18:46-19:21",
+   "sephardic": "I Kings 18:46-19:21",
+   "chabad": "I Kings 18:46-19:21"
+  },
+  "2035-07-28": {
+   "name": "Matot",
+   "ashkenazi": "Jeremiah 1:1-2:3",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Jeremiah 1:1-2:3"
+  },
+  "2035-08-04": {
+   "name": "Masei",
+   "ashkenazi": "Jeremiah 2:4-28, 3:4",
+   "sephardic": "Jeremiah 2:4-28, 4:1-2",
+   "chabad": "Jeremiah 2:4-28, 3:4"
+  },
+  "2035-08-11": {
+   "name": "Devarim",
+   "ashkenazi": "Isaiah 1:1-27",
+   "sephardic": "Isaiah 1:1-27",
+   "chabad": "Isaiah 1:1-27"
+  },
+  "2035-08-18": {
+   "name": "Vaetchanan",
+   "ashkenazi": "Isaiah 40:1-26",
+   "sephardic": "Isaiah 40:1-26",
+   "chabad": "Isaiah 40:1-26"
+  },
+  "2035-08-25": {
+   "name": "Eikev",
+   "ashkenazi": "Isaiah 49:14-51:3",
+   "sephardic": "Isaiah 49:14-51:3",
+   "chabad": "Isaiah 49:14-51:3"
+  },
+  "2035-09-01": {
+   "name": "Re'eh",
+   "ashkenazi": "Isaiah 54:11-55:5",
+   "sephardic": "Isaiah 54:11-55:5",
+   "chabad": "Isaiah 54:11-55:5"
+  },
+  "2035-09-08": {
+   "name": "Shoftim",
+   "ashkenazi": "Isaiah 51:12-52:12",
+   "sephardic": "Isaiah 51:12-52:12",
+   "chabad": "Isaiah 51:12-52:12"
+  },
+  "2035-09-15": {
+   "name": "Ki Teitzei",
+   "ashkenazi": "Isaiah 54:1-10",
+   "sephardic": "Isaiah 54:1-10",
+   "chabad": "Isaiah 54:1-10"
+  },
+  "2035-09-22": {
+   "name": "Ki Tavo",
+   "ashkenazi": "Isaiah 60:1-22",
+   "sephardic": "Isaiah 60:1-22",
+   "chabad": "Isaiah 60:1-22"
+  },
+  "2035-09-29": {
+   "name": "Nitzavim-Vayeilech",
+   "ashkenazi": "Isaiah 61:10-63:9",
+   "sephardic": "Isaiah 61:10-63:9",
+   "chabad": "Isaiah 61:10-63:9"
+  },
+  "2035-10-06": {
+   "name": "Ha'azinu",
+   "ashkenazi": "Hosea 14:2-10; Joel 2:15-27",
+   "sephardic": "Hosea 14:2-10; Micah 7:18-20",
+   "chabad": "Hosea 14:2-10; Joel 2:15-27"
+  },
+  "2035-10-13": {
+   "name": "Yom Kippur (on Shabbat)",
+   "ashkenazi": "Isaiah 57:14-58:14",
+   "sephardic": "Isaiah 57:14-58:14",
+   "chabad": "Isaiah 57:14-58:14"
+  },
+  "2035-10-20": {
+   "name": "Sukkot Shabbat Chol ha-Moed",
+   "ashkenazi": "Ezekiel 38:18-39:16",
+   "sephardic": "Ezekiel 38:18-39:16",
+   "chabad": "Ezekiel 38:18-39:16"
+  },
+  "2035-10-27": {
+   "name": "Bereshit",
+   "ashkenazi": "Isaiah 42:5-43:10",
+   "sephardic": "Isaiah 42:5-21",
+   "chabad": "Isaiah 42:5-43:10"
+  },
+  "2035-11-03": {
+   "name": "Noach",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2035-11-10": {
+   "name": "Lech-Lecha",
+   "ashkenazi": "Isaiah 40:27-41:16",
+   "sephardic": "Isaiah 40:27-41:16",
+   "chabad": "Isaiah 40:27-41:16"
+  },
+  "2035-11-17": {
+   "name": "Vayera",
+   "ashkenazi": "II Kings 4:1-37",
+   "sephardic": "II Kings 4:1-23",
+   "chabad": "II Kings 4:1-37"
+  },
+  "2035-11-24": {
+   "name": "Chayei Sara",
+   "ashkenazi": "I Kings 1:1-31",
+   "sephardic": "I Kings 1:1-31",
+   "chabad": "I Kings 1:1-31"
+  },
+  "2035-12-01": {
+   "name": "Toldot",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2035-12-08": {
+   "name": "Vayetzei",
+   "ashkenazi": "Hosea 12:13-14:10",
+   "sephardic": "Hosea 11:7-12:12",
+   "chabad": "Hosea 12:13-14:10"
+  },
+  "2035-12-15": {
+   "name": "Vayishlach",
+   "ashkenazi": "Obadiah 1:1-21",
+   "sephardic": "Obadiah 1:1-21",
+   "chabad": "Obadiah 1:1-21"
+  },
+  "2035-12-22": {
+   "name": "Vayeshev",
+   "ashkenazi": "Amos 2:6-3:8",
+   "sephardic": "Amos 2:6-3:8",
+   "chabad": "Amos 2:6-3:8"
+  },
+  "2035-12-29": {
+   "name": "Miketz",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2036-01-05": {
+   "name": "Vayigash",
+   "ashkenazi": "Ezekiel 37:15-28",
+   "sephardic": "Ezekiel 37:15-28",
+   "chabad": "Ezekiel 37:15-28"
+  },
+  "2036-01-12": {
+   "name": "Vayechi",
+   "ashkenazi": "I Kings 2:1-12",
+   "sephardic": "I Kings 2:1-12",
+   "chabad": "I Kings 2:1-12"
+  },
+  "2036-01-19": {
+   "name": "Shemot",
+   "ashkenazi": "Isaiah 27:6-28:13, 29:22-23",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Isaiah 27:6-28:13, 29:22-23"
+  },
+  "2036-01-26": {
+   "name": "Vaera",
+   "ashkenazi": "Ezekiel 28:25-29:21",
+   "sephardic": "Ezekiel 28:25-29:21",
+   "chabad": "Ezekiel 28:25-29:21"
+  },
+  "2036-02-02": {
+   "name": "Bo",
+   "ashkenazi": "Jeremiah 46:13-28",
+   "sephardic": "Jeremiah 46:13-28",
+   "chabad": "Jeremiah 46:13-28"
+  },
+  "2036-02-09": {
+   "name": "Beshalach",
+   "ashkenazi": "Judges 4:4-5:31",
+   "sephardic": "Judges 5:1-31",
+   "chabad": "Judges 4:4-5:31"
+  },
+  "2036-02-16": {
+   "name": "Yitro",
+   "ashkenazi": "Isaiah 6:1-7:6, 9:5-6",
+   "sephardic": "Isaiah 6:1-13",
+   "chabad": "Isaiah 6:1-7:6, 9:5-6"
+  },
+  "2036-02-23": {
+   "name": "Mishpatim",
+   "ashkenazi": "II Kings 12:1-17",
+   "sephardic": "II Kings 11:17-12:17",
+   "chabad": "II Kings 12:1-17"
+  },
+  "2036-03-01": {
+   "name": "Terumah",
+   "ashkenazi": "I Kings 5:26-6:13",
+   "sephardic": "I Kings 5:26-6:13",
+   "chabad": "I Kings 5:26-6:13"
+  },
+  "2036-03-08": {
+   "name": "Tetzaveh",
+   "ashkenazi": "I Samuel 15:2-34",
+   "sephardic": "I Samuel 15:1-34",
+   "chabad": "I Samuel 15:2-34"
+  },
+  "2036-03-15": {
+   "name": "Ki Tisa",
+   "ashkenazi": "I Kings 18:1-39",
+   "sephardic": "I Kings 18:20-39",
+   "chabad": "I Kings 18:1-39"
+  },
+  "2036-03-22": {
+   "name": "Vayakhel-Pekudei",
+   "ashkenazi": "Ezekiel 36:16-38",
+   "sephardic": "Ezekiel 36:16-36",
+   "chabad": "Ezekiel 36:16-38"
+  },
+  "2036-03-29": {
+   "name": "Vayikra",
+   "ashkenazi": "Ezekiel 45:16-46:18",
+   "sephardic": "Ezekiel 45:18-46:15",
+   "chabad": "Ezekiel 45:16-46:18"
+  },
+  "2036-04-05": {
+   "name": "Tzav",
+   "ashkenazi": "Malachi 3:4-24",
+   "sephardic": "Malachi 3:4-24",
+   "chabad": "Malachi 3:4-24"
+  },
+  "2036-04-12": {
+   "name": "Pesach I (on Shabbat)",
+   "ashkenazi": "Joshua 3:5-7, 5:2-6:1, 6:27",
+   "sephardic": "Joshua 5:2-6:1, 6:27",
+   "chabad": "Joshua 3:5-7, 5:2-6:1, 6:27"
+  },
+  "2036-04-19": {
+   "name": "Pesach VIII (on Shabbat)",
+   "ashkenazi": "Isaiah 10:32-12:6",
+   "sephardic": "Isaiah 10:32-12:6",
+   "chabad": "Isaiah 10:32-12:6"
+  },
+  "2036-04-26": {
+   "name": "Shmini",
+   "ashkenazi": "I Samuel 20:18-42",
+   "sephardic": "I Samuel 20:18-42",
+   "chabad": "I Samuel 20:18-42"
+  },
+  "2036-05-03": {
+   "name": "Tazria-Metzora",
+   "ashkenazi": "II Kings 7:3-20",
+   "sephardic": "II Kings 7:3-20",
+   "chabad": "II Kings 7:3-20"
+  },
+  "2036-05-10": {
+   "name": "Achrei Mot-Kedoshim",
+   "ashkenazi": "Amos 9:7-15",
+   "sephardic": "Ezekiel 20:2-20",
+   "chabad": "Amos 9:7-15"
+  },
+  "2036-05-17": {
+   "name": "Emor",
+   "ashkenazi": "Ezekiel 44:15-31",
+   "sephardic": "Ezekiel 44:15-31",
+   "chabad": "Ezekiel 44:15-31"
+  },
+  "2036-05-24": {
+   "name": "Behar-Bechukotai",
+   "ashkenazi": "Jeremiah 16:19-17:14",
+   "sephardic": "Jeremiah 16:19-17:14",
+   "chabad": "Jeremiah 16:19-17:14"
+  },
+  "2036-05-31": {
+   "name": "Bamidbar",
+   "ashkenazi": "Hosea 2:1-22",
+   "sephardic": "Hosea 2:1-22",
+   "chabad": "Hosea 2:1-22"
+  },
+  "2036-06-07": {
+   "name": "Nasso",
+   "ashkenazi": "Judges 13:2-25",
+   "sephardic": "Judges 13:2-25",
+   "chabad": "Judges 13:2-25"
+  },
+  "2036-06-14": {
+   "name": "Beha'alotcha",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2036-06-21": {
+   "name": "Sh'lach",
+   "ashkenazi": "Joshua 2:1-24",
+   "sephardic": "Joshua 2:1-24",
+   "chabad": "Joshua 2:1-24"
+  },
+  "2036-06-28": {
+   "name": "Korach",
+   "ashkenazi": "I Samuel 11:14-12:22",
+   "sephardic": "I Samuel 11:14-12:22",
+   "chabad": "I Samuel 11:14-12:22"
+  },
+  "2036-07-05": {
+   "name": "Chukat",
+   "ashkenazi": "Judges 11:1-33",
+   "sephardic": "Judges 11:1-33",
+   "chabad": "Judges 11:1-33"
+  },
+  "2036-07-12": {
+   "name": "Balak",
+   "ashkenazi": "Micah 5:6-6:8",
+   "sephardic": "Micah 5:6-6:8",
+   "chabad": "Micah 5:6-6:8"
+  },
+  "2036-07-19": {
+   "name": "Pinchas",
+   "ashkenazi": "Jeremiah 1:1-2:3",
+   "sephardic": "Jeremiah 1:1-2:3",
+   "chabad": "Jeremiah 1:1-2:3"
+  },
+  "2036-07-26": {
+   "name": "Matot-Masei",
+   "ashkenazi": "Jeremiah 2:4-28, 3:4",
+   "sephardic": "Jeremiah 2:4-28, 4:1-2",
+   "chabad": "Jeremiah 2:4-28, 3:4"
+  },
+  "2036-08-02": {
+   "name": "Devarim",
+   "ashkenazi": "Isaiah 1:1-27",
+   "sephardic": "Isaiah 1:1-27",
+   "chabad": "Isaiah 1:1-27"
+  },
+  "2036-08-09": {
+   "name": "Vaetchanan",
+   "ashkenazi": "Isaiah 40:1-26",
+   "sephardic": "Isaiah 40:1-26",
+   "chabad": "Isaiah 40:1-26"
+  },
+  "2036-08-16": {
+   "name": "Eikev",
+   "ashkenazi": "Isaiah 49:14-51:3",
+   "sephardic": "Isaiah 49:14-51:3",
+   "chabad": "Isaiah 49:14-51:3"
+  },
+  "2036-08-23": {
+   "name": "Re'eh",
+   "ashkenazi": "Isaiah 66:1-24",
+   "sephardic": "Isaiah 66:1-24",
+   "chabad": "Isaiah 66:1-24"
+  },
+  "2036-08-30": {
+   "name": "Shoftim",
+   "ashkenazi": "Isaiah 51:12-52:12",
+   "sephardic": "Isaiah 51:12-52:12",
+   "chabad": "Isaiah 51:12-52:12"
+  },
+  "2036-09-06": {
+   "name": "Ki Teitzei",
+   "ashkenazi": "Isaiah 54:1-10, 54:11-55:5",
+   "sephardic": "Isaiah 54:1-10, 54:11-55:5",
+   "chabad": "Isaiah 54:1-10, 54:11-55:5"
+  },
+  "2036-09-13": {
+   "name": "Ki Tavo",
+   "ashkenazi": "Isaiah 60:1-22",
+   "sephardic": "Isaiah 60:1-22",
+   "chabad": "Isaiah 60:1-22"
+  },
+  "2036-09-20": {
+   "name": "Nitzavim",
+   "ashkenazi": "Isaiah 61:10-63:9",
+   "sephardic": "Isaiah 61:10-63:9",
+   "chabad": "Isaiah 61:10-63:9"
+  },
+  "2036-09-27": {
+   "name": "Vayeilech",
+   "ashkenazi": "Hosea 14:2-10; Micah 7:18-20",
+   "sephardic": "Hosea 14:2-10; Micah 7:18-20",
+   "chabad": "Hosea 14:2-10; Micah 7:18-20"
+  },
+  "2036-10-04": {
+   "name": "Ha'azinu",
+   "ashkenazi": "II Samuel 22:1-51",
+   "sephardic": "II Samuel 22:1-51",
+   "chabad": "II Samuel 22:1-51"
+  },
+  "2036-10-11": {
+   "name": "Sukkot Shabbat Chol ha-Moed",
+   "ashkenazi": "Ezekiel 38:18-39:16",
+   "sephardic": "Ezekiel 38:18-39:16",
+   "chabad": "Ezekiel 38:18-39:16"
+  },
+  "2036-10-18": {
+   "name": "Bereshit",
+   "ashkenazi": "Isaiah 42:5-43:10",
+   "sephardic": "Isaiah 42:5-21",
+   "chabad": "Isaiah 42:5-43:10"
+  },
+  "2036-10-25": {
+   "name": "Noach",
+   "ashkenazi": "Isaiah 54:1-55:5",
+   "sephardic": "Isaiah 54:1-10",
+   "chabad": "Isaiah 54:1-55:5"
+  },
+  "2036-11-01": {
+   "name": "Lech-Lecha",
+   "ashkenazi": "Isaiah 40:27-41:16",
+   "sephardic": "Isaiah 40:27-41:16",
+   "chabad": "Isaiah 40:27-41:16"
+  },
+  "2036-11-08": {
+   "name": "Vayera",
+   "ashkenazi": "II Kings 4:1-37",
+   "sephardic": "II Kings 4:1-23",
+   "chabad": "II Kings 4:1-37"
+  },
+  "2036-11-15": {
+   "name": "Chayei Sara",
+   "ashkenazi": "I Kings 1:1-31",
+   "sephardic": "I Kings 1:1-31",
+   "chabad": "I Kings 1:1-31"
+  },
+  "2036-11-22": {
+   "name": "Toldot",
+   "ashkenazi": "Malachi 1:1-2:7",
+   "sephardic": "Malachi 1:1-2:7",
+   "chabad": "Malachi 1:1-2:7"
+  },
+  "2036-11-29": {
+   "name": "Vayetzei",
+   "ashkenazi": "Hosea 12:13-14:10",
+   "sephardic": "Hosea 11:7-12:12",
+   "chabad": "Hosea 12:13-14:10"
+  },
+  "2036-12-06": {
+   "name": "Vayishlach",
+   "ashkenazi": "Obadiah 1:1-21",
+   "sephardic": "Obadiah 1:1-21",
+   "chabad": "Obadiah 1:1-21"
+  },
+  "2036-12-13": {
+   "name": "Vayeshev",
+   "ashkenazi": "Amos 2:6-3:8",
+   "sephardic": "Amos 2:6-3:8",
+   "chabad": "Amos 2:6-3:8"
+  },
+  "2036-12-20": {
+   "name": "Miketz",
+   "ashkenazi": "Zechariah 2:14-4:7",
+   "sephardic": "Zechariah 2:14-4:7",
+   "chabad": "Zechariah 2:14-4:7"
+  },
+  "2036-12-27": {
+   "name": "Vayigash",
+   "ashkenazi": "Ezekiel 37:15-28",
+   "sephardic": "Ezekiel 37:15-28",
+   "chabad": "Ezekiel 37:15-28"
   }
+ }
 }

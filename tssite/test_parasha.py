@@ -9,6 +9,7 @@ from hdate import HDate
 from tssite.management.commands.generate_parasha_weeks import dump, weeks_from
 from tssite.schedules import hebcal, holidays, parasha
 from tssite.schedules.days import DayKind, PartRef
+from tssite.schedules.holidays import CALENDARS
 from tssite.schedules.weekly import PARASHOT, SHABBAT
 
 D = datetime.date
@@ -34,7 +35,7 @@ class WeeksFileTests(SimpleTestCase):
         self.assertEqual(parasha.weeks_file().last.year, parasha.LAST_YEAR)
 
     def test_every_week_is_a_shabbat_in_order(self) -> None:
-        for calendar in parasha.CALENDARS:
+        for calendar in CALENDARS:
             weeks = getattr(parasha.weeks_file(), calendar)
             shabbatot = [w.shabbat for w in weeks]
             with self.subTest(calendar=calendar):
@@ -47,7 +48,7 @@ class WeeksFileTests(SimpleTestCase):
     def test_parashot_follow_each_other(self) -> None:
         # The reading goes on from where it stopped, across the yom tov weeks;
         # only Vezot Haberacha (read on Simchat Torah) is not a Shabbat reading.
-        for calendar in parasha.CALENDARS:
+        for calendar in CALENDARS:
             weeks = [w for w in getattr(parasha.weeks_file(), calendar) if w.parashot]
             for before, after in pairwise(weeks):
                 last = PARASHOT.index(before.parashot[-1])
@@ -130,12 +131,11 @@ class IsraelHolidaysTests(SimpleTestCase):
             day += datetime.timedelta(days=1)
 
     def test_holiday_names_in_both_calendars(self) -> None:
-        self.assertEqual(holidays.holiday_name(D(2026, 4, 9)), ("Pesach", "פסח"))
-        self.assertEqual(
-            holidays.holiday_name(D(2026, 4, 8), "israel"), ("Pesach", "פסח")
-        )
-        self.assertIsNone(holidays.holiday_name(D(2026, 4, 9), "israel"))
-        self.assertIsNone(holidays.holiday_name(D(2026, 12, 9)))
+        label = parasha.holiday_label
+        self.assertEqual(label(D(2026, 4, 9), "diaspora"), ("Pesach", "פסח"))
+        self.assertEqual(label(D(2026, 4, 8), "israel"), ("Pesach", "פסח"))
+        self.assertIsNone(label(D(2026, 4, 9), "israel"))
+        self.assertIsNone(label(D(2026, 12, 9), "diaspora"))
 
 
 class DailyPlanTests(SimpleTestCase):
@@ -227,7 +227,7 @@ class DailyPlanTests(SimpleTestCase):
         self.assertIsNone(parasha.week_for(D(2019, 12, 1)))
 
     def test_every_day_of_every_year_has_a_plan(self) -> None:
-        for calendar in parasha.CALENDARS:
+        for calendar in CALENDARS:
             day = D(2026, 1, 1)
             while day < D(2028, 1, 1):
                 plan = parasha.daily_plan(day, calendar)

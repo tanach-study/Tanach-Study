@@ -250,11 +250,11 @@ PAGE_CACHE_SECONDS = int(os.getenv("PAGE_CACHE_SECONDS") or 300)
 STATIC_PAGE_CACHE_SECONDS = int(os.getenv("STATIC_PAGE_CACHE_SECONDS") or 1800)
 BROWSER_CACHE_SECONDS = int(os.getenv("BROWSER_CACHE_SECONDS") or 60)
 
-# The day the shared two-perakim-a-day cycle began: the day after Shemini Atzeret
-# (2026-10-03, worked out with hdate), i.e. Simchat Torah in the diaspora. It is a
-# day off, so the first perakim are on 2026-10-05. ISO date.
+# The day the shared two-perakim-a-day cycle began: 22 Tishrei 5787, Shemini Atzeret
+# and Simhat Torah in Israel, as in the Shnayim Layom Program's annual study
+# calendar (Yehoshua 1-2 is that day). ISO date.
 DAILY_TANACH_START = datetime.date.fromisoformat(
-    os.getenv("DAILY_TANACH_START") or "2026-10-04"
+    os.getenv("DAILY_TANACH_START") or "2026-10-03"
 )
 
 # Accounts: Sign in with Google (django-allauth)
