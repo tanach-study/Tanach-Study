@@ -201,12 +201,9 @@ class DailyParashaPageTests(TestCase):
         self.assertNotIn("localStorage", html)
         self.assertContains(response, "daily-parasha.js")
 
-    def test_the_old_israel_address_goes_to_the_query(self) -> None:
-        self.assertRedirects(
-            self.client.get("/parasha-study/daily/israel/"),
-            "/parasha-study/daily/?calendar=israel",
-            status_code=301,
-            fetch_redirect_response=False,
+    def test_there_is_no_separate_israel_address(self) -> None:
+        self.assertEqual(
+            self.client.get("/parasha-study/daily/israel/").status_code, 404
         )
 
     def test_cached_like_the_other_database_pages(self) -> None:

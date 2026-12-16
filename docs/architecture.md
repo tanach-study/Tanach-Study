@@ -57,7 +57,7 @@ Terraform and sends no security headers.
 | `/all` | JSON of all classes |
 | `/feeds/rss/...`, `/feeds/atom/...`, `/feeds/podcast/...` | Feeds (`tssite/feeds/`) |
 | `/schedules/`, `/schedules/<id>/` | Schedules: a list, and a page for each with today's perek, a calendar and list, and its pauses (`web/views/schedules.py`). `/schedule/<id>` and `/schedules` redirect here |
-| `/parasha-study/daily/`, `/parasha-study/daily/israel/` | The daily parasha: today's part of this week's parasha, and the week (see [The daily parasha](#the-daily-parasha)) |
+| `/parasha-study/daily/` (`?calendar=israel`) | The daily parasha: today's part of this week's parasha, and the week (see [The daily parasha](#the-daily-parasha)) |
 | `/tanach-study/...`, `/parasha-study/...`, `/mishna-study/parts/`, `/mishna-study/masechet/...`, `/parasha-plus-study/...`, `/talmud-study/...`, `/yerushalmi/`, `/teachers/...` | Public pages (`web/`) |
 | `/`, `/about/`, `/events/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, `/privacy/` (privacy policy) and `/terms/` (terms of use), and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/sefer-study/` | Marketing pages (`web/data/marketing/pages.json`) |
 | `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...`, `/events/...` and a few unlinked draft pages | More marketing pages, kept at their Squarespace addresses |
@@ -132,8 +132,7 @@ sets which one shows first, and `web/static/web/js/daily-parasha.js` shows the o
 without a request and keeps `?calendar=` in the address with `history.replaceState`.
 Nothing is stored (no cookie, no localStorage), and without JavaScript the switch is a
 plain form that reloads the page with the query. CloudFront keys each query string
-separately, so each variant is cached on its own. `/parasha-study/daily/israel/`
-redirects to `?calendar=israel`. Remembering the choice is a profile setting, ticket
+separately, so each variant is cached on its own. Remembering the choice is a profile setting, ticket
 #570.
 
 - The week runs Sunday to Friday; day k is Part k of the six-part Parasha Study

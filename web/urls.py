@@ -81,13 +81,6 @@ urlpatterns = [
         db_page(parasha.parasha_page),
     ),
     path("parasha-study/daily/", db_page(daily_parasha.daily_parasha)),
-    # The Israel calendar used to have its own address
-    path(
-        "parasha-study/daily/israel/",
-        RedirectView.as_view(
-            url="/parasha-study/daily/?calendar=israel", permanent=True
-        ),
-    ),
     path("mishna-study/masechet/<str:seder>/<str:masechet>/", db_page(mishna.masechet)),
     path(
         "mishna-study/perek/<str:seder>/<str:masechet>/<str:perek>/",
