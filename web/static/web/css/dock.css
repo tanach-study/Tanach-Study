@@ -198,7 +198,45 @@ html.ts-dock-on main audio {
     min-height: 36px;
     border: 0;
   }
+}
+
+/* Speed */
+.ts-dock-extras {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.ts-dock-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ts-dock-pick select {
+  display: block;
+  width: auto;
+  height: 2rem;
+  padding: 0 0.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  background: #1b4a5a;
+  color: #fff;
+  font: inherit;
+}
+
+.ts-dock-pick select:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .ts-dock-extras {
+    justify-content: center;
+  }
   body.has-dock {
-    padding-bottom: 10.5rem;
+    padding-bottom: 13rem;
   }
 }

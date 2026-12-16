@@ -18,6 +18,9 @@
  *   page's rel="next" link) is opened and its first recording plays; otherwise the
  *   record is cleared.
  *
+ * - The playback speed is chosen in the dock and kept in its own localStorage key
+ *   (dock-prefs.js), apart from the record.
+ *
  * Nothing is sent to the server.
  */
 (function () {
@@ -30,7 +33,8 @@
   var dock = document.querySelector('[data-dock]');
   var audio = dock && dock.querySelector('[data-dock-audio]');
   var store = window.tsDockStore;
-  if (!dock || !audio || !store) {
+  var prefs = window.tsDockPrefs;
+  if (!dock || !audio || !store || !prefs) {
     document.documentElement.classList.remove('ts-dock-on'); // keep the native players
     return;
   }
@@ -42,7 +46,8 @@
     seek: dock.querySelector('[data-dock-seek]'),
     elapsed: dock.querySelector('[data-dock-elapsed]'),
     total: dock.querySelector('[data-dock-total]'),
-    status: dock.querySelector('[data-dock-status]')
+    status: dock.querySelector('[data-dock-status]'),
+    speed: dock.querySelector('[data-dock-speed]')
   };
 
   // Reading area('localStorage') itself can throw when storage is blocked
@@ -190,6 +195,19 @@
         save();
       });
     }
+  }
+
+  // --- Speed ---------------------------------------------------------------------
+
+  // A new recording starts at the default speed, so set that too
+  function applySpeed(speed) {
+    audio.defaultPlaybackRate = speed;
+    audio.playbackRate = speed;
+    els.speed.value = String(speed);
+  }
+
+  function restorePrefs() {
+    applySpeed(prefs.readSpeed(area('localStorage')));
   }
 
   // --- The one stored record ---------------------------------------------------
@@ -484,6 +502,13 @@
     save();
   });
 
+  els.speed.addEventListener('change', function () {
+    var speed = Number(els.speed.value);
+    if (prefs.writeSpeed(area('localStorage'), speed)) {
+      applySpeed(speed);
+    }
+  });
+
   els.seek.addEventListener('input', function () {
     seeking = true;
     els.elapsed.textContent = format(parseFloat(els.seek.value));
@@ -564,6 +589,7 @@
     }
   });
 
+  restorePrefs();
   restore();
   syncCards();
 })();
