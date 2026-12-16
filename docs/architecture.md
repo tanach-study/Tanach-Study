@@ -98,11 +98,11 @@ how it works today.
 skip. A schedule's rules are options on the schedule, set in the admin: `calendar`
 (`diaspora`, the default, or `israel`, which keeps one day of yom tov where the diaspora
 keeps two) and `skip_days`, the types of day with no class, one entry each: `shabbat`,
-`rosh_hashanah`, `yom_kippur`, `sukkot`, `chol_hamoed_sukkot`, `shemini_atzeret`,
-`simchat_torah`, `purim`, `pesach`, `chol_hamoed_pesach`, `shavuot`, `tisha_bav`
+`rosh_hashanah`, `yom_kippur`, `sukkot`, `hol_hamoed_sukkot`, `shemini_atzeret`,
+`simhat_torah`, `purim`, `pesah`, `hol_hamoed_pesah`, `shavuot`, `tisha_bav`
 (`holidays.DAY_TYPES`). The default is every schedule's behaviour so far: Shabbat, yom tov,
-Purim and Tisha B'Av, not Chol HaMoed. In the admin each type is a tick box, and "Also skip
-all of" ticks a group at once (yom tov; chol hamoed). `skip_days` is a comma-separated
+Purim and Tisha B'Av, not Hol HaMoed. In the admin each type is a tick box, and "Also skip
+all of" ticks a group at once (yom tov; hol hamoed). `skip_days` is a comma-separated
 string so its database default is a plain value, and the previous version's code can still
 insert a schedule. They are read as `Schedule.skip_rules` (`holidays.SkipRules`). A class is one part: a perek split into parts takes a day per part and
 an introduction is a day. A part with several recordings counts once, as the one with the
@@ -337,13 +337,13 @@ is under `/accounts/`, so it is `no-store, private` and CloudFront never caches 
   15 seconds and on pause (no request at all unless signed in). A recording that is
   95% heard or has under 20 seconds left is forgotten.
 - **Two perakim a day:** `tssite/schedules/daily.py`. From `DAILY_TANACH_START` (2026-10-03,
-  Shemini Atzeret and Simchat Torah in Israel) every day brings the next two perakim of
+  Shemini Atzeret and Simhat Torah in Israel) every day brings the next two perakim of
   Neviim and Ketuvim, in order, as one list across the sefarim. It follows the Shnayim
   Layom Program's annual study calendar 5787: Shabbat, yom tov and Purim are study days
   and only Tisha B'Av has none (`DAILY_RULES`, a `SkipRules` with the Israel calendar and only `tisha_bav` skipped).
-  After Divrei HaYamim Bet 35-36 (2027-10-09) there is no class until the next Simchat
+  After Divrei HaYamim Bet 35-36 (2027-10-09) there is no class until the next Simhat
   Torah (2027-10-23), when it begins again at Yehoshua 1-2, as the calendar does; a
-  later cycle runs the same way from its own Simchat Torah, but only 5787 has been
+  later cycle runs the same way from its own Simhat Torah, but only 5787 has been
   checked against a calendar. `tssite/test_schedule_rules.py` checks all 386 days of the
   calendar, 2026-10-03 to 2027-10-23, against `tssite/testdata/shnayim_layom_5787.json`.
   The same for every learner.

@@ -146,10 +146,10 @@ class ScheduleForm(forms.ModelForm[Schedule]):
         choices=[
             (
                 "yom_tov",
-                "Yom tov (Rosh Hashanah, Yom Kippur, Sukkot, Shemini Atzeret, "
-                "Simchat Torah, Pesach, Shavuot)",
+                "Yom tov (Rosh HaShanah, Yom Kippur, Sukkot, Shemini Atzeret, "
+                "Simhat Torah, Pesah, Shavuot)",
             ),
-            ("chol_hamoed", "Chol HaMoed (Sukkot and Pesach)"),
+            ("hol_hamoed", "Hol HaMoed (Sukkot and Pesah)"),
         ],
         widget=forms.CheckboxSelectMultiple,
         required=False,

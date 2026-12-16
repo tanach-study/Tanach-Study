@@ -1,10 +1,10 @@
 """The days on which a schedule can hold no class, and the rules that choose them.
 
 A day can be Shabbat (the weekday) and can be a holiday from the table
-described next (Rosh Hashanah, Yom Kippur, Sukkot, Chol HaMoed Sukkot, Shemini Atzeret,
-Simchat Torah, Pesach, Chol HaMoed Pesach, Shavuot, Purim, Tisha B'Av). A schedule has
+described next (Rosh HaShanah, Yom Kippur, Sukkot, Hol HaMoed Sukkot, Shemini Atzeret,
+Simhat Torah, Pesah, Hol HaMoed Pesah, Shavuot, Purim, Tisha B'Av). A schedule has
 `SkipRules`: which calendar it keeps (the diaspora's two-day yom tov or Israel's one)
-and the set of day types it skips. `YOM_TOV` and `CHOL_HAMOED` name groups of types,
+and the set of day types it skips. `YOM_TOV` and `HOL_HAMOED` name groups of types,
 as shortcuts for choosing them together.
 
 `hdate` rebuilds a whole year's table of holidays every time it is asked about a
@@ -35,15 +35,15 @@ CALENDARS: tuple[Calendar, ...] = get_args(Calendar)
 # The types of day, in the order they come in the year, with how they are named.
 DAY_TYPES: tuple[tuple[str, str], ...] = (
     ("shabbat", "Shabbat"),
-    ("rosh_hashanah", "Rosh Hashanah"),
+    ("rosh_hashanah", "Rosh HaShanah"),
     ("yom_kippur", "Yom Kippur"),
     ("sukkot", "Sukkot (yom tov days)"),
-    ("chol_hamoed_sukkot", "Chol HaMoed Sukkot"),
-    ("shemini_atzeret", "Shemini Atzeret (with Simchat Torah in Israel)"),
-    ("simchat_torah", "Simchat Torah (diaspora)"),
+    ("hol_hamoed_sukkot", "Hol HaMoed Sukkot"),
+    ("shemini_atzeret", "Shemini Atzeret (with Simhat Torah in Israel)"),
+    ("simhat_torah", "Simhat Torah (diaspora)"),
     ("purim", "Purim"),
-    ("pesach", "Pesach (yom tov days)"),
-    ("chol_hamoed_pesach", "Chol HaMoed Pesach"),
+    ("pesah", "Pesah (yom tov days)"),
+    ("hol_hamoed_pesah", "Hol HaMoed Pesah"),
     ("shavuot", "Shavuot"),
     ("tisha_bav", "Tisha B'Av"),
 )
@@ -54,12 +54,12 @@ YOM_TOV = (
     "yom_kippur",
     "sukkot",
     "shemini_atzeret",
-    "simchat_torah",
-    "pesach",
+    "simhat_torah",
+    "pesah",
     "shavuot",
 )
-CHOL_HAMOED = ("chol_hamoed_sukkot", "chol_hamoed_pesach")
-GROUPS = {"yom_tov": YOM_TOV, "chol_hamoed": CHOL_HAMOED}
+HOL_HAMOED = ("hol_hamoed_sukkot", "hol_hamoed_pesah")
+GROUPS = {"yom_tov": YOM_TOV, "hol_hamoed": HOL_HAMOED}
 # What every schedule skipped before the types could be chosen: Shabbat, yom tov,
 # Purim and Tisha B'Av.
 DEFAULT_SKIP: tuple[str, ...] = tuple(
@@ -73,16 +73,16 @@ _HOLIDAY_TYPES = {
     "yom_kippur": "yom_kippur",
     "sukkot": "sukkot",
     "sukkot_ii": "sukkot",
-    "hol_hamoed_sukkot": "chol_hamoed_sukkot",
-    "hoshana_raba": "chol_hamoed_sukkot",
+    "hol_hamoed_sukkot": "hol_hamoed_sukkot",
+    "hoshana_raba": "hol_hamoed_sukkot",
     "shmini_atzeret": "shemini_atzeret",
-    "simchat_torah": "simchat_torah",
+    "simchat_torah": "simhat_torah",
     "purim": "purim",
-    "pesach": "pesach",
-    "pesach_ii": "pesach",
-    "pesach_vii": "pesach",
-    "pesach_viii": "pesach",
-    "hol_hamoed_pesach": "chol_hamoed_pesach",
+    "pesach": "pesah",
+    "pesach_ii": "pesah",
+    "pesach_vii": "pesah",
+    "pesach_viii": "pesah",
+    "hol_hamoed_pesach": "hol_hamoed_pesah",
     "shavuot": "shavuot",
     "shavuot_ii": "shavuot",
     "tisha_bav": "tisha_bav",

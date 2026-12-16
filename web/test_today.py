@@ -40,7 +40,7 @@ class ScheduleRuleTests(TestCase):
         # Shabbat is a study day
         self.assertEqual(on(6), (("yehoshua", "13"), ("yehoshua", "14")))
         self.assertEqual(on(7), (("yehoshua", "15"), ("yehoshua", "16")))
-        # the last pair, then nothing until the next Simchat Torah
+        # the last pair, then nothing until the next Simhat Torah
         self.assertEqual(on(14), (("yehoshua", "29"), ("yehoshua", "30")))
         gap = daily_plan(START + datetime.timedelta(days=15), START)
         self.assertEqual(gap.perakim, ())

@@ -2,7 +2,7 @@
 
 Starting on `start`, each day brings the next two perakim of Neviim and Ketuvim
 (one list across the sefarim: a day can end one sefer and begin the next); after the
-last perek there is no class until the next Simchat Torah (22 Tishrei in Israel), when it
+last perek there is no class until the next Simhat Torah (22 Tishrei in Israel), when it
 begins again at Yehoshua 1. The days with no class follow the Shnayim Layom
 Program's annual study calendar: Shabbat, yom tov and Purim are study days, and only
 Tisha B'Av is skipped. They are `SkipRules`, the same options a `Schedule` has.
@@ -57,7 +57,7 @@ def cycle_end(cycle_start: datetime.date, learning_days: int) -> datetime.date:
 
 
 def next_cycle_start(after: datetime.date) -> datetime.date:
-    """Simchat Torah in Israel (22 Tishrei) after `after`: the next cycle begins there."""
+    """Simhat Torah in Israel (22 Tishrei) after `after`: the next cycle begins there."""
     day = after + datetime.timedelta(days=1)
     while holiday_type(day, "israel") != "shemini_atzeret":
         day += datetime.timedelta(days=1)

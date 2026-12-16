@@ -49,7 +49,7 @@ class TodayBlockTests(TestCase):
         self.assertNotIn("/tanach-study/perakim/yehoshua/1/", html)
 
     def test_after_the_last_perek_it_says_when_the_next_cycle_starts(self) -> None:
-        self._seed()  # six perakim: three days, then none until Simchat Torah
+        self._seed()  # six perakim: three days, then none until Simhat Torah
         html = self._get(_at(START + datetime.timedelta(days=10)))
         self.assertIn("The next cycle starts October 23", html)
         self.assertIn('href="/tanach-study/">Start learning', html)

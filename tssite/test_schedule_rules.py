@@ -84,7 +84,7 @@ class SkipRulesTests(SimpleTestCase):
             self.assertEqual(table, frozenset(fresh), calendar)
 
     def test_israel_keeps_one_day_of_yom_tov(self) -> None:
-        second_day = datetime.date(2026, 10, 4)  # Simchat Torah in the diaspora
+        second_day = datetime.date(2026, 10, 4)  # Simhat Torah in the diaspora
         self.assertTrue(SkipRules().skips(second_day))
         self.assertFalse(SkipRules(calendar="israel").skips(second_day))
         first_day = datetime.date(2026, 10, 3)  # Shemini Atzeret, and Shabbat
@@ -104,12 +104,12 @@ class SkipRulesTests(SimpleTestCase):
             "rosh_hashanah": datetime.date(2026, 9, 12),
             "yom_kippur": datetime.date(2026, 9, 21),
             "sukkot": datetime.date(2026, 9, 26),
-            "chol_hamoed_sukkot": datetime.date(2026, 9, 29),
+            "hol_hamoed_sukkot": datetime.date(2026, 9, 29),
             "shemini_atzeret": datetime.date(2026, 10, 3),
-            "simchat_torah": datetime.date(2026, 10, 4),
+            "simhat_torah": datetime.date(2026, 10, 4),
             "purim": datetime.date(2026, 3, 3),
-            "pesach": datetime.date(2026, 4, 2),
-            "chol_hamoed_pesach": datetime.date(2026, 4, 5),
+            "pesah": datetime.date(2026, 4, 2),
+            "hol_hamoed_pesah": datetime.date(2026, 4, 5),
             "shavuot": datetime.date(2026, 5, 22),
             "tisha_bav": datetime.date(2026, 7, 23),
         }
@@ -130,17 +130,17 @@ class SkipRulesTests(SimpleTestCase):
         self.assertTrue(SkipRules(skip=frozenset({"shemini_atzeret"})).skips(day))
         self.assertFalse(SkipRules(skip=frozenset({"purim"})).skips(day))
 
-    def test_chol_hamoed_is_not_skipped_by_default(self) -> None:
+    def test_hol_hamoed_is_not_skipped_by_default(self) -> None:
         for day in (datetime.date(2026, 4, 5), datetime.date(2026, 9, 29)):
             self.assertFalse(SkipRules().skips(day))
-            self.assertTrue(SkipRules(skip=frozenset(holidays.CHOL_HAMOED)).skips(day))
+            self.assertTrue(SkipRules(skip=frozenset(holidays.HOL_HAMOED)).skips(day))
 
     def test_the_default_list_is_what_schedules_always_skipped(self) -> None:
         self.assertEqual(
             set(holidays.DEFAULT_SKIP),
             {"shabbat", "purim", "tisha_bav", *holidays.YOM_TOV},
         )
-        self.assertFalse(set(holidays.CHOL_HAMOED) & set(holidays.DEFAULT_SKIP))
+        self.assertFalse(set(holidays.HOL_HAMOED) & set(holidays.DEFAULT_SKIP))
 
 
 class ScheduleOptionsTests(TestCase):
@@ -185,16 +185,16 @@ class ScheduleOptionsTests(TestCase):
         self.assertTrue(plain.is_valid(), plain.errors)
         self.assertEqual(plain.cleaned_data["skip_days"], "shabbat,tisha_bav")
 
-        grouped = form(skip_days=["tisha_bav"], also_skip=["yom_tov", "chol_hamoed"])
+        grouped = form(skip_days=["tisha_bav"], also_skip=["yom_tov", "hol_hamoed"])
         self.assertTrue(grouped.is_valid(), grouped.errors)
         self.assertEqual(
             grouped.cleaned_data["skip_days"],
-            "rosh_hashanah,yom_kippur,sukkot,chol_hamoed_sukkot,shemini_atzeret,"
-            "simchat_torah,pesach,chol_hamoed_pesach,shavuot,tisha_bav",
+            "rosh_hashanah,yom_kippur,sukkot,hol_hamoed_sukkot,shemini_atzeret,"
+            "simhat_torah,pesah,hol_hamoed_pesah,shavuot,tisha_bav",
         )
         saved = grouped.save()
         self.assertEqual(saved.calendar, "israel")
-        self.assertIn("pesach", saved.skip_day_types)
+        self.assertIn("pesah", saved.skip_day_types)
 
     def test_a_row_the_previous_version_inserts_keeps_the_old_rules(self) -> None:
         # the previous version's code does not know the new columns
@@ -227,7 +227,7 @@ class DailyTanachCalendarTests(SimpleTestCase):
         self.assertEqual(settings.DAILY_TANACH_START, self.start)
 
     def test_every_day_of_the_calendar_matches(self) -> None:
-        # 386 days: the cycle, then the blank days of Tishrei, then Simchat Torah 5788
+        # 386 days: the cycle, then the blank days of Tishrei, then Simhat Torah 5788
         day, checked = self.start, 0
         while day in self.calendar:
             plan = daily.plan_for(day, self.start)
@@ -245,8 +245,8 @@ class DailyTanachCalendarTests(SimpleTestCase):
             datetime.date(2026, 10, 3),  # Shabbat and Shemini Atzeret
             datetime.date(2026, 12, 12),  # Shabbat
             datetime.date(2027, 3, 24),  # Shushan Purim
-            datetime.date(2027, 4, 22),  # Pesach
-            datetime.date(2027, 10, 2),  # Rosh Hashanah and Shabbat
+            datetime.date(2027, 4, 22),  # Pesah
+            datetime.date(2027, 10, 2),  # Rosh HaShanah and Shabbat
         ):
             with self.subTest(day=day):
                 self.assertTrue(daily.plan_for(day, self.start).perakim)
@@ -262,7 +262,7 @@ class DailyTanachCalendarTests(SimpleTestCase):
         ]
         self.assertEqual(skipped, [tisha_bav])  # the only day off in the cycle
 
-    def test_after_the_last_perek_it_waits_for_simchat_torah(self) -> None:
+    def test_after_the_last_perek_it_waits_for_simhat_torah(self) -> None:
         last = datetime.date(2027, 10, 9)
         self.assertEqual(
             written(daily.plan_for(last, self.start).perakim),
