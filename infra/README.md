@@ -18,7 +18,7 @@ needs a terminal or an AWS login on their own machine.
 | `edge.tf` | Elastic IP, the origin port (8080, open to CloudFront only), and the wildcard certificate `*.tanachstudy.com` |
 | `cloudfront.tf` | The CloudFront distribution (Terraform name `staging`) serving `www.tanachstudy.com` |
 | `cdn.tf` | `cdn.tanachstudy.com`, imported: the S3 bucket (files public by policy, public listing closed by ignoring public ACLs, no origin access control), the CloudFront distribution `ELTAW1I0NAYKJ` in front of it, and the `cdn.tanachstudy.com` certificate. All three have `prevent_destroy`. Also the CloudFront Function `tanach-study-cdn-download` (code in `files/cdn_download.js`), which makes `?dl=true` links download the file |
-| `datadog.tf` | CloudFront access logs to Datadog: standard logging (v2), a Firehose stream, its role, and a bucket for failed deliveries |
+| `datadog.tf` | CloudFront access logs of both distributions (the site and the CDN) to Datadog: standard logging (v2), a Firehose stream, its role, and a bucket for failed deliveries |
 | `dumps.tf` | The private bucket `dev.tanachstudy.com` for the daily content dump (`db-dumps/`), the app role's write-only policy on it, and the `tanach-study-dump-read` policy for people |
 | `files/` | The boot script, `tanach-deploy` (deploys on the server; it also installs the dump timer and the Agent check, whose files are in `tssite/export_timer/` and `tssite/agent_checks/`, shipped in the app image) |
 
@@ -148,8 +148,12 @@ charges):
   locks, cache hit rate), not RDS instance metrics (CPU, free storage, IOPS),
   which exist only in CloudWatch.
 - **CloudFront**: `datadog.tf` sends every access-log line (host, path, status,
-  cache result, latency) to Datadog through Firehose. Anything Datadog does not
-  accept stays for two weeks in the `tanach-study-firehose-backup-*` bucket.
+  cache result, latency) of both distributions, the site and the CDN, to Datadog
+  through one Firehose stream, with every field. Both arrive as
+  `service:tanach-study-cloudfront`; the CDN's lines have
+  `@x-host-header:cdn.tanachstudy.com`. Anything Datadog does not accept stays
+  for two weeks in the `tanach-study-firehose-backup-*` bucket. The CDN also
+  keeps its older logging to the `tanach-study-cdn-access-logs` bucket.
 - **S3**: not monitored; S3 metrics exist only in CloudWatch.
 
 Problems with the Agent never fail or roll back a Deploy: `tanach-deploy` prints
