@@ -20,8 +20,9 @@
  *
  * - Every recording can be downloaded: a Download link beside each card's play button,
  *   and one in the dock for what it holds. The file is on the CDN, another origin, where
- *   browsers ignore `download`, so the link adds ?dl=<file name>: the CDN's CloudFront
- *   Function (infra/files/cdn_download.js) then sends it as an attachment with that name.
+ *   browsers ignore `download`, so the link adds ?dl=true: the CDN's CloudFront
+ *   Function (infra/files/cdn_download.js) then sends it as an attachment, saved under
+ *   the file's own name.
  *   Without the function the link still opens the file in a new tab, where the browser
  *   offers to save it.
  *
@@ -151,7 +152,7 @@
     els.link.setAttribute('href', current.pageUrl || '#');
     els.teacher.textContent = current.teacher;
     if (els.download) {
-      els.download.setAttribute('href', downloadUrl(current.src, current.title, current.teacher));
+      els.download.setAttribute('href', downloadUrl(current.src));
       els.download.setAttribute('aria-label', 'Download ' + current.title);
     }
     show(true);
@@ -316,28 +317,16 @@
     return wrap;
   }
 
-  // The name a download is saved under: "<title> - <teacher>.mp3", with the
-  // file's own extension, and nothing a file system or the header would refuse
-  function fileName(src, title, teacher) {
-    var match = /\.([A-Za-z0-9]{2,5})$/.exec(src.split(/[?#]/)[0]);
-    var base = [title, teacher].map(function (part) {
-      return (part || '').replace(/[\\/:*?"<>|%]/g, '').replace(/\s+/g, ' ').trim();
-    }).filter(Boolean).join(' - ');
-    return (base || 'recording') + '.' + (match ? match[1].toLowerCase() : 'mp3');
-  }
-
-  // The recording's address with ?dl=<file name>, which the CDN answers as a download
-  function downloadUrl(src, title, teacher) {
-    return src + (src.indexOf('?') === -1 ? '?' : '&') + 'dl=' +
-      encodeURIComponent(fileName(src, title, teacher));
+  // The recording's address with ?dl=true, which the CDN answers as a download
+  function downloadUrl(src) {
+    return src + (src.indexOf('?') === -1 ? '?' : '&') + 'dl=true';
   }
 
   // A link to the recording's file, beside its play button
   function downloadLink(a) {
     var link = document.createElement('a');
     link.className = 'ts-download';
-    link.href = downloadUrl(a.getAttribute('src'), a.getAttribute('data-title') || document.title,
-      a.getAttribute('data-teacher'));
+    link.href = downloadUrl(a.getAttribute('src'));
     link.target = '_blank';
     link.rel = 'noopener';
     link.setAttribute('download', '');
