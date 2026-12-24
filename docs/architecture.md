@@ -247,11 +247,15 @@ Navigations are normal page loads; the dock restores itself on each one.
   speeds, validated on every read, deleted if not), applied to every recording
   including the next part.
 - **Download.** Every recording can be downloaded: a Download link beside each
-  card's play button, and one in the dock for the recording it holds. Each is a plain
-  link to the file with `target="_blank"` and `download`; the file is on the CDN
-  (another origin), where browsers ignore `download`, so it opens in a new tab and
-  the browser's own player offers to save it. Without script the native player's
-  menu still offers it.
+  card's play button, and one in the dock for the recording it holds. The file is on
+  the CDN (another origin), where browsers ignore `download`, so each link adds
+  `?dl=<title> - <teacher>.mp3` to the file's address. A CloudFront Function on the
+  CDN (`infra/files/cdn_download.js`, tested by `web/jstests/cdn-download.test.js`)
+  answers such a request with `Content-Disposition: attachment` and that name, so
+  the browser saves the file. The query string is not part of the CDN's cache key,
+  so the download comes from the same cached copy. Without the function, the link
+  opens the file in a new tab (`target="_blank"`), where the browser offers to save
+  it. Without script, the native player's menu still offers it.
 - The dock's audio carries `data-recording`, so `position.js` reports a docked
   recording's position too.
 
