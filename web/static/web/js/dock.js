@@ -18,6 +18,10 @@
  *   page's rel="next" link) is opened and its first recording plays; otherwise the
  *   record is cleared.
  *
+ * - Every recording can be downloaded: a Download link beside each card's play button,
+ *   and one in the dock for what it holds. Each opens the file (on the CDN, another
+ *   origin, so `download` is only a hint) in a new tab, where the browser offers to save it.
+ *
  * - The playback speed is chosen in the dock and kept in its own localStorage key
  *   (dock-prefs.js), apart from the record.
  *
@@ -47,7 +51,8 @@
     elapsed: dock.querySelector('[data-dock-elapsed]'),
     total: dock.querySelector('[data-dock-total]'),
     status: dock.querySelector('[data-dock-status]'),
-    speed: dock.querySelector('[data-dock-speed]')
+    speed: dock.querySelector('[data-dock-speed]'),
+    download: dock.querySelector('[data-dock-download]')
   };
 
   // Reading area('localStorage') itself can throw when storage is blocked
@@ -142,6 +147,10 @@
     els.link.textContent = current.title;
     els.link.setAttribute('href', current.pageUrl || '#');
     els.teacher.textContent = current.teacher;
+    if (els.download) {
+      els.download.setAttribute('href', current.src);
+      els.download.setAttribute('aria-label', 'Download ' + current.title);
+    }
     show(true);
     renderPlay();
     renderTime();
@@ -296,11 +305,26 @@
       '<span class="ts-play-length"></span></button>';
     a.parentNode.insertBefore(wrap, a.nextSibling);
     if (a.getAttribute('src')) {
+      wrap.appendChild(downloadLink(a));
       askLength(a, wrap);
     } else {
       wrap.querySelector('button').disabled = true; // a recording that is not there yet
     }
     return wrap;
+  }
+
+  // A link to the recording's file, beside its play button
+  function downloadLink(a) {
+    var link = document.createElement('a');
+    link.className = 'ts-download';
+    link.href = a.getAttribute('src');
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.setAttribute('download', '');
+    link.setAttribute('aria-label', 'Download ' + (a.getAttribute('data-title') || 'recording'));
+    link.innerHTML = '<svg class="ts-dl-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
+      '<path d="M8 1.5v8.2M4.4 6.4 8 10l3.6-3.6M2.5 13.5h11"/></svg><span>Download</span>';
+    return link;
   }
 
   // The button of a recording that is playing in the dock is disabled and muted

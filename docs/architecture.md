@@ -246,6 +246,12 @@ Navigations are normal page loads; the dock restores itself on each one.
   it is a preference under its own `localStorage` key `ts.speed` (one of the offered
   speeds, validated on every read, deleted if not), applied to every recording
   including the next part.
+- **Download.** Every recording can be downloaded: a Download link beside each
+  card's play button, and one in the dock for the recording it holds. Each is a plain
+  link to the file with `target="_blank"` and `download`; the file is on the CDN
+  (another origin), where browsers ignore `download`, so it opens in a new tab and
+  the browser's own player offers to save it. Without script the native player's
+  menu still offers it.
 - The dock's audio carries `data-recording`, so `position.js` reports a docked
   recording's position too.
 
