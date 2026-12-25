@@ -60,7 +60,7 @@ class Program:
     hebrew: str
     accent: str
     on_dark: str = ""
-    """The lighter accent for dark backgrounds, where the brand guide gives one."""
+    """The lighter accent for dark backgrounds (from the logo package's on-dark lockups)."""
     text: str = ""
     """A darker shade of the accent for text and buttons, where the accent is
     below AA with cream; empty where the accent passes."""
@@ -81,6 +81,23 @@ class Program:
         return self.text or self.accent
 
     @property
+    def logo(self) -> str:
+        """The CDN path of the program's horizontal lockup, for light backgrounds.
+
+        From the logo package (divisions/), uploaded unchanged under assets/brand/.
+        Tanach Study is the master brand, so its lockup has no endorsement line.
+        """
+        folder = self.slug.replace("-", "")
+        layout = "horizontal" if self.slug == "tanach" else "horizontal-endorsed"
+        return f"assets/brand/divisions/{folder}/{folder}_{layout}_color-on-light.svg"
+
+    @property
+    def logo_alt(self) -> str:
+        if self.slug == "tanach":
+            return f"{self.name}, {self.hebrew}"
+        return f"{self.name}, {self.hebrew}, a Tanach Study program"
+
+    @property
     def rgb(self) -> str:
         """The accent as "r, g, b", for rgba() tints."""
         return _rgb(self.accent)
@@ -88,12 +105,14 @@ class Program:
 
 # In the brand guide's order.
 BRAND: tuple[Program, ...] = (
-    Program("tanach", "Tanach Study", "תנ״ך", "#00748D"),
-    Program("sefer", "Sefer Study", "ספר", "#2E6DB4"),
+    Program("tanach", "Tanach Study", "תנ״ך", "#00748D", on_dark="#3FC3E0"),
+    Program("sefer", "Sefer Study", "ספר", "#2E6DB4", on_dark="#6BA3E3"),
     Program("parasha", "Parasha Study", "פרשה", "#2E6B4F", on_dark="#6FBF98"),
-    Program("parasha-plus", "Parasha Plus", "פרשה פלוס", "#2E6B4F"),
-    Program("mishna", "Mishna Study", "משנה", "#A4343A"),
-    Program("talmud", "Talmud Study", "תלמוד", "#B8741A", text="#995E07"),
+    Program("parasha-plus", "Parasha Plus", "פרשה פלוס", "#2E6B4F", on_dark="#6FBF98"),
+    Program("mishna", "Mishna Study", "משנה", "#A4343A", on_dark="#E0777D"),
+    Program(
+        "talmud", "Talmud Study", "תלמוד", "#B8741A", on_dark="#E3A24F", text="#995E07"
+    ),
     Program("tehillim", "Tehillim Study", "תהילים", "#6B3A8C", on_dark="#B58AD6"),
     Program(
         "emunah", "Emunah Study", "אמונה", "#C9554F", on_dark="#F08C86", text="#B84541"

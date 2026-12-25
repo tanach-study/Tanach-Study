@@ -5,25 +5,30 @@
    --program-<slug>-safe  normal-size text, and filled controls with cream or white
                           text: the accent where that passes WCAG AA, else a darker
                           shade of the same hue (Talmud, Emunah).
-   --program-<slug>-on-dark  the lighter accent for dark backgrounds, where the guide
-                          gives one.
+   --program-<slug>-on-dark  the lighter accent for dark backgrounds (the logo
+                          package's on-dark lockups).
 
    .program-<slug> sets --program, --program-safe and --program-rgb for everything
    inside it. Without one, they are Tanach Study's. */
 :root {
   --program-tanach: #00748D;
   --program-tanach-safe: #00748D;
+  --program-tanach-on-dark: #3FC3E0;
   --program-sefer: #2E6DB4;
   --program-sefer-safe: #2E6DB4;
+  --program-sefer-on-dark: #6BA3E3;
   --program-parasha: #2E6B4F;
   --program-parasha-safe: #2E6B4F;
   --program-parasha-on-dark: #6FBF98;
   --program-parasha-plus: #2E6B4F;
   --program-parasha-plus-safe: #2E6B4F;
+  --program-parasha-plus-on-dark: #6FBF98;
   --program-mishna: #A4343A;
   --program-mishna-safe: #A4343A;
+  --program-mishna-on-dark: #E0777D;
   --program-talmud: #B8741A;
   --program-talmud-safe: #995E07;
+  --program-talmud-on-dark: #E3A24F;
   --program-tehillim: #6B3A8C;
   --program-tehillim-safe: #6B3A8C;
   --program-tehillim-on-dark: #B58AD6;

@@ -12,9 +12,16 @@ from functools import cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    TypeAdapter,
+    field_validator,
+    model_validator,
+)
 
-from web.programs import SLUGS
+from web.programs import SLUGS, brand
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
@@ -68,6 +75,23 @@ class ProgramBlock(_Model):
     animated: bool = False
     links: list[str] = Field(default_factory=list)
     button: ProgramButton | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _program_logo(cls, data: object) -> object:
+        """A program block with no image of its own shows its program's lockup."""
+        if (
+            isinstance(data, dict)
+            and data.get("program") in SLUGS
+            and not data.get("image")
+        ):
+            program = brand(data["program"])
+            return {
+                **data,
+                "image": program.logo,
+                "alt": data.get("alt") or program.logo_alt,
+            }
+        return data
 
     @field_validator("program")
     @classmethod

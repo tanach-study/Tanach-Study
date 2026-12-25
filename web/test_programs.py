@@ -151,8 +151,7 @@ class StylesheetTests(SimpleTestCase):
         for p in BRAND:
             expected[f"--program-{p.slug}"] = p.accent
             expected[f"--program-{p.slug}-safe"] = p.safe
-            if p.on_dark:
-                expected[f"--program-{p.slug}-on-dark"] = p.on_dark
+            expected[f"--program-{p.slug}-on-dark"] = p.on_dark
         self.assertEqual(self.vars, expected)
 
     def test_a_class_for_every_program(self) -> None:
@@ -195,6 +194,38 @@ class MarketingTests(TestCase):
             b.program for b in home.blocks if isinstance(b, ProgramBlock) and b.program
         ]
         self.assertEqual(sorted(rows), sorted(SLUGS))
+
+    def test_program_blocks_show_their_programs_lockup(self) -> None:
+        block = ProgramBlock.model_validate({"type": "program", "program": "mishna"})
+        self.assertEqual(
+            block.image,
+            "assets/brand/divisions/mishna/mishna_horizontal-endorsed_color-on-light.svg",
+        )
+        self.assertEqual(block.alt, "Mishna Study, משנה, a Tanach Study program")
+        plus = ProgramBlock.model_validate(
+            {"type": "program", "program": "parasha-plus"}
+        )
+        self.assertIn(
+            "divisions/parashaplus/parashaplus_horizontal-endorsed_", plus.image
+        )
+        tanach = ProgramBlock.model_validate({"type": "program", "program": "tanach"})
+        self.assertIn(
+            "divisions/tanach/tanach_horizontal_color-on-light.svg", tanach.image
+        )
+        own = ProgramBlock.model_validate(
+            {"type": "program", "program": "tanach", "image": "x.png", "alt": "X"}
+        )
+        self.assertEqual((own.image, own.alt), ("x.png", "X"))
+
+    def test_every_program_block_has_an_image_and_alt(self) -> None:
+        for key, page in marketing_pages().items():
+            for block in page.blocks:
+                if isinstance(block, ProgramBlock) and block.program:
+                    with self.subTest(key, program=block.program):
+                        self.assertTrue(
+                            block.image.startswith("assets/brand/divisions/")
+                        )
+                        self.assertTrue(block.alt)
 
     def test_unknown_program_fails_at_load(self) -> None:
         with self.assertRaises(ValidationError):

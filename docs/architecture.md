@@ -329,8 +329,8 @@ The site has eight programs, each with an accent colour from the brand guide
 Study `#B8741A`, Tehillim Study `#6B3A8C` and Emunah Study `#C9554F`.
 
 - **One mapping.** `BRAND` in `web/programs.py` holds each program's slug, name, Hebrew
-  name, accent and, where the guide gives one, its lighter accent for dark backgrounds
-  (Parasha, Tehillim and Emunah). The slugs are the library's
+  name, accent, lighter accent for dark backgrounds (from the logo package's on-dark
+  lockups) and logo. The slugs are the library's
   program keys (`tanach`, `parasha`, `parasha-plus`, `mishna`, `talmud`) plus `sefer`,
   `tehillim` and `emunah`. `web/static/web/css/programs.css` repeats the values as CSS
   custom properties, and `web/test_programs.py` fails if the two differ or if an
@@ -352,6 +352,13 @@ Study `#B8741A`, Tehillim Study `#6B3A8C` and Emunah Study `#C9554F`.
   in its accent, and the active chip is filled with the safe colour. On the marketing
   pages a `program` block names its program (`"program": "mishna"`, checked against
   the mapping when `pages.json` loads), and its button takes the safe colour.
+- **Logos.** Each program's lockup is the logo package's (v1.0) unchanged, on the CDN
+  under `assets/brand/divisions/<program>/` (`Program.logo`: the horizontal lockup for
+  light backgrounds, "a Tanach Study program" under the name; Tanach Study's has no
+  such line). A marketing `program` block with no `image` of its own shows it, with
+  the name and Hebrew name as its alt text. The files are not in the repository or
+  the image; upload the package's `divisions/` folder there before a change that
+  uses a new one.
 - To add a program, add it to `BRAND` and its lines to `programs.css`; the tests say
   what is missing.
 
