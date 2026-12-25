@@ -256,6 +256,11 @@ class ActionColourTests(SimpleTestCase):
                 self.assertIn("var(--ts-action)", _rule("perek-text.css", selector))
         tick = _rule("site.css", '[type="checkbox"]:checked + span:not(.lever)::before')
         self.assertIn("var(--ts-action)", tick)
+        box = _rule(
+            "text.css",
+            '.text-toolbar-switch input[type="checkbox"]:not(:checked) + span::before',
+        )
+        self.assertIn("var(--ts-action)", box)
 
     def test_language_buttons_are_generic(self) -> None:
         partial = (
