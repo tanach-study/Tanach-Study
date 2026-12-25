@@ -162,7 +162,7 @@ class BrandPagesTests(TestCase):
         )
 
     def test_brand_files_are_on_the_cdn_in_the_brand_directory(self) -> None:
-        files = (
+        files: tuple[brand.Logo | brand.Icon, ...] = (
             brand.HEADER_LOGO,
             brand.FOOTER_LOGO,
             brand.PRIMARY_LOGO,
