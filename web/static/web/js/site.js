@@ -96,6 +96,8 @@
       if (!viewer) {
         return;
       }
+      // A page can also lay its text out from this (the Tanach perek page does)
+      viewer.setAttribute('data-language', language);
       each(viewer.querySelectorAll('[data-language-variant]'), function (variant) {
         variant.hidden = variant.getAttribute('data-language-variant') !== language;
       });

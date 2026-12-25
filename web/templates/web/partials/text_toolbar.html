@@ -1,5 +1,10 @@
-{# Switches for the Hebrew: ניקוד and טעמים on or off (web/static/web/js/text-prefs.js). Without the script they are hidden and the Hebrew shows as published. #}
+{# Switches for the Hebrew: ניקוד and טעמים on or off, and (with layouts=True, the Tanach perek page) pasuk by pasuk or the whole perek (web/static/web/js/text-prefs.js). Without the script they are hidden and the Hebrew shows as published, pasuk by pasuk. #}
 <div class="text-toolbar" data-text-toolbar hidden>
   <label class="text-toolbar-switch"><input type="checkbox" data-pref="nikud" checked> <span>Vowels (nikud) <span lang="he" dir="rtl">ניקוד</span></span></label>
   <label class="text-toolbar-switch"><input type="checkbox" data-pref="teamim"> <span>Cantillation (te'amim) <span lang="he" dir="rtl">טעמים</span></span></label>
+  {% if layouts %}<fieldset class="text-layout">
+    <legend>Layout</legend>
+    <label><input type="radio" name="text-layout" value="pasuk" data-pref="layout" checked><span>Pasuk by pasuk</span></label>
+    <label><input type="radio" name="text-layout" value="perek" data-pref="layout"><span>Whole perek</span></label>
+  </fieldset>{% endif %}
 </div>

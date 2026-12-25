@@ -1,0 +1,18 @@
+{# The perek's text. The section around it carries data-language (heb, par or eng: the language buttons, site.js) and data-text-layout (pasuk or perek: the layout switch, text-prefs.js); perek-text.css shows one language and lays it out pasuk by pasuk or as the whole perek, so each language is in the page once whatever the layout. In the whole perek, Hebrew/English shows the Hebrew perek and then the English. data-pasuk numbers every pasuk for features that point at one. #}
+<div class="perek-text-body" data-perek-text>
+  <div class="pasukim pasukim-he" lang="he" dir="rtl">
+    {% for verse in text.hebrew %}<span class="pasuk" data-pasuk="{{ forloop.counter }}"><span class="pasuk-num">{{ verse.number }}</span> <span class="he-text">{{ verse.text }}</span></span>
+    {% endfor %}
+  </div>
+  <div class="pasukim pasukim-par">
+    {% for verse in text.parallel %}<div class="pasuk-pair" data-pasuk="{{ verse.number }}">
+      <p class="pasuk pasuk-he" lang="he" dir="rtl"><span class="pasuk-num">{{ verse.hebrew_number }}</span> <span class="he-text">{{ verse.hebrew }}</span></p>
+      <p class="pasuk pasuk-en"><span class="pasuk-num">{{ verse.number }}</span> <span class="en-text">{{ verse.english }}</span></p>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="pasukim pasukim-en" lang="en" dir="ltr">
+    {% for verse in text.english %}<span class="pasuk" data-pasuk="{{ verse.number }}"><span class="pasuk-num">{{ verse.number }}</span> <span class="en-text">{{ verse.text }}</span></span>
+    {% endfor %}
+  </div>
+</div>
