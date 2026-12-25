@@ -373,19 +373,29 @@ Study `#B8741A`, Tehillim Study `#6B3A8C` and Emunah Study `#C9554F`.
   `--program-safe` and `--program-rgb` (for `rgba()` tints) for everything inside it;
   without one they are Tanach Study's. The study pages put it on `<body>` from the
   theme `render_page` passes (`get_program`), and their `theme-color` is the accent.
-  The older classes (`tsblue`, `msred`, `psgreen`, `psplusgreen`, `talmudgold` and
-  their `-text` forms) now take the safe colours, so the Materialize buttons, tabs and
-  lists follow the mapping. The library's chips and rows mark each program with a dot
-  in its accent, and the active chip is filled with the safe colour. On the marketing
-  pages a `program` block names its program (`"program": "mishna"`, checked against
-  the mapping when `pages.json` loads), and its button takes the safe colour.
+  The program colour marks what belongs to a program: the logos, the dots beside a
+  program's name (library chips and rows), the part tabs' text and tint (the `-text`
+  classes: `tsblue-text`, `msred-text`, `psgreen-text`, `psplusgreen-text`,
+  `talmudgold-text`) and the Audio/Video tabs. On the marketing pages a `program` block
+  names its program (`"program": "mishna"`, checked against the mapping when
+  `pages.json` loads).
+- **Buttons have one colour.** Every button and filled control uses `--action`
+  (`programs.css`): Tanach teal `#00748D`, the guide's colour for buttons, taken from
+  the brand's `--ts-primary` where that is defined. That covers Materialize's `.btn`,
+  the Play and Download buttons, the language and parts buttons, the selected part and
+  the active library chip. The background program classes (`tsblue`, `msred`,
+  `psgreen`, `psplusgreen`, `talmudgold`) are all `--action`, so no button takes a
+  program's colour; a test fails if a stylesheet colours `.btn` or `.button` by program.
 - **Logos.** Each program's lockup is the logo package's (v1.0) unchanged, on the CDN
   under `assets/brand/v1/divisions/<program>/` (`Program.logo`: the horizontal lockup for
   light backgrounds, "a Tanach Study program" under the name; Tanach Study's has no
   such line). A marketing `program` block with no `image` of its own shows it, with
   the name and Hebrew name as its alt text. The files are not in the repository or
   the image; upload the package's `divisions/` folder there before a change that
-  uses a new one.
+  uses a new one. The lockups share a tile and a height (200 units) but not a width
+  (846 to 984 units), so they are drawn at one height in boxes of one width with the
+  tile at the left (`img.lockup` in `marketing.css`: 64 px, 52 px on a phone); every
+  tile is then the same size and in the same place.
 - To add a program, add it to `BRAND` and its lines to `programs.css`; the tests say
   what is missing.
 
