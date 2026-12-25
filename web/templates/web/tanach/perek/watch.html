@@ -1,0 +1,14 @@
+{# Videos of the perek's classes, in the rail. Nothing is drawn without one. The iframe loads lazily and starts only when pressed; media-exclusive.js makes it and the class pause each other. #}
+{% load static %}
+{% if videos %}
+<section id="watch" class="perek-watch" role="tabpanel" aria-labelledby="rail-tab-watch">
+  <h2 class="perek-section-title">Watch</h2>
+  {% for video in videos %}
+  <figure class="perek-video">
+    {% if video.embed_url %}<div class="perek-video-frame"><iframe data-youtube src="{{ video.embed_url }}" title="{{ video.title }}{% if video.teacher %}, {{ video.teacher }}{% endif %}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>{% endif %}
+    <figcaption>{{ video.title }}{% if video.teacher %} &middot; {{ video.teacher }}{% endif %} &middot; <a href="{{ video.watch_url }}" target="_blank" rel="noopener">{% if video.embed_url %}Watch on YouTube{% else %}Watch the video{% endif %}</a></figcaption>
+  </figure>
+  {% endfor %}
+</section>
+<script src="{% static 'web/js/media-exclusive.js' %}" defer></script>
+{% endif %}

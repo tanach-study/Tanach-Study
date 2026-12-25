@@ -1,0 +1,11 @@
+{# Links to read more about the perek. Nothing is drawn without one. #}
+{% if further_reading %}
+<section id="further" class="perek-further" aria-labelledby="perek-further-title">
+  <h2 id="perek-further-title" class="perek-section-title perek-section-title-keep">Further reading</h2>
+  <ul>
+    {% for link in further_reading %}
+    <li><a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.title }}</a>{% if link.synopsis %}<span class="perek-further-synopsis">{{ link.synopsis }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
