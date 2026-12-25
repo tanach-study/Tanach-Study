@@ -84,12 +84,15 @@ class Program:
     def logo(self) -> str:
         """The CDN path of the program's horizontal lockup, for light backgrounds.
 
-        From the logo package (divisions/), uploaded unchanged under assets/brand/.
+        From the logo package (divisions/), uploaded unchanged under
+        assets/brand/v1/ (v1 is the package's version).
         Tanach Study is the master brand, so its lockup has no endorsement line.
         """
         folder = self.slug.replace("-", "")
         layout = "horizontal" if self.slug == "tanach" else "horizontal-endorsed"
-        return f"assets/brand/divisions/{folder}/{folder}_{layout}_color-on-light.svg"
+        return (
+            f"assets/brand/v1/divisions/{folder}/{folder}_{layout}_color-on-light.svg"
+        )
 
     @property
     def logo_alt(self) -> str:

@@ -199,7 +199,7 @@ class MarketingTests(TestCase):
         block = ProgramBlock.model_validate({"type": "program", "program": "mishna"})
         self.assertEqual(
             block.image,
-            "assets/brand/divisions/mishna/mishna_horizontal-endorsed_color-on-light.svg",
+            "assets/brand/v1/divisions/mishna/mishna_horizontal-endorsed_color-on-light.svg",
         )
         self.assertEqual(block.alt, "Mishna Study, משנה, a Tanach Study program")
         plus = ProgramBlock.model_validate(
@@ -223,7 +223,7 @@ class MarketingTests(TestCase):
                 if isinstance(block, ProgramBlock) and block.program:
                     with self.subTest(key, program=block.program):
                         self.assertTrue(
-                            block.image.startswith("assets/brand/divisions/")
+                            block.image.startswith("assets/brand/v1/divisions/")
                         )
                         self.assertTrue(block.alt)
 
