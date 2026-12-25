@@ -113,7 +113,7 @@ def manifest(request: HttpRequest) -> HttpResponse:
     return JsonResponse(
         {
             "name": "Tanach Study",
-            "short_name": "TS",
+            "short_name": "Tanach Study",
             "description": "Tanach Study is a modern, web based platform for the study of the 24 books ofTanach",
             "start_url": "/",
             "background_color": brand.MANIFEST_BACKGROUND,

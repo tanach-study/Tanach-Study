@@ -149,7 +149,7 @@ class BrandPagesTests(TestCase):
     def test_the_home_page_shows_the_primary_logo(self) -> None:
         self.assertContains(
             self.client.get("/"),
-            f'<img src="{brand.PRIMARY_LOGO.url}" alt="{brand.PRIMARY_LOGO.alt}">',
+            f'<img src="{brand.PRIMARY_LOGO.url}" alt="{brand.PRIMARY_LOGO.alt}"',
         )
 
     def test_manifest_uses_the_brand(self) -> None:

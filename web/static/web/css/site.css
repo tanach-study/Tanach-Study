@@ -44,6 +44,18 @@ a {
   background-color: var(--ts-card);
 }
 
+[type="checkbox"]:checked + span:not(.lever)::before {
+  border-right-color: var(--ts-primary);
+  border-bottom-color: var(--ts-primary);
+}
+
+/* The header logo sits on the menu's centre line */
+.nav-image-link {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
 .tsblue {
   background-color: var(--ts-primary) !important;
 }
@@ -272,6 +284,7 @@ footer {
 .social-icons img {
   height: 32px;
   width: 32px;
+  filter: invert(1); /* the icons are black; the footer is the dark ground */
 }
 
 .footer-logo {

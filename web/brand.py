@@ -43,10 +43,16 @@ def cdn_url(path: str) -> str:
 
 @dataclass(frozen=True)
 class Logo:
-    """One logo file, with the text that stands for it."""
+    """One logo file, with the text that stands for it and its size in the file.
+
+    The size goes on the <img> so the page keeps its place while the file loads;
+    CSS sets the size it is shown at.
+    """
 
     path: str
     alt: str
+    width: int
+    height: int
 
     @property
     def url(self) -> str:
@@ -55,15 +61,21 @@ class Logo:
 
 # The site header: horizontal, without the Hebrew line (the guide's web header).
 HEADER_LOGO = Logo(
-    "svg/tanach-study_horizontal-nohebrew_color-on-light.svg", "Tanach Study"
+    "svg/tanach-study_horizontal-nohebrew_color-on-light.svg", "Tanach Study", 952, 212
 )
 # The footer, on the dark ground: horizontal with Hebrew, the "on dark" file.
 FOOTER_LOGO = Logo(
-    "svg/tanach-study_horizontal-hebrew_color-on-dark.svg", "Tanach Study תנ״ך"
+    "svg/tanach-study_horizontal-hebrew_color-on-dark.svg",
+    "Tanach Study תנ״ך",
+    952,
+    212,
 )
 # The primary logo (horizontal with Hebrew), where there is room.
 PRIMARY_LOGO = Logo(
-    "svg/tanach-study_horizontal-hebrew_color-on-light.svg", "Tanach Study תנ״ך"
+    "svg/tanach-study_horizontal-hebrew_color-on-light.svg",
+    "Tanach Study תנ״ך",
+    952,
+    212,
 )
 
 
