@@ -1,9 +1,8 @@
 """Daily perek summaries: what the perek page shows, and the CSV importer.
 
 The summaries are posted each day in the WhatsApp group and written by Yeshivat
-Har Etzion. Pages read only published rows. Unless `SUMMARY_FULL_TEXT` is on, a
-page shows an excerpt and the link to the full summary, because republishing the
-whole text needs Har Etzion's permission.
+Har Etzion, who gave permission by email to republish them in full. Pages read
+only published rows and show the whole text, credited.
 """
 
 import csv
@@ -13,7 +12,6 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import TextIO
 
-from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
@@ -30,8 +28,8 @@ from tssite.library.models import (
 # The credit line under every summary. One place to change the wording.
 CREDIT = "Summary from שניים ליום, Yeshivat Har Etzion"
 
-# The longest excerpt, in characters, when only an excerpt is shown
-EXCERPT_LENGTH = 280
+# Paragraphs shown before "Read more"; the rest are on the page, folded
+LEAD_PARAGRAPHS = 2
 
 _BOLD = re.compile(r"(?<![\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])")
 _ITALIC = re.compile(r"(?<![\w_])_(?=\S)([^_\n]+?)(?<=\S)_(?![\w_])")
@@ -51,50 +49,29 @@ def _format(line: str) -> SafeString:
     return mark_safe(html)
 
 
-def _strip_marks(line: str) -> str:
-    return _ITALIC.sub(r"\1", _BOLD.sub(r"\1", line))
-
-
-def excerpt(text: str, limit: int = EXCERPT_LENGTH) -> str:
-    """The first paragraph, cut at a word boundary to at most `limit` characters."""
-    paragraphs = _paragraphs(text)
-    if not paragraphs:
-        return ""
-    first = _strip_marks(paragraphs[0])
-    if len(first) <= limit and len(paragraphs) == 1:
-        return first
-    if len(first) <= limit:
-        return f"{first} …"
-    cut = first[:limit].rsplit(" ", 1)[0].rstrip(",;:.-–—")
-    return f"{cut} …"
-
-
 @dataclass(frozen=True)
 class SummaryView:
     """A published summary as a page draws it."""
 
     language: str
     direction: str
-    paragraphs: list[SafeString]
-    is_excerpt: bool
+    lead: list[SafeString]
+    """The first paragraphs, always shown."""
+    more: list[SafeString]
+    """The rest, folded under "Read more"; empty for a short summary."""
     posted_on: datetime.date | None
     source_url: str
     credit: str = CREDIT
 
 
-def view_of(summary: PerekSummary, *, full_text: bool | None = None) -> SummaryView:
-    full = settings.SUMMARY_FULL_TEXT if full_text is None else full_text
-    paragraphs = (
-        [_format(line) for line in _paragraphs(summary.body)]
-        if full
-        else [_format(excerpt(summary.body))]
-    )
+def view_of(summary: PerekSummary) -> SummaryView:
+    paragraphs = [_format(line) for line in _paragraphs(summary.body)]
     hebrew = summary.language == SummaryLanguage.HEBREW
     return SummaryView(
         language=summary.language,
         direction="rtl" if hebrew else "ltr",
-        paragraphs=paragraphs,
-        is_excerpt=not full,
+        lead=paragraphs[:LEAD_PARAGRAPHS],
+        more=paragraphs[LEAD_PARAGRAPHS:],
         posted_on=summary.posted_on,
         source_url=summary.source_url,
     )

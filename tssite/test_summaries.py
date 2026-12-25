@@ -5,7 +5,7 @@ from pathlib import Path
 
 from django.contrib.auth import get_user_model
 from django.core.management import CommandError, call_command
-from django.test import TestCase, override_settings
+from django.test import TestCase
 
 from tssite.library.api import PerekSummary, SummaryStatus, Unit, summaries
 from tssite.people.api import Teacher
@@ -25,48 +25,30 @@ def _csv(*rows: str) -> io.StringIO:
     return io.StringIO("date,sefer,perek,language,text,url\n" + "\n".join(rows))
 
 
-class ExcerptTests(TestCase):
-    def test_short_single_paragraph_is_whole(self) -> None:
-        self.assertEqual(summaries.excerpt("One line."), "One line.")
-
-    def test_more_paragraphs_get_an_ellipsis(self) -> None:
-        self.assertEqual(summaries.excerpt("One.\nTwo."), "One. …")
-
-    def test_long_paragraph_is_cut_at_a_word(self) -> None:
-        text = "word " * 100
-        result = summaries.excerpt(text, limit=22)
-        self.assertEqual(result, "word word word word …")
-
-    def test_marks_are_stripped(self) -> None:
-        self.assertEqual(summaries.excerpt("*Bold* and _it_"), "Bold and it")
-
-    def test_empty(self) -> None:
-        self.assertEqual(summaries.excerpt("\n \n"), "")
-
-
 class ViewTests(TestCase):
     def setUp(self) -> None:
         unit = make_recording(unit="2").part.unit
         self.summary = PerekSummary.objects.create(unit=unit, body=TEST_TEXT)
 
-    def test_full_text_formats_and_escapes(self) -> None:
+    def test_formats_and_escapes(self) -> None:
         self.summary.body = "<script>x</script> *bold*"
-        view = summaries.view_of(self.summary, full_text=True)
+        view = summaries.view_of(self.summary)
         self.assertEqual(
-            view.paragraphs, ["&lt;script&gt;x&lt;/script&gt; <strong>bold</strong>"]
+            view.lead, ["&lt;script&gt;x&lt;/script&gt; <strong>bold</strong>"]
         )
+        self.assertEqual(view.more, [])
 
-    def test_full_text_keeps_paragraphs(self) -> None:
-        view = summaries.view_of(self.summary, full_text=True)
-        self.assertEqual(len(view.paragraphs), 2)
-        self.assertIn("<em>italic</em>", view.paragraphs[0])
-        self.assertFalse(view.is_excerpt)
+    def test_short_summary_is_all_lead(self) -> None:
+        view = summaries.view_of(self.summary)
+        self.assertEqual(len(view.lead), 2)
+        self.assertEqual(view.more, [])
+        self.assertIn("<em>italic</em>", view.lead[0])
 
-    def test_excerpt_is_one_paragraph(self) -> None:
-        view = summaries.view_of(self.summary, full_text=False)
-        self.assertTrue(view.is_excerpt)
-        self.assertEqual(len(view.paragraphs), 1)
-        self.assertTrue(view.paragraphs[0].endswith("…"))
+    def test_long_summary_folds_after_the_lead(self) -> None:
+        self.summary.body = "\n".join(f"Paragraph {n}." for n in range(1, 6))
+        view = summaries.view_of(self.summary)
+        self.assertEqual(view.lead, ["Paragraph 1.", "Paragraph 2."])
+        self.assertEqual(view.more, ["Paragraph 3.", "Paragraph 4.", "Paragraph 5."])
 
     def test_hebrew_is_rtl(self) -> None:
         self.summary.language = "he"
@@ -184,23 +166,27 @@ class PerekPageSummaryTests(TestCase):
         response = self.client.get("/tanach-study/perakim/yehoshua/2/")
         self.assertNotContains(response, "Daily summary")
 
-    def test_excerpt_by_default(self) -> None:
+    def test_full_text_is_shown_and_credited(self) -> None:
         summaries.publish([self.en])
         response = self.client.get("/tanach-study/perakim/yehoshua/2/")
         self.assertContains(response, "Daily summary")
         self.assertContains(response, summaries.CREDIT)
         self.assertContains(response, 'datetime="2026-12-20"')
-        self.assertContains(response, "Read the full summary")
-        self.assertContains(response, 'href="https://example.org/full"')
-        self.assertNotContains(response, "second paragraph")
-
-    @override_settings(SUMMARY_FULL_TEXT=True)
-    def test_full_text_when_allowed(self) -> None:
-        summaries.publish([self.en])
-        response = self.client.get("/tanach-study/perakim/yehoshua/2/")
         self.assertContains(response, "second paragraph")
         self.assertContains(response, "<strong>bold</strong>")
-        self.assertNotContains(response, "Read the full summary")
+        self.assertContains(response, 'href="https://example.org/full"')
+        self.assertNotContains(response, "Read more")
+
+    def test_long_summary_has_read_more(self) -> None:
+        self.en.body = "\n".join(f"TEST paragraph {n}." for n in range(1, 6))
+        self.en.save()
+        summaries.publish([self.en])
+        response = self.client.get("/tanach-study/perakim/yehoshua/2/")
+        html = response.content.decode()
+        self.assertContains(response, "<summary>Read more</summary>")
+        details = html[html.index('<details class="perek-summary-more">') :]
+        self.assertLess(details.index("TEST paragraph 3."), details.index("</details>"))
+        self.assertLess(html.index("TEST paragraph 2."), html.index("<details"))
 
     def test_summary_is_in_the_rail_after_the_teachers(self) -> None:
         summaries.publish([self.en])

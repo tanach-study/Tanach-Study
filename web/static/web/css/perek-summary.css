@@ -14,7 +14,15 @@
   border-top: 1px solid var(--ts-line);
   padding-top: 0.5rem;
 }
-.perek-summary-more a { color: var(--ts-primary); font-weight: 700; }
+.perek-summary-more > summary {
+  color: var(--ts-primary);
+  font-weight: 700;
+  cursor: pointer;
+  margin: 0 0 0.5rem;
+}
+.perek-summary-more > summary:focus-visible { outline: 2px solid var(--ts-primary); outline-offset: 2px; }
+.perek-summary-source { font-size: 0.9rem; }
+.perek-summary-source a { color: var(--ts-primary); }
 .perek-summary-credit {
   color: color-mix(in srgb, var(--ts-text) 72%, transparent);
   font-size: 0.9rem;

@@ -87,9 +87,11 @@ The perek page shows published summaries only, English first, in the summary slo
 (`web/templates/web/tanach/perek/summary.html`, `perek-summary.css`): in the rail
 under Teachers on a desktop, at the end of the Listen panel on a phone. It has the credit line `summaries.CREDIT` and the posting date.
 WhatsApp's `*bold*` and `_italic_` become HTML; everything else is escaped. A Hebrew
-summary is `lang="he" dir="rtl"`. Until Har Etzion allows republishing the full
-text, the page shows only an excerpt (the first paragraph, at most 280 characters)
-and a "Read the full summary" link; `SUMMARY_FULL_TEXT=1` shows it in full. The page
+summary is `lang="he" dir="rtl"`. Har Etzion gave permission by email to republish
+the summaries in full, so the page has the whole text: the first two paragraphs,
+then the rest under a "Read more" (`<details>`, no script), with a Source link when
+the summary has one. The rail scrolls on its own when the summary makes it taller
+than the window. The page
 is a `db_page`, so a newly published summary appears within `PAGE_CACHE_SECONDS`.
 
 ### The top menu
@@ -474,8 +476,7 @@ Set in Parameter Store under `/tanach-study/prod/` (one SecureString each):
 
 Optional: `DB_CONN_MAX_AGE` (default 60 seconds), `CDN_BASE_URL`,
 `PAGE_CACHE_SECONDS`, `STATIC_PAGE_CACHE_SECONDS`,
-`BROWSER_CACHE_SECONDS`, `DEBUG`, `SUMMARY_FULL_TEXT` (`1` shows the daily perek
-summaries in full; see [Daily perek summaries](#daily-perek-summaries)). The server has no AWS access keys; it uses its
+`BROWSER_CACHE_SECONDS`, `DEBUG`. The server has no AWS access keys; it uses its
 instance role.
 
 ## Accounts
