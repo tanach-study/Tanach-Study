@@ -1,4 +1,4 @@
-{% comment %}The top menu on every public page (web/views/menu.py). It is the same for every visitor: the pages are cached and shared.{% endcomment %}
+{% load static %}{% comment %}The top menu on every public page (web/views/menu.py). It is the same for every visitor: the pages are cached and shared. top-menu.js relabels Sign in for a signed-in visitor, in the browser.{% endcomment %}
 <header class="top-menu">
   <a class="top-menu-logo" href="/"><img src="{{ cdn_base_url }}/assets/marketing/ee718a68-Tanach-Study-Logo-CLEAN.png" alt="Tanach Study home"></a>
   <div class="top-menu-nav" role="navigation" aria-label="Main">
@@ -7,4 +7,6 @@
       {% endfor %}
     </ul>
   </div>
+  {% if top_menu_sign_in %}<a class="top-menu-sign-in" href="{{ top_menu_sign_in }}" data-signed-in-href="/accounts/profile/" data-signed-in-label="Account">Sign in</a>
+  <script src="{% static 'web/js/top-menu.js' %}" defer></script>{% endif %}
 </header>

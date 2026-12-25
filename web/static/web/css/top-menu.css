@@ -13,7 +13,7 @@
 }
 .top-menu-logo { display: block; flex: none; }
 .top-menu-logo img { display: block; width: 141px; height: auto; }
-.top-menu-nav { margin-left: auto; }
+.top-menu-nav { margin-left: 1rem; }
 .top-menu-nav ul { display: flex; gap: .25rem; margin: 0; padding: 0; list-style: none; }
 .top-menu-nav li { margin: 0; padding: 0; list-style: none; float: none; }
 .top-menu-nav a {
@@ -37,14 +37,32 @@
   text-underline-offset: 6px;
 }
 
-/* Phones: the five words stay in view, on their own row under the logo. They
-   share the row equally, and scroll sideways rather than wrap if a screen is
-   too narrow for them. */
+/* Sign in: a button at the right end of the header, only while sign-in is on */
+.top-menu-sign-in {
+  flex: none;
+  margin-left: auto;
+  padding: .6rem 1.1rem;
+  border: 2px solid #253551;
+  border-radius: 6px;
+  background: #253551;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.top-menu-sign-in:hover { background: #fff; color: #253551; }
+.top-menu-sign-in:focus-visible { outline: 2px solid #253551; outline-offset: 3px; }
+
+/* Phones: the logo and Sign in share the first row; the six words stay in
+   view on their own row under it. They share the row equally, and scroll
+   sideways rather than wrap if a screen is too narrow for them. */
 @media (max-width: 767px) {
   .top-menu { gap: .5rem; padding: .9rem 4vw .25rem; }
   .top-menu-logo img { width: 94px; }
-  .top-menu-nav { flex: 1 0 100%; margin: 0 -4vw; overflow-x: auto; border-top: 1px solid #e5e5e5; }
+  .top-menu-sign-in { padding: .45rem .9rem; font-size: 14px; }
+  .top-menu-nav { order: 3; flex: 1 0 100%; margin: 0 -4vw; overflow-x: auto; border-top: 1px solid #e5e5e5; }
   .top-menu-nav ul { justify-content: space-between; gap: 0; min-width: max-content; padding: 0 2vw; }
   .top-menu-nav li { flex: 1 0 auto; }
-  .top-menu-nav a { padding: .8rem .45rem; font-size: 15px; text-align: center; }
+  .top-menu-nav a { padding: .8rem .3rem; font-size: 14.5px; text-align: center; }
 }

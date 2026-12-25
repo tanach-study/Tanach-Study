@@ -74,7 +74,7 @@ The Tanach perek page (`web/templates/web/tanach/perek.html`) shows breadcrumbs 
 ### The top menu
 
 Every public page, in both layouts (`marketing/base.html` and `web/base.html`),
-starts with the same header: the logo (home) and five words,
+starts with the same header: the logo (home), six words and a Sign in button,
 `web/templates/web/partials/top_menu.html`, styled by `web/css/top-menu.css` and
 built by `web/views/menu.py` (through the `site_chrome` context processor).
 
@@ -83,20 +83,27 @@ built by `web/views/menu.py` (through the `site_chrome` context processor).
 | Today | `/` (the home page and its Today block) | `/`, `/schedules/` |
 | Tanach | `/tanach-study/` | the Tanach pages, Sefer Study, Tehillim Study |
 | Parasha | `/parasha-study/` | Parasha Study, Parasha Plus, `/this-week/` |
-| Library | `/library/` | the library, teachers, Mishna, Talmud, Yerushalmi, Emunah Study |
+| Mishna | `/mishna-study/` | the Mishna pages |
+| Daf | `/talmud-study/` | the Talmud pages, Yerushalmi |
 | My Learning | `/accounts/today/` | `/accounts/` (only while Google sign-in is on) |
+| Sign in (button, right end) | `/accounts/login/` | (only while Google sign-in is on) |
 
 - **The same for everyone.** The menu depends only on the address and the
-  settings: no `request.user`, no cookie. "My Learning" is one link for all;
-  `/accounts/today/` sends a visitor who is not signed in to sign in, then back.
+  settings: no `request.user`, no cookie. "My Learning" and "Sign in" are one
+  link each for all visitors: `/accounts/today/` sends a visitor who is not signed
+  in to sign in, then back, and `/accounts/login/` sends a signed-in one to their
+  account page. `web/js/top-menu.js` (loaded only with the button) relabels the
+  button "Account", linking to `/accounts/profile/`, when the `ts_signed_in` hint
+  cookie is set; it requests nothing.
 - **Current item.** `aria-current="page"` on the item that is this page,
   `aria-current="true"` on the item whose section the page is in; both are drawn
-  bold and underlined. Pages outside the five (About, Contact) mark none.
-- **Phones** (under 768 px): no hamburger; the five words sit on their own row
-  under the logo, and that row scrolls sideways on a screen too narrow for it.
-  It needs no script.
-- **The old menu's pages** (About, Sign Up, Events, Donate, Contact, and Sign In
-  while sign-in is on) are in the footer.
+  bold and underlined. Pages outside the six (About, the Library, teachers)
+  mark none.
+- **Phones** (under 768 px): no hamburger; the logo and Sign in share the first
+  row, and the six words sit on their own row under them, which scrolls sideways
+  on a screen too narrow for it.
+- **The footer** has the Library and the old menu's pages (About, Sign Up,
+  Events, Donate, Contact). There is no search box.
 - The menu is a `div role="navigation" aria-label="Main"` inside a `<header>`,
   not a `<nav>`, which Materialize would paint as its red bar.
 
@@ -421,8 +428,8 @@ provider only: no passwords, no local sign-up, no other providers. `/admin/`
 keeps its own username and password login.
 
 - **Off until configured.** Without `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`
-  every `/accounts/` URL is a 404, the footer has no "Sign In" link and the top
-  menu has no "My Learning". The tables
+  every `/accounts/` URL is a 404 and the header has no "My Learning" and no
+  "Sign in". The tables
   (`account_*`, `socialaccount_*`) exist either way, so the schema never differs
   between environments.
 - **One hostname.** `web.middleware.AccountsMiddleware` redirects `/accounts/` on
@@ -431,8 +438,8 @@ keeps its own username and password login.
   production.
 - **Never cached.** Every `/accounts/` response is `no-store, private` and
   `noindex`. The public pages are cached and shared by CloudFront, so they must be
-  the same for everyone: the footer shows the same "Sign In" link and the top menu the same "My
-  Learning" link to all visitors
+  the same for everyone: the header shows the same "Sign in" and "My Learning" links to all
+  visitors
   (`/accounts/login/` forwards a signed-in visitor to their account page), and no
   public template may read `request.user`. `web/test_accounts.py` checks that a
   signed-in visitor gets the same public pages, with no `Set-Cookie` and no

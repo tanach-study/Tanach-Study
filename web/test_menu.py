@@ -1,13 +1,15 @@
-"""The top menu: five words on every public page, the same for every visitor."""
+"""The top menu: six words and a Sign in button on every public page, the same
+for every visitor."""
 
 import re
 
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase, override_settings
 
-from web.views.menu import MY_LEARNING_URL, top_menu
+from web.views.menu import MY_LEARNING_URL, sign_in_url, top_menu
 
-FIVE = ["Today", "Tanach", "Parasha", "Library", "My Learning"]
+SIX = ["Today", "Tanach", "Parasha", "Mishna", "Daf", "My Learning"]
+SIGN_IN = '<a class="top-menu-sign-in" href="/accounts/login/"'
 
 
 def menu_html(html: str) -> str:
@@ -20,20 +22,21 @@ def current(path: str) -> dict[str, str]:
 
 class TopMenuTests(SimpleTestCase):
     @override_settings(GOOGLE_LOGIN_ENABLED=True)
-    def test_five_words_in_order(self) -> None:
-        self.assertEqual([item.label for item in top_menu("/")], FIVE)
+    def test_six_words_in_order(self) -> None:
+        self.assertEqual([item.label for item in top_menu("/")], SIX)
 
     @override_settings(GOOGLE_LOGIN_ENABLED=False)
     def test_my_learning_is_left_out_while_sign_in_is_off(self) -> None:
         # /accounts/ is a 404 until Google sign-in is configured
-        self.assertEqual([item.label for item in top_menu("/")], FIVE[:4])
+        self.assertEqual([item.label for item in top_menu("/")], SIX[:5])
 
     @override_settings(GOOGLE_LOGIN_ENABLED=True)
     def test_the_page_itself_is_current_as_page(self) -> None:
         self.assertEqual(current("/"), {"Today": "page"})
         self.assertEqual(current("/tanach-study/"), {"Tanach": "page"})
         self.assertEqual(current("/parasha-study/"), {"Parasha": "page"})
-        self.assertEqual(current("/library/"), {"Library": "page"})
+        self.assertEqual(current("/mishna-study/"), {"Mishna": "page"})
+        self.assertEqual(current("/talmud-study/"), {"Daf": "page"})
         self.assertEqual(current(MY_LEARNING_URL), {"My Learning": "page"})
 
     @override_settings(GOOGLE_LOGIN_ENABLED=True)
@@ -45,9 +48,10 @@ class TopMenuTests(SimpleTestCase):
             "/parasha-study/daily/": "Parasha",
             "/parasha-plus-study/sefarim/x/y/": "Parasha",
             "/this-week/": "Parasha",
-            "/teachers/": "Library",
-            "/mishna-study/parts/": "Library",
-            "/emunah-study/": "Library",
+            "/mishna-study/parts/": "Mishna",
+            "/mishna-study/perek/zeraim/berachot/1/": "Mishna",
+            "/talmud-study/dapim/moed/megillah/2/": "Daf",
+            "/yerushalmi/": "Daf",
             "/accounts/profile/": "My Learning",
         }
         for path, label in cases.items():
@@ -55,7 +59,15 @@ class TopMenuTests(SimpleTestCase):
                 self.assertEqual(current(path), {label: "true"})
 
     def test_pages_outside_the_five_mark_nothing(self) -> None:
-        for path in ("/about/", "/contact/", "/donate/", "/nowhere/"):
+        for path in (
+            "/about/",
+            "/contact/",
+            "/donate/",
+            "/library/",
+            "/teachers/",
+            "/emunah-study/",
+            "/nowhere/",
+        ):
             with self.subTest(path=path):
                 self.assertEqual(current(path), {})
 
@@ -66,7 +78,7 @@ class TopMenuTests(SimpleTestCase):
 
 class TopMenuPageTests(TestCase):
     def test_both_layouts_carry_the_same_menu(self) -> None:
-        # /about/ is a marketing page, /yerushalmi/ a study page (Materialize)
+        # /about/ is a marketing page, /library/ a study page (Materialize)
         menus = {
             path: menu_html(self.client.get(path).content.decode())
             for path in ("/about/", "/yerushalmi/")
@@ -74,19 +86,26 @@ class TopMenuPageTests(TestCase):
         for path, html in menus.items():
             with self.subTest(path=path):
                 labels = re.findall(r'<a href="[^"]*"[^>]*>([^<]+)</a>', html)
-                self.assertEqual(labels, FIVE[:4])
+                self.assertEqual(labels, SIX[:5])
                 self.assertIn('role="navigation" aria-label="Main"', html)
                 self.assertIn('alt="Tanach Study home"', html)
 
     def test_current_item_is_marked_in_the_page(self) -> None:
         html = menu_html(self.client.get("/yerushalmi/").content.decode())
-        self.assertIn('<a href="/library/" aria-current="true">Library</a>', html)
+        self.assertIn('<a href="/talmud-study/" aria-current="true">Daf</a>', html)
         self.assertEqual(html.count("aria-current"), 1)
 
     def test_old_menu_items_are_in_the_footer(self) -> None:
         for path in ("/about/", "/yerushalmi/"):
             footer = self.client.get(path).content.decode().split("<footer")[1]
-            for url in ("/about/", "/signup/", "/events/", "/donate/", "/contact/"):
+            for url in (
+                "/about/",
+                "/library/",
+                "/signup/",
+                "/events/",
+                "/donate/",
+                "/contact/",
+            ):
                 with self.subTest(path=path, url=url):
                     self.assertIn(f'href="{url}"', footer)
 
@@ -107,10 +126,27 @@ class TopMenuSignedInTests(TestCase):
         self.assertEqual(signed_in, anonymous)
 
 
-@override_settings(GOOGLE_LOGIN_ENABLED=True)
-class FooterSignInTests(TestCase):
-    def test_both_footers_have_sign_in_while_it_is_on(self) -> None:
-        for path in ("/about/", "/yerushalmi/"):
+class SignInButtonTests(TestCase):
+    @override_settings(GOOGLE_LOGIN_ENABLED=True)
+    def test_both_layouts_have_the_button_at_the_end_of_the_header(self) -> None:
+        for path in ("/about/", "/library/"):
+            with self.subTest(path=path):
+                html = menu_html(self.client.get(path).content.decode())
+                self.assertIn(SIGN_IN, html)
+                # After the menu, so it sits at the right end and is tabbed last
+                self.assertGreater(html.index(SIGN_IN), html.index("My Learning"))
+                self.assertIn("web/js/top-menu.js", html)
+
+    @override_settings(GOOGLE_LOGIN_ENABLED=False)
+    def test_no_button_and_no_script_while_sign_in_is_off(self) -> None:
+        self.assertEqual(sign_in_url(), "")
+        html = menu_html(self.client.get("/about/").content.decode())
+        self.assertNotIn("top-menu-sign-in", html)
+        self.assertNotIn("top-menu.js", html)
+
+    @override_settings(GOOGLE_LOGIN_ENABLED=True)
+    def test_sign_in_is_not_repeated_in_the_footer(self) -> None:
+        for path in ("/about/", "/library/"):
             with self.subTest(path=path):
                 footer = self.client.get(path).content.decode().split("<footer")[1]
-                self.assertIn('href="/accounts/login/"', footer)
+                self.assertNotIn("/accounts/login/", footer)
