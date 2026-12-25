@@ -29,8 +29,6 @@ body.has-dock .perek-listen { max-height: calc(100vh - 7.5rem); }
 .perek-tabs button, .perek-rail-tabs button { flex: 1; padding: .8rem 1rem; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; font: inherit; font-weight: 600; min-height: 44px; cursor: pointer; }
 .perek-tabs button[aria-selected="true"], .perek-rail-tabs button[aria-selected="true"] { border-bottom-color: var(--perek-teal); color: var(--perek-teal); }
 .perek-tabs button:focus-visible, .perek-rail-tabs button:focus-visible { outline: 3px solid var(--perek-teal); outline-offset: -3px; }
-.perek-summary { background: #fff; border-inline-start: 4px solid #b8893b; border-radius: 8px; padding: .75rem 1.1rem; margin: 1rem 0 0; }
-.perek-summary p { margin: .35rem 0; line-height: 1.55; }
 .perek-eyebrow { text-transform: uppercase; letter-spacing: .06em; font-size: .75rem; color: var(--perek-muted); }
 .perek-credit { font-size: .85rem; color: var(--perek-muted); }
 .perek-subtitle { font-size: 1.05rem; font-weight: 600; margin: 1rem 0 .5rem; }

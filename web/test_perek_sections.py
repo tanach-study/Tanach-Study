@@ -1,13 +1,14 @@
 from django.template.loader import render_to_string
 from django.test import TestCase
+from django.utils.safestring import mark_safe
 
 from tssite.catalog.api import catalog
+from tssite.library.api import summaries
 from tssite.media.api import Recording, TeamimReading
 from tssite.people.api import Teacher
 from tssite.testing import make_recording
 from web.views.perek_sections import (
     FurtherReading,
-    PerekSummary,
     perek_teachers,
     perek_videos,
 )
@@ -162,21 +163,27 @@ class PerekPageSectionsTests(TestCase):
 class PerekSlotTemplateTests(TestCase):
     """The summary and further-reading slots, given content."""
 
-    def test_summary_is_credited(self) -> None:
+    def test_summary_shows_its_paragraphs_and_source(self) -> None:
         html = render_to_string(
             "web/tanach/perek/summary.html",
             {
                 "summaries": [
-                    PerekSummary(
-                        paragraphs=("Yehoshua sends spies.", "Rachav hides them."),
-                        credit="Har Etzion",
+                    summaries.SummaryView(
+                        language="en",
+                        direction="ltr",
+                        title=None,
+                        lead=[
+                            mark_safe("Yehoshua sends spies."),
+                            mark_safe("Rachav hides them."),
+                        ],
+                        more=[],
+                        posted_on=None,
                         source_url="https://example.org/summary",
                     )
                 ]
             },
         )
         self.assertIn("<p>Rachav hides them.</p>", html)
-        self.assertIn("Har Etzion", html)
         self.assertIn('href="https://example.org/summary"', html)
 
     def test_further_reading_lists_links(self) -> None:

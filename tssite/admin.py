@@ -6,12 +6,14 @@ from django.db.models import Count, Q, QuerySet
 from django.forms import BaseModelFormSet, ModelForm, ValidationError
 from django.http import HttpRequest
 
+from tssite.library.api import summaries
 from tssite.media.api import create_transcoder_job
 from tssite.models import (
     Book,
     BookGroup,
     Corpus,
     Part,
+    PerekSummary,
     Recording,
     Schedule,
     SchedulePause,
@@ -62,6 +64,43 @@ class UnitAdmin(admin.ModelAdmin[Unit]):
     search_fields = ["slug", "title", "book__slug"]
     autocomplete_fields = ["sponsor"]
     raw_id_fields = ["book"]
+
+
+@admin.register(PerekSummary)
+class PerekSummaryAdmin(admin.ModelAdmin[PerekSummary]):
+    """The daily summaries from the WhatsApp group: entered or imported as drafts
+    (`manage.py import_summaries`), shown on the perek page once published."""
+
+    list_display = ["unit", "language", "posted_on", "status", "updated_at"]
+    list_filter = ["status", "language", "unit__book__group__corpus"]
+    list_select_related = ["unit", "unit__book"]
+    search_fields = ["unit__book__slug", "unit__slug", "body"]
+    date_hierarchy = "posted_on"
+    raw_id_fields = ["unit"]
+    readonly_fields = ["status", "published_at", "updated_at"]
+    fields = [
+        "unit",
+        "language",
+        "posted_on",
+        "body",
+        "source_url",
+        "status",
+        "published_at",
+        "updated_at",
+    ]
+    actions = ["publish", "unpublish"]
+
+    @admin.action(description="Publish the selected summaries")
+    def publish(self, request: HttpRequest, queryset: QuerySet[PerekSummary]) -> None:
+        count = summaries.publish(queryset)
+        self.message_user(request, f"Published {count} summaries.", messages.SUCCESS)
+
+    @admin.action(description="Move the selected summaries back to draft")
+    def unpublish(self, request: HttpRequest, queryset: QuerySet[PerekSummary]) -> None:
+        count = summaries.unpublish(queryset)
+        self.message_user(
+            request, f"Moved {count} summaries to draft.", messages.SUCCESS
+        )
 
 
 @admin.register(Part)

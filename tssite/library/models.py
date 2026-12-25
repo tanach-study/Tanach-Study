@@ -151,3 +151,52 @@ class Series(_Node):
 
     def __str__(self) -> str:
         return f"{self.corpus_id} {self.title or self.slug}".strip()
+
+
+class SummaryLanguage(models.TextChoices):
+    ENGLISH = "en", "English"
+    HEBREW = "he", "Hebrew"
+
+
+class SummaryStatus(models.TextChoices):
+    DRAFT = "draft", "Draft"
+    PUBLISHED = "published", "Published"
+
+
+class PerekSummary(models.Model):
+    """The daily summary of one perek, in one language, as posted in the WhatsApp
+    group. Staff enter or import it as a draft; pages show only published ones."""
+
+    id = models.BigAutoField(primary_key=True)
+    unit = models.ForeignKey(Unit, related_name="summaries", on_delete=models.CASCADE)
+    language = models.CharField(
+        max_length=2,
+        choices=SummaryLanguage.choices,
+        default=SummaryLanguage.ENGLISH,
+        db_default=SummaryLanguage.ENGLISH,
+    )
+    body = models.TextField()
+    # The day it was posted in the group, if known
+    posted_on = models.DateField(null=True, blank=True)
+    # Where the full summary can be read, if it is online
+    source_url = models.URLField(blank=True, default="", db_default="")
+    status = models.CharField(
+        max_length=16,
+        choices=SummaryStatus.choices,
+        default=SummaryStatus.DRAFT,
+        db_default=SummaryStatus.DRAFT,
+    )
+    published_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name_plural = "perek summaries"
+        ordering = ["unit", "language"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["unit", "language"], name="one_summary_per_unit_language"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.unit} ({self.language})"

@@ -1,9 +1,9 @@
 """The sections of the Tanach perek page beyond the text and the players.
 
 The page shows everything for a perek in one place. Each section here is shown
-only when it has content: the teachers and the video come from the recordings
-today; the summary and the further reading are empty until their sources exist,
-and the page draws nothing for them.
+only when it has content: the teachers and the video come from the recordings,
+the daily summary from `tssite.library.summaries`; the further reading is empty
+until its source exists, and the page draws nothing for it.
 """
 
 from dataclasses import dataclass
@@ -36,16 +36,6 @@ class PerekVideo:
     and playing the class can pause it (media-exclusive.js).
     """
     watch_url: str
-
-
-@dataclass(frozen=True)
-class PerekSummary:
-    """A short summary of the perek, credited to its source."""
-
-    paragraphs: tuple[str, ...]
-    credit: str
-    source_url: str | None = None
-    language: str = "en"
 
 
 @dataclass(frozen=True)

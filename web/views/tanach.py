@@ -5,14 +5,13 @@ from django.http import Http404, HttpRequest, HttpResponse
 from tssite.catalog.api import catalog
 from tssite.core.files import file_url
 from tssite.core.paths import perek_path
-from tssite.library.api import texts
+from tssite.library.api import summaries, texts
 from tssite.people.api import Teacher, player_name, reader_name
 from web.programs import DEFAULT_PROGRAM
 
 from .common import render_page
 from .perek_sections import (
     FurtherReading,
-    PerekSummary,
     perek_teachers,
     perek_videos,
 )
@@ -133,8 +132,7 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
 
     sefer_url = catalog.sefer_path(sefer)
     previous_step, next_step = catalog.perek_steps(sefer, perek)
-    # No source for these yet: the page draws nothing until one is wired in
-    summaries: list[PerekSummary] = []
+    # No source for further reading yet: the page draws nothing until one is wired in
     further_reading: list[FurtherReading] = []
     return render_page(
         request,
@@ -154,7 +152,9 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
             "parts": parts,
             "teachers": perek_teachers(records),
             "videos": perek_videos(records, unit_label),
-            "summaries": summaries,
+            "summaries": summaries.summaries_for_perek(
+                sefer, perek, catalog.NACH_DIVISIONS
+            ),
             "further_reading": further_reading,
             "text": {
                 "hebrew": hebrew_verses,

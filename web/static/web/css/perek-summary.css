@@ -1,0 +1,46 @@
+/* The daily summary in the perek page's rail (web/tanach/perek/summary.html). Colours and fonts come from brand.css. */
+.perek-summary {
+  border-inline-start: 4px solid var(--ts-primary);
+  background: var(--ts-card);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0 0;
+}
+.perek-summary .perek-subtitle {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: color-mix(in srgb, var(--ts-text) 72%, transparent);
+}
+.perek-summary-title {
+  font-family: var(--ts-font-heading);
+  font-weight: var(--ts-weight-heading);
+  color: var(--ts-heading);
+  font-size: 1.1rem;
+  line-height: 1.35;
+  margin: 0 0 0.5rem;
+}
+.perek-summary-item[dir="rtl"] .perek-summary-title { font-family: var(--ts-font-hebrew); font-size: 1.25rem; }
+.perek-summary-item p { margin: 0 0 0.5rem; line-height: 1.55; }
+.perek-summary-item[dir="rtl"] { font-family: var(--ts-font-hebrew); font-size: 1.1rem; }
+.perek-summary-item strong { font-weight: 700; }
+.perek-summary-item + .perek-summary-item {
+  border-top: 1px solid var(--ts-line);
+  padding-top: 0.5rem;
+}
+.perek-summary-more > summary {
+  color: var(--ts-primary);
+  font-weight: 700;
+  cursor: pointer;
+  margin: 0 0 0.5rem;
+}
+.perek-summary-more > summary:focus-visible { outline: 2px solid var(--ts-primary); outline-offset: 2px; }
+.perek-summary-source { font-size: 0.9rem; }
+.perek-summary-source a { color: var(--ts-primary); }
+.perek-summary-date {
+  color: color-mix(in srgb, var(--ts-text) 72%, transparent);
+  font-size: 0.9rem;
+  margin: 0.25rem 0 0;
+}
+.perek-summary-item a { color: var(--ts-primary); overflow-wrap: anywhere; }
