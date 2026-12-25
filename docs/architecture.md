@@ -214,7 +214,7 @@ lives in one place, and both base templates (`web/base.html` for the study pages
   (Source Sans 3 for body, Poppins SemiBold for headings and buttons, Manrope for
   big numbers, Heebo for Hebrew in the interface, Frank Ruhl Libre for pesukim).
   It loads before every other stylesheet, and the others use the variables, never
-  their own copies of the values (a test guards this; `perek.css`, the icon font
+  their own copies of the values (a test guards this; the perek page's `perek.css` and `perek-text.css`, the icon font
   and Materialize are left out of it). It also sets any `lang="he"` text in Heebo
   at 1.25 times the size of the English beside it.
 - Program colours: `--ts-program-tanach`, `--ts-program-mishna` and so on are the

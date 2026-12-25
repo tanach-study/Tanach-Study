@@ -15,8 +15,14 @@ STUDY_PAGE = "/yerushalmi/"
 MARKETING_PAGE = "/about/"
 
 # Stylesheets that are not ours to theme: the Materialize build, the icon font,
-# the perek page's own palette, and the tokens themselves.
-NOT_THEMED = {"materialize.min.css", "icons.css", "perek.css", "brand.css"}
+# the perek page's own palette (perek.css, perek-text.css), and the tokens.
+NOT_THEMED = {
+    "materialize.min.css",
+    "icons.css",
+    "perek.css",
+    "perek-text.css",
+    "brand.css",
+}
 
 # The brand guide's palette, by token (docs/design/brand-guide.md)
 PALETTE = {
