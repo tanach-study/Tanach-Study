@@ -146,7 +146,7 @@ html.ts-dock-on main audio {
 }
 
 .ts-play:focus-visible {
-  outline: 3px solid #00748d;
+  outline: 3px solid var(--ts-primary);
   outline-offset: 2px;
 }
 
@@ -275,7 +275,7 @@ html.ts-dock-on main audio {
 }
 
 .ts-download:focus-visible {
-  outline: 3px solid #00748d;
+  outline: 3px solid var(--ts-primary);
   outline-offset: 2px;
 }
 
@@ -297,4 +297,47 @@ html.ts-dock-on main audio {
 .ts-dock-download:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
+}
+
+/* "Picked up at 14:32, where you stopped. Start over": a signed-in learner's saved
+   place (perhaps from another device) was used. Its own row, under the controls. */
+.ts-dock-resume {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: 0.85rem;
+  color: #d6eef4;
+}
+
+.ts-dock-resume[hidden] {
+  display: none;
+}
+
+.ts-dock-restart {
+  margin-left: 0.35rem;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ts-dock-restart:hover,
+.ts-dock-restart:focus-visible {
+  background: rgba(255, 255, 255, 0.15);
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .ts-dock-resume {
+    flex: 0 0 auto;
+    text-align: center;
+  }
+}
+
+/* The Today page's "Continue" card: the play button resumes in the dock */
+.today-resume {
+  margin: 0.5rem 0 0.75rem;
 }
