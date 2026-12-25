@@ -1,7 +1,8 @@
+{# The Hebrew / Hebrew-English / English switch. It belongs to no program, so its buttons are the plain .btn, in the action colour (--ts-action). #}
 <div class="row language-selector">
   <div class="center">
-    <button class="waves-effect waves-light btn {{ button_class }} col l2 m3 s12 offset-l2" data-action="select-language" data-language="heb">Hebrew</button>
-    <button class="waves-effect waves-light btn {{ button_class }} col l2 {{ parallel_width|default:'m3' }} s12 offset-l1 offset-m1" data-action="select-language" data-language="par">Hebrew/English</button>
-    <button class="waves-effect waves-light btn {{ button_class }} col l2 m3 s12 offset-l1 offset-m1" data-action="select-language" data-language="eng">English</button>
+    <button class="waves-effect waves-light btn col l2 m3 s12 offset-l2" data-action="select-language" data-language="heb">Hebrew</button>
+    <button class="waves-effect waves-light btn col l2 {{ parallel_width|default:'m3' }} s12 offset-l1 offset-m1" data-action="select-language" data-language="par">Hebrew/English</button>
+    <button class="waves-effect waves-light btn col l2 m3 s12 offset-l1 offset-m1" data-action="select-language" data-language="eng">English</button>
   </div>
 </div>

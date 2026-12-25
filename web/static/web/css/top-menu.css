@@ -46,16 +46,16 @@
   flex: none;
   margin-left: auto;
   padding: .6rem 1.1rem;
-  border: 2px solid var(--ts-primary);
+  border: 2px solid var(--ts-action);
   border-radius: 8px;
-  background: var(--ts-primary);
-  color: var(--ts-on-primary);
+  background: var(--ts-action);
+  color: var(--ts-on-action);
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
-.top-menu-sign-in:hover { background: var(--ts-card); color: var(--ts-primary); }
+.top-menu-sign-in:hover { background: var(--ts-card); color: var(--ts-action); }
 .top-menu-sign-in:focus-visible { outline: 2px solid var(--ts-primary); outline-offset: 3px; }
 
 /* Phones: the logo and Sign in share the first row; the six words stay in

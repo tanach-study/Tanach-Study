@@ -14,8 +14,8 @@ main.wide { max-width: 1320px; }
 .text > :first-child { margin-top: 0; }
 .text { overflow-wrap: anywhere; } /* long URLs in descriptions */
 hr { margin: 2.5rem 0; border: 0; border-top: 1px solid var(--ts-line); }
-.button { display: inline-block; padding: 14px 23px; border: 2px solid var(--ts-primary); border-radius: 8px; background: var(--ts-primary); color: var(--ts-on-primary); font: 600 14px var(--ts-font-ui); text-decoration: none; }
-.button:hover { background: var(--ts-card); color: var(--ts-primary); }
+.button { display: inline-block; padding: 14px 23px; border: 2px solid var(--ts-action); border-radius: 8px; background: var(--ts-action); color: var(--ts-on-action); font: 600 14px var(--ts-font-ui); text-decoration: none; }
+.button:hover { background: var(--ts-card); color: var(--ts-action); }
 .video { position: relative; padding-bottom: 56.25%; margin: 1.5rem 0; }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .image { margin: 1.5rem 0; text-align: center; }
@@ -32,6 +32,12 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid var(--ts-line); }
 .program.row .podcasts { grid-area: 1 / 1; width: auto; }
 .program.row img { grid-area: 1 / 2; }
 .program.row .button { grid-area: 1 / 3; justify-self: end; }
+/* A program's lockup (programs.Program.logo). Every lockup file has the same tile and
+   height (200 units) but a different width (846 to 984 units, by the name's length),
+   so sizing them by width made the short ones (Sefer) larger. They are drawn at one
+   height in boxes of one width, the tile at the left, so every tile is the same size
+   and the tiles line up from row to row. 4.92 is the widest lockup's width/height. */
+.program img.lockup { --lockup-h: 64px; height: var(--lockup-h); width: calc(var(--lockup-h) * 4.92); max-width: none; object-fit: contain; object-position: left center; }
 
 .cards { display: grid; gap: 2rem; margin: 2rem 0; }
 .card { display: grid; grid-template-columns: 2fr 3fr; gap: 2rem; align-items: center; color: inherit; text-decoration: none; }
@@ -44,8 +50,8 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid var(--ts-line); }
 .form label, .form legend { display: block; margin-bottom: 1.5rem; }
 .form small { color: #666; }
 .form input[type=text], .form input[type=email], .form textarea { display: block; width: 100%; padding: 0.6rem 0.5rem; border: 0; border-bottom: 1px solid var(--ts-ink); background: var(--ts-card); font: inherit; color: inherit; }
-.form .button { background: none; color: var(--ts-primary); }
-.form .button:hover { background: var(--ts-primary); color: var(--ts-on-primary); }
+.form .button { background: none; color: var(--ts-action); }
+.form .button:hover { background: var(--ts-action); color: var(--ts-on-action); }
 .form.centered .button { display: block; margin: 0 auto; }
 .form fieldset { margin: 0 0 1.5rem; padding: 0; border: 0; }
 .form .check { display: block; margin-bottom: 0.4rem; }
@@ -63,6 +69,7 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid var(--ts-line); }
 @media (max-width: 767px) {
   .program.row { display: flex; flex-direction: column; }
   .program.row .podcasts { order: -1; width: 100%; }
+  .program img.lockup { --lockup-h: 52px; }
   .card { grid-template-columns: 1fr; gap: 0.8rem; }
   .gallery { grid-template-columns: repeat(2, 1fr); }
   .site-footer { grid-template-columns: 1fr; }

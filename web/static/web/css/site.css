@@ -10,6 +10,11 @@
 
 /* GLOBAL STYLES */
 
+/* The program classes (tsblue, msred, psgreen, psplusgreen, talmudgold) take their
+   colours from programs.css: each program's AA-safe colour. The background classes
+   fill the controls that belong to a program (the selected part, its language and
+   parts buttons); buttons that belong to no program use --ts-action. */
+
 * {
   font-family: var(--ts-font-body);
 }
@@ -31,8 +36,8 @@ a {
 }
 
 .btn, .btn-large, .btn-small {
-  background-color: var(--ts-primary);
-  color: var(--ts-on-primary);
+  background-color: var(--ts-action);
+  color: var(--ts-on-action);
 }
 
 /* Cards on the cream page (Materialize draws them white) */
@@ -41,21 +46,22 @@ a {
 }
 
 [type="checkbox"]:checked + span:not(.lever)::before {
-  border-right-color: var(--ts-primary);
-  border-bottom-color: var(--ts-primary);
+  border-right-color: var(--ts-action);
+  border-bottom-color: var(--ts-action);
 }
 
 .tsblue {
-  background-color: var(--ts-primary) !important;
+  background-color: var(--program-tanach-safe) !important;
+  color: var(--ts-cream);
 }
 
 .tsblue-text {
-  color: var(--ts-primary) !important;
+  color: var(--program-tanach-safe) !important;
 }
 
 .tsblue-form input:focus {
-  border-bottom: 1px solid var(--ts-primary) !important;
-  box-shadow: 0 1px 0 0 var(--ts-primary) !important;
+  border-bottom: 1px solid var(--program-tanach-safe) !important;
+  box-shadow: 0 1px 0 0 var(--program-tanach-safe) !important;
 }
 
 .body {
@@ -99,68 +105,60 @@ a {
 }
 
 .msred {
-  background-color: #950010 !important;
+  background-color: var(--program-mishna-safe) !important;
+  color: var(--ts-cream);
 }
 
 .msred-text {
-  color: #950010 !important;
+  color: var(--program-mishna-safe) !important;
 }
 
 .msred-form input:focus {
-  border-bottom: 1px solid #950010 !important;
-  box-shadow: 0 1px 0 0 #950010 !important;
+  border-bottom: 1px solid var(--program-mishna-safe) !important;
+  box-shadow: 0 1px 0 0 var(--program-mishna-safe) !important;
 }
 
-.hsorange {
-  background-color: #EE5A24 !important;
-}
-
-.hsorange-text {
-  color: #EE5A24 !important;
-}
-
-.hsorange-form input:focus {
-  border-bottom: 1px solid #EE5A24 !important;
-  box-shadow: 0 1px 0 0 #EE5A24 !important;
-}
 
 .psgreen {
-  background-color: #127E36 !important;
+  background-color: var(--program-parasha-safe) !important;
+  color: var(--ts-cream);
 }
 
 .psgreen-text {
-  color: #127E36 !important;
+  color: var(--program-parasha-safe) !important;
 }
 
 .psgreen-form input:focus {
-  border-bottom: 1px solid #127E36 !important;
-  box-shadow: 0 1px 0 0 #127E36 !important;
+  border-bottom: 1px solid var(--program-parasha-safe) !important;
+  box-shadow: 0 1px 0 0 var(--program-parasha-safe) !important;
 }
 
 .psplusgreen {
-  background-color: #00806f !important;
+  background-color: var(--program-parasha-plus-safe) !important;
+  color: var(--ts-cream);
 }
 
 .psplusgreen-text {
-  color: #00806f !important;
+  color: var(--program-parasha-plus-safe) !important;
 }
 
 .psplusgreen-form input:focus {
-  border-bottom: 1px solid #00806f !important;
-  box-shadow: 0 1px 0 0 #00806f !important;
+  border-bottom: 1px solid var(--program-parasha-plus-safe) !important;
+  box-shadow: 0 1px 0 0 var(--program-parasha-plus-safe) !important;
 }
 
-.talmudyellow {
-  background-color: #F4D037 !important;
+.talmudgold {
+  background-color: var(--program-talmud-safe) !important;
+  color: var(--ts-cream);
 }
 
-.talmudyellow-text {
-  color: #F4D037 !important;
+.talmudgold-text {
+  color: var(--program-talmud-safe) !important;
 }
 
-.talmudyellow-form input:focus {
-  border-bottom: 1px solid #F4D037 !important;
-  box-shadow: 0 1px 0 0 #F4D037 !important;
+.talmudgold-form input:focus {
+  border-bottom: 1px solid var(--program-talmud-safe) !important;
+  box-shadow: 0 1px 0 0 var(--program-talmud-safe) !important;
 }
 /* END GLOBAL STYLES */
 
@@ -246,9 +244,9 @@ footer {
 .mp-active-tab {
   font-weight: 600;
   font-size: 16px !important;
-  border-bottom: 3px solid #00806f !important;
+  border-bottom: 3px solid rgba(var(--program-rgb), 0.8) !important;
   transition: font-size .5s ease !important;
-  background-color: rgba(0, 128, 111, 0.1);
+  background-color: rgba(var(--program-rgb), 0.1);
   cursor: default;
 }
 
@@ -259,11 +257,11 @@ footer {
 
 /* Teamim (reader) tabs on Tanach Study (TeamimItem.module.css) */
 .teamim-active-reader {
-  background-color: rgba(var(--ts-primary-rgb), 0.1);
+  background-color: rgba(var(--program-rgb), 0.1);
   outline: none;
   font-weight: 600;
   font-size: 16px !important;
-  border-bottom: 3px solid rgba(var(--ts-primary-rgb), 0.8) !important;
+  border-bottom: 3px solid rgba(var(--program-rgb), 0.8) !important;
   transition: background-color 1.5s ease !important, font-size .5s ease !important;
 }
 
@@ -289,11 +287,11 @@ footer {
 }
 
 .nach-active-part {
-  background-color: rgba(var(--ts-primary-rgb), 0.1);
+  background-color: rgba(var(--program-rgb), 0.1);
   outline: none;
   font-weight: 600;
   font-size: 16px !important;
-  border-bottom: 3px solid rgba(var(--ts-primary-rgb), 0.8) !important;
+  border-bottom: 3px solid rgba(var(--program-rgb), 0.8) !important;
   transition: background-color 1.5s ease !important, font-size .5s ease !important;
 }
 

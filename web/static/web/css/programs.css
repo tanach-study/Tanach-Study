@@ -1,0 +1,81 @@
+/* Program colours, from the brand guide (docs/design/brand-guide.md, "Programs").
+   web/programs.py (BRAND) is the source; web/test_programs.py keeps this file in step.
+   The accents themselves are brand.css's --ts-program-<slug> tokens.
+
+   --program-<slug>       the accent: the tile, dots and large type only.
+   --program-<slug>-safe  normal-size text in the program's colour (the part tabs): the
+                          accent where that passes WCAG AA, else a darker shade of the
+                          same hue (Talmud, Emunah).
+   --program-<slug>-on-dark  the lighter accent for dark backgrounds (the logo
+                          package's on-dark lockups).
+
+   .program-<slug> sets --program, --program-safe and --program-rgb for everything
+   inside it, and brand.css's --ts-program and --ts-program-rgb. Without one, they are
+   Tanach Study's.
+
+   Filled controls that belong to a program (the selected part, its language and parts
+   buttons, the active library chip) use --program-<slug>-safe, through the program
+   classes in site.css. Buttons that belong to no program use brand.css's --ts-action. */
+:root {
+  --program-tanach: var(--ts-program-tanach);
+  --program-tanach-safe: var(--ts-program-tanach);
+  --program-tanach-on-dark: #3FC3E0;
+  --program-sefer: var(--ts-program-sefer);
+  --program-sefer-safe: var(--ts-program-sefer);
+  --program-sefer-on-dark: #6BA3E3;
+  --program-parasha: var(--ts-program-parasha);
+  --program-parasha-safe: var(--ts-program-parasha);
+  --program-parasha-on-dark: #6FBF98;
+  --program-parasha-plus: var(--ts-program-parasha-plus);
+  --program-parasha-plus-safe: var(--ts-program-parasha-plus);
+  --program-parasha-plus-on-dark: #6FBF98;
+  --program-mishna: var(--ts-program-mishna);
+  --program-mishna-safe: var(--ts-program-mishna);
+  --program-mishna-on-dark: #E0777D;
+  --program-talmud: var(--ts-program-talmud);
+  --program-talmud-safe: #995E07;
+  --program-talmud-on-dark: #E3A24F;
+  --program-tehillim: var(--ts-program-tehillim);
+  --program-tehillim-safe: var(--ts-program-tehillim);
+  --program-tehillim-on-dark: #B58AD6;
+  --program-emunah: var(--ts-program-emunah);
+  --program-emunah-safe: #B84541;
+  --program-emunah-on-dark: #F08C86;
+  --program: var(--program-tanach);
+  --program-safe: var(--program-tanach-safe);
+  --program-rgb: 0, 116, 141;
+}
+
+.program-tanach { --program: var(--program-tanach); --program-safe: var(--program-tanach-safe); --program-rgb: 0, 116, 141; --ts-program: var(--program-tanach); --ts-program-rgb: 0, 116, 141; }
+.program-sefer { --program: var(--program-sefer); --program-safe: var(--program-sefer-safe); --program-rgb: 46, 109, 180; --ts-program: var(--program-sefer); --ts-program-rgb: 46, 109, 180; }
+.program-parasha { --program: var(--program-parasha); --program-safe: var(--program-parasha-safe); --program-rgb: 46, 107, 79; --ts-program: var(--program-parasha); --ts-program-rgb: 46, 107, 79; }
+.program-parasha-plus { --program: var(--program-parasha-plus); --program-safe: var(--program-parasha-plus-safe); --program-rgb: 46, 107, 79; --ts-program: var(--program-parasha-plus); --ts-program-rgb: 46, 107, 79; }
+.program-mishna { --program: var(--program-mishna); --program-safe: var(--program-mishna-safe); --program-rgb: 164, 52, 58; --ts-program: var(--program-mishna); --ts-program-rgb: 164, 52, 58; }
+.program-talmud { --program: var(--program-talmud); --program-safe: var(--program-talmud-safe); --program-rgb: 184, 116, 26; --ts-program: var(--program-talmud); --ts-program-rgb: 184, 116, 26; }
+.program-tehillim { --program: var(--program-tehillim); --program-safe: var(--program-tehillim-safe); --program-rgb: 107, 58, 140; --ts-program: var(--program-tehillim); --ts-program-rgb: 107, 58, 140; }
+.program-emunah { --program: var(--program-emunah); --program-safe: var(--program-emunah-safe); --program-rgb: 201, 85, 79; --ts-program: var(--program-emunah); --ts-program-rgb: 201, 85, 79; }
+
+/* A program's name: "Mishna" in the text colour, "Study" in the accent (large type). */
+.program-name .accent-word { color: var(--program); }
+
+/* A small dot in the program's accent, beside a program's name in normal-size text. */
+.program-dot::before {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  background: var(--program);
+  vertical-align: 0.05em;
+}
+
+/* Materialize's buttons in the action colour (its own is #26a69a); a program class
+   (site.css) gives a program's buttons its colour instead. */
+.btn, .btn-large, .btn-small,
+.btn:hover, .btn-large:hover, .btn-small:hover,
+.btn:focus, .btn-large:focus, .btn-small:focus {
+  background-color: var(--ts-action);
+  color: var(--ts-on-action);
+}
+.btn:hover, .btn-large:hover, .btn-small:hover { filter: brightness(0.9); }
