@@ -65,6 +65,30 @@ class DockTests(TestCase):
         html = self.client.get("/tanach-study/perakim/yehoshua/1/").content.decode()
         self.assertIn('href="/tanach-study/perakim/yehoshua/2/" rel="next"', html)
 
+    def test_every_base_template_loads_the_same_dock_scripts(self) -> None:
+        # One partial for both bases, in order: tsPrivate before the dock asks the
+        # server where to resume, position.js before dock.js moves on at an end
+        order = [
+            "web/js/private.js",
+            "web/js/position.js",
+            "web/js/dock-store.js",
+            "web/js/dock-prefs.js",
+            "web/js/dock-resume.js",
+            "web/js/dock.js",
+        ]
+        for path in ("/tanach-study/perakim/yehoshua/1/", "/about/"):
+            with self.subTest(path=path):
+                html = self.client.get(path).content.decode()
+                where = [html.index(script) for script in order]
+                self.assertEqual(where, sorted(where))
+                for script in order:
+                    self.assertEqual(html.count(script), 1, script)
+
+    def test_dock_offers_start_over_when_it_resumes(self) -> None:
+        html = self.client.get("/about/").content.decode()
+        self.assertIn("data-dock-resume hidden", html)
+        self.assertIn('data-dock-action="restart"', html)
+
     def test_dock_audio_reports_position_and_readings_do_not_queue(self) -> None:
         html = self.client.get("/tanach-study/perakim/yehoshua/1/").content.decode()
         # position.js binds to audio[data-recording]; the dock's is filled in per recording
