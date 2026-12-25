@@ -29,7 +29,8 @@ NAV = (
 
 
 def nav() -> tuple[tuple[str, str], ...]:
-    """The menu. "Sign In" appears once Google sign-in is configured.
+    """The footer's links (the top menu is web/views/menu.py). "Sign In" appears
+    once Google sign-in is configured.
 
     It is the same link for everyone: the pages are cached and shared, so they
     cannot say who is signed in. /accounts/login/ sends a signed-in visitor on to

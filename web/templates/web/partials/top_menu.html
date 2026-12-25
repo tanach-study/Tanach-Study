@@ -1,0 +1,10 @@
+{% comment %}The top menu on every public page (web/views/menu.py). It is the same for every visitor: the pages are cached and shared.{% endcomment %}
+<header class="top-menu">
+  <a class="top-menu-logo" href="/"><img src="{{ cdn_base_url }}/assets/marketing/ee718a68-Tanach-Study-Logo-CLEAN.png" alt="Tanach Study home"></a>
+  <div class="top-menu-nav" role="navigation" aria-label="Main">
+    <ul>
+      {% for item in top_menu %}<li><a href="{{ item.url }}"{% if item.current %} aria-current="{{ item.current }}"{% endif %}>{{ item.label }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</header>

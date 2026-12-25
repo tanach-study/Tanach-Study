@@ -71,6 +71,35 @@ Terraform and sends no security headers.
 
 The Tanach perek page (`web/templates/web/tanach/perek.html`) shows breadcrumbs (Tanach Study › sefer › perek) and Previous/Next links. `catalog.perek_steps` makes the steps cross sefer boundaries: Next from a sefer's last perek is the first perek of the next sefer, and Previous from the first perek is the last of the previous one, labelled with the sefer's name (none at the ends of Nach). Use `div role="navigation"` for such bars, not `<nav>`, which Materialize paints as the red top bar.
 
+### The top menu
+
+Every public page, in both layouts (`marketing/base.html` and `web/base.html`),
+starts with the same header: the logo (home) and five words,
+`web/templates/web/partials/top_menu.html`, styled by `web/css/top-menu.css` and
+built by `web/views/menu.py` (through the `site_chrome` context processor).
+
+| Item | Link | Current on |
+|---|---|---|
+| Today | `/` (the home page and its Today block) | `/`, `/schedules/` |
+| Tanach | `/tanach-study/` | the Tanach pages, Sefer Study, Tehillim Study |
+| Parasha | `/parasha-study/` | Parasha Study, Parasha Plus, `/this-week/` |
+| Library | `/library/` | the library, teachers, Mishna, Talmud, Yerushalmi, Emunah Study |
+| My Learning | `/accounts/today/` | `/accounts/` (only while Google sign-in is on) |
+
+- **The same for everyone.** The menu depends only on the address and the
+  settings: no `request.user`, no cookie. "My Learning" is one link for all;
+  `/accounts/today/` sends a visitor who is not signed in to sign in, then back.
+- **Current item.** `aria-current="page"` on the item that is this page,
+  `aria-current="true"` on the item whose section the page is in; both are drawn
+  bold and underlined. Pages outside the five (About, Contact) mark none.
+- **Phones** (under 768 px): no hamburger; the five words sit on their own row
+  under the logo, and that row scrolls sideways on a screen too narrow for it.
+  It needs no script.
+- **The old menu's pages** (About, Sign Up, Events, Donate, Contact, and Sign In
+  while sign-in is on) are in the footer.
+- The menu is a `div role="navigation" aria-label="Main"` inside a `<header>`,
+  not a `<nav>`, which Materialize would paint as its red bar.
+
 Public page URLs end in a slash; a request without one is redirected
 (`APPEND_SLASH`).
 
@@ -180,7 +209,7 @@ No migration: this is admin configuration only (`tssite/admin.py`,
 - Pages are rendered on the server from the database (`web/catalog.py` groups
   and orders the classes) and from the JSON files in `web/data/` (the Tanach and
   Mishna text, part lists). There is no client-side data fetching; a small
-  `site.js` handles the tabs, language selector, player and mobile navigation.
+  `site.js` handles the tabs, language selector and player.
   Nothing autoplays: no template sets `autoplay`, audio is `preload="none"`, the video iframes do not
   grant `autoplay`, and `site.js` strips one if it ever appears (a test guards the templates).
 - Each page picks one of the program themes in `web/programs.py` (Tanach,
@@ -365,7 +394,8 @@ provider only: no passwords, no local sign-up, no other providers. `/admin/`
 keeps its own username and password login.
 
 - **Off until configured.** Without `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`
-  every `/accounts/` URL is a 404 and the menu has no "Sign In" link. The tables
+  every `/accounts/` URL is a 404, the footer has no "Sign In" link and the top
+  menu has no "My Learning". The tables
   (`account_*`, `socialaccount_*`) exist either way, so the schema never differs
   between environments.
 - **One hostname.** `web.middleware.AccountsMiddleware` redirects `/accounts/` on
@@ -374,7 +404,8 @@ keeps its own username and password login.
   production.
 - **Never cached.** Every `/accounts/` response is `no-store, private` and
   `noindex`. The public pages are cached and shared by CloudFront, so they must be
-  the same for everyone: the menu shows the same "Sign In" link to all visitors
+  the same for everyone: the footer shows the same "Sign In" link and the top menu the same "My
+  Learning" link to all visitors
   (`/accounts/login/` forwards a signed-in visitor to their account page), and no
   public template may read `request.user`. `web/test_accounts.py` checks that a
   signed-in visitor gets the same public pages, with no `Set-Cookie` and no

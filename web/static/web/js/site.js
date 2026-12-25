@@ -9,20 +9,6 @@
 (function () {
   'use strict';
 
-  // Mobile navigation: the menu icon toggles the full-screen menu.
-  function initMobileNav() {
-    var nav = document.getElementById('tsnav');
-    var list = document.getElementById('nav-list');
-    var activator = document.getElementById('mobile-activator');
-    if (!nav || !list || !activator) {
-      return;
-    }
-    activator.addEventListener('click', function () {
-      nav.classList.toggle('is-active');
-      list.classList.toggle('is-active');
-    });
-  }
-
   function each(nodeList, callback) {
     Array.prototype.forEach.call(nodeList, callback);
   }
@@ -223,6 +209,5 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     blockAutoplay(document);
-    initMobileNav();
   });
 })();

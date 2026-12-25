@@ -1,12 +1,13 @@
 from django.http import HttpRequest
 
 from .views.marketing import chrome
+from .views.menu import top_menu
 
 
 def site_chrome(request: HttpRequest) -> dict[str, object]:
-    """The menu and CDN address marketing/base.html needs, for every template.
+    """The menus and CDN address the page layouts need, for every template.
 
     That includes allauth's pages, which no view of ours renders. It must never
-    read request.user: the pages built on this layout are cached and shared.
+    read request.user: the pages built on these layouts are cached and shared.
     """
-    return chrome(request)
+    return {**chrome(request), "top_menu": top_menu(request.path)}
