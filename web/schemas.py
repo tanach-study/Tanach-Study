@@ -169,6 +169,56 @@ class TodayBlock(_Model):
     type: Literal["today"]
 
 
+LandingToday = Literal["tanach", "tehillim", "parasha", "parasha-plus", "latest", "none"]
+"""Where a landing's class of the day comes from (web/views/landing.py):
+
+- tanach: today's perakim of the daily Tanach (the home page's Today block)
+- tehillim: today's perek when the daily Tanach is in Tehillim
+- parasha: today's part of the daily parasha
+- parasha-plus: this week's parasha in each Parasha Plus track
+- latest: the program's newest dated class
+- none: no class of the day; the Start button goes to `start`
+"""
+
+
+class LandingBlock(_Model):
+    """The head of a program's landing page, the same for all eight programs.
+
+    The program's lockup and accent band (web/programs.py), a one-line
+    description, the class to start today with a Start button, and the
+    podcast links. A landing whose `today` reads the database makes its page a
+    `db_page` (web/urls.py).
+    """
+
+    type: Literal["landing"]
+    program: str
+    tagline: str
+    today: LandingToday = "none"
+    # Where Start goes when there is no class to start today, and its label
+    start: ProgramButton
+    apple: str = ""
+    spotify: str = ""
+
+    @field_validator("program")
+    @classmethod
+    def _known_program(cls, value: str) -> str:
+        if value not in SLUGS:
+            raise ValueError(f"unknown program {value!r}; one of {sorted(SLUGS)}")
+        return value
+
+    @property
+    def reads_database(self) -> bool:
+        return self.today != "none"
+
+    @property
+    def logo(self) -> str:
+        return brand(self.program).logo
+
+    @property
+    def logo_alt(self) -> str:
+        return brand(self.program).logo_alt
+
+
 Block = Annotated[
     TextBlock
     | ButtonBlock
@@ -184,7 +234,8 @@ Block = Annotated[
     | IframeBlock
     | DonorboxBlock
     | SocialBlock
-    | TodayBlock,
+    | TodayBlock
+    | LandingBlock,
     Field(discriminator="type"),
 ]
 
@@ -197,6 +248,20 @@ class MarketingPage(_Model):
     collection: str = ""
     summary: str = ""
     wide: bool = False
+
+    @property
+    def reads_database(self) -> bool:
+        """Whether a block on the page is filled from the database, so the page
+        is cached for minutes (`db_page`), not half an hour."""
+        return any(
+            isinstance(b, TodayBlock)
+            or (isinstance(b, LandingBlock) and b.reads_database)
+            for b in self.blocks
+        )
+
+    @property
+    def landing(self) -> LandingBlock | None:
+        return next((b for b in self.blocks if isinstance(b, LandingBlock)), None)
 
 
 # --- mishna_parts.json, talmud_parts.json -----------------------------------

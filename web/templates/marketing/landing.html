@@ -1,0 +1,17 @@
+{# The head of a program landing (block type "landing"; web/views/landing.py fills landing_card). #}
+<section class="landing program-{{ b.program }}" aria-labelledby="landing-title">
+  <h1 id="landing-title" class="landing-logo"><img class="lockup" src="{{ cdn_base_url }}/{{ b.logo }}" alt="{{ b.logo_alt }}" width="984" height="200"></h1>
+  <p class="landing-tagline">{{ b.tagline }}</p>
+  <div class="landing-card">
+    <h2>{{ landing_card.heading }}</h2>
+    {% if landing_card.context %}<p class="landing-context">{{ landing_card.context }}</p>{% endif %}
+    {% if landing_card.links %}<ul class="landing-classes">{% for l in landing_card.links %}<li><a href="{{ l.url }}">{{ l.label }}</a></li>{% endfor %}</ul>{% endif %}
+    <p class="landing-start"><a class="button" href="{{ landing_card.start_url }}">{{ landing_card.start_label }}</a></p>
+  </div>
+  {% if b.apple or b.spotify %}
+  <p class="landing-podcasts">Listen on
+    {% if b.apple %}<a href="{{ b.apple }}"><i class="fas fa-podcast" aria-hidden="true"></i> Apple Podcasts</a>{% endif %}
+    {% if b.spotify %}<a href="{{ b.spotify }}"><i class="fab fa-spotify" aria-hidden="true"></i> Spotify</a>{% endif %}
+  </p>
+  {% endif %}
+</section>

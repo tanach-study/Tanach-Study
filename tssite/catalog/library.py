@@ -185,3 +185,14 @@ def library_page(filters: Filters) -> Page:
         teachers=[Option(v, k) for v, k in seen.items()],
         sefarim=[Option(v, k) for v, k in sefarim.items()],
     )
+
+
+def latest(program: str) -> Row | None:
+    """The program's newest dated recording (a landing page's "Latest class")."""
+    newest = (
+        _narrow(_base(), Filters(program=program))
+        .filter(date__isnull=False)
+        .order_by("-date", "-id")
+        .first()
+    )
+    return _row(newest) if newest else None
