@@ -13,6 +13,7 @@
 }
 .perek-summary-item p { margin: 0 0 0.5rem; line-height: 1.55; }
 .perek-summary-item[dir="rtl"] { font-size: 1.1rem; }
+.perek-summary-item strong { font-weight: 700; }
 .perek-summary-item + .perek-summary-item {
   border-top: 1px solid #d5e4e7;
   padding-top: 0.5rem;
