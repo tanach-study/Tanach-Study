@@ -337,10 +337,11 @@ Study `#B8741A`, Tehillim Study `#6B3A8C` and Emunah Study `#C9554F`.
   accent no longer matches the guide's contrast table.
 - **Two colours a program.** `--program-<slug>` is the accent: for the tile, borders,
   dots and large type (the guide: "never body text"). `--program-<slug>-safe` is for
-  normal-size text and for filled controls with white or cream text: the accent where
-  that passes WCAG AA (4.5:1 against cream, card cream and white), otherwise Tanach
-  teal. Talmud (3.3:1) and Emunah (3.7:1) fall back to teal; the other six use their
-  accent.
+  normal-size text and for filled controls with white or cream text, and must pass
+  WCAG AA (4.5:1 against cream, card cream and white). Six programs use their accent.
+  Talmud (3.3:1) and Emunah (3.7:1) use a darker shade of the same hue (OKLCH hue
+  kept, lightness lowered just past 4.5:1 with cream): Talmud `#995E07` (4.6:1 with
+  cream, 5.3:1 with white) and Emunah `#B84541` (4.6:1 and 5.3:1).
 - **How a page uses it.** The class `.program-<slug>` sets `--program`,
   `--program-safe` and `--program-rgb` (for `rgba()` tints) for everything inside it;
   without one they are Tanach Study's. The study pages put it on `<body>` from the

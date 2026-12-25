@@ -3,7 +3,8 @@
 
    --program-<slug>       the accent: the tile, borders, dots and large type only.
    --program-<slug>-safe  normal-size text, and filled controls with cream or white
-                          text: the accent where that passes WCAG AA, else Tanach teal.
+                          text: the accent where that passes WCAG AA, else a darker
+                          shade of the same hue (Talmud, Emunah).
    --program-<slug>-on-dark  the lighter accent for dark backgrounds, where the guide
                           gives one.
 
@@ -22,12 +23,12 @@
   --program-mishna: #A4343A;
   --program-mishna-safe: #A4343A;
   --program-talmud: #B8741A;
-  --program-talmud-safe: #00748D;
+  --program-talmud-safe: #995E07;
   --program-tehillim: #6B3A8C;
   --program-tehillim-safe: #6B3A8C;
   --program-tehillim-on-dark: #B58AD6;
   --program-emunah: #C9554F;
-  --program-emunah-safe: #00748D;
+  --program-emunah-safe: #B84541;
   --program-emunah-on-dark: #F08C86;
   --program: var(--program-tanach);
   --program-safe: var(--program-tanach-safe);

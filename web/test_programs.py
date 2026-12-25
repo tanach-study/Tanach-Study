@@ -1,5 +1,6 @@
 """The program colours: the mapping, its contrast, and the pages that read it."""
 
+import math
 import re
 from pathlib import Path
 
@@ -15,13 +16,31 @@ from web.programs import (
     CREAM,
     PROGRAMS,
     SLUGS,
-    TEAL,
     WHITE,
     brand,
     contrast,
     get_program,
 )
 from web.schemas import ProgramBlock, marketing_pages
+
+
+def _oklch(hex_color: str) -> tuple[float, float]:
+    """A colour's OKLCH lightness and hue in degrees."""
+    value = hex_color.lstrip("#")
+    srgb = [int(value[i : i + 2], 16) / 255 for i in (0, 2, 4)]
+    r, g, b = [
+        c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in srgb
+    ]
+    lms = [
+        (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3),
+        (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3),
+        (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3),
+    ]
+    light = 0.2104542553 * lms[0] + 0.7936177850 * lms[1] - 0.0040720468 * lms[2]
+    a = 1.9779984951 * lms[0] - 2.4285922050 * lms[1] + 0.4505937099 * lms[2]
+    b2 = 0.0259040371 * lms[0] + 0.7827717662 * lms[1] - 0.8086757660 * lms[2]
+    return light, math.degrees(math.atan2(b2, a))
+
 
 CSS = Path(__file__).parent / "static" / "web" / "css" / "programs.css"
 
@@ -77,10 +96,27 @@ class BrandTests(SimpleTestCase):
                 with self.subTest(program.slug, ground=ground):
                     self.assertGreaterEqual(contrast(program.safe, ground), AA)
 
-    def test_safe_is_the_accent_unless_it_fails(self) -> None:
-        falls_back = {p.slug for p in BRAND if p.safe != p.accent}
-        self.assertEqual(falls_back, {"talmud", "emunah"})
-        self.assertTrue(all(brand(s).safe == TEAL for s in falls_back))
+    def test_a_text_shade_only_where_the_accent_fails(self) -> None:
+        for program in BRAND:
+            accent_passes = all(
+                contrast(program.accent, g) >= AA for g in (CREAM, CARD_CREAM, WHITE)
+            )
+            with self.subTest(program.slug):
+                self.assertEqual(bool(program.text), not accent_passes)
+        shaded = {p.slug for p in BRAND if p.safe != p.accent}
+        self.assertEqual(shaded, {"talmud", "emunah"})
+
+    def test_text_shades_are_the_accent_darker(self) -> None:
+        for program in BRAND:
+            if not program.text:
+                continue
+            with self.subTest(program.slug):
+                light, hue = _oklch(program.accent)
+                text_light, text_hue = _oklch(program.text)
+                self.assertLess(text_light, light)
+                self.assertLess(abs(text_hue - hue), 1.0)
+                # dark enough for AA, and no darker than it needs to be
+                self.assertLess(contrast(CREAM, program.text), 5.0)
 
     def test_accents_are_visible_as_graphics_and_large_text(self) -> None:
         # WCAG 1.4.11 and large text: 3:1 against the page
@@ -142,7 +178,7 @@ class ThemeTests(SimpleTestCase):
     def test_get_program_carries_the_brand_colours(self) -> None:
         talmud = get_program("talmudstudy")
         self.assertEqual(talmud["accent"], "#B8741A")
-        self.assertEqual(talmud["safe"], TEAL)
+        self.assertEqual(talmud["safe"], "#995E07")
         self.assertEqual(talmud["main_rgb"], "184, 116, 26")
         self.assertEqual(get_program()["slug"], "tanach")
 

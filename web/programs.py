@@ -11,9 +11,10 @@ Every program has two colours a page may use:
   Two accents (Talmud, Emunah) are below 4.5:1 with cream text, so they are
   only for those uses.
 - `safe`, for normal-size text and for filled controls with cream or white
-  text (buttons, the active chip or tab): the accent where it reaches 4.5:1
-  against cream, card cream and white both ways (WCAG AA), otherwise Tanach
-  teal.
+  text (buttons, the active chip or tab). It must reach 4.5:1 (WCAG AA) against
+  cream, card cream and white, both ways. It is the accent where the accent
+  does, and otherwise the program's `text` shade: the same hue, darker (in
+  OKLCH: Talmud keeps hue 67 and Emunah hue 25), just past 4.5:1 with cream.
 
 `web/static/web/css/programs.css` holds the same values as CSS custom
 properties (`--program-<slug>`, `--program-<slug>-safe`) and the
@@ -22,9 +23,6 @@ properties (`--program-<slug>`, `--program-<slug>-safe`) and the
 """
 
 from dataclasses import dataclass
-
-TEAL = "#00748D"
-"""Tanach teal, the brand's primary colour."""
 
 CREAM = "#F6EFE0"
 CARD_CREAM = "#FBF7EC"
@@ -63,6 +61,9 @@ class Program:
     accent: str
     on_dark: str = ""
     """The lighter accent for dark backgrounds, where the brand guide gives one."""
+    text: str = ""
+    """A darker shade of the accent for text and buttons, where the accent is
+    below AA with cream; empty where the accent passes."""
 
     @property
     def lead(self) -> str:
@@ -76,11 +77,8 @@ class Program:
 
     @property
     def safe(self) -> str:
-        """The accent if normal-size text passes AA with it, else Tanach teal."""
-        grounds = (CREAM, CARD_CREAM, WHITE)
-        if all(contrast(self.accent, ground) >= AA for ground in grounds):
-            return self.accent
-        return TEAL
+        """The colour for normal-size text and filled controls."""
+        return self.text or self.accent
 
     @property
     def rgb(self) -> str:
@@ -95,9 +93,11 @@ BRAND: tuple[Program, ...] = (
     Program("parasha", "Parasha Study", "פרשה", "#2E6B4F", on_dark="#6FBF98"),
     Program("parasha-plus", "Parasha Plus", "פרשה פלוס", "#2E6B4F"),
     Program("mishna", "Mishna Study", "משנה", "#A4343A"),
-    Program("talmud", "Talmud Study", "תלמוד", "#B8741A"),
+    Program("talmud", "Talmud Study", "תלמוד", "#B8741A", text="#995E07"),
     Program("tehillim", "Tehillim Study", "תהילים", "#6B3A8C", on_dark="#B58AD6"),
-    Program("emunah", "Emunah Study", "אמונה", "#C9554F", on_dark="#F08C86"),
+    Program(
+        "emunah", "Emunah Study", "אמונה", "#C9554F", on_dark="#F08C86", text="#B84541"
+    ),
 )
 _BY_SLUG = {program.slug: program for program in BRAND}
 SLUGS = frozenset(_BY_SLUG)
