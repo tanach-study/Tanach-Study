@@ -9,8 +9,15 @@
                           package's on-dark lockups).
 
    .program-<slug> sets --program, --program-safe and --program-rgb for everything
-   inside it. Without one, they are Tanach Study's. */
+   inside it. Without one, they are Tanach Study's.
+
+   --action is the one colour of every button and filled control on the site
+   (play, download, show, the language and part buttons): Tanach teal, the brand
+   guide's colour for buttons. It is the brand's --ts-primary where that is
+   defined, so buttons never take a program's colour. */
 :root {
+  --action: var(--ts-primary, #00748D);
+  --on-action: #fff;
   --program-tanach: #00748D;
   --program-tanach-safe: #00748D;
   --program-tanach-on-dark: #3FC3E0;

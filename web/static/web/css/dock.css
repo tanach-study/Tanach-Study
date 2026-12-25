@@ -132,17 +132,17 @@ html.ts-dock-on main audio {
   gap: 0.5rem;
   min-height: 44px;
   padding: 0 1.1rem;
-  border: 1px solid #12343f;
+  border: 1px solid var(--action, #00748D);
   border-radius: 22px;
-  background: #12343f;
-  color: #fff;
+  background: var(--action, #00748D);
+  color: var(--on-action, #fff);
   font-size: 1rem;
   line-height: 1;
   cursor: pointer;
 }
 
 .ts-play:hover:not(:disabled) {
-  background: #1d4b5a;
+  filter: brightness(0.85);
 }
 
 .ts-play:focus-visible {
@@ -262,10 +262,10 @@ html.ts-dock-on main audio {
   gap: 0.4rem;
   min-height: 44px;
   padding: 0 1rem;
-  border: 1px solid #9db4bb;
+  border: 1px solid var(--action, #00748D);
   border-radius: 22px;
   background: #fff;
-  color: #12343f;
+  color: var(--action, #00748D);
   font-size: 0.95rem;
   line-height: 1;
 }

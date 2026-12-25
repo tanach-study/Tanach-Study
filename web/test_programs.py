@@ -168,6 +168,33 @@ class StylesheetTests(SimpleTestCase):
                 self.assertIn(f"--program-rgb: {p.rgb};", rule.group(1))
 
 
+class ActionColourTests(SimpleTestCase):
+    """Buttons and filled controls have one colour, never a program's."""
+
+    def test_action_is_tanach_teal(self) -> None:
+        css = CSS.read_text(encoding="utf-8")
+        self.assertIn("--action: var(--ts-primary, #00748D);", css)
+
+    def test_button_classes_use_the_action_colour(self) -> None:
+        site = (CSS.parent / "site.css").read_text(encoding="utf-8")
+        for cls in ("tsblue", "msred", "psgreen", "psplusgreen", "talmudgold"):
+            with self.subTest(cls):
+                rule = re.search(r"\n\." + cls + r" \{([^}]*)\}", site)
+                assert rule is not None
+                self.assertIn("var(--action)", rule.group(1))
+        dock = (CSS.parent / "dock.css").read_text(encoding="utf-8")
+        play = re.search(r"\n\.ts-play \{([^}]*)\}", dock)
+        assert play is not None
+        self.assertIn("background: var(--action", play.group(1))
+
+    def test_no_stylesheet_colours_a_button_by_program(self) -> None:
+        for path in CSS.parent.glob("*.css"):
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(path.name):
+                self.assertNotRegex(text, r"\.button[^{]*\{[^}]*--program")
+                self.assertNotRegex(text, r"\.btn[^{]*\{[^}]*--program")
+
+
 class ThemeTests(SimpleTestCase):
     def test_every_theme_names_a_brand_program(self) -> None:
         for key, theme in PROGRAMS.items():
@@ -235,6 +262,8 @@ class MarketingTests(TestCase):
         response = self.client.get("/")
         for slug in SLUGS:
             self.assertContains(response, f"program row program-{slug}")
+        # every program lockup is drawn in the same box (marketing.css .lockup)
+        self.assertContains(response, 'class="lockup"', count=len(SLUGS))
         self.assertContains(response, "web/css/programs.css")
 
 

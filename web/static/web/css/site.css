@@ -11,8 +11,9 @@
 /* GLOBAL STYLES */
 
 /* The program classes (tsblue, msred, psgreen, psplusgreen, talmudgold) take their
-   colours from programs.css: the AA-safe colour of each program, so white text on
-   them passes. */
+   colours from programs.css. The background classes fill buttons and the selected
+   part, so they are the site's one action colour; the -text and -form classes are
+   the program's AA-safe colour. */
 
 * {
   font-family: 'Muli', sans-serif;
@@ -24,7 +25,7 @@ h1, h2, h3, h4, h5 {
 }
 
 .tsblue {
-  background-color: var(--program-tanach-safe) !important;
+  background-color: var(--action) !important;
 }
 
 .tsblue-text {
@@ -77,7 +78,7 @@ h1, h2, h3, h4, h5 {
 }
 
 .msred {
-  background-color: var(--program-mishna-safe) !important;
+  background-color: var(--action) !important;
 }
 
 .msred-text {
@@ -91,7 +92,7 @@ h1, h2, h3, h4, h5 {
 
 
 .psgreen {
-  background-color: var(--program-parasha-safe) !important;
+  background-color: var(--action) !important;
 }
 
 .psgreen-text {
@@ -104,7 +105,7 @@ h1, h2, h3, h4, h5 {
 }
 
 .psplusgreen {
-  background-color: var(--program-parasha-plus-safe) !important;
+  background-color: var(--action) !important;
 }
 
 .psplusgreen-text {
@@ -117,7 +118,7 @@ h1, h2, h3, h4, h5 {
 }
 
 .talmudgold {
-  background-color: var(--program-talmud-safe) !important;
+  background-color: var(--action) !important;
 }
 
 .talmudgold-text {
