@@ -288,9 +288,9 @@ footer {
 .mp-active-tab {
   font-weight: 600;
   font-size: 16px !important;
-  border-bottom: 3px solid #00806f !important;
+  border-bottom: 3px solid rgba(var(--program-rgb), 0.8) !important;
   transition: font-size .5s ease !important;
-  background-color: rgba(0, 128, 111, 0.1);
+  background-color: rgba(var(--program-rgb), 0.1);
   cursor: default;
 }
 
