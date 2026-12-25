@@ -1,0 +1,59 @@
+/* The perek's text (web/templates/web/tanach/_perek_text.html). The section
+   around it says which language shows (data-language: heb, par, eng) and how
+   (data-text-layout: pasuk, one pasuk to a line with its number in a gutter; or
+   perek, the whole perek as running text with small numbers inline). */
+.pasukim { display: none; }
+[data-language="heb"] .pasukim-he,
+[data-language="eng"] .pasukim-en,
+[data-language="par"] .pasukim-par { display: block; }
+.pasukim-he { text-align: right; font-size: 1.35rem; line-height: 1.9; }
+.pasukim-en, .pasuk-en { text-align: left; font-size: 1.05rem; line-height: 1.7; }
+.pasuk-num { color: var(--perek-muted, #6b6257); font-weight: 700; font-size: .8em; font-variant-numeric: tabular-nums; }
+.pasuk-he .pasuk-num, .pasukim-he .pasuk-num { font-family: "Frank Ruhl Libre", "SBL Hebrew", "Times New Roman", serif; }
+.perek-text .card-content p { margin: 0; }
+
+/* Pasuk by pasuk: the number in its own column, the text beside it.
+   In the Hebrew (right to left) the number column is on the right. */
+[data-text-layout="pasuk"] .pasuk { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); column-gap: .5rem; align-items: baseline; margin: 0 0 .7rem; }
+[data-text-layout="pasuk"] .pasuk-num { text-align: end; }
+/* Hebrew/English: each pasuk a row, English on the left and Hebrew on the right,
+   so the two are always level; on a phone the Hebrew sits above its English */
+.pasuk-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "en he"; column-gap: 2rem; padding: .6rem 0; border-bottom: 1px solid var(--perek-line, #e6dcc8); }
+.pasuk-pair:last-child { border-bottom: 0; }
+.pasuk-pair .pasuk-he { grid-area: he; }
+.pasuk-pair .pasuk-en { grid-area: en; }
+[data-text-layout="pasuk"] .pasuk-pair .pasuk { margin: 0; }
+.pasuk-pair .pasuk-he { font-size: 1.35rem; line-height: 1.9; }
+
+/* The whole perek: running text, Hebrew justified right to left, numbers inline */
+[data-text-layout="perek"] .pasuk { display: inline; }
+[data-text-layout="perek"] .pasukim-he { text-align: justify; text-align-last: right; line-height: 2; }
+[data-text-layout="perek"] .pasuk-num { font-size: .65em; vertical-align: .35em; line-height: 0; margin-inline-end: .15em; }
+[data-text-layout="perek"] .pasuk + .pasuk .pasuk-num { margin-inline-start: .25em; }
+/* Hebrew/English as a whole perek: the Hebrew, then the English below it. Side by
+   side the two run to very different lengths and cannot be read across. */
+[data-text-layout="perek"][data-language="par"] .pasukim-par { display: none; }
+[data-text-layout="perek"][data-language="par"] .pasukim-he,
+[data-text-layout="perek"][data-language="par"] .pasukim-en { display: block; }
+[data-text-layout="perek"][data-language="par"] .pasukim-en { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--perek-line, #e6dcc8); }
+
+/* The layout switch in the text toolbar: two segments */
+.text-layout { display: inline-flex; align-items: center; gap: 0; margin: 0; padding: 0; border: 0; }
+.text-layout legend { float: left; margin-inline-end: .6rem; padding: 0; color: #111; font-size: 1rem; }
+.text-layout label { margin: 0; }
+.text-layout input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.text-layout input[type="radio"] + span { display: inline-block; height: auto; padding: .35rem .9rem; line-height: 1.4; border: 1px solid var(--perek-teal, #00748d); color: var(--perek-teal, #00748d); font-size: .95rem; font-weight: 600; cursor: pointer; }
+.text-layout input[type="radio"] + span::before, .text-layout input[type="radio"] + span::after { display: none; }
+.text-layout label:first-of-type span { border-radius: 999px 0 0 999px; }
+.text-layout label:last-of-type span { border-radius: 0 999px 999px 0; border-inline-start: 0; }
+.text-layout input[type="radio"]:checked + span { background: var(--perek-teal, #00748d); color: #fff; }
+.text-layout input[type="radio"]:focus-visible + span { outline: 3px solid var(--perek-teal, #00748d); outline-offset: 2px; }
+
+@media (max-width: 600px) {
+  .pasuk-pair { grid-template-columns: minmax(0, 1fr); grid-template-areas: "he" "en"; row-gap: .25rem; }
+  .pasuk-pair .pasuk-en { padding-inline-start: 0; }
+  [data-text-layout="pasuk"] .pasuk { grid-template-columns: 1.75rem minmax(0, 1fr); }
+  .pasukim-he, .pasuk-pair .pasuk-he { font-size: 1.25rem; }
+  /* Too few words to a line to justify without gaps */
+  [data-text-layout="perek"] .pasukim-he { text-align: right; }
+}

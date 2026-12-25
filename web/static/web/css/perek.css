@@ -20,7 +20,6 @@
 .perek-listen h4 { font-size: 1.1rem; margin: 0 0 .25rem; }
 .perek-listen h5 { font-size: 1rem; margin: .25rem 0; }
 .perek-text .card { margin-top: 0; }
-.perek-text [data-language-variant="heb"] { font-size: 1.35rem; line-height: 1.9; }
 .perek-read .row > .center { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
 .perek-read .row > .center .btn { float: none; width: auto; margin: 0; padding: 0 1rem; }
 .perek-tabs { display: none; }
@@ -64,7 +63,6 @@
   .js .perek-hub[data-view="listen"] > :not(.perek-listen) { display: none; }
   .js .perek-hub[data-view="read"] > :not(.perek-read):not(.perek-further):not(.perek-notes) { display: none; }
   .js .perek-hub[data-view="watch"] > :not(.perek-watch) { display: none; }
-  .perek-text [data-language-variant="heb"] { font-size: 1.25rem; }
   .perek-read .row > .center .btn { flex: 1 1 100%; }
 }
 .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; margin: 0; padding: 0; font-size: .95rem; color: var(--perek-muted); }
