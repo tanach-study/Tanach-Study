@@ -312,6 +312,15 @@ class AllEndpointListsEachRecordingOnceTests(TestCase):
 
 
 class PodcastFeedTests(TestCase):
+    def test_each_feed_points_at_its_cover_on_the_cdn(self) -> None:
+        for slug in ("tanach-study", "mishna-study", "parasha-study", "parasha-plus-study"):
+            with self.subTest(feed=slug):
+                body = self.client.get(f"/feeds/podcast/{slug}").content.decode()
+                self.assertIn(
+                    f'<itunes:image href="https://cdn.tanachstudy.com/assets/podcast/{slug}-cover-v1.jpg"',
+                    body,
+                )
+
     def test_each_program_lists_only_its_recordings_with_audio(self) -> None:
         when = datetime.datetime(2024, 3, 1, tzinfo=datetime.UTC)
         mishna = make_recording(

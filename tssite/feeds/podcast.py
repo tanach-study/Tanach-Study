@@ -14,6 +14,7 @@ from django.db.models import QuerySet
 
 from tssite.catalog.api import Lesson, catalog, lessons
 from tssite.core.files import cdn_url
+from tssite.feeds.covers import COVERS
 from tssite.feeds.itunes import iTunesFeed
 from tssite.media.api import Recording
 
@@ -51,14 +52,13 @@ class PodcastFeed(Feed[Lesson, None]):
     # Which recordings, and what to call the feed and its items.
     division: ClassVar[str]
     slug: ClassVar[str]
-    image: ClassVar[str]
 
     # The `itunes:owner` email, which Apple Podcasts Connect uses to verify the owner.
     author_email = "info@tanachstudy.com"
 
     def feed_extra_kwargs(self, obj: None) -> dict[str, object]:
         return {
-            "itunes_image_url": cdn_url(self.image),
+            "itunes_image_url": cdn_url(COVERS[self.slug]),
             "itunes_explicit": False,
             "itunes_categories": (("Religion & Spirituality", "Judaism"),),
         }
@@ -122,7 +122,6 @@ class PodcastFeed(Feed[Lesson, None]):
 class MishnaPodcastFeed(PodcastFeed):
     division = "mishna"
     slug = "mishna-study"
-    image = "assets/images/ms-podcast.jpg"
     title = "Mishna Study"
     subtitle = "Mishna Study"
     link = f"{SITE}/mishna-study/"
@@ -133,7 +132,6 @@ class MishnaPodcastFeed(PodcastFeed):
 class ParashaPodcastFeed(PodcastFeed):
     division = "torah"
     slug = "parasha-study"
-    image = "assets/images/ps-podcast.jpg"
     title = "Parasha Study"
     subtitle = "Parasha Study"
     link = f"{SITE}/parasha-study/"
@@ -144,7 +142,6 @@ class ParashaPodcastFeed(PodcastFeed):
 class ParashaPlusPodcastFeed(PodcastFeed):
     division = "parasha"
     slug = "parasha-plus-study"
-    image = "assets/images/psplus-podcast.jpg"
     title = "Parasha Study Plus"
     subtitle = "Parasha Study Plus"
     link = f"{SITE}/parasha-plus-study/"
