@@ -13,7 +13,9 @@
     <p class="today-step"><a href="{{ continue_card.url }}">{{ continue_card.label }}</a></p>
     <div class="today-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ continue_card.percent }}"><span style="width: {{ continue_card.percent }}%"></span></div>
     <p class="today-muted">You were at {{ continue_card.at }}; {{ continue_card.left }} left.</p>
-    <a class="button" href="{{ continue_card.url }}">Continue</a>
+    {# dock.js turns this into a play button that resumes in the dock at the saved place; without script it is a plain player #}
+    {% if continue_card.audio %}<div class="today-resume"><audio src="{{ continue_card.audio }}" data-title="{{ continue_card.label }}" data-teacher="{{ continue_card.teacher }}" data-recording="{{ continue_card.recording_id }}" data-page="{{ continue_card.url }}" controls preload="none"></audio></div>{% endif %}
+    <a class="button" href="{{ continue_card.url }}">Open the perek</a>
   </section>
   {% endif %}
 

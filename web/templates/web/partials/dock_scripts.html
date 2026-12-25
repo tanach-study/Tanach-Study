@@ -1,0 +1,7 @@
+{% load static %}{# The player dock's scripts, for every base template. private.js comes first so the dock can ask a signed-in learner's saved places (and position.js report them); it makes no request for anyone else. position.js comes before dock.js so it reports a recording's last place before the dock moves on to the next one. #}
+<script src="{% static 'web/js/private.js' %}" defer></script>
+<script src="{% static 'web/js/position.js' %}" defer></script>
+<script src="{% static 'web/js/dock-store.js' %}" defer></script>
+<script src="{% static 'web/js/dock-prefs.js' %}" defer></script>
+<script src="{% static 'web/js/dock-resume.js' %}" defer></script>
+<script src="{% static 'web/js/dock.js' %}" defer></script>
