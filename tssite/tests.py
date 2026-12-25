@@ -313,7 +313,12 @@ class AllEndpointListsEachRecordingOnceTests(TestCase):
 
 class PodcastFeedTests(TestCase):
     def test_each_feed_points_at_its_cover_on_the_cdn(self) -> None:
-        for slug in ("tanach-study", "mishna-study", "parasha-study", "parasha-plus-study"):
+        for slug in (
+            "tanach-study",
+            "mishna-study",
+            "parasha-study",
+            "parasha-plus-study",
+        ):
             with self.subTest(feed=slug):
                 body = self.client.get(f"/feeds/podcast/{slug}").content.decode()
                 self.assertIn(
