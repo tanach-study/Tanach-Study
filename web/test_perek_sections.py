@@ -135,6 +135,23 @@ class PerekPageSectionsTests(TestCase):
         self.assertContains(response, 'loading="lazy"')
         self.assertNotContains(response, "autoplay")
 
+    def test_video_is_in_the_rail_which_opens_on_watch(self) -> None:
+        Recording.objects.filter(pk=self.recording.pk).update(video_url=VIDEO)
+        html = self.client.get(PAGE).content.decode()
+        rail = html[html.index('<aside id="listen"') : html.index("</aside>")]
+        self.assertIn('data-rail-view="watch"', rail)
+        self.assertIn("data-rail-tabs", rail)
+        self.assertIn('id="watch"', rail)
+        self.assertIn('class="perek-teachers"', rail)
+        # Watch comes before the classes, and the teachers after them
+        self.assertLess(rail.index('id="watch"'), rail.index('id="listen-classes"'))
+        self.assertLess(rail.index('id="listen-classes"'), rail.index("perek-teachers"))
+
+    def test_rail_without_a_video_has_no_switch(self) -> None:
+        html = self.client.get(PAGE).content.decode()
+        self.assertNotIn("data-rail-tabs", html)
+        self.assertNotIn("data-rail-view", html)
+
 
 class PerekSlotTemplateTests(TestCase):
     """The summary and further-reading slots, given content."""

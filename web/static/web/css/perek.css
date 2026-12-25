@@ -1,7 +1,9 @@
-/* The perek page. Desktop: the text on the left (about 60%) with Watch and
-   Further reading under it, and a Listen rail (classes, te'amim, teachers) that
-   stays in view on the right. Phone: one panel at a time, Listen first, chosen
-   by the tabs under the title (perek.js); without script every panel shows. */
+/* The perek page. Desktop: the text on the left (about 60%) with Further reading
+   under it, and a rail on the right that stays in view however long the text is:
+   the media (a Listen / Watch switch when there is a video, open on Watch), then
+   the teachers and the summary. It scrolls on its own when taller than the
+   window. Phone: one panel at a time, Listen first, chosen by the tabs under the
+   title (perek.js); without script every panel shows. */
 .perek-page { --perek-teal: #00748d; --perek-line: #e6dcc8; --perek-muted: #6b6257; --perek-bg: #faf7f0; }
 .perek-head { margin: 1.25rem 0 .5rem; }
 .perek-back { color: var(--perek-muted); font-size: .95rem; }
@@ -10,10 +12,11 @@
 .perek-step { display: inline-block; padding: .55rem 1rem; border: 1px solid var(--perek-line); border-radius: 999px; color: var(--perek-teal); font-weight: 600; text-decoration: none; }
 .perek-step:hover, .perek-step:focus-visible { background: var(--perek-bg); }
 .perek-section-title { font-size: 1.25rem; margin: 0 0 .5rem; }
-.perek-hub { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto auto auto 1fr; column-gap: 1.5rem; align-items: start; }
+.perek-hub { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto auto 1fr; column-gap: 1.5rem; align-items: start; }
 .perek-hub > * { grid-column: 1; min-width: 0; }
-.perek-hub > .perek-listen { grid-column: 2; grid-row: 1 / span 4; }
+.perek-hub > .perek-listen { grid-column: 2; grid-row: 1 / span 3; }
 .perek-listen { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; background: var(--perek-bg); border-radius: 12px; padding: .75rem 1rem 1rem; }
+body.has-dock .perek-listen { max-height: calc(100vh - 7.5rem); }
 .perek-listen .card { box-shadow: none; border: 1px solid var(--perek-line); }
 .perek-listen img { max-width: 72px; }
 .perek-listen audio { width: 100%; }
@@ -22,11 +25,11 @@
 .perek-text .card { margin-top: 0; }
 .perek-read .row > .center { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
 .perek-read .row > .center .btn { float: none; width: auto; margin: 0; padding: 0 1rem; }
-.perek-tabs { display: none; }
-.perek-tabs button { flex: 1; padding: .8rem 1rem; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; font: inherit; font-weight: 600; min-height: 44px; cursor: pointer; }
-.perek-tabs button[aria-selected="true"] { border-bottom-color: var(--perek-teal); color: var(--perek-teal); }
-.perek-tabs button:focus-visible { outline: 3px solid var(--perek-teal); outline-offset: -3px; }
-.perek-summary { background: var(--perek-bg); border-inline-start: 4px solid #b8893b; border-radius: 8px; padding: .75rem 1.1rem; margin: 0 0 1rem; }
+.perek-tabs, .perek-rail-tabs { display: none; }
+.perek-tabs button, .perek-rail-tabs button { flex: 1; padding: .8rem 1rem; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; font: inherit; font-weight: 600; min-height: 44px; cursor: pointer; }
+.perek-tabs button[aria-selected="true"], .perek-rail-tabs button[aria-selected="true"] { border-bottom-color: var(--perek-teal); color: var(--perek-teal); }
+.perek-tabs button:focus-visible, .perek-rail-tabs button:focus-visible { outline: 3px solid var(--perek-teal); outline-offset: -3px; }
+.perek-summary { background: #fff; border-inline-start: 4px solid #b8893b; border-radius: 8px; padding: .75rem 1.1rem; margin: 1rem 0 0; }
 .perek-summary p { margin: .35rem 0; line-height: 1.55; }
 .perek-eyebrow { text-transform: uppercase; letter-spacing: .06em; font-size: .75rem; color: var(--perek-muted); }
 .perek-credit { font-size: .85rem; color: var(--perek-muted); }
@@ -39,7 +42,7 @@
 .perek-teacher-text a { color: var(--perek-teal); font-weight: 600; }
 .perek-teacher-name { font-weight: 600; }
 .perek-teacher-roles { font-size: .85rem; color: var(--perek-muted); }
-.perek-watch, .perek-further { margin-top: 1.5rem; }
+.perek-further { margin-top: 1.5rem; }
 .perek-video { margin: 0 0 1rem; }
 .perek-video-frame { position: relative; aspect-ratio: 16 / 9; background: #1b1b1b; border-radius: 8px; overflow: hidden; }
 .perek-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -47,6 +50,13 @@
 .perek-video figcaption a, .perek-further a { color: var(--perek-teal); font-weight: 600; }
 .perek-further li { padding: .5rem 0; border-top: 1px solid var(--perek-line); }
 .perek-further-synopsis { display: block; font-size: .9rem; color: var(--perek-muted); }
+@media (min-width: 993px) {
+  .perek-rail-tabs { display: flex; margin: -.25rem -.25rem .75rem; border-bottom: 1px solid var(--perek-line); }
+  .perek-rail-tabs[hidden] { display: none; }
+  .js .perek-listen[data-rail-view="watch"] > .perek-rail-listen { display: none; }
+  .js .perek-listen[data-rail-view="listen"] > .perek-watch { display: none; }
+  .js .perek-listen[data-rail-view] .perek-section-title { display: none; }
+}
 @media (max-width: 992px) {
   .perek-title { font-size: 1.9rem; }
   .perek-step { padding: .6rem .9rem; font-size: .95rem; }
@@ -56,13 +66,14 @@
   .perek-hub > * { width: 100%; }
   .perek-read { order: 2; }
   .perek-listen { order: 1; position: static; max-height: none; overflow: visible; box-sizing: border-box; }
-  .perek-watch { order: 3; margin-top: 0; }
-  .perek-further, .perek-notes { order: 4; margin-top: 0; }
+  .perek-further, .perek-notes { order: 3; margin-top: 0; }
   .perek-section-title { display: none; }
   .perek-section-title-keep { display: block; }
   .js .perek-hub[data-view="listen"] > :not(.perek-listen) { display: none; }
   .js .perek-hub[data-view="read"] > :not(.perek-read):not(.perek-further):not(.perek-notes) { display: none; }
-  .js .perek-hub[data-view="watch"] > :not(.perek-watch) { display: none; }
+  .js .perek-hub[data-view="listen"] .perek-watch { display: none; }
+  .js .perek-hub[data-view="watch"] > :not(.perek-listen) { display: none; }
+  .js .perek-hub[data-view="watch"] .perek-listen > :not(.perek-watch) { display: none; }
   .perek-read .row > .center .btn { flex: 1 1 100%; }
 }
 .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; margin: 0; padding: 0; font-size: .95rem; color: var(--perek-muted); }

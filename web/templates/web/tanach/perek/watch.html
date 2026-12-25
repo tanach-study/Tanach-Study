@@ -1,6 +1,6 @@
-{# Videos of the perek's classes. Nothing is drawn without one. The iframe loads lazily and starts only when pressed. #}
+{# Videos of the perek's classes, in the rail. Nothing is drawn without one. The iframe loads lazily and starts only when pressed. #}
 {% if videos %}
-<section id="watch" class="perek-watch" aria-labelledby="tab-watch">
+<section id="watch" class="perek-watch" role="tabpanel" aria-labelledby="rail-tab-watch">
   <h2 class="perek-section-title">Watch</h2>
   {% for video in videos %}
   <figure class="perek-video">

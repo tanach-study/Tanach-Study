@@ -27,8 +27,6 @@
     {% if next_step %}<a class="perek-step perek-step-next" href="{{ next_step.url }}" rel="next">Next: <span class="perek-step-name">{{ next_step.label }}</span> &rarr;</a>{% endif %}
   </div>
 
-  {% include "web/tanach/perek/summary.html" %}
-
   {# Phone only (CSS hides it on a desktop): one panel at a time. Without script every panel shows, stacked. #}
   <div class="perek-tabs" role="tablist" aria-label="Perek sections" data-perek-tabs hidden>
     <button type="button" role="tab" id="tab-listen" aria-controls="listen" aria-selected="true" data-view="listen">Listen</button>
@@ -46,16 +44,26 @@
       </div>
     </section>
 
-    <aside id="listen" class="perek-listen" aria-labelledby="tab-listen" data-part-group>
-      <h2 class="perek-section-title">Listen</h2>
-      {% for part in parts %}
-      {% include "web/partials/audio_player.html" with player=part columns="perek-card" %}
-      {% include "web/partials/teamim_card.html" with part=part columns="perek-card" %}
-      {% endfor %}
+    {# The rail: on a desktop it stays in view beside the text however long the perek is. It holds the media (a Listen / Watch switch when the perek has a video, open on Watch), then the teachers and the summary. On a phone it is the Listen panel, and Watch is its own tab. #}
+    <aside id="listen" class="perek-listen" aria-labelledby="tab-listen" data-part-group data-rail{% if videos %} data-rail-view="watch"{% endif %}>
+      {% if videos %}
+      <div class="perek-rail-tabs" role="tablist" aria-label="Listen or watch" data-rail-tabs hidden>
+        <button type="button" role="tab" id="rail-tab-listen" aria-controls="listen-classes" aria-selected="false" tabindex="-1" data-view="listen">Listen</button>
+        <button type="button" role="tab" id="rail-tab-watch" aria-controls="watch" aria-selected="true" data-view="watch">Watch</button>
+      </div>
+      {% include "web/tanach/perek/watch.html" %}
+      {% endif %}
+      <div id="listen-classes" class="perek-rail-listen"{% if videos %} role="tabpanel" aria-labelledby="rail-tab-listen"{% endif %}>
+        <h2 class="perek-section-title">Listen</h2>
+        {% for part in parts %}
+        {% include "web/partials/audio_player.html" with player=part columns="perek-card" %}
+        {% include "web/partials/teamim_card.html" with part=part columns="perek-card" %}
+        {% endfor %}
+      </div>
       {% include "web/tanach/perek/teachers.html" %}
+      {% include "web/tanach/perek/summary.html" %}
     </aside>
 
-    {% include "web/tanach/perek/watch.html" %}
     {% include "web/tanach/perek/further.html" %}
     {% include "web/tanach/perek/notes.html" %}
   </div>
