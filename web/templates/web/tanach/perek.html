@@ -44,12 +44,12 @@
       </div>
     </section>
 
-    {# The rail: on a desktop it stays in view beside the text however long the perek is. It holds the media (a Listen / Watch switch when the perek has a video, open on Watch), then the teachers and the summary. On a phone it is the Listen panel, and Watch is its own tab. #}
-    <aside id="listen" class="perek-listen" aria-labelledby="tab-listen" data-part-group data-rail{% if videos %} data-rail-view="watch"{% endif %}>
+    {# The rail: on a desktop it stays in view beside the text however long the perek is. It holds the media (a Listen / Watch switch when the perek has a video; it opens on Listen), then the teachers and the summary. On a phone it is the Listen panel, and Watch is its own tab. #}
+    <aside id="listen" class="perek-listen" aria-labelledby="tab-listen" data-part-group data-rail{% if videos %} data-rail-view="listen"{% endif %}>
       {% if videos %}
       <div class="perek-rail-tabs" role="tablist" aria-label="Listen or watch" data-rail-tabs hidden>
-        <button type="button" role="tab" id="rail-tab-listen" aria-controls="listen-classes" aria-selected="false" tabindex="-1" data-view="listen">Listen</button>
-        <button type="button" role="tab" id="rail-tab-watch" aria-controls="watch" aria-selected="true" data-view="watch">Watch</button>
+        <button type="button" role="tab" id="rail-tab-listen" aria-controls="listen-classes" aria-selected="true" data-view="listen">Listen</button>
+        <button type="button" role="tab" id="rail-tab-watch" aria-controls="watch" aria-selected="false" tabindex="-1" data-view="watch">Watch</button>
       </div>
       {% include "web/tanach/perek/watch.html" %}
       {% endif %}

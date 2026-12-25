@@ -14,6 +14,7 @@ from web.views.perek_sections import (
 
 PAGE = "/tanach-study/perakim/yehoshua/2/"
 VIDEO = "https://www.youtube.com/embed/dQw4w9WgXcQ"
+EMBED = f"{VIDEO}?enablejsapi=1"
 
 
 def teacher(fname: str, lname: str, image: str | None = None) -> Teacher:
@@ -82,7 +83,7 @@ class PerekVideosTests(TestCase):
     def test_youtube_links_embed(self) -> None:
         self.assertEqual(
             self.videos("https://youtu.be/dQw4w9WgXcQ"),
-            [(VIDEO, "https://www.youtube.com/watch?v=dQw4w9WgXcQ")],
+            [(EMBED, "https://www.youtube.com/watch?v=dQw4w9WgXcQ")],
         )
 
     def test_other_https_links_are_links_only(self) -> None:
@@ -93,7 +94,7 @@ class PerekVideosTests(TestCase):
     def test_empty_unsafe_and_repeated_addresses_are_dropped(self) -> None:
         self.assertEqual(
             self.videos(None, "", "javascript:alert(1)", VIDEO, VIDEO),
-            [(VIDEO, "https://www.youtube.com/watch?v=dQw4w9WgXcQ")],
+            [(EMBED, "https://www.youtube.com/watch?v=dQw4w9WgXcQ")],
         )
 
     def test_title_names_the_part(self) -> None:
@@ -131,15 +132,20 @@ class PerekPageSectionsTests(TestCase):
         response = self.client.get(PAGE)
         self.assertContains(response, 'data-view="watch"')
         self.assertContains(response, 'id="watch"')
-        self.assertContains(response, f'src="{VIDEO}"')
+        self.assertContains(response, f'src="{EMBED}"')
+        self.assertContains(response, "media-exclusive.js")
         self.assertContains(response, 'loading="lazy"')
         self.assertNotContains(response, "autoplay")
 
-    def test_video_is_in_the_rail_which_opens_on_watch(self) -> None:
+    def test_video_is_in_the_rail_which_opens_on_listen(self) -> None:
         Recording.objects.filter(pk=self.recording.pk).update(video_url=VIDEO)
         html = self.client.get(PAGE).content.decode()
         rail = html[html.index('<aside id="listen"') : html.index("</aside>")]
-        self.assertIn('data-rail-view="watch"', rail)
+        self.assertIn('data-rail-view="listen"', rail)
+        self.assertIn(
+            'id="rail-tab-listen" aria-controls="listen-classes" aria-selected="true"',
+            rail,
+        )
         self.assertIn("data-rail-tabs", rail)
         self.assertIn('id="watch"', rail)
         self.assertIn('class="perek-teachers"', rail)

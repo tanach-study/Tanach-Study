@@ -1,6 +1,6 @@
 /* The perek page. On a phone the Listen / Read (/ Watch, when the perek has a
    video) tabs show one panel at a time. On a desktop the rail beside the text
-   has a Listen / Watch switch when there is a video, and opens on Watch.
+   has a Listen / Watch switch when there is a video, and opens on Listen.
    #listen, #read or #watch in the address picks one. Without script every
    panel shows. */
 (function () {

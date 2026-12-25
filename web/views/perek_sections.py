@@ -30,7 +30,11 @@ class PerekVideo:
     title: str
     teacher: str
     embed_url: str | None
-    """The address to put in an iframe; None when it is not a YouTube video."""
+    """The address to put in an iframe; None when it is not a YouTube video.
+
+    It turns on YouTube's message protocol, so playing it can pause the class
+    and playing the class can pause it (media-exclusive.js).
+    """
     watch_url: str
 
 
@@ -126,7 +130,9 @@ def perek_videos(lessons: list[Lesson], unit_label: str) -> list[PerekVideo]:
             PerekVideo(
                 title=f"{unit_label}, {part}" if part else unit_label,
                 teacher=teacher,
-                embed_url=f"https://www.youtube.com/embed/{video}" if video else None,
+                embed_url=f"https://www.youtube.com/embed/{video}?enablejsapi=1"
+                if video
+                else None,
                 watch_url=f"https://www.youtube.com/watch?v={video}" if video else url,
             )
         )

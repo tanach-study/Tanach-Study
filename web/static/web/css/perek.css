@@ -51,6 +51,17 @@ body.has-dock .perek-listen { max-height: calc(100vh - 7.5rem); }
 .perek-further li { padding: .5rem 0; border-top: 1px solid var(--perek-line); }
 .perek-further-synopsis { display: block; font-size: .9rem; color: var(--perek-muted); }
 @media (min-width: 993px) {
+  /* Materialize's container is 70% of the window here, too narrow for text and rail */
+  .container.perek-page { width: 92%; max-width: 1240px; }
+  .perek-hub { grid-template-columns: minmax(0, 1fr) clamp(320px, 31%, 390px); column-gap: 2rem; }
+  .perek-listen .card .card-content { padding: 1rem 1.1rem; }
+  .perek-listen .card .card-title { font-size: 1.1rem; line-height: 1.35; }
+  .perek-listen .card .card-tabs .tabs { height: 40px; }
+  .perek-listen .card .card-tabs .tab { line-height: 40px; height: 40px; min-width: 0; padding: 0; }
+  .perek-listen .card .card-tabs .tab div { font-size: .85rem; letter-spacing: .02em; padding: 0 .5rem; }
+  /* site.css enlarges the chosen part to 16px; in the rail the bold and underline mark it */
+  .perek-listen .card .card-tabs .tab .nach-active-part { font-size: .85rem !important; }
+  .perek-listen .section { padding: .5rem 0; }
   .perek-rail-tabs { display: flex; margin: -.25rem -.25rem .75rem; border-bottom: 1px solid var(--perek-line); }
   .perek-rail-tabs[hidden] { display: none; }
   .js .perek-listen[data-rail-view="watch"] > .perek-rail-listen { display: none; }
