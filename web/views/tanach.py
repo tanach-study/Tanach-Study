@@ -39,11 +39,17 @@ def sefer(request: HttpRequest, sefer: str) -> HttpResponse:
     )
 
 
+def teacher_name(teacher: Teacher | None) -> str:
+    """The teacher as the player shows them ("" for none)."""
+    if teacher is None:
+        return ""
+    return player_name(teacher.title, teacher.fname, teacher.mname, teacher.lname)
+
+
 def _teacher_fields(teacher: Teacher | None) -> tuple[str | None, str, str]:
     if teacher is None:
         return None, "", ""
-    names = (teacher.title, teacher.fname, teacher.mname, teacher.lname)
-    return teacher.image_url, player_name(*names), teacher.short_bio
+    return teacher.image_url, teacher_name(teacher), teacher.short_bio
 
 
 def _step(current: str, step: tuple[str, str] | None) -> dict[str, str] | None:

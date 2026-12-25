@@ -29,7 +29,14 @@
  * - The playback speed is chosen in the dock and kept in its own localStorage key
  *   (dock-prefs.js), apart from the record.
  *
- * Nothing is sent to the server.
+ * - Resuming on any device. For a signed-in learner the dock asks the server where
+ *   they stopped in this page's recordings and in the one it holds (through
+ *   tsPrivate, private.js, which asks nothing for anyone else; position.js reports
+ *   the places). A recording started from a play button, from the next part or the
+ *   next perek, begins at that place; the recording the dock already holds moves to
+ *   it when it is newer than this device's own, also each time the page is shown
+ *   again while the dock is paused. The rules are in dock-resume.js. The dock then
+ *   says so, with Start over. Signed out, the place is this device's only.
  */
 (function () {
   'use strict';
@@ -42,6 +49,7 @@
   var audio = dock && dock.querySelector('[data-dock-audio]');
   var store = window.tsDockStore;
   var prefs = window.tsDockPrefs;
+  var resume = window.tsDockResume; // optional: without it the dock resumes on this device only
   if (!dock || !audio || !store || !prefs) {
     document.documentElement.classList.remove('ts-dock-on'); // keep the native players
     return;
@@ -56,7 +64,9 @@
     total: dock.querySelector('[data-dock-total]'),
     status: dock.querySelector('[data-dock-status]'),
     speed: dock.querySelector('[data-dock-speed]'),
-    download: dock.querySelector('[data-dock-download]')
+    download: dock.querySelector('[data-dock-download]'),
+    note: dock.querySelector('[data-dock-resume]'),
+    noteText: dock.querySelector('[data-dock-resume-text]')
   };
 
   // Reading area('localStorage') itself can throw when storage is blocked
@@ -76,6 +86,13 @@
   var seeking = false;
   var lastSave = 0;
   var advancing = false; // the next perek is being opened: the record is already written
+  // Resuming on any device
+  var places = {}; // recording id -> the server's place {position, duration, at}
+  var localAt = 0; // when this device last wrote (or read) the place of what the dock holds
+  var touched = false; // the learner moved the playhead since the recording was docked
+  var awaitingPlace = false; // started from 0 because the server had not answered yet
+  var asking = 0; // questions to the server not yet answered
+  var noteTimer = null;
 
   function each(list, callback) {
     Array.prototype.forEach.call(list, callback);
@@ -107,14 +124,21 @@
     }
   }
 
+  // A recording shown away from its perek (the Today page) names its page
+  function pageOf(a) {
+    var page = a.getAttribute('data-page') || '';
+    return /^\/(?!\/)\S*$/.test(page) ? page : '';
+  }
+
   function track(a) {
+    var page = pageOf(a);
     return {
       src: a.getAttribute('src'),
       title: a.getAttribute('data-title') || document.title,
       teacher: a.getAttribute('data-teacher') || '',
       recording: a.getAttribute('data-recording') || '',
-      pageUrl: here(),
-      nextUrl: isClass(a) ? nextLink() : ''
+      pageUrl: page || here(),
+      nextUrl: isClass(a) && !page ? nextLink() : ''
     };
   }
 
@@ -178,6 +202,11 @@
 
   // Put a recording in the dock, paused, at `time`
   function load(item, time) {
+    if (!current || current.src !== item.src) {
+      hideNote();
+    }
+    touched = false;
+    awaitingPlace = false;
     current = {
       src: item.src,
       title: item.title,
@@ -198,6 +227,112 @@
       }
     }
     render();
+  }
+
+  // --- Resuming where a signed-in learner stopped, on any device -------------
+
+  function position() {
+    return audio.currentTime || pendingTime;
+  }
+
+  function hideNote() {
+    if (noteTimer) {
+      window.clearTimeout(noteTimer);
+      noteTimer = null;
+    }
+    if (els.note) {
+      els.note.hidden = true;
+    }
+  }
+
+  function showNote(seconds) {
+    var text = 'Picked up at ' + format(seconds) + ', where you stopped';
+    if (els.note && els.noteText) {
+      els.noteText.textContent = text + '.';
+      els.note.hidden = false;
+      if (noteTimer) {
+        window.clearTimeout(noteTimer);
+      }
+      noteTimer = window.setTimeout(hideNote, 30000);
+    }
+    announce(text);
+  }
+
+  // Move what the dock holds to `seconds`, playing or not
+  function moveTo(seconds) {
+    if (audio.readyState >= 1) {
+      audio.currentTime = seconds;
+    } else {
+      pendingTime = seconds;
+      try {
+        audio.currentTime = seconds;
+      } catch (e) {
+        // Applied when the metadata arrives
+      }
+    }
+    renderTime();
+  }
+
+  // Load a recording that is not in the dock, at the learner's saved place if any
+  function loadFresh(item) {
+    var place = resume && item.recording ? places[item.recording] : null;
+    load(item, resume ? resume.startAt(place) : 0);
+    awaitingPlace = !place && asking > 0;
+    if (place) {
+      showNote(place.position);
+    }
+  }
+
+  // The server answered: use its place where it is newer than this device's
+  function applyPlaces() {
+    var place = current && current.recording ? places[current.recording] : null;
+    var started = awaitingPlace;
+    awaitingPlace = false;
+    if (!place || touched) {
+      return;
+    }
+    if (started) {
+      // Started from the beginning a moment ago; jump to the saved place
+      if (position() < 15) {
+        isOwner = true;
+        moveTo(place.position);
+        showNote(place.position);
+        save();
+      }
+      return;
+    }
+    if (audio.paused && resume.prefer(place, localAt, Math.floor(position()))) {
+      isOwner = true;
+      moveTo(place.position);
+      showNote(place.position);
+      save();
+    }
+  }
+
+  // Ask the server for its places (nothing is asked when nobody is signed in)
+  function askPlaces(list) {
+    var priv = window.tsPrivate;
+    var url = resume && priv ? resume.query(list) : '';
+    if (!url) {
+      return;
+    }
+    asking += 1;
+    priv.get(url).then(function (answer) {
+      asking -= 1;
+      var found = resume.places(answer, Date.now());
+      Object.keys(found).forEach(function (id) {
+        places[id] = found[id];
+      });
+      applyPlaces();
+    });
+  }
+
+  function askAboutPage() {
+    var list = recordings().map(function (item) { return item.recording; });
+    if (current && current.recording) {
+      list.unshift(current.recording);
+    }
+    askPlaces(list);
   }
 
   function play() {
@@ -225,11 +360,25 @@
 
   // --- The one stored record ---------------------------------------------------
 
+  // Nothing changed since the record was written: a paused recording at the same place
+  function unchanged() {
+    var record = store.read(area('localStorage'), Date.now());
+    return !!record && audio.paused && !record.playing && !record.advance &&
+      record.owner === tab && record.src === current.src &&
+      record.position === Math.max(0, Math.floor(position()));
+  }
+
   function save() {
     if (!current || !isOwner || advancing) {
       return;
     }
+    // Rewriting it would make an old place look new (leaving a page saves too), and
+    // a place from another device would then never seem newer than this one
+    if (unchanged()) {
+      return;
+    }
     lastSave = Date.now();
+    localAt = lastSave;
     store.write(area('localStorage'), {
       src: current.src,
       title: current.title,
@@ -252,6 +401,7 @@
     current = null;
     pendingTime = 0;
     isOwner = false;
+    hideNote();
     store.clear(area('localStorage'));
     render();
   }
@@ -380,7 +530,7 @@
     }
     isOwner = true;
     if (!current || current.src !== a.getAttribute('src')) {
-      load(track(a), 0);
+      loadFresh(track(a));
     }
     play();
     save();
@@ -404,7 +554,7 @@
       });
       if (index >= 0 && index + 1 < list.length) {
         isOwner = true;
-        load(list[index + 1], 0);
+        loadFresh(list[index + 1]);
         play();
         save();
         announce('Playing ' + current.title);
@@ -437,7 +587,7 @@
       return;
     }
     isOwner = true;
-    load(list[0], 0);
+    loadFresh(list[0]);
     play();
     save();
     announce('Playing ' + current.title);
@@ -460,6 +610,7 @@
     }
     isOwner = mine;
     load(record, record.position);
+    localAt = record.updatedAt;
     if (mine && record.playing && fresh) {
       play(); // carries on; if the browser refuses, the dock stays ready to resume
     }
@@ -482,6 +633,7 @@
       render();
       return;
     }
+    localAt = record.updatedAt;
     if (!current || current.src !== record.src) {
       load(record, record.position);
     } else {
@@ -521,6 +673,13 @@
       return;
     }
     isOwner = true;
+    if (action === 'restart') {
+      touched = true;
+      hideNote();
+      moveTo(0);
+      save();
+      return;
+    }
     if (action === 'toggle') {
       if (audio.paused) {
         play();
@@ -530,6 +689,7 @@
     } else if (audio.readyState >= 1) {
       var span = action === 'back' ? -SKIP : SKIP;
       var end = isFinite(audio.duration) ? audio.duration : Infinity;
+      touched = true;
       audio.currentTime = Math.min(Math.max(audio.currentTime + span, 0), end);
     }
     save();
@@ -549,6 +709,7 @@
   els.seek.addEventListener('change', function () {
     seeking = false;
     isOwner = true;
+    touched = true;
     if (audio.readyState >= 1) {
       audio.currentTime = parseFloat(els.seek.value);
     } else {
@@ -619,10 +780,15 @@
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') {
       save();
+    } else if (current && current.recording && audio.paused) {
+      // Back on this device: the learner may have listened on another meanwhile
+      touched = false;
+      askPlaces([current.recording]);
     }
   });
 
   restorePrefs();
   restore();
   syncCards();
+  askAboutPage();
 })();

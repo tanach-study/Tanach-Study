@@ -98,7 +98,8 @@ def undo_learned(user: User, recording_id: int) -> Learned | None:
 # "continue" card does not offer its last few seconds
 FINISHED_FRACTION = 0.95
 FINISHED_SECONDS_LEFT = 20
-# Too early to be worth resuming
+# Too early to be worth resuming: a place this near the start (a learner who
+# chose "Start over", or who stopped in the first seconds) forgets the old one
 MIN_SECONDS = 10
 
 
@@ -107,6 +108,7 @@ class Position:
     recording_id: int
     position_seconds: int
     duration_seconds: int
+    updated_at: datetime.datetime | None = None
 
     @property
     def seconds_left(self) -> int:
@@ -135,6 +137,7 @@ def save_position(
         RecordingPosition.objects.filter(user=user, recording_id=recording_id).delete()
         return True
     if position_seconds < MIN_SECONDS:
+        RecordingPosition.objects.filter(user=user, recording_id=recording_id).delete()
         return True
     RecordingPosition.objects.update_or_create(
         user=user,
@@ -152,4 +155,23 @@ def latest_unfinished(user: User) -> Position | None:
     row = RecordingPosition.objects.filter(user=user).order_by("-updated_at").first()
     if row is None:
         return None
-    return Position(row.recording_id, row.position_seconds, row.duration_seconds)
+    return Position(
+        row.recording_id, row.position_seconds, row.duration_seconds, row.updated_at
+    )
+
+
+def positions_for(user: User, recording_ids: list[int]) -> dict[int, Position]:
+    """Where the learner stopped in each of these recordings that they have a
+    place in, for the player to resume there on any device."""
+    rows = RecordingPosition.objects.filter(
+        user=user, recording_id__in=recording_ids[:MAX_RECORDINGS_PER_REQUEST]
+    )
+    return {
+        row.recording_id: Position(
+            row.recording_id,
+            row.position_seconds,
+            row.duration_seconds,
+            row.updated_at,
+        )
+        for row in rows
+    }

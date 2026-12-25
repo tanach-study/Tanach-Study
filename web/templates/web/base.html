@@ -29,9 +29,7 @@
 {% include "web/partials/footer.html" %}
 {% include "web/partials/dock.html" %}
 <script src="{% static 'web/js/site.js' %}" defer></script>
-<script src="{% static 'web/js/dock-store.js' %}" defer></script>
-<script src="{% static 'web/js/dock-prefs.js' %}" defer></script>
-<script src="{% static 'web/js/dock.js' %}" defer></script>
+{% include "web/partials/dock_scripts.html" %}
 {% block scripts %}{% endblock %}
 </body>
 </html>
