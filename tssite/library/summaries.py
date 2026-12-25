@@ -1,0 +1,238 @@
+"""Daily perek summaries: what the perek page shows, and the CSV importer.
+
+The summaries are posted each day in the WhatsApp group and written by Yeshivat
+Har Etzion. Pages read only published rows. Unless `SUMMARY_FULL_TEXT` is on, a
+page shows an excerpt and the link to the full summary, because republishing the
+whole text needs Har Etzion's permission.
+"""
+
+import csv
+import datetime
+import re
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field
+from typing import TextIO
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.utils import timezone
+from django.utils.html import escape
+from django.utils.safestring import SafeString, mark_safe
+
+from tssite.library.models import (
+    PerekSummary,
+    SummaryLanguage,
+    SummaryStatus,
+    Unit,
+)
+
+# The credit line under every summary. One place to change the wording.
+CREDIT = "Summary from שניים ליום, Yeshivat Har Etzion"
+
+# The longest excerpt, in characters, when only an excerpt is shown
+EXCERPT_LENGTH = 280
+
+_BOLD = re.compile(r"(?<![\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])")
+_ITALIC = re.compile(r"(?<![\w_])_(?=\S)([^_\n]+?)(?<=\S)_(?![\w_])")
+
+
+def _paragraphs(text: str) -> list[str]:
+    """Paragraphs of a chat message: each non-empty line is one."""
+    return [line.strip() for line in text.splitlines() if line.strip()]
+
+
+def _format(line: str) -> SafeString:
+    """Escape a line, then turn WhatsApp's *bold* and _italic_ into HTML."""
+    html: str = escape(line)
+    html = _BOLD.sub(r"<strong>\1</strong>", html)
+    html = _ITALIC.sub(r"<em>\1</em>", html)
+    # Escaped above; the only markup is the tags added here
+    return mark_safe(html)
+
+
+def _strip_marks(line: str) -> str:
+    return _ITALIC.sub(r"\1", _BOLD.sub(r"\1", line))
+
+
+def excerpt(text: str, limit: int = EXCERPT_LENGTH) -> str:
+    """The first paragraph, cut at a word boundary to at most `limit` characters."""
+    paragraphs = _paragraphs(text)
+    if not paragraphs:
+        return ""
+    first = _strip_marks(paragraphs[0])
+    if len(first) <= limit and len(paragraphs) == 1:
+        return first
+    if len(first) <= limit:
+        return f"{first} …"
+    cut = first[:limit].rsplit(" ", 1)[0].rstrip(",;:.-–—")
+    return f"{cut} …"
+
+
+@dataclass(frozen=True)
+class SummaryView:
+    """A published summary as a page draws it."""
+
+    language: str
+    direction: str
+    paragraphs: list[SafeString]
+    is_excerpt: bool
+    posted_on: datetime.date | None
+    source_url: str
+    credit: str = CREDIT
+
+
+def view_of(summary: PerekSummary, *, full_text: bool | None = None) -> SummaryView:
+    full = settings.SUMMARY_FULL_TEXT if full_text is None else full_text
+    paragraphs = (
+        [_format(line) for line in _paragraphs(summary.body)]
+        if full
+        else [_format(excerpt(summary.body))]
+    )
+    hebrew = summary.language == SummaryLanguage.HEBREW
+    return SummaryView(
+        language=summary.language,
+        direction="rtl" if hebrew else "ltr",
+        paragraphs=paragraphs,
+        is_excerpt=not full,
+        posted_on=summary.posted_on,
+        source_url=summary.source_url,
+    )
+
+
+def summaries_for_perek(
+    sefer: str, perek: str, corpora: Sequence[str]
+) -> list[SummaryView]:
+    """The published summaries of a perek, English first."""
+    rows = PerekSummary.objects.filter(
+        unit__book__group__corpus__key__in=corpora,
+        unit__book__slug=sefer,
+        unit__slug=perek,
+        status=SummaryStatus.PUBLISHED,
+    ).order_by("language")
+    return [view_of(row) for row in rows]
+
+
+def publish(summaries: Iterable[PerekSummary]) -> int:
+    """Publish drafts; returns how many changed."""
+    now = timezone.now()
+    count = 0
+    for summary in summaries:
+        if summary.status != SummaryStatus.PUBLISHED:
+            summary.status = SummaryStatus.PUBLISHED
+            summary.published_at = now
+            summary.save(update_fields=["status", "published_at", "updated_at"])
+            count += 1
+    return count
+
+
+def unpublish(summaries: Iterable[PerekSummary]) -> int:
+    """Move published summaries back to draft; returns how many changed."""
+    count = 0
+    for summary in summaries:
+        if summary.status != SummaryStatus.DRAFT:
+            summary.status = SummaryStatus.DRAFT
+            summary.save(update_fields=["status", "updated_at"])
+            count += 1
+    return count
+
+
+# The CSV importer
+
+COLUMNS = ("date", "sefer", "perek", "language", "text", "url")
+
+
+@dataclass
+class ImportReport:
+    created: int = 0
+    updated: int = 0
+    kept_published: int = 0
+    problems: list[str] = field(default_factory=list)
+
+
+def _language(value: str) -> str | None:
+    value = value.strip().lower()
+    if value in ("", "en", "english"):
+        return SummaryLanguage.ENGLISH
+    if value in ("he", "hebrew", "עברית"):
+        return SummaryLanguage.HEBREW
+    return None
+
+
+def _date(value: str) -> datetime.date | None:
+    value = value.strip()
+    return datetime.date.fromisoformat(value) if value else None
+
+
+def import_csv(
+    source: TextIO, corpora: Sequence[str], *, publish_rows: bool = False
+) -> ImportReport:
+    """Read summaries from a CSV with the `COLUMNS` header.
+
+    A row becomes a draft (published with `publish_rows`) for its perek and
+    language; it replaces an existing draft but never a published summary. Rows
+    whose perek is not in the library, or that cannot be read, are listed in the
+    report and skipped. Nothing is written if the header is wrong.
+    """
+    report = ImportReport()
+    reader = csv.DictReader(source)
+    missing = [name for name in COLUMNS if name not in (reader.fieldnames or [])]
+    if missing:
+        report.problems.append(f"missing columns: {', '.join(missing)}")
+        return report
+    with transaction.atomic():
+        for number, row in enumerate(reader, start=2):
+            _import_row(row, number, corpora, publish_rows, report)
+    return report
+
+
+def _import_row(
+    row: dict[str, str],
+    number: int,
+    corpora: Sequence[str],
+    publish_rows: bool,
+    report: ImportReport,
+) -> None:
+    sefer = (row.get("sefer") or "").strip().lower()
+    perek = (row.get("perek") or "").strip()
+    text = (row.get("text") or "").strip()
+    where = f"line {number} ({sefer} {perek})"
+    language = _language(row.get("language") or "")
+    if language is None:
+        report.problems.append(f"{where}: unknown language {row.get('language')!r}")
+        return
+    if not text:
+        report.problems.append(f"{where}: no text")
+        return
+    try:
+        posted_on = _date(row.get("date") or "")
+    except ValueError:
+        report.problems.append(f"{where}: date is not YYYY-MM-DD")
+        return
+    unit = Unit.objects.filter(
+        book__group__corpus__key__in=corpora, book__slug=sefer, slug=perek
+    ).first()
+    if unit is None:
+        report.problems.append(f"{where}: no such perek in the library")
+        return
+    existing = PerekSummary.objects.filter(unit=unit, language=language).first()
+    if existing is not None and existing.status == SummaryStatus.PUBLISHED:
+        report.kept_published += 1
+        return
+    summary = existing or PerekSummary(unit=unit, language=language)
+    summary.body = text
+    summary.posted_on = posted_on
+    summary.source_url = (row.get("url") or "").strip()
+    if publish_rows:
+        summary.status = SummaryStatus.PUBLISHED
+        summary.published_at = timezone.now()
+    try:
+        summary.full_clean()
+    except ValidationError as error:
+        report.problems.append(f"{where}: {'; '.join(error.messages)}")
+        return
+    summary.save()
+    if existing is None:
+        report.created += 1
+    else:
+        report.updated += 1

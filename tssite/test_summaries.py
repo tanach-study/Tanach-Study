@@ -1,0 +1,235 @@
+import datetime
+import io
+import tempfile
+from pathlib import Path
+
+from django.contrib.auth import get_user_model
+from django.core.management import CommandError, call_command
+from django.test import TestCase, override_settings
+
+from tssite.library.api import PerekSummary, SummaryStatus, Unit, summaries
+from tssite.testing import make_recording
+
+NACH = ("neviim_rishonim", "ketuvim")
+
+# Test fixtures only: not real summaries from the group.
+TEST_TEXT = (
+    "TEST FIXTURE: first paragraph with *bold* and _italic_ words.\n"
+    "\n"
+    "TEST FIXTURE: second paragraph."
+)
+
+
+def _csv(*rows: str) -> io.StringIO:
+    return io.StringIO("date,sefer,perek,language,text,url\n" + "\n".join(rows))
+
+
+class ExcerptTests(TestCase):
+    def test_short_single_paragraph_is_whole(self) -> None:
+        self.assertEqual(summaries.excerpt("One line."), "One line.")
+
+    def test_more_paragraphs_get_an_ellipsis(self) -> None:
+        self.assertEqual(summaries.excerpt("One.\nTwo."), "One. …")
+
+    def test_long_paragraph_is_cut_at_a_word(self) -> None:
+        text = "word " * 100
+        result = summaries.excerpt(text, limit=22)
+        self.assertEqual(result, "word word word word …")
+
+    def test_marks_are_stripped(self) -> None:
+        self.assertEqual(summaries.excerpt("*Bold* and _it_"), "Bold and it")
+
+    def test_empty(self) -> None:
+        self.assertEqual(summaries.excerpt("\n \n"), "")
+
+
+class ViewTests(TestCase):
+    def setUp(self) -> None:
+        unit = make_recording(unit="2").part.unit
+        self.summary = PerekSummary.objects.create(unit=unit, body=TEST_TEXT)
+
+    def test_full_text_formats_and_escapes(self) -> None:
+        self.summary.body = "<script>x</script> *bold*"
+        view = summaries.view_of(self.summary, full_text=True)
+        self.assertEqual(
+            view.paragraphs, ["&lt;script&gt;x&lt;/script&gt; <strong>bold</strong>"]
+        )
+
+    def test_full_text_keeps_paragraphs(self) -> None:
+        view = summaries.view_of(self.summary, full_text=True)
+        self.assertEqual(len(view.paragraphs), 2)
+        self.assertIn("<em>italic</em>", view.paragraphs[0])
+        self.assertFalse(view.is_excerpt)
+
+    def test_excerpt_is_one_paragraph(self) -> None:
+        view = summaries.view_of(self.summary, full_text=False)
+        self.assertTrue(view.is_excerpt)
+        self.assertEqual(len(view.paragraphs), 1)
+        self.assertTrue(view.paragraphs[0].endswith("…"))
+
+    def test_hebrew_is_rtl(self) -> None:
+        self.summary.language = "he"
+        self.assertEqual(summaries.view_of(self.summary).direction, "rtl")
+
+    def test_only_published_are_listed(self) -> None:
+        self.assertEqual(summaries.summaries_for_perek("yehoshua", "2", NACH), [])
+        summaries.publish([self.summary])
+        self.assertEqual(len(summaries.summaries_for_perek("yehoshua", "2", NACH)), 1)
+        self.assertEqual(summaries.summaries_for_perek("yehoshua", "3", NACH), [])
+        self.assertEqual(summaries.summaries_for_perek("yehoshua", "2", ("x",)), [])
+
+    def test_publish_and_unpublish(self) -> None:
+        self.assertEqual(summaries.publish([self.summary]), 1)
+        self.summary.refresh_from_db()
+        self.assertEqual(self.summary.status, SummaryStatus.PUBLISHED)
+        self.assertIsNotNone(self.summary.published_at)
+        self.assertEqual(summaries.publish([self.summary]), 0)
+        self.assertEqual(summaries.unpublish([self.summary]), 1)
+        self.summary.refresh_from_db()
+        self.assertEqual(self.summary.status, SummaryStatus.DRAFT)
+
+
+class ImportTests(TestCase):
+    def setUp(self) -> None:
+        make_recording(unit="1")
+        make_recording(unit="2")
+
+    def test_creates_drafts(self) -> None:
+        report = summaries.import_csv(
+            _csv(
+                '2026-12-20,yehoshua,1,en,"TEST FIXTURE one",https://example.org/1',
+                "2026-12-20,Yehoshua,1,he,TEST FIXTURE עברית,",
+                ",yehoshua,2,english,TEST FIXTURE two,",
+            ),
+            NACH,
+        )
+        self.assertEqual((report.created, report.updated), (3, 0))
+        self.assertEqual(report.problems, [])
+        row = PerekSummary.objects.get(unit__slug="1", language="en")
+        self.assertEqual(row.status, SummaryStatus.DRAFT)
+        self.assertEqual(row.posted_on, datetime.date(2026, 12, 20))
+        self.assertEqual(row.source_url, "https://example.org/1")
+        self.assertIsNone(PerekSummary.objects.get(unit__slug="2").posted_on)
+
+    def test_publish_flag(self) -> None:
+        summaries.import_csv(
+            _csv(",yehoshua,1,en,TEST FIXTURE,"), NACH, publish_rows=True
+        )
+        row = PerekSummary.objects.get()
+        self.assertEqual(row.status, SummaryStatus.PUBLISHED)
+        self.assertIsNotNone(row.published_at)
+
+    def test_replaces_draft_keeps_published(self) -> None:
+        summaries.import_csv(_csv(",yehoshua,1,en,first,", ",yehoshua,2,en,a,"), NACH)
+        summaries.publish(PerekSummary.objects.filter(unit__slug="2"))
+        report = summaries.import_csv(
+            _csv(",yehoshua,1,en,second,", ",yehoshua,2,en,b,"), NACH
+        )
+        self.assertEqual((report.updated, report.kept_published), (1, 1))
+        self.assertEqual(PerekSummary.objects.get(unit__slug="1").body, "second")
+        self.assertEqual(PerekSummary.objects.get(unit__slug="2").body, "a")
+
+    def test_reports_bad_rows(self) -> None:
+        report = summaries.import_csv(
+            _csv(
+                ",yehoshua,9,en,no such perek,",
+                ",yehoshua,1,fr,bad language,",
+                ",yehoshua,1,en,,",
+                "20/12/2026,yehoshua,1,en,bad date,",
+                ",yehoshua,1,en,bad url,not a url",
+            ),
+            NACH,
+        )
+        self.assertEqual(report.created, 0)
+        self.assertEqual(len(report.problems), 5)
+        self.assertIn("line 2 (yehoshua 9): no such perek", report.problems[0])
+        self.assertFalse(PerekSummary.objects.exists())
+
+    def test_wrong_header_writes_nothing(self) -> None:
+        report = summaries.import_csv(io.StringIO("sefer,perek\nyehoshua,1\n"), NACH)
+        self.assertEqual(
+            report.problems, ["missing columns: date, language, text, url"]
+        )
+
+    def test_command(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "s.csv"
+            path.write_text(
+                "\ufeffdate,sefer,perek,language,text,url\n,yehoshua,1,en,TEST,\n",
+                encoding="utf-8",
+            )
+            out = io.StringIO()
+            call_command("import_summaries", str(path), "--publish", stdout=out)
+        self.assertIn("1 created", out.getvalue())
+        self.assertEqual(PerekSummary.objects.get().status, SummaryStatus.PUBLISHED)
+
+    def test_command_missing_file(self) -> None:
+        with self.assertRaises(CommandError):
+            call_command("import_summaries", "/nonexistent.csv")
+
+
+class PerekPageSummaryTests(TestCase):
+    def setUp(self) -> None:
+        unit = make_recording(unit="2").part.unit
+        self.unit: Unit = unit
+        self.en = PerekSummary.objects.create(
+            unit=unit,
+            body=TEST_TEXT,
+            posted_on=datetime.date(2026, 12, 20),
+            source_url="https://example.org/full",
+        )
+
+    def test_no_summary_no_card(self) -> None:
+        response = self.client.get("/tanach-study/perakim/yehoshua/2/")
+        self.assertNotContains(response, "Daily summary")
+
+    def test_excerpt_by_default(self) -> None:
+        summaries.publish([self.en])
+        response = self.client.get("/tanach-study/perakim/yehoshua/2/")
+        self.assertContains(response, "Daily summary")
+        self.assertContains(response, summaries.CREDIT)
+        self.assertContains(response, 'datetime="2026-12-20"')
+        self.assertContains(response, "Read the full summary")
+        self.assertContains(response, 'href="https://example.org/full"')
+        self.assertNotContains(response, "second paragraph")
+
+    @override_settings(SUMMARY_FULL_TEXT=True)
+    def test_full_text_when_allowed(self) -> None:
+        summaries.publish([self.en])
+        response = self.client.get("/tanach-study/perakim/yehoshua/2/")
+        self.assertContains(response, "second paragraph")
+        self.assertContains(response, "<strong>bold</strong>")
+        self.assertNotContains(response, "Read the full summary")
+
+    def test_hebrew_summary_is_marked_rtl(self) -> None:
+        he = PerekSummary.objects.create(unit=self.unit, language="he", body="עברית")
+        summaries.publish([he])
+        response = self.client.get("/tanach-study/perakim/yehoshua/2/")
+        self.assertContains(response, 'lang="he" dir="rtl"')
+
+
+class AdminTests(TestCase):
+    def setUp(self) -> None:
+        self.user = get_user_model().objects.create_superuser("staff", "", "pw")
+        self.client.force_login(self.user)
+        self.summary = PerekSummary.objects.create(
+            unit=make_recording(unit="1").part.unit, body="TEST FIXTURE"
+        )
+
+    def test_changelist_and_publish_action(self) -> None:
+        url = "/admin/tssite/pereksummary/"
+        self.assertEqual(self.client.get(url).status_code, 200)
+        response = self.client.post(
+            url,
+            {"action": "publish", "_selected_action": [str(self.summary.id)]},
+            follow=True,
+        )
+        self.assertContains(response, "Published 1 summaries.")
+        self.summary.refresh_from_db()
+        self.assertEqual(self.summary.status, SummaryStatus.PUBLISHED)
+
+    def test_change_page(self) -> None:
+        response = self.client.get(
+            f"/admin/tssite/pereksummary/{self.summary.id}/change/"
+        )
+        self.assertEqual(response.status_code, 200)

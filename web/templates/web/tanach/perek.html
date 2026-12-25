@@ -1,6 +1,6 @@
 {% extends "web/base.html" %}
 {% load static %}
-{% block head %}<link rel="stylesheet" href="{% static 'web/css/learned.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek.css' %}"><link rel="stylesheet" href="{% static 'web/css/text.css' %}"><script>document.documentElement.classList.add("js")</script>{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/learned.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek.css' %}"><link rel="stylesheet" href="{% static 'web/css/text.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek-summary.css' %}"><script>document.documentElement.classList.add("js")</script>{% endblock %}
 {% block scripts %}<script src="{% static 'web/js/private.js' %}" defer></script><script src="{% static 'web/js/learned.js' %}" defer></script><script src="{% static 'web/js/position.js' %}" defer></script><script src="{% static 'web/js/text-prefs.js' %}" defer></script>{% endblock %}
 {% block content %}
 <div class="container perek-page">
@@ -26,6 +26,8 @@
     {% if previous_step %}<a class="perek-step perek-step-prev" href="{{ previous_step.url }}" rel="prev">&larr; Previous: <span class="perek-step-name">{{ previous_step.label }}</span></a>{% else %}<span></span>{% endif %}
     {% if next_step %}<a class="perek-step perek-step-next" href="{{ next_step.url }}" rel="next">Next: <span class="perek-step-name">{{ next_step.label }}</span> &rarr;</a>{% endif %}
   </div>
+
+  {% include "web/partials/perek_summary.html" %}
 
   {# Phone only (CSS hides it on a desktop): one panel at a time. Without script both panels show, stacked. #}
   <div class="perek-tabs" role="tablist" aria-label="Perek sections" data-perek-tabs hidden>

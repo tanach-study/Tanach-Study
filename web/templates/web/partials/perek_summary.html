@@ -1,0 +1,13 @@
+{# The daily summary from the WhatsApp group (tssite.library.summaries), above the text and audio. Nothing when there is none. #}
+{% if summaries %}
+<section class="perek-summary" aria-labelledby="perek-summary-title">
+  <h2 id="perek-summary-title" class="perek-summary-title">Daily summary</h2>
+  {% for summary in summaries %}
+  <article class="perek-summary-item" lang="{{ summary.language }}" dir="{{ summary.direction }}">
+    {% for paragraph in summary.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+    {% if summary.is_excerpt and summary.source_url %}<p class="perek-summary-more"><a href="{{ summary.source_url }}" rel="noopener" target="_blank">{% if summary.language == "he" %}לסיכום המלא{% else %}Read the full summary{% endif %}</a></p>{% endif %}
+  </article>
+  {% endfor %}
+  <p class="perek-summary-credit" dir="auto">{{ summaries.0.credit }}{% if summaries.0.posted_on %} · <time datetime="{{ summaries.0.posted_on|date:'Y-m-d' }}">{{ summaries.0.posted_on|date:"j F Y" }}</time>{% endif %}</p>
+</section>
+{% endif %}

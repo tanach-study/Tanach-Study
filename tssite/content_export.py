@@ -42,6 +42,7 @@ CONTENT_MODELS: tuple[str, ...] = (
     "tssite.teacher",
     "tssite.recording",
     "tssite.teamimreading",
+    "tssite.pereksummary",
     "tssite.schedule",
     "tssite.schedulepause",
 )

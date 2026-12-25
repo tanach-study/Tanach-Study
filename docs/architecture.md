@@ -71,6 +71,27 @@ Terraform and sends no security headers.
 
 The Tanach perek page (`web/templates/web/tanach/perek.html`) shows breadcrumbs (Tanach Study › sefer › perek) and Previous/Next links. `catalog.perek_steps` makes the steps cross sefer boundaries: Next from a sefer's last perek is the first perek of the next sefer, and Previous from the first perek is the last of the previous one, labelled with the sefer's name (none at the ends of Nach). Use `div role="navigation"` for such bars, not `<nav>`, which Materialize paints as the red top bar.
 
+### Daily perek summaries
+
+The WhatsApp group posts a summary of each day's perek, written by Yeshivat Har
+Etzion. They are stored as `PerekSummary` rows (`tssite/library/models.py`): one per
+perek (`Unit`) and language (English or Hebrew), with the day it was posted, a link
+to the full text, and a status. Staff enter them in the admin (Perek summaries) or
+import a CSV as drafts with `manage.py import_summaries file.csv [--publish]`
+(columns `date,sefer,perek,language,text,url`; `sefer` is the site's slug, e.g.
+`yehoshua`). An import replaces a draft but never a published summary, and lists
+the rows it skipped (unknown perek, language or date, a bad URL). The admin's
+Publish and Back to draft actions change the status.
+
+The perek page shows published summaries only, English first, in a card above the
+text and audio (`web/templates/web/partials/perek_summary.html`,
+`perek-summary.css`), with the credit line `summaries.CREDIT` and the posting date.
+WhatsApp's `*bold*` and `_italic_` become HTML; everything else is escaped. A Hebrew
+summary is `lang="he" dir="rtl"`. Until Har Etzion allows republishing the full
+text, the page shows only an excerpt (the first paragraph, at most 280 characters)
+and a "Read the full summary" link; `SUMMARY_FULL_TEXT=1` shows it in full. The page
+is a `db_page`, so a newly published summary appears within `PAGE_CACHE_SECONDS`.
+
 Public page URLs end in a slash; a request without one is redirected
 (`APPEND_SLASH`).
 
@@ -354,7 +375,8 @@ Set in Parameter Store under `/tanach-study/prod/` (one SecureString each):
 
 Optional: `DB_CONN_MAX_AGE` (default 60 seconds), `CDN_BASE_URL`,
 `PAGE_CACHE_SECONDS`, `STATIC_PAGE_CACHE_SECONDS`,
-`BROWSER_CACHE_SECONDS`, `DEBUG`. The server has no AWS access keys; it uses its
+`BROWSER_CACHE_SECONDS`, `DEBUG`, `SUMMARY_FULL_TEXT` (`1` shows the daily perek
+summaries in full; see [Daily perek summaries](#daily-perek-summaries)). The server has no AWS access keys; it uses its
 instance role.
 
 ## Accounts

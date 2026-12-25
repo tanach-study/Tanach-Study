@@ -5,7 +5,7 @@ from django.http import Http404, HttpRequest, HttpResponse
 from tssite.catalog.api import catalog
 from tssite.core.files import file_url
 from tssite.core.paths import perek_path
-from tssite.library.api import texts
+from tssite.library.api import summaries, texts
 from tssite.people.api import Teacher, player_name, reader_name
 from web.programs import DEFAULT_PROGRAM
 
@@ -137,6 +137,9 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
             "previous_step": _step(sefer, previous_step),
             "next_step": _step(sefer, next_step),
             "parts": parts,
+            "summaries": summaries.summaries_for_perek(
+                sefer, perek, catalog.NACH_DIVISIONS
+            ),
             "text": {
                 "hebrew": hebrew_verses,
                 "english": english_verses,

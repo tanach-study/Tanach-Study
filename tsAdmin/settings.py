@@ -298,3 +298,8 @@ SOCIALACCOUNT_PROVIDERS = {
         "SCOPE": ["openid", "profile", "email"],
     }
 }
+
+# The daily perek summaries are Yeshivat Har Etzion's. Showing them in full waits
+# on their permission: until SUMMARY_FULL_TEXT=1, pages show an excerpt and the
+# link to the full summary.
+SUMMARY_FULL_TEXT = os.getenv("SUMMARY_FULL_TEXT", "") == "1"
