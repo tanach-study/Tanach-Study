@@ -187,32 +187,70 @@ class StylesheetTests(SimpleTestCase):
                 self.assertIn(f"--program-rgb: {p.rgb};", rule.group(1))
 
 
+ACTION = "#12343F"
+"""brand.css's --ts-action: the colour of every button that belongs to no program."""
+
+# The generic buttons: each rule's selector, and the stylesheet it is in.
+GENERIC_BUTTONS = (
+    ("site.css", ".btn, .btn-large, .btn-small"),
+    ("marketing.css", ".button"),
+    ("dock.css", ".ts-play"),
+    ("schedules.css", ".sched .btn"),
+    ("learned.css", ".learned.is-learned .learned-button"),
+    ("top-menu.css", ".top-menu-sign-in"),
+)
+
+
+def _rule(sheet: str, selector: str) -> str:
+    text = (CSS.parent / sheet).read_text(encoding="utf-8")
+    match = re.search(r"(?:^|\n)" + re.escape(selector) + r" \{([^}]*)\}", text)
+    assert match is not None, (sheet, selector)
+    return match.group(1)
+
+
 class ActionColourTests(SimpleTestCase):
-    """Buttons and filled controls have one colour, never a program's."""
+    """Buttons that belong to no program share one colour; a program's controls take
+    the program's colour."""
 
-    def test_action_is_tanach_teal(self) -> None:
-        tokens = _declarations(CSS.parent / "brand.css") | _declarations(CSS)
-        self.assertEqual(tokens["--action"], "var(--ts-primary)")
-        self.assertEqual(_resolve(tokens["--action"], tokens), brand("tanach").accent)
+    def setUp(self) -> None:
+        self.tokens = _declarations(CSS.parent / "brand.css") | _declarations(CSS)
 
-    def test_button_classes_use_the_action_colour(self) -> None:
-        site = (CSS.parent / "site.css").read_text(encoding="utf-8")
-        for cls in ("tsblue", "msred", "psgreen", "psplusgreen", "talmudgold"):
+    def test_action_is_the_navy(self) -> None:
+        self.assertEqual(_resolve(self.tokens["--ts-action"], self.tokens), ACTION)
+        on_action = _resolve(self.tokens["--ts-on-action"], self.tokens)
+        self.assertEqual(on_action, CREAM)
+        self.assertGreaterEqual(contrast(on_action, ACTION), AA)
+        self.assertGreaterEqual(contrast(ACTION, CREAM), AA)
+
+    def test_generic_buttons_use_the_action_colour(self) -> None:
+        for sheet, selector in GENERIC_BUTTONS:
+            with self.subTest(sheet, selector=selector):
+                rule = _rule(sheet, selector)
+                self.assertRegex(rule, r"background(-color)?: var\(--ts-action\)")
+                self.assertNotIn("--program", rule)
+        download = _rule("dock.css", ".ts-download")
+        self.assertIn("color: var(--ts-action)", download)
+
+    def test_program_controls_use_their_program(self) -> None:
+        for cls, slug in (
+            ("tsblue", "tanach"),
+            ("msred", "mishna"),
+            ("psgreen", "parasha"),
+            ("psplusgreen", "parasha-plus"),
+            ("talmudgold", "talmud"),
+        ):
             with self.subTest(cls):
-                rule = re.search(r"\n\." + cls + r" \{([^}]*)\}", site)
-                assert rule is not None
-                self.assertIn("var(--action)", rule.group(1))
-        dock = (CSS.parent / "dock.css").read_text(encoding="utf-8")
-        play = re.search(r"\n\.ts-play \{([^}]*)\}", dock)
-        assert play is not None
-        self.assertIn("background: var(--action", play.group(1))
+                rule = _rule("site.css", "." + cls)
+                self.assertIn(f"var(--program-{slug}-safe)", rule)
+        chip = _rule("library.css", ".program-chips .chip.is-on")
+        self.assertIn("background: var(--program-safe)", chip)
 
-    def test_no_stylesheet_colours_a_button_by_program(self) -> None:
+    def test_no_stylesheet_colours_a_generic_button_by_program(self) -> None:
         for path in CSS.parent.glob("*.css"):
             text = path.read_text(encoding="utf-8")
             with self.subTest(path.name):
                 self.assertNotRegex(text, r"\.button[^{]*\{[^}]*--program")
-                self.assertNotRegex(text, r"\.btn[^{]*\{[^}]*--program")
+                self.assertNotRegex(text, r"\.ts-(play|download)[^{]*\{[^}]*--program")
 
 
 class ThemeTests(SimpleTestCase):
@@ -319,7 +357,7 @@ class PagesTests(TestCase):
         response = self.client.get("/library/?program=mishna")
         self.assertContains(response, 'class="chip program-dot program-mishna is-on"')
         library_css = (CSS.parent / "library.css").read_text(encoding="utf-8")
-        self.assertIn(".chip.is-on { background: var(--action);", library_css)
+        self.assertIn(".chip.is-on { background: var(--program-safe);", library_css)
         self.assertContains(response, 'class="chip program-dot program-talmud"')
         self.assertContains(
             response, '<span class="program-dot program-mishna">Mishna Study</span>'

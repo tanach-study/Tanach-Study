@@ -8,17 +8,17 @@
   position: relative;
 }
 .learned-button {
-  border: 2px solid var(--ts-primary);
+  border: 2px solid var(--ts-action);
   border-radius: 999px;
   background: #fff;
-  color: var(--ts-primary);
+  color: var(--ts-action);
   font: inherit;
   font-weight: 700;
   padding: 0.35rem 1rem;
   cursor: pointer;
 }
 .learned-button:disabled { opacity: 0.6; cursor: default; }
-.learned.is-learned .learned-button { background: var(--ts-primary); color: var(--ts-on-primary); }
+.learned.is-learned .learned-button { background: var(--ts-action); color: var(--ts-on-action); }
 .learned-count { color: #555; }
 .learned-toast {
   padding: 0.35rem 0.75rem;

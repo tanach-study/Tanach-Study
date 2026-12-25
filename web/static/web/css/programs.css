@@ -13,13 +13,10 @@
    inside it, and brand.css's --ts-program and --ts-program-rgb. Without one, they are
    Tanach Study's.
 
-   --action is the one colour of every button and filled control on the site
-   (play, download, show, the language and part buttons, the active chip): the brand's
-   primary colour, Tanach teal, which the guide names for buttons. Buttons never take
-   a program's colour. */
+   Filled controls that belong to a program (the selected part, its language and parts
+   buttons, the active library chip) use --program-<slug>-safe, through the program
+   classes in site.css. Buttons that belong to no program use brand.css's --ts-action. */
 :root {
-  --action: var(--ts-primary);
-  --on-action: var(--ts-on-primary);
   --program-tanach: var(--ts-program-tanach);
   --program-tanach-safe: var(--ts-program-tanach);
   --program-tanach-on-dark: #3FC3E0;
@@ -73,11 +70,12 @@
   vertical-align: 0.05em;
 }
 
-/* Materialize's buttons in the action colour (its own is #26a69a). */
+/* Materialize's buttons in the action colour (its own is #26a69a); a program class
+   (site.css) gives a program's buttons its colour instead. */
 .btn, .btn-large, .btn-small,
 .btn:hover, .btn-large:hover, .btn-small:hover,
 .btn:focus, .btn-large:focus, .btn-small:focus {
-  background-color: var(--action);
-  color: var(--on-action);
+  background-color: var(--ts-action);
+  color: var(--ts-on-action);
 }
 .btn:hover, .btn-large:hover, .btn-small:hover { filter: brightness(0.9); }

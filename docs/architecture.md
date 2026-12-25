@@ -469,18 +469,20 @@ Study `#B8741A`, Tehillim Study `#6B3A8C` and Emunah Study `#C9554F`.
   `brand.css`'s `--ts-program-<slug>` tokens, and `.program-<slug>` also sets `brand.css`'s
   `--ts-program` and `--ts-program-rgb`.
   The program colour marks what belongs to a program: the logos, the dots beside a
-  program's name (library chips and rows), the part tabs' text and tint (the `-text`
-  classes: `tsblue-text`, `msred-text`, `psgreen-text`, `psplusgreen-text`,
+  program's name (library chips and rows), its parts and buttons (below), the part
+  tabs' text and tint (the `-text` classes: `tsblue-text`, `msred-text`, `psgreen-text`, `psplusgreen-text`,
   `talmudgold-text`) and the Audio/Video tabs. On the marketing pages a `program` block
   names its program (`"program": "mishna"`, checked against the mapping when
   `pages.json` loads).
-- **Buttons have one colour.** Every button and filled control uses `--action`
-  (`programs.css`): the brand's `--ts-primary`, Tanach teal `#00748D`, the guide's
-  colour for buttons. That covers Materialize's `.btn`,
-  the Play and Download buttons, the language and parts buttons, the selected part and
-  the active library chip. The background program classes (`tsblue`, `msred`,
-  `psgreen`, `psplusgreen`, `talmudgold`) are all `--action`, so no button takes a
-  program's colour; a test fails if a stylesheet colours `.btn` or `.button` by program.
+- **Two kinds of button.** A control that belongs to a program takes its colour on
+  that program's pages: the selected part, the language and parts buttons, and the
+  active library chip use the program classes (`tsblue`, `msred`, `psgreen`,
+  `psplusgreen`, `talmudgold`, each `--program-<slug>-safe`) or `--program-safe`.
+  Buttons that belong to no program share one colour, `brand.css`'s `--ts-action`
+  (`#12343F`, a dark navy-teal: 11.6:1 with cream text, and cool against the warm ink):
+  Materialize's `.btn` (Show), the marketing `.button` (Sign Up, Learn ...), Play and
+  Download, the schedule buttons and toggles, Mark learned and Sign in. A test checks
+  each of these, and fails if one of them is coloured by program.
 - **Logos.** Each program's lockup is the logo package's (v1.0) unchanged, on the CDN
   under `assets/brand/v1/divisions/<program>/` (`Program.logo`: the horizontal lockup for
   light backgrounds, "a Tanach Study program" under the name; Tanach Study's has no

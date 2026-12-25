@@ -132,10 +132,10 @@ html.ts-dock-on main audio {
   gap: 0.5rem;
   min-height: 44px;
   padding: 0 1.1rem;
-  border: 1px solid var(--action);
+  border: 1px solid var(--ts-action);
   border-radius: 22px;
-  background: var(--action);
-  color: var(--on-action);
+  background: var(--ts-action);
+  color: var(--ts-on-action);
   font-size: 1rem;
   line-height: 1;
   cursor: pointer;
@@ -262,10 +262,10 @@ html.ts-dock-on main audio {
   gap: 0.4rem;
   min-height: 44px;
   padding: 0 1rem;
-  border: 1px solid var(--action);
+  border: 1px solid var(--ts-action);
   border-radius: 22px;
   background: #fff;
-  color: var(--action);
+  color: var(--ts-action);
   font-size: 0.95rem;
   line-height: 1;
 }

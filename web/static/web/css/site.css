@@ -11,9 +11,9 @@
 /* GLOBAL STYLES */
 
 /* The program classes (tsblue, msred, psgreen, psplusgreen, talmudgold) take their
-   colours from programs.css. The background classes fill buttons and the selected
-   part, so they are the site's one action colour; the -text and -form classes are
-   the program's AA-safe colour. */
+   colours from programs.css: each program's AA-safe colour. The background classes
+   fill the controls that belong to a program (the selected part, its language and
+   parts buttons); buttons that belong to no program use --ts-action. */
 
 * {
   font-family: var(--ts-font-body);
@@ -36,8 +36,8 @@ a {
 }
 
 .btn, .btn-large, .btn-small {
-  background-color: var(--ts-primary);
-  color: var(--ts-on-primary);
+  background-color: var(--ts-action);
+  color: var(--ts-on-action);
 }
 
 /* Cards on the cream page (Materialize draws them white) */
@@ -51,7 +51,8 @@ a {
 }
 
 .tsblue {
-  background-color: var(--action) !important;
+  background-color: var(--program-tanach-safe) !important;
+  color: var(--ts-cream);
 }
 
 .tsblue-text {
@@ -104,7 +105,8 @@ a {
 }
 
 .msred {
-  background-color: var(--action) !important;
+  background-color: var(--program-mishna-safe) !important;
+  color: var(--ts-cream);
 }
 
 .msred-text {
@@ -118,7 +120,8 @@ a {
 
 
 .psgreen {
-  background-color: var(--action) !important;
+  background-color: var(--program-parasha-safe) !important;
+  color: var(--ts-cream);
 }
 
 .psgreen-text {
@@ -131,7 +134,8 @@ a {
 }
 
 .psplusgreen {
-  background-color: var(--action) !important;
+  background-color: var(--program-parasha-plus-safe) !important;
+  color: var(--ts-cream);
 }
 
 .psplusgreen-text {
@@ -144,7 +148,8 @@ a {
 }
 
 .talmudgold {
-  background-color: var(--action) !important;
+  background-color: var(--program-talmud-safe) !important;
+  color: var(--ts-cream);
 }
 
 .talmudgold-text {
