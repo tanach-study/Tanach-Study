@@ -125,6 +125,27 @@ newest first, with no item limit. Each item's GUID is `urn:tanachstudy:<program>
 enclosure length is 0 (the database does not store sizes). The `itunes:owner` email is
 `info@tanachstudy.com` for all three (Apple Podcasts Connect uses it to verify the owner). Like all feeds they are not cached by CloudFront.
 
+### Podcast covers and social images
+
+Every brand file on the CDN is under `assets/brand/v<n>/`: the logo package's files in
+its own folder names (`svg/`, `favicons/`, `divisions/`, `social/`) and the podcast
+covers in `podcast/`. Each podcast feed's `itunes:image` is a 3000x3000 JPEG at
+`assets/brand/v1/podcast/<feed slug>-cover.jpg`, listed in `tssite/feeds/covers.py`.
+Podcast apps cache artwork by URL, so a new design goes under a new version prefix (in
+`covers.py` and `BRAND_PREFIX` in `scripts/brand/templates.mjs` together), never as a
+replacement file under the old name.
+
+`scripts/brand/generate.mjs` makes the covers from the brand guide's logo package
+(the program icon's tav on a full-bleed ground of the program accent, the name in
+Manrope Bold below it), plus the YouTube thumbnail (1280x720) and WhatsApp daily
+card (1080x1080) templates, by rendering HTML in Playwright's Chromium with the
+brand fonts from Google Fonts. It writes them with a `manifest.json` of where each
+goes; the covers are uploaded to the CDN by hand. The logo package is not in the
+repository, and neither are the images. The script's header says how to run it,
+and `web/jstests/brand-templates.test.js` checks that its cover paths match
+`covers.py`. Avatars, the YouTube banner and the Facebook cover are used as the
+package supplies them, and the script copies them to `assets/brand/v1/social/` in its output.
+
 ## Schedules and holidays
 
 The proposed rework (lessons, inclusive pauses, per-learner pace, a fixed release clock) is
