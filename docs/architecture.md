@@ -185,7 +185,7 @@ No migration: this is admin configuration only (`tssite/admin.py`,
   grant `autoplay`, and `site.js` strips one if it ever appears (a test guards the templates).
 - Each page picks one of the program themes in `web/programs.py` (Tanach,
   Mishna, Parasha, Parasha Plus, Talmud); the default theme is Tanach.
-- The Tanach perek page (`web/templates/web/tanach/perek.html`, `perek.css`, `perek.js`) puts the text on the left and a sticky Listen rail (player, teamim reading) on the right; at 992 px and below it shows one panel at a time, Listen first, switched by Listen/Read tabs (`#listen`, `#read` deep links). Without script both panels show, stacked.
+- The Tanach perek page (`web/templates/web/tanach/perek.html`, `perek.css`, `perek.js`) puts the text on the left and a sticky Listen rail (player, teamim reading) on the right; at 992 px and below it shows one panel at a time, Listen first, switched by Listen/Read tabs (`#listen`, `#read` deep links). Without script both panels show, stacked. The text (`web/tanach/_perek_text.html`, `perek-text.css`) is in Hebrew, Hebrew/English or English, laid out **pasuk by pasuk** (each pasuk on its own line, its number in a gutter; Hebrew/English as rows with the English on the left and the Hebrew on the right, the Hebrew above on a phone) or as the **whole perek** (running text with small numbers inline; Hebrew/English shows the Hebrew and then the English). Each language is in the page once: the section carries `data-language` (set by the language buttons in `site.js`) and `data-text-layout` (set by `text-prefs.js` from the toolbar's Layout switch), and CSS does the rest. Every pasuk has `data-pasuk="<n>"` for features that point at one. The layout is saved with the ניקוד and טעמים choices in `ts.text`; without script the page shows the Hebrew pasuk by pasuk. The text has no petucha/setuma marks yet (the import strips them), so the whole perek is one paragraph.
 - Teacher URLs are built by one function (`web/people.py`), used everywhere.
 - The marketing pages (home, About, the program landings and so on) are entries in
   `web/data/marketing/pages.json`: a title and a list of content blocks, drawn by
@@ -299,7 +299,7 @@ version, licence, source address, export commit and import date, and
 
 Pages are cached and the same for everyone, so they carry both sets of marks;
 `web/static/web/js/text-prefs.js` removes the ones the reader switched off
-(default: ניקוד on, טעמים off; saved in `localStorage` key `ts.text`). Hebrew in
+(default: ניקוד on, טעמים off; saved in `localStorage` key `ts.text`, with the perek page's layout, `pasuk` or `perek`; each field is validated on read and a bad one falls back to its default). Hebrew in
 templates goes in `<span class="he-text">`. Mishna text is unchanged.
 
 ## Haftarot

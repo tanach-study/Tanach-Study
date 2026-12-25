@@ -1,6 +1,6 @@
 {% extends "web/base.html" %}
 {% load static %}
-{% block head %}<link rel="stylesheet" href="{% static 'web/css/learned.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek.css' %}"><link rel="stylesheet" href="{% static 'web/css/text.css' %}"><script>document.documentElement.classList.add("js")</script>{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/learned.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek.css' %}"><link rel="stylesheet" href="{% static 'web/css/text.css' %}"><link rel="stylesheet" href="{% static 'web/css/perek-text.css' %}"><script>document.documentElement.classList.add("js")</script>{% endblock %}
 {% block scripts %}<script src="{% static 'web/js/learned.js' %}" defer></script><script src="{% static 'web/js/text-prefs.js' %}" defer></script>{% endblock %}
 {% block content %}
 <div class="container perek-page">
@@ -34,12 +34,12 @@
   </div>
 
   <div class="perek-hub" data-perek-hub data-view="listen">
-    <section id="read" class="perek-read" aria-labelledby="tab-read" data-text-viewer data-text-prefs>
+    <section id="read" class="perek-read" aria-labelledby="tab-read" data-text-viewer data-text-prefs data-language="heb" data-text-layout="pasuk">
       <h2 class="perek-section-title">Read</h2>
       {% include "web/partials/language_selector.html" with button_class=program.background_class %}
-      {% include "web/partials/text_toolbar.html" %}
+      {% include "web/partials/text_toolbar.html" with layouts=True %}
       <div class="perek-text">
-        <div class="card"><div class="card-content">{% include "web/partials/verse_text.html" %}</div></div>
+        <div class="card"><div class="card-content">{% include "web/tanach/_perek_text.html" %}</div></div>
       </div>
     </section>
 
