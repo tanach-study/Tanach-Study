@@ -35,7 +35,7 @@ def _learned_json(learned: Learned) -> dict[str, object]:
     }
 
 
-def _recording_ids(request: HttpRequest) -> list[int] | None:
+def recording_ids(request: HttpRequest) -> list[int] | None:
     ids: list[int] = []
     for value in request.GET.get("recordings", "").split(","):
         if not value:
@@ -51,7 +51,7 @@ def _recording_ids(request: HttpRequest) -> list[int] | None:
 def progress(request: HttpRequest, user: User) -> HttpResponse:
     """GET /accounts/progress/?recordings=1,2: how many times the learner
     learned the perek of each recording."""
-    ids = _recording_ids(request)
+    ids = recording_ids(request)
     if ids is None:
         return bad_request("recordings must be a comma-separated list of ids")
     learned = learned_for(user, ids)

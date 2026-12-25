@@ -64,7 +64,7 @@ Terraform and sends no security headers.
 | `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...`, `/events/...` and a few unlinked draft pages | More marketing pages, kept at their Squarespace addresses |
 | `/this-week/` | This week's parasha (from `hdate`, `tssite/schedules/weekly.py`), its haftara in the Sephardic (default), Ashkenazi or Chabad custom (`?tradition=`), and the parasha's classes (`web/views/this_week.py`) |
 | `/accounts/...` | Sign in with Google and the account page (see [Accounts](#accounts)); off until configured |
-| `/accounts/today/`, `/accounts/position/` | The learner's Today page and where the player reports its place (`web/views/today.py`) |
+| `/accounts/today/`, `/accounts/position/` | The learner's Today page, where the player reports its place (POST) and where the dock asks where to resume (GET `?recordings=1,2`) (`web/views/today.py`) |
 | `/accounts/whoami/`, `/accounts/progress/`, `/accounts/progress/learned/` (and `.../undo/`) | JSON endpoints behind "Mark learned" on the perek page (`web/private_urls.py`) |
 | `/robots.txt` | Crawler file: allows everything, the same on every host |
 | `/manifest.webmanifest` | Web app manifest |
@@ -214,7 +214,7 @@ No migration: this is admin configuration only (`tssite/admin.py`,
   grant `autoplay`, and `site.js` strips one if it ever appears (a test guards the templates).
 - Each page picks one of the program themes in `web/programs.py` (Tanach,
   Mishna, Parasha, Parasha Plus, Talmud); the default theme is Tanach.
-- The Tanach perek page (`web/templates/web/tanach/perek.html`, `perek.css`, `perek.js`) puts the text on the left and a sticky Listen rail (player, teamim reading) on the right; at 992 px and below it shows one panel at a time, Listen first, switched by Listen/Read tabs (`#listen`, `#read` deep links). Without script both panels show, stacked.
+- The Tanach perek page (`web/templates/web/tanach/perek.html`, `perek.css`, `perek.js`) puts the text on the left and a sticky Listen rail (player, teamim reading) on the right; at 992 px and below it shows one panel at a time, Listen first, switched by Listen/Read tabs (`#listen`, `#read` deep links). Without script both panels show, stacked. The text (`web/tanach/_perek_text.html`, `perek-text.css`) is in Hebrew, Hebrew/English or English, laid out **pasuk by pasuk** (each pasuk on its own line, its number in a gutter; Hebrew/English as rows with the English on the left and the Hebrew on the right, the Hebrew above on a phone) or as the **whole perek** (running text with small numbers inline; Hebrew/English shows the Hebrew and then the English). Each language is in the page once: the section carries `data-language` (set by the language buttons in `site.js`) and `data-text-layout` (set by `text-prefs.js` from the toolbar's Layout switch), and CSS does the rest. Every pasuk has `data-pasuk="<n>"` for features that point at one. The layout is saved with the ניקוד and טעמים choices in `ts.text`; without script the page shows the Hebrew pasuk by pasuk. The text has no petucha/setuma marks yet (the import strips them), so the whole perek is one paragraph.
 - Teacher URLs are built by one function (`web/people.py`), used everywhere.
 - The marketing pages (home, About, the program landings and so on) are entries in
   `web/data/marketing/pages.json`: a title and a list of content blocks, drawn by
@@ -285,8 +285,35 @@ Navigations are normal page loads; the dock restores itself on each one.
   so the download comes from the same cached copy. Without the function, the link
   opens the file in a new tab (`target="_blank"`), where the browser offers to save
   it. Without script, the native player's menu still offers it.
-- The dock's audio carries `data-recording`, so `position.js` reports a docked
-  recording's position too.
+- **Scripts.** Both base templates load the dock's scripts from one partial,
+  `web/partials/dock_scripts.html`, in order: `private.js`, `position.js`,
+  `dock-store.js`, `dock-prefs.js`, `dock-resume.js`, `dock.js`.
+- **Reporting the place.** The dock's audio carries `data-recording`, so
+  `position.js` (on every page with the dock) reports a signed-in learner's place
+  in the docked recording to `/accounts/position/`: every 15 seconds while playing
+  (the first a period after play starts), on pause, at the end, after a seek while
+  paused, and when the page is hidden or closed. The server keeps one
+  `RecordingPosition` per learner and recording; a place in the last 5% or 20
+  seconds, or in the first 10 seconds (Start over), removes it. Signed out, no
+  request is made (`private.js`).
+- **Resuming on any device.** For a signed-in learner `dock.js` asks
+  `GET /accounts/position/?recordings=...` about the page's recordings and the one
+  it holds, when the page loads and whenever the page is shown again while the dock
+  is paused. The answer carries the server's clock (`now`) and each place's
+  `updated`, so the dock compares ages, not clocks. The rules
+  (`web/static/web/js/dock-resume.js`, tested under `web/jstests/`):
+  - a recording that is not in the dock (a play button, the next part, the next
+    perek, the Today page's Continue card) starts at the saved place; if the
+    answer comes after play was pressed, the dock jumps there as long as the
+    learner has not moved the playhead and is still in the first 15 seconds;
+  - the recording the dock holds keeps this device's place unless the server's is
+    newer by more than 3 seconds and at least 3 seconds away; it is then moved
+    there (while paused only; a playing dock is always the newest place).
+  The dock then says "Picked up at 14:32, where you stopped" with **Start over**.
+  A paused record that has not changed is not rewritten when a page is left, so its
+  time stays the time of the last real change. If the server has no place (never
+  saved, finished, or started over elsewhere) the device keeps its own. Signed
+  out, resuming is per device only, as before.
 
 ## Hebrew text: ניקוד and טעמים
 
@@ -301,7 +328,7 @@ version, licence, source address, export commit and import date, and
 
 Pages are cached and the same for everyone, so they carry both sets of marks;
 `web/static/web/js/text-prefs.js` removes the ones the reader switched off
-(default: ניקוד on, טעמים off; saved in `localStorage` key `ts.text`). Hebrew in
+(default: ניקוד on, טעמים off; saved in `localStorage` key `ts.text`, with the perek page's layout, `pasuk` or `perek`; each field is validated on read and a bad one falls back to its default). Hebrew in
 templates goes in `<span class="he-text">`. Mishna text is unchanged.
 
 ## Haftarot

@@ -6,7 +6,8 @@ parasha. It is under /accounts/, so `AccountsMiddleware` marks it `no-store`,
 and CloudFront's `/accounts/*` behavior never caches it: it is different for
 every learner and must never be shared.
 
-`save_position` is where the player reports how far a learner has listened.
+`position` is where the player reports how far a learner has listened, and
+where the dock asks, on any device, where to resume a recording.
 """
 
 import datetime
@@ -18,18 +19,21 @@ from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_http_methods
 from pydantic import BaseModel
 
 from tssite.catalog.api import Lesson, catalog, lessons, torah, with_nodes
+from tssite.core.files import file_url
 from tssite.core.paths import perek_path
 from tssite.media.api import Recording
-from tssite.progress.api import latest_unfinished, save_position
+from tssite.progress.api import latest_unfinished, positions_for, save_position
 from tssite.schedules.api import daily_plan, parasha_of_week
 
 from .common import Context
 from .marketing import chrome
 from .private import bad_request, json_login_required, parse_body
+from .progress import recording_ids
+from .tanach import teacher_name
 
 # Until learners have a time zone setting, the day is New York's with no daylight
 # saving (a fixed UTC-4), and a new day's classes are released at 05:00 there
@@ -79,6 +83,10 @@ def _continue_card(user: User, today_urls: set[str]) -> Context | None:
     return {
         "label": _label(lesson),
         "url": url,
+        # The card plays the recording in the dock, from where they stopped
+        "recording_id": lesson.id,
+        "audio": file_url(lesson.audio),
+        "teacher": teacher_name(lesson.teacher),
         "at": _clock(position.position_seconds),
         "left": _clock(position.seconds_left),
         "percent": min(
@@ -162,10 +170,37 @@ class PositionBody(BaseModel):
     duration: int
 
 
-@require_POST
+def _millis(moment: datetime.datetime) -> int:
+    return int(moment.timestamp() * 1000)
+
+
+@require_http_methods(["GET", "POST"])
 @json_login_required
 def position(request: HttpRequest, user: User) -> HttpResponse:
-    """The player reports `{recording, position, duration}` (seconds)."""
+    """POST: the player reports `{recording, position, duration}` (seconds).
+
+    GET ?recordings=1,2: where the learner stopped in each, so the dock on any
+    device can resume there. `now` and each `updated` are the server's clock in
+    milliseconds: the dock compares ages, not times, so a device whose clock is
+    off still picks the newer of its own place and this one.
+    """
+    if request.method == "GET":
+        ids = recording_ids(request)
+        if ids is None:
+            return bad_request("recordings must be a comma-separated list of ids")
+        return JsonResponse(
+            {
+                "now": _millis(timezone.now()),
+                "positions": {
+                    str(p.recording_id): {
+                        "position": p.position_seconds,
+                        "duration": p.duration_seconds,
+                        "updated": _millis(p.updated_at) if p.updated_at else 0,
+                    }
+                    for p in positions_for(user, ids).values()
+                },
+            }
+        )
     body = parse_body(request, PositionBody)
     if body is None:
         return bad_request()
