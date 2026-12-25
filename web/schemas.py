@@ -12,7 +12,16 @@ from functools import cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    TypeAdapter,
+    field_validator,
+    model_validator,
+)
+
+from web.programs import SLUGS, brand
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
@@ -59,12 +68,40 @@ class ProgramButton(_Model):
 
 class ProgramBlock(_Model):
     type: Literal["program"]
+    # The program's slug in web/programs.py (BRAND), for its colours; empty for none.
+    program: str = ""
     image: str = ""
     alt: str = ""
     # Draw the brand's primary logo (web/brand.py) in place of an image
     brand_logo: bool = False
     links: list[str] = Field(default_factory=list)
     button: ProgramButton | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _program_logo(cls, data: object) -> object:
+        """A program block with no image of its own shows its program's lockup."""
+        if (
+            isinstance(data, dict)
+            and data.get("program") in SLUGS
+            and not data.get("image")
+        ):
+            program = brand(data["program"])
+            return {
+                **data,
+                "image": program.logo,
+                "alt": data.get("alt") or program.logo_alt,
+            }
+        return data
+
+    @field_validator("program")
+    @classmethod
+    def _known_program(cls, value: str) -> str:
+        if value and value not in SLUGS:
+            raise ValueError(
+                f"unknown program {value!r}; expected one of {sorted(SLUGS)}"
+            )
+        return value
 
 
 class ColumnsBlock(_Model):

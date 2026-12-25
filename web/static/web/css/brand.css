@@ -25,6 +25,13 @@
   --ts-text: var(--ts-ink);
   --ts-heading: var(--ts-charcoal);
   --ts-accent: var(--ts-gold);
+  /* Buttons that belong to no program (play, download, show, sign up, sign in,
+     mark learned): one colour everywhere. A dark navy-teal, not a palette colour:
+     11.6:1 with cream text, and cool against the warm ink so it never reads as text.
+     Controls that belong to a program (its parts, its language buttons) take the
+     program's colour instead (programs.css). */
+  --ts-action: #12343f;
+  --ts-on-action: var(--ts-cream);
 
   /* Program accents: each program's tile and the second word of its name, never
      its Hebrew line (always gold) or body text. */

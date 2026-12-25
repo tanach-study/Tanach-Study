@@ -241,7 +241,8 @@ No migration: this is admin configuration only (`tssite/admin.py`,
   Nothing autoplays: no template sets `autoplay`, audio is `preload="none"`, the video iframes do not
   grant `autoplay`, and `site.js` strips one if it ever appears (a test guards the templates).
 - Each page picks one of the program themes in `web/programs.py` (Tanach,
-  Mishna, Parasha, Parasha Plus, Talmud); the default theme is Tanach.
+  Mishna, Parasha, Parasha Plus, Talmud); the default theme is Tanach. Their
+  colours come from the one program mapping (see [Program colours](#program-colours)).
 - The Tanach perek page (`web/templates/web/tanach/perek.html`, `perek.css`, `perek.js`) shows everything for a perek in one place: the text on the left, with Further reading under it, and on the right a rail that stays in view however long the perek is (`position: sticky`; it scrolls on its own when taller than the window, and stops above the player dock). The rail holds the media: the classes and the teamim reading, and the video, with a Listen / Watch switch when the perek has one (it opens on Listen). Playing the video pauses the class and playing a class pauses the video (`media-exclusive.js`, through YouTube's embed messages, `enablejsapi=1`; it presses the dock's own pause button so the dock records the pause). Above 992 px the page is wider than Materialize's 70% container (92%, at most 1240 px) and the rail is 320 to 390 px wide; then Teachers (everyone who taught or read the perek, once each, with what they did, linked to their page when they have one) and the summary. At 992 px and below it shows one panel at a time, Listen first, switched by Listen/Read tabs, plus a Watch tab when the perek has a video (`#listen`, `#read`, `#watch` deep links, which also set the rail's switch). Without script every panel shows, stacked. The text (`web/tanach/_perek_text.html`, `perek-text.css`) is in Hebrew, Hebrew/English or English, laid out **pasuk by pasuk** (each pasuk on its own line, its number in a gutter; Hebrew/English as rows with the English on the left and the Hebrew on the right, the Hebrew above on a phone) or as the **whole perek** (running text with small numbers inline; Hebrew/English shows the Hebrew and then the English). Each language is in the page once: the section carries `data-language` (set by the language buttons in `site.js`) and `data-text-layout` (set by `text-prefs.js` from the toolbar's Layout switch), and CSS does the rest. Every pasuk has `data-pasuk="<n>"` for features that point at one. The layout is saved with the ניקוד and טעמים choices in `ts.text`; without script the page shows the Hebrew pasuk by pasuk. The text has no petucha/setuma marks yet (the import strips them), so the whole perek is one paragraph.
   Each extra section is a partial in `web/templates/web/tanach/perek/` and draws nothing without content, so the page never shows an empty box: the video comes from the recordings' `video_url` (a YouTube address embeds lazily, never autoplaying; any other `https` address is a link), while the summary (`summaries`, a list of `PerekSummary`) and further reading (`further_reading`, a list of `FurtherReading`) have no source yet and are empty lists in `web/views/tanach.py` until one is wired in (`web/views/perek_sections.py` holds the types). A learner's notes go in the hidden `data-perek-notes` slot, which stays empty in the cached page for a signed-in learner's script to fill.
 - Teacher URLs are built by one function (`web/people.py`), used everywhere.
@@ -439,6 +440,63 @@ only while the Agent is up). CloudFront's access logs reach Datadog through a
 Firehose stream (`infra/datadog.tf`). Secrets are in Parameter
 Store under `/tanach-study/datadog/`, separate from the app's `prod/` parameters.
 See [../infra/README.md](../infra/README.md#monitoring-datadog) for the details.
+
+## Program colours
+
+The site has eight programs, each with an accent colour from the brand guide
+(`docs/design/brand-guide.md`, "Programs"): Tanach Study `#00748D`, Sefer Study
+`#2E6DB4`, Parasha Study and Parasha Plus `#2E6B4F`, Mishna Study `#A4343A`, Talmud
+Study `#B8741A`, Tehillim Study `#6B3A8C` and Emunah Study `#C9554F`.
+
+- **One mapping.** `BRAND` in `web/programs.py` holds each program's slug, name, Hebrew
+  name, accent, lighter accent for dark backgrounds (from the logo package's on-dark
+  lockups) and logo. The slugs are the library's
+  program keys (`tanach`, `parasha`, `parasha-plus`, `mishna`, `talmud`) plus `sefer`,
+  `tehillim` and `emunah`. `web/static/web/css/programs.css` repeats the values as CSS
+  custom properties, and `web/test_programs.py` fails if the two differ or if an
+  accent no longer matches the guide's contrast table.
+- **Two colours a program.** `--program-<slug>` is the accent: for the tile, borders,
+  dots and large type (the guide: "never body text"). `--program-<slug>-safe` is for
+  normal-size text and for filled controls with white or cream text, and must pass
+  WCAG AA (4.5:1 against cream, card cream and white). Six programs use their accent.
+  Talmud (3.3:1) and Emunah (3.7:1) use a darker shade of the same hue (OKLCH hue
+  kept, lightness lowered just past 4.5:1 with cream): Talmud `#995E07` (4.6:1 with
+  cream, 5.3:1 with white) and Emunah `#B84541` (4.6:1 and 5.3:1).
+- **How a page uses it.** The class `.program-<slug>` sets `--program`,
+  `--program-safe` and `--program-rgb` (for `rgba()` tints) for everything inside it;
+  without one they are Tanach Study's. The study pages put it on `<body>` from the
+  theme `render_page` passes (`get_program`). The accents in `programs.css` are
+  `brand.css`'s `--ts-program-<slug>` tokens, and `.program-<slug>` also sets `brand.css`'s
+  `--ts-program` and `--ts-program-rgb`.
+  The program colour marks what belongs to a program: the logos, the dots beside a
+  program's name (library chips and rows), its parts and buttons (below), the part
+  tabs' text and tint (the `-text` classes: `tsblue-text`, `msred-text`, `psgreen-text`, `psplusgreen-text`,
+  `talmudgold-text`) and the Audio/Video tabs. On the marketing pages a `program` block
+  names its program (`"program": "mishna"`, checked against the mapping when
+  `pages.json` loads).
+- **Two kinds of button.** A control that belongs to a program takes its colour on
+  that program's pages: the selected part, the parts buttons and the active library
+  chip use the program classes (`tsblue`, `msred`, `psgreen`,
+  `psplusgreen`, `talmudgold`, each `--program-<slug>-safe`) or `--program-safe`.
+  Buttons that belong to no program share one colour, `brand.css`'s `--ts-action`
+  (`#12343F`, a dark navy-teal: 11.6:1 with cream text, and cool against the warm ink):
+  Materialize's `.btn` (Show, and the Hebrew / Hebrew-English / English switch), the
+  marketing `.button` (Sign Up, Learn ...), Play and Download, the ניקוד / טעמים
+  switches and the pasuk / perek layout switch on the text, the schedule buttons and
+  toggles, Mark learned and Sign in. A test checks
+  each of these, and fails if one of them is coloured by program.
+- **Logos.** Each program's lockup is the logo package's (v1.0) unchanged, on the CDN
+  under `assets/brand/v1/divisions/<program>/` (`Program.logo`: the horizontal lockup for
+  light backgrounds, "a Tanach Study program" under the name; Tanach Study's has no
+  such line). A marketing `program` block with no `image` of its own shows it, with
+  the name and Hebrew name as its alt text. The files are not in the repository or
+  the image; upload the package's `divisions/` folder there before a change that
+  uses a new one. The lockups share a tile and a height (200 units) but not a width
+  (846 to 984 units), so they are drawn at one height in boxes of one width with the
+  tile at the left (`img.lockup` in `marketing.css`: 64 px, 52 px on a phone); every
+  tile is then the same size and in the same place.
+- To add a program, add it to `BRAND` and its lines to `programs.css`; the tests say
+  what is missing.
 
 ## Content dump
 

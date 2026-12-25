@@ -3,6 +3,9 @@
 .text-toolbar[hidden] { display: none; }
 .text-toolbar-switch { color: #111; font-size: 1rem; cursor: pointer; }
 .text-toolbar-switch input[type="checkbox"] + span { padding-inline-start: 28px; }
+/* The boxes in the action colour, like every control that belongs to no program;
+   site.css draws the tick of a checked box in it too */
+.text-toolbar-switch input[type="checkbox"]:not(:checked) + span::before { border-color: var(--ts-action); }
 /* Hold the Hebrew back for a moment so marks the reader switched off never flash */
 html.js [data-text-prefs]:not([data-ready]) .he-text { visibility: hidden; }
 /* Hebrew with ניקוד and טעמים needs a font that stacks the marks properly */

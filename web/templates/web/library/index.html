@@ -10,7 +10,7 @@
   <p class="library-lede">Every recording, from every program and teacher.</p>
 
   <div class="program-chips" role="navigation" aria-label="Program">
-    {% for chip in chips %}<a class="chip{% if chip.active %} is-on{% endif %}" href="{{ chip.url }}"{% if chip.active %} aria-current="page"{% endif %}>{{ chip.name }}</a>{% endfor %}
+    {% for chip in chips %}<a class="chip program-dot program-{{ chip.key }}{% if chip.active %} is-on{% endif %}" href="{{ chip.url }}"{% if chip.active %} aria-current="page"{% endif %}>{{ chip.name }}</a>{% endfor %}
   </div>
 
   <form class="library-filters" action="/library/" method="get">
@@ -38,7 +38,7 @@
     <li>
       <div class="library-row-main">
         <a class="library-row-title" href="{{ row.url }}">{{ row.title }}</a>
-        <span class="library-row-meta">{{ row.program }}{% if row.teacher %} · <a href="{{ row.teacher_url }}">{{ row.teacher }}</a>{% endif %}{% if row.date %} · {{ row.date }}{% endif %}</span>
+        <span class="library-row-meta"><span class="program-dot program-{{ row.program_key }}">{{ row.program }}</span>{% if row.teacher %} · <a href="{{ row.teacher_url }}">{{ row.teacher }}</a>{% endif %}{% if row.date %} · {{ row.date }}{% endif %}</span>
       </div>
       {% if row.audio %}<audio controls preload="none" src="{{ row.audio }}"></audio>{% endif %}
     </li>

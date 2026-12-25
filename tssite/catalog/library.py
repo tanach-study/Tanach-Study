@@ -48,6 +48,8 @@ class Filters:
 class Row:
     title: str
     program: str
+    program_key: str
+    """The program's key in PROGRAMS, which is also its slug in the brand's programs."""
     teacher: str
     teacher_url: str
     url: str
@@ -139,9 +141,11 @@ def _row(recording: Recording) -> Row:
     url, title = _location(recording)
     teacher = recording.teacher
     audio = cdn_url(recording.audio.name) if recording.audio else ""
+    program = _program_of(recording.part.unit.book.group.corpus.key)
     return Row(
         title=title,
-        program=program_name(_program_of(recording.part.unit.book.group.corpus.key)),
+        program=program_name(program),
+        program_key=program,
         teacher=display_name(teacher.title, teacher.fname, teacher.mname, teacher.lname)
         if teacher
         else "",
