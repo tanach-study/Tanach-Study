@@ -70,3 +70,12 @@
   background: var(--program);
   vertical-align: 0.05em;
 }
+
+/* Materialize's buttons in the action colour (its own is #26a69a). */
+.btn, .btn-large, .btn-small,
+.btn:hover, .btn-large:hover, .btn-small:hover,
+.btn:focus, .btn-large:focus, .btn-small:focus {
+  background-color: var(--action);
+  color: var(--on-action);
+}
+.btn:hover, .btn-large:hover, .btn-small:hover { filter: brightness(0.9); }

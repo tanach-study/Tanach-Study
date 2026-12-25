@@ -300,6 +300,8 @@ class PagesTests(TestCase):
         )
         response = self.client.get("/library/?program=mishna")
         self.assertContains(response, 'class="chip program-dot program-mishna is-on"')
+        library_css = (CSS.parent / "library.css").read_text(encoding="utf-8")
+        self.assertIn(".chip.is-on { background: var(--action);", library_css)
         self.assertContains(response, 'class="chip program-dot program-talmud"')
         self.assertContains(
             response, '<span class="program-dot program-mishna">Mishna Study</span>'
