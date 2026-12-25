@@ -4,6 +4,7 @@
   <h3 id="perek-summary-title" class="perek-subtitle">Daily summary</h3>
   {% for summary in summaries %}
   <article class="perek-summary-item" lang="{{ summary.language }}" dir="{{ summary.direction }}">
+    {% if summary.title %}<h4 class="perek-summary-title">{{ summary.title }}</h4>{% endif %}
     {% for paragraph in summary.lead %}<p>{{ paragraph }}</p>{% endfor %}
     {% if summary.more %}<details class="perek-summary-more">
       <summary>{% if summary.language == "he" %}להמשך הסיכום{% else %}Read more{% endif %}</summary>

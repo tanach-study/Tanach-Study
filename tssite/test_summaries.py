@@ -56,6 +56,45 @@ class ViewTests(TestCase):
         (html,) = summaries.view_of(self.summary).lead
         self.assertNotIn('"onmouseover', html)
 
+    def test_heading_line_is_the_title(self) -> None:
+        self.summary.body = (
+            "Yehoshua Chapter 1 | *Between Moshe and Yehoshua*\n\n"
+            "First paragraph.\n\nSecond paragraph.\n\nThird paragraph."
+        )
+        view = summaries.view_of(self.summary)
+        self.assertEqual(
+            view.title,
+            "Yehoshua Chapter 1 | <strong>Between Moshe and Yehoshua</strong>",
+        )
+        # The title and the first paragraph show; the rest fold
+        self.assertEqual(view.lead, ["First paragraph."])
+        self.assertEqual(view.more, ["Second paragraph.", "Third paragraph."])
+
+    def test_no_title_without_a_blank_line_or_when_too_long(self) -> None:
+        for body in (
+            "First line.\nSecond line.",
+            "Only one paragraph.",
+            "Yehoshua 1 | " + "x" * 160 + "\n\nBody.",
+            "In Psalm 121, the mountains are an obstacle.\n\nBody.",
+            "A first paragraph that is not a heading.\n\nBody.",
+        ):
+            self.summary.body = body
+            with self.subTest(body=body[:20]):
+                self.assertIsNone(summaries.view_of(self.summary).title)
+
+    def test_the_groups_heading_forms_are_titles(self) -> None:
+        for heading in (
+            "Yehoshua Chapters 15–16: Title",
+            "Melakhim II Chapter 7 — A Day of Good News",
+            "Tehillim Psalms 148-149 | Title",
+            "Shemuel II 7 – The Covenant",
+            "Yirmiyahu Chapter 12",
+            "Sefer Ovadia | Yehuda and Edom",
+        ):
+            self.summary.body = f"{heading}\n\nBody."
+            with self.subTest(heading=heading):
+                self.assertEqual(summaries.view_of(self.summary).title, heading)
+
     def test_short_summary_is_all_lead(self) -> None:
         view = summaries.view_of(self.summary)
         self.assertEqual(len(view.lead), 2)
@@ -207,6 +246,17 @@ class PerekPageSummaryTests(TestCase):
         details = html[html.index('<details class="perek-summary-more">') :]
         self.assertLess(details.index("TEST paragraph 3."), details.index("</details>"))
         self.assertLess(html.index("TEST paragraph 2."), html.index("<details"))
+
+    def test_title_is_drawn_as_a_heading(self) -> None:
+        self.en.body = "Yehoshua Chapter 2 | TEST title\n\nTEST body."
+        self.en.save()
+        summaries.publish([self.en])
+        response = self.client.get("/tanach-study/perakim/yehoshua/2/")
+        self.assertContains(
+            response,
+            '<h4 class="perek-summary-title">Yehoshua Chapter 2 | TEST title</h4>',
+        )
+        self.assertNotContains(response, "<p>Yehoshua Chapter 2 | TEST title</p>")
 
     def test_summary_is_in_the_rail_after_the_teachers(self) -> None:
         summaries.publish([self.en])

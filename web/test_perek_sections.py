@@ -171,6 +171,7 @@ class PerekSlotTemplateTests(TestCase):
                     summaries.SummaryView(
                         language="en",
                         direction="ltr",
+                        title=None,
                         lead=[
                             mark_safe("Yehoshua sends spies."),
                             mark_safe("Rachav hides them."),

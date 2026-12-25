@@ -27,6 +27,14 @@ from tssite.library.models import (
 
 # Paragraphs shown before "Read more"; the rest are on the page, folded
 LEAD_PARAGRAPHS = 2
+# A summary's first line is its title when it reads like the group's headings
+# ("Yehoshua Chapter 1 | Title", "Shemuel II 7 – Title", "Sefer Ovadia | Title",
+# "Yirmiyahu Chapter 12"), is at most this long, and a blank line follows it
+TITLE_LENGTH = 160
+_HEADING = re.compile(
+    r"^[^.!?,]{0,60}?\b\d+(?:\s*[–—-]\s*\d+)?\s*(?:[|–—:-]\s*\S|$)"
+    r"|^Sefer\s+\S+\s*\|"
+)
 
 _BOLD = re.compile(r"(?<![\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])")
 _URL = re.compile(r"https?://[^\s<>\"]+")
@@ -36,6 +44,16 @@ _ITALIC = re.compile(r"(?<![\w_])_(?=\S)([^_\n]+?)(?<=\S)_(?![\w_])")
 def _paragraphs(text: str) -> list[str]:
     """Paragraphs of a chat message: each non-empty line is one."""
     return [line.strip() for line in text.splitlines() if line.strip()]
+
+
+def _title(text: str) -> tuple[str, str]:
+    """Split off the heading line, if the text has one: (title, the rest)."""
+    first, blank, rest = text.strip().partition("\n")
+    follows = rest.lstrip(" \t").startswith("\n") and rest.strip()
+    first = first.strip()
+    if blank and follows and len(first) <= TITLE_LENGTH and _HEADING.match(first):
+        return first, rest
+    return "", text
 
 
 def _marks(text: str) -> str:
@@ -75,6 +93,8 @@ class SummaryView:
 
     language: str
     direction: str
+    title: SafeString | None
+    """The heading line ("Yehoshua Chapter 1 | Title"), if the summary has one."""
     lead: list[SafeString]
     """The first paragraphs, always shown."""
     more: list[SafeString]
@@ -84,13 +104,17 @@ class SummaryView:
 
 
 def view_of(summary: PerekSummary) -> SummaryView:
-    paragraphs = [_format(line) for line in _paragraphs(summary.body)]
+    title, body = _title(summary.body)
+    paragraphs = [_format(line) for line in _paragraphs(body)]
+    shown = LEAD_PARAGRAPHS - 1 if title else LEAD_PARAGRAPHS
     hebrew = summary.language == SummaryLanguage.HEBREW
     return SummaryView(
         language=summary.language,
         direction="rtl" if hebrew else "ltr",
-        lead=paragraphs[:LEAD_PARAGRAPHS],
-        more=paragraphs[LEAD_PARAGRAPHS:],
+        title=_format(title) if title else None,
+        # The title counts as one of the paragraphs shown before the fold
+        lead=paragraphs[:shown],
+        more=paragraphs[shown:],
         posted_on=summary.posted_on,
         source_url=summary.source_url,
     )

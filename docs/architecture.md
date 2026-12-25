@@ -87,7 +87,9 @@ The perek page shows published summaries only, English first, in the summary slo
 (`web/templates/web/tanach/perek/summary.html`, `perek-summary.css`): in the rail
 under Teachers on a desktop, at the end of the Listen panel on a phone. Har Etzion,
 a sister organisation, gave permission to show them in full without a credit line.
-The page has the whole text: the first two paragraphs, then the rest under a "Read
+The page has the whole text: a first line that reads like the group's headings
+("Yehoshua Chapter 1 | Title", followed by a blank line) is the summary's title; then
+the first two paragraphs (the title counts as one), then the rest under a "Read
 more" (`<details>`, no script), a Source link when the summary has one, and the day
 it was posted. WhatsApp's `*bold*` and `_italic_` become HTML and web addresses
 become links (new tab, `rel="noopener nofollow"`); everything else is escaped. A
