@@ -16,12 +16,38 @@
    the program's AA-safe colour. */
 
 * {
-  font-family: 'Muli', sans-serif;
+  font-family: var(--ts-font-body);
 }
 
 h1, h2, h3, h4, h5 {
-  font-family: 'Thasadith', sans-serif;
-  font-weight: 700;
+  font-family: var(--ts-font-heading);
+  font-weight: var(--ts-weight-heading);
+  color: var(--ts-heading);
+}
+
+body {
+  background-color: var(--ts-surface);
+  color: var(--ts-text);
+}
+
+/* Materialize's own teal and blue give way to the brand's */
+a {
+  color: var(--ts-primary);
+}
+
+.btn, .btn-large, .btn-small {
+  background-color: var(--ts-primary);
+  color: var(--ts-on-primary);
+}
+
+/* Cards on the cream page (Materialize draws them white) */
+.card {
+  background-color: var(--ts-card);
+}
+
+[type="checkbox"]:checked + span:not(.lever)::before {
+  border-right-color: var(--ts-primary);
+  border-bottom-color: var(--ts-primary);
 }
 
 .tsblue {
@@ -133,93 +159,10 @@ h1, h2, h3, h4, h5 {
 
 /* ---- Part 2: component styles ---- */
 
-/* Navigation (Navigation.module.css).
-   The "active" modifier is named "is-active" so it cannot collide with
-   Materialize's own .active rules. */
-.tsnav {
-  box-shadow: unset;
-  min-height: 60px;
-  height: 10vh;
-  display: flex;
-  flex-flow: row nowrap;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.tsnav a {
-  color: black;
-}
-
-/* Larger than mobile width */
-@media screen and (min-width:993px) {
-  .nav-list {
-    margin-right: 5vw;
-    display: flex;
-    flex-flow: row nowrap;
-    align-items: center;
-    justify-content: right;
-  }
-
-  .nav-image {
-    height: 75px;
-    width: auto;
-    margin-left: 5vw;
-    margin-top: 5vh;
-  }
-}
-
-/* Smaller than desktop width */
-@media screen and (max-width:992px) {
-  .tsnav.is-active {
-    height: 100vh;
-    width: 100vw;
-    position: fixed;
-    left: 0;
-    top: 0;
-    z-index: 1000;
-    flex-flow: row nowrap;
-    justify-content: flex-start;
-    align-items: flex-start;
-  }
-
-  .nav-image-link {
-    margin-left: 5%;
-    width: 10%;
-  }
-
-  .nav-image {
-    height: 50px;
-  }
-
-  .nav-list:not(.is-active) {
-    display: none;
-  }
-
-  .nav-list.is-active {
-    display: flex;
-    flex-flow: column nowrap;
-    align-items: center;
-    justify-content: center;
-    width: 80%;
-    height: 100%;
-  }
-
-  .nav-list li {
-    padding: 0;
-  }
-
-  .mobile-activator {
-    width: 10%;
-    margin-right: 5%;
-    text-align: right;
-    cursor: pointer;
-  }
-}
-
 /* Footer (Footer.module.css) */
 footer {
   padding: 1%;
-  background-color: #253551;
+  background-color: var(--ts-night);
 }
 
 .footer-wrapper {
@@ -241,6 +184,14 @@ footer {
 .social-icons img {
   height: 32px;
   width: 32px;
+  filter: invert(1); /* the icons are black; the footer is the dark ground */
+}
+
+.footer-logo {
+  display: block;
+  height: 52px;
+  width: auto;
+  margin: 1rem 0 0.5rem;
 }
 
 .footer-link {

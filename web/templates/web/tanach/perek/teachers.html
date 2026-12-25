@@ -1,0 +1,17 @@
+{# Everyone who taught or read this perek, once each, with what they did. #}
+{% if teachers %}
+<section class="perek-teachers" aria-labelledby="perek-teachers-title">
+  <h3 id="perek-teachers-title" class="perek-subtitle">Teachers</h3>
+  <ul>
+    {% for person in teachers %}
+    <li class="perek-teacher">
+      {% if person.image %}<img src="{{ person.image }}" alt="" width="40" height="40" loading="lazy">{% else %}<span class="perek-teacher-blank" aria-hidden="true"></span>{% endif %}
+      <span class="perek-teacher-text">
+        {% if person.url %}<a href="{{ person.url }}">{{ person.name }}</a>{% else %}<span class="perek-teacher-name">{{ person.name }}</span>{% endif %}
+        <span class="perek-teacher-roles">{{ person.roles|join:" · " }}</span>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

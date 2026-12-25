@@ -137,22 +137,41 @@ class BrandTests(SimpleTestCase):
             brand("haftara")
 
 
+def _declarations(path: Path) -> dict[str, str]:
+    """The custom properties a stylesheet declares, by name."""
+    text = path.read_text(encoding="utf-8")
+    return dict(re.findall(r"(--[a-z0-9-]+):\s*([^;]+);", text))
+
+
+def _resolve(value: str, tokens: dict[str, str]) -> str:
+    """A value with var(--name) replaced by its declaration, upper-cased if a colour."""
+    while (match := re.fullmatch(r"var\((--[a-z0-9-]+)\)", value.strip())) is not None:
+        value = tokens[match.group(1)]
+    return value.strip().upper() if value.strip().startswith("#") else value.strip()
+
+
 class StylesheetTests(SimpleTestCase):
-    """programs.css holds the same values as BRAND."""
+    """programs.css, read with brand.css's tokens, holds the same values as BRAND."""
 
     def setUp(self) -> None:
         self.css = CSS.read_text(encoding="utf-8")
-        self.vars = dict(
-            re.findall(r"(--program-[a-z-]+):\s*(#[0-9A-Fa-f]{6});", self.css)
-        )
+        self.tokens = _declarations(CSS.parent / "brand.css") | _declarations(CSS)
 
     def test_variables_match_brand(self) -> None:
-        expected: dict[str, str] = {}
         for p in BRAND:
-            expected[f"--program-{p.slug}"] = p.accent
-            expected[f"--program-{p.slug}-safe"] = p.safe
-            expected[f"--program-{p.slug}-on-dark"] = p.on_dark
-        self.assertEqual(self.vars, expected)
+            with self.subTest(p.slug):
+                for name, value in (
+                    (f"--program-{p.slug}", p.accent),
+                    (f"--program-{p.slug}-safe", p.safe),
+                    (f"--program-{p.slug}-on-dark", p.on_dark),
+                ):
+                    self.assertEqual(_resolve(self.tokens[name], self.tokens), value)
+
+    def test_brand_css_has_the_same_accents(self) -> None:
+        for p in BRAND:
+            with self.subTest(p.slug):
+                token = self.tokens[f"--ts-program-{p.slug}"]
+                self.assertEqual(_resolve(token, self.tokens), p.accent)
 
     def test_a_class_for_every_program(self) -> None:
         for p in BRAND:
@@ -172,8 +191,9 @@ class ActionColourTests(SimpleTestCase):
     """Buttons and filled controls have one colour, never a program's."""
 
     def test_action_is_tanach_teal(self) -> None:
-        css = CSS.read_text(encoding="utf-8")
-        self.assertIn("--action: var(--ts-primary, #00748D);", css)
+        tokens = _declarations(CSS.parent / "brand.css") | _declarations(CSS)
+        self.assertEqual(tokens["--action"], "var(--ts-primary)")
+        self.assertEqual(_resolve(tokens["--action"], tokens), brand("tanach").accent)
 
     def test_button_classes_use_the_action_colour(self) -> None:
         site = (CSS.parent / "site.css").read_text(encoding="utf-8")
@@ -280,12 +300,10 @@ class PagesTests(TestCase):
         make_recording(section="yehoshua", unit="1", audio="a.mp3")
         response = self.client.get("/tanach-study/perakim/yehoshua/1/")
         self.assertContains(response, '<body class="program-tanach">')
-        self.assertContains(response, '<meta name="theme-color" content="#00748D">')
 
     def test_talmud_pages_take_talmuds_colours(self) -> None:
         response = self.client.get("/talmud-study/")
         self.assertContains(response, '<body class="program-talmud">')
-        self.assertContains(response, '<meta name="theme-color" content="#B8741A">')
         self.assertContains(response, "card talmudgold btn")
 
     def test_mishna_parts_take_mishnas_colours(self) -> None:

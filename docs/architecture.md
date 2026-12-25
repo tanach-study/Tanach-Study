@@ -71,6 +71,42 @@ Terraform and sends no security headers.
 
 The Tanach perek page (`web/templates/web/tanach/perek.html`) shows breadcrumbs (Tanach Study › sefer › perek) and Previous/Next links. `catalog.perek_steps` makes the steps cross sefer boundaries: Next from a sefer's last perek is the first perek of the next sefer, and Previous from the first perek is the last of the previous one, labelled with the sefer's name (none at the ends of Nach). Use `div role="navigation"` for such bars, not `<nav>`, which Materialize paints as the red top bar.
 
+### The top menu
+
+Every public page, in both layouts (`marketing/base.html` and `web/base.html`),
+starts with the same header: the logo (home), six words and a Sign in button,
+`web/templates/web/partials/top_menu.html`, styled by `web/css/top-menu.css` and
+built by `web/views/menu.py` (through the `site_chrome` context processor).
+
+| Item | Link | Current on |
+|---|---|---|
+| Today | `/` (the home page and its Today block) | `/`, `/schedules/` |
+| Tanach | `/tanach-study/` | the Tanach pages, Sefer Study, Tehillim Study |
+| Parasha | `/parasha-study/` | Parasha Study, Parasha Plus, `/this-week/` |
+| Mishna | `/mishna-study/` | the Mishna pages |
+| Daf | `/talmud-study/` | the Talmud pages, Yerushalmi |
+| My Learning | `/accounts/today/` | `/accounts/` (only while Google sign-in is on) |
+| Sign in (button, right end) | `/accounts/login/` | (only while Google sign-in is on) |
+
+- **The same for everyone.** The menu depends only on the address and the
+  settings: no `request.user`, no cookie. "My Learning" and "Sign in" are one
+  link each for all visitors: `/accounts/today/` sends a visitor who is not signed
+  in to sign in, then back, and `/accounts/login/` sends a signed-in one to their
+  account page. `web/js/top-menu.js` (loaded only with the button) relabels the
+  button "Account", linking to `/accounts/profile/`, when the `ts_signed_in` hint
+  cookie is set; it requests nothing.
+- **Current item.** `aria-current="page"` on the item that is this page,
+  `aria-current="true"` on the item whose section the page is in; both are drawn
+  teal and underlined. Pages outside the six (About, the Library, teachers)
+  mark none.
+- **Phones** (under 768 px): no hamburger; the logo and Sign in share the first
+  row, and the six words sit on their own row under them, which scrolls sideways
+  on a screen too narrow for it.
+- **The footer** has the Library and the old menu's pages (About, Sign Up,
+  Events, Donate, Contact). There is no search box.
+- The menu is a `div role="navigation" aria-label="Main"` inside a `<header>`,
+  not a `<nav>`, which Materialize would paint as its red bar.
+
 Public page URLs end in a slash; a request without one is redirected
 (`APPEND_SLASH`).
 
@@ -180,13 +216,14 @@ No migration: this is admin configuration only (`tssite/admin.py`,
 - Pages are rendered on the server from the database (`web/catalog.py` groups
   and orders the classes) and from the JSON files in `web/data/` (the Tanach and
   Mishna text, part lists). There is no client-side data fetching; a small
-  `site.js` handles the tabs, language selector, player and mobile navigation.
+  `site.js` handles the tabs, language selector and player.
   Nothing autoplays: no template sets `autoplay`, audio is `preload="none"`, the video iframes do not
   grant `autoplay`, and `site.js` strips one if it ever appears (a test guards the templates).
 - Each page picks one of the program themes in `web/programs.py` (Tanach,
   Mishna, Parasha, Parasha Plus, Talmud); the default theme is Tanach. Their
   colours come from the one program mapping (see [Program colours](#program-colours)).
-- The Tanach perek page (`web/templates/web/tanach/perek.html`, `perek.css`, `perek.js`) puts the text on the left and a sticky Listen rail (player, teamim reading) on the right; at 992 px and below it shows one panel at a time, Listen first, switched by Listen/Read tabs (`#listen`, `#read` deep links). Without script both panels show, stacked. The text (`web/tanach/_perek_text.html`, `perek-text.css`) is in Hebrew, Hebrew/English or English, laid out **pasuk by pasuk** (each pasuk on its own line, its number in a gutter; Hebrew/English as rows with the English on the left and the Hebrew on the right, the Hebrew above on a phone) or as the **whole perek** (running text with small numbers inline; Hebrew/English shows the Hebrew and then the English). Each language is in the page once: the section carries `data-language` (set by the language buttons in `site.js`) and `data-text-layout` (set by `text-prefs.js` from the toolbar's Layout switch), and CSS does the rest. Every pasuk has `data-pasuk="<n>"` for features that point at one. The layout is saved with the ניקוד and טעמים choices in `ts.text`; without script the page shows the Hebrew pasuk by pasuk. The text has no petucha/setuma marks yet (the import strips them), so the whole perek is one paragraph.
+- The Tanach perek page (`web/templates/web/tanach/perek.html`, `perek.css`, `perek.js`) shows everything for a perek in one place: the text on the left, with Further reading under it, and on the right a rail that stays in view however long the perek is (`position: sticky`; it scrolls on its own when taller than the window, and stops above the player dock). The rail holds the media: the classes and the teamim reading, and the video, with a Listen / Watch switch when the perek has one (it opens on Listen). Playing the video pauses the class and playing a class pauses the video (`media-exclusive.js`, through YouTube's embed messages, `enablejsapi=1`; it presses the dock's own pause button so the dock records the pause). Above 992 px the page is wider than Materialize's 70% container (92%, at most 1240 px) and the rail is 320 to 390 px wide; then Teachers (everyone who taught or read the perek, once each, with what they did, linked to their page when they have one) and the summary. At 992 px and below it shows one panel at a time, Listen first, switched by Listen/Read tabs, plus a Watch tab when the perek has a video (`#listen`, `#read`, `#watch` deep links, which also set the rail's switch). Without script every panel shows, stacked. The text (`web/tanach/_perek_text.html`, `perek-text.css`) is in Hebrew, Hebrew/English or English, laid out **pasuk by pasuk** (each pasuk on its own line, its number in a gutter; Hebrew/English as rows with the English on the left and the Hebrew on the right, the Hebrew above on a phone) or as the **whole perek** (running text with small numbers inline; Hebrew/English shows the Hebrew and then the English). Each language is in the page once: the section carries `data-language` (set by the language buttons in `site.js`) and `data-text-layout` (set by `text-prefs.js` from the toolbar's Layout switch), and CSS does the rest. Every pasuk has `data-pasuk="<n>"` for features that point at one. The layout is saved with the ניקוד and טעמים choices in `ts.text`; without script the page shows the Hebrew pasuk by pasuk. The text has no petucha/setuma marks yet (the import strips them), so the whole perek is one paragraph.
+  Each extra section is a partial in `web/templates/web/tanach/perek/` and draws nothing without content, so the page never shows an empty box: the video comes from the recordings' `video_url` (a YouTube address embeds lazily, never autoplaying; any other `https` address is a link), while the summary (`summaries`, a list of `PerekSummary`) and further reading (`further_reading`, a list of `FurtherReading`) have no source yet and are empty lists in `web/views/tanach.py` until one is wired in (`web/views/perek_sections.py` holds the types). A learner's notes go in the hidden `data-perek-notes` slot, which stays empty in the cached page for a signed-in learner's script to fill.
 - Teacher URLs are built by one function (`web/people.py`), used everywhere.
 - The marketing pages (home, About, the program landings and so on) are entries in
   `web/data/marketing/pages.json`: a title and a list of content blocks, drawn by
@@ -200,6 +237,41 @@ No migration: this is admin configuration only (`tssite/admin.py`,
   "Start learning" link. It is the same for every visitor. Because it reads the
   database, a marketing page that contains this block is cached with `db_page`
   (5 minutes), not `static_page`.
+
+### The brand
+
+The brand follows the brand guide (`docs/design/brand-guide.md` and its PDF). It
+lives in one place, and both base templates (`web/base.html` for the study pages,
+`marketing/base.html`) use it the same way:
+
+- `web/static/web/css/brand.css` holds the design tokens as CSS custom
+  properties: the guide's palette (`--ts-teal`, `--ts-ink`, `--ts-cream`,
+  `--ts-gold`, `--ts-spark`, `--ts-bright-teal`, `--ts-card`, `--ts-charcoal`,
+  `--ts-night`, `--ts-dark-card`, `--ts-line`), what each is for (`--ts-primary`,
+  `--ts-surface`, `--ts-text`, `--ts-heading`, ...), and the font families
+  (Source Sans 3 for body, Poppins SemiBold for headings and buttons, Manrope for
+  big numbers, Heebo for Hebrew in the interface, Frank Ruhl Libre for pesukim).
+  It loads before every other stylesheet, and the others use the variables, never
+  their own copies of the values (a test guards this; the perek page's `perek.css` and `perek-text.css`, the icon font
+  and Materialize are left out of it). It also sets any `lang="he"` text in Heebo
+  at 1.25 times the size of the English beside it.
+- Program colours: `--ts-program-tanach`, `--ts-program-mishna` and so on are the
+  guide's program accents. `--ts-program` and `--ts-program-rgb` are the colour of
+  the program a page or element belongs to; both default to the primary colour.
+- `web/brand.py` holds what HTML and the manifest need outside CSS: the theme
+  colour (teal), the manifest background (cream), the one Google Fonts
+  stylesheet, the logo and the favicons and app icons. The `site_chrome` context
+  processor gives it to every template as `brand`.
+- `web/partials/brand_head.html` is the brand's part of `<head>` (theme colour,
+  favicons, manifest link, fonts, `brand.css`), and `web/partials/logo.html` is
+  the header logo; both base templates include them.
+- The logos, favicons and app icons are the brand's logo package files,
+  unchanged, on the CDN under `assets/brand/v1/` (`web/brand.py` names each one).
+  The header shows the horizontal logo without Hebrew, 52 px tall (40 px on a
+  phone); the footers the horizontal logo with Hebrew for dark grounds; the home
+  page the primary logo (horizontal with Hebrew), through a marketing `program`
+  block with `"brand_logo": true`. A new version of the package goes in a new
+  directory (`v2/`), so the CDN never serves an old file under the same name.
 
 ### The player dock
 
@@ -372,7 +444,9 @@ Study `#B8741A`, Tehillim Study `#6B3A8C` and Emunah Study `#C9554F`.
 - **How a page uses it.** The class `.program-<slug>` sets `--program`,
   `--program-safe` and `--program-rgb` (for `rgba()` tints) for everything inside it;
   without one they are Tanach Study's. The study pages put it on `<body>` from the
-  theme `render_page` passes (`get_program`), and their `theme-color` is the accent.
+  theme `render_page` passes (`get_program`). The accents in `programs.css` are
+  `brand.css`'s `--ts-program-<slug>` tokens, and `.program-<slug>` also sets `brand.css`'s
+  `--ts-program` and `--ts-program-rgb`.
   The program colour marks what belongs to a program: the logos, the dots beside a
   program's name (library chips and rows), the part tabs' text and tint (the `-text`
   classes: `tsblue-text`, `msred-text`, `psgreen-text`, `psplusgreen-text`,
@@ -380,8 +454,8 @@ Study `#B8741A`, Tehillim Study `#6B3A8C` and Emunah Study `#C9554F`.
   names its program (`"program": "mishna"`, checked against the mapping when
   `pages.json` loads).
 - **Buttons have one colour.** Every button and filled control uses `--action`
-  (`programs.css`): Tanach teal `#00748D`, the guide's colour for buttons, taken from
-  the brand's `--ts-primary` where that is defined. That covers Materialize's `.btn`,
+  (`programs.css`): the brand's `--ts-primary`, Tanach teal `#00748D`, the guide's
+  colour for buttons. That covers Materialize's `.btn`,
   the Play and Download buttons, the language and parts buttons, the selected part and
   the active library chip. The background program classes (`tsblue`, `msred`,
   `psgreen`, `psplusgreen`, `talmudgold`) are all `--action`, so no button takes a
@@ -444,7 +518,8 @@ provider only: no passwords, no local sign-up, no other providers. `/admin/`
 keeps its own username and password login.
 
 - **Off until configured.** Without `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`
-  every `/accounts/` URL is a 404 and the menu has no "Sign In" link. The tables
+  every `/accounts/` URL is a 404 and the header has no "My Learning" and no
+  "Sign in". The tables
   (`account_*`, `socialaccount_*`) exist either way, so the schema never differs
   between environments.
 - **One hostname.** `web.middleware.AccountsMiddleware` redirects `/accounts/` on
@@ -453,7 +528,8 @@ keeps its own username and password login.
   production.
 - **Never cached.** Every `/accounts/` response is `no-store, private` and
   `noindex`. The public pages are cached and shared by CloudFront, so they must be
-  the same for everyone: the menu shows the same "Sign In" link to all visitors
+  the same for everyone: the header shows the same "Sign in" and "My Learning" links to all
+  visitors
   (`/accounts/login/` forwards a signed-in visitor to their account page), and no
   public template may read `request.user`. `web/test_accounts.py` checks that a
   signed-in visitor gets the same public pages, with no `Set-Cookie` and no

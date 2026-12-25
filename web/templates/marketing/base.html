@@ -7,32 +7,24 @@
   <title>{% block title %}{{ page_title }}{% endblock %}</title>
   {% if page.description %}<meta name="description" content="{{ page.description }}">{% endif %}
   {% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
-  <link rel="icon" href="{{ cdn_base_url }}/assets/marketing/f2c1c93c-favicon.ico">
   <meta property="og:site_name" content="Tanach Study">
   <meta property="og:title" content="{{ page_title }}">
   <meta property="og:url" content="{{ canonical_url }}">
   {% if page.image %}<meta property="og:image" content="{{ cdn_base_url }}/{{ page.image }}">{% endif %}
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&family=Jost:wght@400..700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+{% include "web/partials/brand_head.html" %}
   <link href="{{ cdn_base_url }}/assets/fonts/fontawesome/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'web/css/programs.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/marketing.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/dock.css' %}">
+  <link rel="stylesheet" href="{% static 'web/css/top-menu.css' %}">
   {% block head_extra %}{% endblock %}
 </head>
 <body>
-<header class="site-header">
-  <a href="/"><img class="logo" src="{{ cdn_base_url }}/assets/marketing/ee718a68-Tanach-Study-Logo-CLEAN.png" alt="Tanach Study"></a>
-  <nav id="site-nav">
-    {% for label, url in nav %}<a href="{{ url }}"{% if url == nav_current %} aria-current="page"{% endif %}>{{ label }}</a>
-    {% endfor %}
-    {% include "marketing/social.html" %}
-  </nav>
-  <button class="menu-button" type="button" aria-label="Menu" aria-controls="site-nav" aria-expanded="false"><i></i><i></i></button>
-</header>
+{% include "web/partials/top_menu.html" %}
 <main{% if page.wide %} class="wide"{% endif %}>{% block content %}{% endblock %}</main>
 <footer class="site-footer">
   <div>
-    <h2>Tanach Study</h2>
+    {% include "web/partials/logo.html" with logo=brand.footer_logo class="footer-logo" %}
     <p>Our mission is to create a platform for all to easily study the entire canon of the foundational texts of Judaism in a comprehensible manner.</p>
   </div>
   <div>

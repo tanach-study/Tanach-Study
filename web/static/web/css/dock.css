@@ -132,10 +132,10 @@ html.ts-dock-on main audio {
   gap: 0.5rem;
   min-height: 44px;
   padding: 0 1.1rem;
-  border: 1px solid var(--action, #00748D);
+  border: 1px solid var(--action);
   border-radius: 22px;
-  background: var(--action, #00748D);
-  color: var(--on-action, #fff);
+  background: var(--action);
+  color: var(--on-action);
   font-size: 1rem;
   line-height: 1;
   cursor: pointer;
@@ -146,7 +146,7 @@ html.ts-dock-on main audio {
 }
 
 .ts-play:focus-visible {
-  outline: 3px solid #00748d;
+  outline: 3px solid var(--ts-primary);
   outline-offset: 2px;
 }
 
@@ -262,10 +262,10 @@ html.ts-dock-on main audio {
   gap: 0.4rem;
   min-height: 44px;
   padding: 0 1rem;
-  border: 1px solid var(--action, #00748D);
+  border: 1px solid var(--action);
   border-radius: 22px;
   background: #fff;
-  color: var(--action, #00748D);
+  color: var(--action);
   font-size: 0.95rem;
   line-height: 1;
 }
@@ -275,7 +275,7 @@ html.ts-dock-on main audio {
 }
 
 .ts-download:focus-visible {
-  outline: 3px solid #00748d;
+  outline: 3px solid var(--ts-primary);
   outline-offset: 2px;
 }
 
