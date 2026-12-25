@@ -4,6 +4,8 @@ from django.contrib.syndication.views import Feed
 from django.utils.feedgenerator import Atom1Feed, SyndicationFeed
 
 from tssite.catalog.api import Lesson, lessons, with_nodes
+from tssite.core.files import cdn_url
+from tssite.feeds.covers import COVERS
 from tssite.feeds.itunes import iTunesFeed
 from tssite.media.api import Recording
 
@@ -81,7 +83,7 @@ class PodcastNachFeed(AtomNachFeed):
 
     def feed_extra_kwargs(self, obj: None) -> dict[str, object]:
         return {
-            "itunes_image_url": "https://cdn.tanachstudy.com/assets/images/ts-podcast.jpg",
+            "itunes_image_url": cdn_url(COVERS["tanach-study"]),
             "itunes_explicit": False,
             "itunes_categories": (("Religion & Spirituality", "Judaism"), "Education"),
         }
