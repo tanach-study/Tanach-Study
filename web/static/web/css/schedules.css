@@ -1,5 +1,5 @@
 /* The schedule pages. Loaded after marketing.css, whose --navy it uses. */
-.sched { --tint: #eef1f6; --line: #d9dee7; --warn: #fff4d6; --warn-line: #e6c25a; --muted: #5d6879; }
+.sched { --tint: var(--ts-card); --line: var(--ts-line); --warn: #fff4d6; --warn-line: #e6c25a; --muted: #5d6879; }
 .sched h1 { margin-top: 0.4em; }
 .sched h2 { margin: 0 0 0.6rem; font-size: 1.6rem; }
 .sched h3 { margin: 0; font-size: 1.5rem; }
@@ -8,39 +8,39 @@
 .sched .crumbs { margin: 1rem 0 0; font-size: 13px; }
 .sched .crumbs a { color: var(--muted); }
 
-.sched .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 10px 18px; border: 2px solid var(--navy); background: var(--navy); color: #fff; font: 500 14px "Inter Tight", Poppins, sans-serif; text-decoration: none; cursor: pointer; border-radius: 0; }
-.sched .btn.ghost { background: #fff; color: var(--navy); }
+.sched .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 10px 18px; border: 2px solid var(--ts-primary); background: var(--ts-primary); color: var(--ts-on-primary); font: 600 14px var(--ts-font-ui); text-decoration: none; cursor: pointer; border-radius: 8px; }
+.sched .btn.ghost { background: #fff; color: var(--ts-primary); }
 .sched .btn:hover:not(:disabled) { opacity: 0.88; }
 .sched .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .sched .btn.block { display: flex; width: 100%; }
-.sched .pill { display: inline-block; align-self: flex-start; padding: 2px 10px; border-radius: 99px; background: var(--tint); font-size: 12px; color: var(--navy); }
+.sched .pill { display: inline-block; align-self: flex-start; padding: 2px 10px; border-radius: 99px; background: var(--tint); font-size: 12px; color: var(--ts-primary); }
 .sched .pill.warn { background: var(--warn); color: #6b5200; }
 
 /* The list of schedules */
 .stack { display: grid; gap: 1rem; margin: 1.5rem 0; }
 .big { display: flex; align-items: center; gap: 1.4rem; padding: 1.2rem 1.5rem; background: var(--tint); color: inherit; text-decoration: none; }
-.big:hover { outline: 2px solid var(--navy); }
+.big:hover { outline: 2px solid var(--ts-primary); }
 .big h3 { margin-bottom: 0.5rem; }
-.ring { flex: none; display: grid; place-items: center; width: 78px; height: 78px; border-radius: 50%; background: conic-gradient(var(--navy) calc(var(--p) * 1%), #d4d9e3 0); }
-.ring span { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--tint); font: 500 14px Poppins, sans-serif; }
+.ring { flex: none; display: grid; place-items: center; width: 78px; height: 78px; border-radius: 50%; background: conic-gradient(var(--ts-primary) calc(var(--p) * 1%), var(--ts-line) 0); }
+.ring span { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--tint); font: 600 14px var(--ts-font-numbers); }
 
 /* A schedule: a rail on the left, the calendar or list on the right */
 .app { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 2.5rem; margin-top: 1rem; }
 .rail > * + * { margin-top: 1.6rem; }
 .card2 { padding: 1.2rem; background: var(--tint); }
 .card2 audio { display: block; width: 100%; margin-top: 0.6rem; }
-.tp { margin: 0.2rem 0 0.6rem; font: 400 2rem/1.15 Jost, sans-serif; }
+.tp { margin: 0.2rem 0 0.6rem; font: 400 2rem/1.15 var(--ts-font-heading); }
 .stat { display: flex; gap: 1rem; }
 .stat div { flex: 1; padding: 0.6rem; border: 1px solid var(--line); text-align: center; }
-.stat b { display: block; font: 500 1.4rem Jost, sans-serif; }
+.stat b { display: block; font: 500 1.4rem var(--ts-font-heading); }
 .pauses { margin: 0; padding: 0; list-style: none; }
 .pauses li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
 
 .main-h, .calhead { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.8rem; }
 .main-h h2 { margin: 0; }
-.toggle { display: inline-flex; border: 2px solid var(--navy); }
-.toggle button { padding: 6px 16px; border: 0; background: #fff; color: var(--navy); font: 500 13px "Inter Tight", sans-serif; cursor: pointer; }
-.toggle button[aria-pressed=true] { background: var(--navy); color: #fff; }
+.toggle { display: inline-flex; border: 2px solid var(--ts-primary); }
+.toggle button { padding: 6px 16px; border: 0; background: #fff; color: var(--ts-primary); font: 600 13px var(--ts-font-ui); cursor: pointer; }
+.toggle button[aria-pressed=true] { background: var(--ts-primary); color: var(--ts-on-primary); }
 .view[hidden], .month[hidden] { display: none; }
 .calhead .nav { display: flex; gap: 0.4rem; }
 .calhead .nav button { padding: 2px 10px; border: 1px solid var(--line); background: #fff; font: inherit; cursor: pointer; }
@@ -53,7 +53,7 @@
 .cal .day.off { background: #f4f5f7; color: #aab1be; }
 .cal .day.before { background: #fafbfc; border-style: dashed; }
 .cal .day.paused { border-color: var(--warn-line); color: #6b5200; background: repeating-linear-gradient(45deg, var(--warn), var(--warn) 6px, #fffaf0 6px, #fffaf0 12px); }
-.cal .day.today { border: 2px solid var(--navy); background: var(--tint); color: #000; }
+.cal .day.today { border: 2px solid var(--ts-primary); background: var(--tint); color: #000; }
 
 table.list { width: 100%; border-collapse: collapse; }
 table.list td { padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--line); }
@@ -95,10 +95,10 @@ table.list tr.paused td { color: #6b5200; font-style: italic; background: repeat
 
 /* The calendar switch of the daily parasha: two radio buttons drawn as one control */
 .daily .cal-switch { margin: 1rem 0; }
-.daily .cal-switch fieldset { display: inline-flex; margin: 0; padding: 0; border: 2px solid var(--navy); }
+.daily .cal-switch fieldset { display: inline-flex; margin: 0; padding: 0; border: 2px solid var(--ts-primary); }
 .daily .cal-switch label { position: relative; display: block; cursor: pointer; }
 .daily .cal-switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.daily .cal-switch span { display: block; padding: 8px 22px; background: #fff; color: var(--navy); font: 500 14px "Inter Tight", sans-serif; }
-.daily .cal-switch input:checked + span { background: var(--navy); color: #fff; }
+.daily .cal-switch span { display: block; padding: 8px 22px; background: #fff; color: var(--ts-primary); font: 600 14px var(--ts-font-ui); }
+.daily .cal-switch input:checked + span { background: var(--ts-primary); color: var(--ts-on-primary); }
 .daily .cal-switch input:focus-visible + span { outline: 3px solid #5b9dff; outline-offset: 2px; }
 .daily .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

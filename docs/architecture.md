@@ -64,7 +64,7 @@ Terraform and sends no security headers.
 | `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...`, `/events/...` and a few unlinked draft pages | More marketing pages, kept at their Squarespace addresses |
 | `/this-week/` | This week's parasha (from `hdate`, `tssite/schedules/weekly.py`), its haftara in the Sephardic (default), Ashkenazi or Chabad custom (`?tradition=`), and the parasha's classes (`web/views/this_week.py`) |
 | `/accounts/...` | Sign in with Google and the account page (see [Accounts](#accounts)); off until configured |
-| `/accounts/today/`, `/accounts/position/` | The learner's Today page and where the player reports its place (`web/views/today.py`) |
+| `/accounts/today/`, `/accounts/position/` | The learner's Today page, where the player reports its place (POST) and where the dock asks where to resume (GET `?recordings=1,2`) (`web/views/today.py`) |
 | `/accounts/whoami/`, `/accounts/progress/`, `/accounts/progress/learned/` (and `.../undo/`) | JSON endpoints behind "Mark learned" on the perek page (`web/private_urls.py`) |
 | `/robots.txt` | Crawler file: allows everything, the same on every host |
 | `/manifest.webmanifest` | Web app manifest |
@@ -201,6 +201,41 @@ No migration: this is admin configuration only (`tssite/admin.py`,
   database, a marketing page that contains this block is cached with `db_page`
   (5 minutes), not `static_page`.
 
+### The brand
+
+The brand follows the brand guide (`docs/design/brand-guide.md` and its PDF). It
+lives in one place, and both base templates (`web/base.html` for the study pages,
+`marketing/base.html`) use it the same way:
+
+- `web/static/web/css/brand.css` holds the design tokens as CSS custom
+  properties: the guide's palette (`--ts-teal`, `--ts-ink`, `--ts-cream`,
+  `--ts-gold`, `--ts-spark`, `--ts-bright-teal`, `--ts-card`, `--ts-charcoal`,
+  `--ts-night`, `--ts-dark-card`, `--ts-line`), what each is for (`--ts-primary`,
+  `--ts-surface`, `--ts-text`, `--ts-heading`, ...), and the font families
+  (Source Sans 3 for body, Poppins SemiBold for headings and buttons, Manrope for
+  big numbers, Heebo for Hebrew in the interface, Frank Ruhl Libre for pesukim).
+  It loads before every other stylesheet, and the others use the variables, never
+  their own copies of the values (a test guards this; the perek page's `perek.css` and `perek-text.css`, the icon font
+  and Materialize are left out of it). It also sets any `lang="he"` text in Heebo
+  at 1.25 times the size of the English beside it.
+- Program colours: `--ts-program-tanach`, `--ts-program-mishna` and so on are the
+  guide's program accents. `--ts-program` and `--ts-program-rgb` are the colour of
+  the program a page or element belongs to; both default to the primary colour.
+- `web/brand.py` holds what HTML and the manifest need outside CSS: the theme
+  colour (teal), the manifest background (cream), the one Google Fonts
+  stylesheet, the logo and the favicons and app icons. The `site_chrome` context
+  processor gives it to every template as `brand`.
+- `web/partials/brand_head.html` is the brand's part of `<head>` (theme colour,
+  favicons, manifest link, fonts, `brand.css`), and `web/partials/logo.html` is
+  the header logo; both base templates include them.
+- The logos, favicons and app icons are the brand's logo package files,
+  unchanged, on the CDN under `assets/brand/v1/` (`web/brand.py` names each one).
+  The header shows the horizontal logo without Hebrew, 52 px tall (40 px on a
+  phone); the footers the horizontal logo with Hebrew for dark grounds; the home
+  page the primary logo (horizontal with Hebrew), through a marketing `program`
+  block with `"brand_logo": true`. A new version of the package goes in a new
+  directory (`v2/`), so the CDN never serves an old file under the same name.
+
 ### The player dock
 
 `web/static/web/js/dock.js` plays every recording in one `<audio>` that lives in the
@@ -257,8 +292,35 @@ Navigations are normal page loads; the dock restores itself on each one.
   so the download comes from the same cached copy. Without the function, the link
   opens the file in a new tab (`target="_blank"`), where the browser offers to save
   it. Without script, the native player's menu still offers it.
-- The dock's audio carries `data-recording`, so `position.js` reports a docked
-  recording's position too.
+- **Scripts.** Both base templates load the dock's scripts from one partial,
+  `web/partials/dock_scripts.html`, in order: `private.js`, `position.js`,
+  `dock-store.js`, `dock-prefs.js`, `dock-resume.js`, `dock.js`.
+- **Reporting the place.** The dock's audio carries `data-recording`, so
+  `position.js` (on every page with the dock) reports a signed-in learner's place
+  in the docked recording to `/accounts/position/`: every 15 seconds while playing
+  (the first a period after play starts), on pause, at the end, after a seek while
+  paused, and when the page is hidden or closed. The server keeps one
+  `RecordingPosition` per learner and recording; a place in the last 5% or 20
+  seconds, or in the first 10 seconds (Start over), removes it. Signed out, no
+  request is made (`private.js`).
+- **Resuming on any device.** For a signed-in learner `dock.js` asks
+  `GET /accounts/position/?recordings=...` about the page's recordings and the one
+  it holds, when the page loads and whenever the page is shown again while the dock
+  is paused. The answer carries the server's clock (`now`) and each place's
+  `updated`, so the dock compares ages, not clocks. The rules
+  (`web/static/web/js/dock-resume.js`, tested under `web/jstests/`):
+  - a recording that is not in the dock (a play button, the next part, the next
+    perek, the Today page's Continue card) starts at the saved place; if the
+    answer comes after play was pressed, the dock jumps there as long as the
+    learner has not moved the playhead and is still in the first 15 seconds;
+  - the recording the dock holds keeps this device's place unless the server's is
+    newer by more than 3 seconds and at least 3 seconds away; it is then moved
+    there (while paused only; a playing dock is always the newest place).
+  The dock then says "Picked up at 14:32, where you stopped" with **Start over**.
+  A paused record that has not changed is not rewritten when a page is left, so its
+  time stays the time of the last real change. If the server has no place (never
+  saved, finished, or started over elsewhere) the device keeps its own. Signed
+  out, resuming is per device only, as before.
 
 ## Hebrew text: ניקוד and טעמים
 
