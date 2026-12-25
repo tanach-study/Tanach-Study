@@ -1,7 +1,6 @@
 """Pages that are built from the static JSON files in web/data/."""
 
 from django.http import HttpRequest, HttpResponse, JsonResponse
-from django.templatetags.static import static
 
 from tssite.core.paths import (
     offset_classes_for_chapters,
@@ -9,6 +8,7 @@ from tssite.core.paths import (
     perek_path,
     with_trailing_slash,
 )
+from web import brand
 from web.schemas import PartLink, parts_file
 from web.schemas import yerushalmi as load_yerushalmi
 
@@ -108,27 +108,25 @@ def yerushalmi(request: HttpRequest) -> HttpResponse:
     return render_page(request, "web/yerushalmi.html", {"sections": sections})
 
 
-ICON_SIZES = (48, 72, 96, 144, 192, 256, 384, 512)
-
-
 def manifest(request: HttpRequest) -> HttpResponse:
-    """The web app manifest the Gatsby manifest plugin generated."""
+    """The web app manifest: the name, the brand's colours and its app icons."""
     return JsonResponse(
         {
             "name": "Tanach Study",
-            "short_name": "TS",
+            "short_name": "Tanach Study",
             "description": "Tanach Study is a modern, web based platform for the study of the 24 books ofTanach",
             "start_url": "/",
-            "background_color": "#009fc1",
-            "theme_color": "#009fc1",
+            "background_color": brand.MANIFEST_BACKGROUND,
+            "theme_color": brand.THEME_COLOR,
             "display": "minimal-ui",
             "icons": [
                 {
-                    "src": static(f"web/icons/icon-{size}x{size}.png"),
-                    "sizes": f"{size}x{size}",
-                    "type": "image/png",
+                    "src": icon.url,
+                    "sizes": icon.sizes,
+                    "type": icon.type,
+                    "purpose": icon.purpose,
                 }
-                for size in ICON_SIZES
+                for icon in brand.MANIFEST_ICONS
             ],
         },
         content_type="application/manifest+json",

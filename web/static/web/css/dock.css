@@ -146,7 +146,7 @@ html.ts-dock-on main audio {
 }
 
 .ts-play:focus-visible {
-  outline: 3px solid #00748d;
+  outline: 3px solid var(--ts-primary);
   outline-offset: 2px;
 }
 
@@ -275,7 +275,7 @@ html.ts-dock-on main audio {
 }
 
 .ts-download:focus-visible {
-  outline: 3px solid #00748d;
+  outline: 3px solid var(--ts-primary);
   outline-offset: 2px;
 }
 

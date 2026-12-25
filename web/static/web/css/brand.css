@@ -1,0 +1,65 @@
+/* The brand's design tokens (Tanach Study brand guide v1.0, docs/design/), for
+   every page. Loaded first by both base templates (web/partials/brand_head.html);
+   the other stylesheets use these variables, never their own copies of the values.
+   web/brand.py holds the values HTML needs outside CSS (the theme colour) and
+   web/test_brand.py checks the two agree. */
+:root {
+  /* The palette */
+  --ts-teal: #00748d;        /* Tanach teal: the tile, buttons, links */
+  --ts-ink: #2b2118;         /* text, one-colour logo */
+  --ts-cream: #f6efe0;       /* page background */
+  --ts-gold: #b8893b;        /* the Hebrew line, accents; on cream only for large text */
+  --ts-spark: #f4d58a;       /* the dagesh */
+  --ts-bright-teal: #009fc1; /* accent: charts, links on dark */
+  --ts-card: #fbf7ec;        /* cards, inputs */
+  --ts-charcoal: #414041;    /* headings on cream */
+  --ts-night: #15120f;       /* dark ground */
+  --ts-dark-card: #2a241e;   /* cards on the dark ground */
+  --ts-line: #e3d8c2;        /* borders, dividers */
+
+  /* What the palette is used for */
+  --ts-primary: var(--ts-teal);
+  --ts-primary-rgb: 0, 116, 141;
+  --ts-on-primary: var(--ts-cream);
+  --ts-surface: var(--ts-cream);
+  --ts-text: var(--ts-ink);
+  --ts-heading: var(--ts-charcoal);
+  --ts-accent: var(--ts-gold);
+
+  /* Program accents: each program's tile and the second word of its name, never
+     its Hebrew line (always gold) or body text. */
+  --ts-program-tanach: #00748d;
+  --ts-program-sefer: #2e6db4;
+  --ts-program-parasha: #2e6b4f;
+  --ts-program-parasha-plus: #2e6b4f;
+  --ts-program-mishna: #a4343a;
+  --ts-program-talmud: #b8741a;
+  --ts-program-tehillim: #6b3a8c;
+  --ts-program-emunah: #c9554f;
+  /* The program a page or element belongs to (a program page sets both; the
+     second is the same colour as "r, g, b" for rgba()). */
+  --ts-program: var(--ts-primary);
+  --ts-program-rgb: var(--ts-primary-rgb);
+
+  /* Type: Source Sans 3 for body (400, 600), Poppins SemiBold for headings and
+     buttons, Manrope Bold for big numbers (the wordmark is always the logo file),
+     Heebo SemiBold for Hebrew in the interface, Frank Ruhl Libre for pesukim.
+     All loaded once, by web/partials/brand_head.html. */
+  --ts-font-body: "Source Sans 3", sans-serif;
+  --ts-font-heading: Poppins, sans-serif;
+  --ts-font-ui: Poppins, sans-serif;
+  --ts-font-numbers: Manrope, sans-serif;
+  --ts-font-hebrew: Heebo, sans-serif;
+  --ts-font-pesukim: "Frank Ruhl Libre", serif;
+  --ts-weight-heading: 600;
+  /* Hebrew is set about 1.25 times larger than the English beside it */
+  --ts-hebrew-scale: 1.25;
+}
+
+/* Hebrew in the interface (names, dates beside English), never a fallback font */
+[lang="he"] {
+  font-family: var(--ts-font-hebrew);
+  font-weight: 600;
+  font-size: calc(var(--ts-hebrew-scale) * 1em);
+}
+[lang="he"] [lang="he"] { font-size: 1em; }
