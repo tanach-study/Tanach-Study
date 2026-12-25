@@ -1,4 +1,4 @@
-{# The player dock (web/static/web/js/dock.js): the one <audio> every recording plays in. Every page renders it and dock.js restores what the last page was playing from one localStorage record; hidden until something is docked. data-recording is filled in so position.js reports its position. #}
+{# The player dock (web/static/web/js/dock.js): the one <audio> every recording plays in. Every page renders it and dock.js restores what the last page was playing from one localStorage record; hidden until something is docked. data-recording is filled in so position.js reports its position, and dock.js resumes a signed-in learner where they stopped on any device (dock-resume.js). #}
 <div class="ts-dock" data-dock role="region" aria-label="Now playing" dir="ltr" hidden>
   <audio data-dock-audio data-recording="" preload="none"></audio>
   <div class="ts-dock-info">
@@ -32,6 +32,8 @@
     {# Opens the recording in a new tab, where the browser offers to save it (the file is on the CDN, another origin, so `download` is only a hint) #}
     <a class="ts-dock-download" data-dock-download href="#" target="_blank" rel="noopener" download aria-label="Download"><svg class="ts-dl-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.5v8.2M4.4 6.4 8 10l3.6-3.6M2.5 13.5h11"/></svg><span>Download</span></a>
   </div>
+  {# Shown when the dock picked up a signed-in learner's saved place (perhaps from another device) #}
+  <p class="ts-dock-resume" data-dock-resume hidden><span data-dock-resume-text></span> <button type="button" class="ts-dock-restart" data-dock-action="restart">Start over</button></p>
   <button type="button" class="ts-dock-btn ts-dock-close" data-dock-action="close" aria-label="Close player">&times;</button>
   <span class="ts-dock-status" data-dock-status role="status" aria-live="polite"></span>
 </div>

@@ -8,6 +8,7 @@ from tssite.progress.services import (
     latest_unfinished,
     learned_for,
     mark_learned,
+    positions_for,
     save_position,
     undo_learned,
 )
@@ -22,6 +23,7 @@ __all__ = [
     "latest_unfinished",
     "learned_for",
     "mark_learned",
+    "positions_for",
     "save_position",
     "undo_learned",
 ]

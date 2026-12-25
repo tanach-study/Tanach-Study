@@ -1,16 +1,22 @@
 import datetime
+import json
 from contextlib import AbstractContextManager
+from typing import TYPE_CHECKING
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 
+from tssite.core.files import cdn_url
 from tssite.progress.api import RecordingPosition
 from tssite.schedules.api import daily_plan, parasha_of_week
 from tssite.testing import make_recording
 from web.views import today as today_view
 
 from .test_accounts import GOOGLE_ON
+
+if TYPE_CHECKING:
+    from django.test.client import _MonkeyPatchedWSGIResponse
 
 START = datetime.date(2026, 12, 6)  # a Sunday
 
@@ -141,6 +147,33 @@ class TodayPageTests(TestCase):
         self.assertContains(response, "2:05")
         self.assertContains(response, "7:55 left")
 
+    def test_continue_card_plays_in_the_dock_from_where_they_stopped(self) -> None:
+        self.first.audio = "archives/Yehoshua/yehoshua-1.mp3"
+        self.first.save()
+        RecordingPosition.objects.create(
+            user=self.user,
+            recording=self.first,
+            position_seconds=125,
+            duration_seconds=600,
+        )
+        self.client.force_login(self.user)
+        with (
+            clock(START),
+            mock.patch.object(
+                today_view, "file_url", side_effect=lambda f: cdn_url(str(f))
+            ),
+        ):
+            html = self.client.get("/accounts/today/").content.decode()
+        card = html.split('class="today-card today-continue"')[1].split("</section>")[0]
+        # dock.js turns the <audio> into a play button; it resumes at the saved place
+        self.assertIn(f'data-recording="{self.first.id}"', card)
+        self.assertIn('data-page="/tanach-study/perakim/yehoshua/1/"', card)
+        self.assertIn('<audio src="https://', card)
+        self.assertIn("Open the perek", card)
+        # The dock and its scripts are on the Today page
+        self.assertIn("web/js/dock-prefs.js", html)
+        self.assertIn("web/js/dock-resume.js", html)
+
     def test_another_learners_place_is_not_shown(self) -> None:
         other = get_user_model().objects.create_user("other", password="x")
         RecordingPosition.objects.create(
@@ -196,9 +229,64 @@ class PositionTests(TestCase):
             self.post('{"recording": 999999, "position": 50, "duration": 600}'), 404
         )
 
-    def test_only_post(self) -> None:
+    def test_starting_over_forgets_the_old_place(self) -> None:
         self.client.force_login(self.user)
-        self.assertEqual(self.client.get("/accounts/position/").status_code, 405)
+        self.post(self.good(300))
+        self.assertEqual(self.post(self.good(4)), 200)
+        self.assertFalse(RecordingPosition.objects.exists())
+
+    def get(self, query: str) -> "_MonkeyPatchedWSGIResponse":
+        return self.client.get(f"/accounts/position/{query}")
+
+    def test_any_device_can_ask_where_the_learner_stopped(self) -> None:
+        other = make_recording(unit="2")
+        self.client.force_login(self.user)
+        self.post(self.good(300))
+        response = self.get(f"?recordings={self.recording.id},{other.id}")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("no-store", response["Cache-Control"])
+        answer = json.loads(response.content)
+        row = RecordingPosition.objects.get()
+        # Only recordings with a place; times are the server's, in milliseconds
+        self.assertEqual(
+            answer["positions"],
+            {
+                str(self.recording.id): {
+                    "position": 300,
+                    "duration": 600,
+                    "updated": int(row.updated_at.timestamp() * 1000),
+                }
+            },
+        )
+        self.assertGreaterEqual(
+            answer["now"], answer["positions"][str(self.recording.id)]["updated"]
+        )
+
+    def test_another_learners_place_is_never_answered(self) -> None:
+        other = get_user_model().objects.create_user("other", password="x")
+        RecordingPosition.objects.create(
+            user=other,
+            recording=self.recording,
+            position_seconds=125,
+            duration_seconds=600,
+        )
+        self.client.force_login(self.user)
+        self.assertEqual(
+            json.loads(self.get(f"?recordings={self.recording.id}").content)[
+                "positions"
+            ],
+            {},
+        )
+
+    def test_asking_needs_a_sign_in_and_good_ids(self) -> None:
+        self.assertEqual(self.get(f"?recordings={self.recording.id}").status_code, 401)
+        self.client.force_login(self.user)
+        self.assertEqual(self.get("?recordings=1,x").status_code, 400)
+        self.assertEqual(json.loads(self.get("").content)["positions"], {})
+
+    def test_only_get_and_post(self) -> None:
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.put("/accounts/position/").status_code, 405)
 
 
 class DayBoundaryTests(TestCase):
