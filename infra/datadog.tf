@@ -1,6 +1,7 @@
 # CloudFront access logs -> Amazon Data Firehose -> Datadog (US1).
 #
-# CloudFront standard logging (v2) hands each log line to a Firehose stream,
+# CloudFront standard logging (v2) hands each log line of both distributions
+# (the site, and the CDN at cdn.tanachstudy.com) to one Firehose stream,
 # which batches and forwards them to Datadog's log intake. Nothing here uses
 # CloudWatch metrics. The Datadog Agent on the server is started by
 # files/tanach-deploy.sh, not by Terraform.
@@ -162,5 +163,20 @@ resource "aws_cloudwatch_log_delivery_destination" "datadog" {
 
 resource "aws_cloudwatch_log_delivery" "cloudfront" {
   delivery_source_name     = aws_cloudwatch_log_delivery_source.cloudfront.name
+  delivery_destination_arn = aws_cloudwatch_log_delivery_destination.datadog.arn
+}
+
+# The CDN (cdn.tanachstudy.com: audio, images, static text) into the same stream
+# and destination, with every field. Its lines reach Datadog with the same
+# service; filter on @x-host-header:cdn.tanachstudy.com to tell them apart. Its
+# legacy logging to the tanach-study-cdn-access-logs bucket (cdn.tf) carries on.
+resource "aws_cloudwatch_log_delivery_source" "cdn" {
+  name         = "tanach-study-cloudfront-cdn"
+  log_type     = "ACCESS_LOGS"
+  resource_arn = aws_cloudfront_distribution.cdn.arn
+}
+
+resource "aws_cloudwatch_log_delivery" "cdn" {
+  delivery_source_name     = aws_cloudwatch_log_delivery_source.cdn.name
   delivery_destination_arn = aws_cloudwatch_log_delivery_destination.datadog.arn
 }
