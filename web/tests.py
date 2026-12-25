@@ -44,9 +44,9 @@ class MarketingPagesTests(TestCase):
         response = self.client.get("/about")
         self.assertRedirects(response, "/about/", status_code=301)
 
-    def test_nav_marks_the_current_page(self) -> None:
-        response = self.client.get("/about/")
-        self.assertContains(response, 'href="/about/" aria-current="page"')
+    def test_menu_marks_the_current_page(self) -> None:
+        response = self.client.get("/tanach-study/")
+        self.assertContains(response, 'href="/tanach-study/" aria-current="page"')
 
     def test_home_page_is_served_at_the_root(self) -> None:
         response = self.client.get("/")
@@ -56,10 +56,10 @@ class MarketingPagesTests(TestCase):
             response, "tanach-study_horizontal-hebrew_color-on-light.svg"
         )
 
-    def test_social_icons_are_inside_the_nav_for_the_mobile_menu(self) -> None:
+    def test_social_icons_are_in_the_footer(self) -> None:
         html = self.client.get("/about/").content.decode()
-        nav = html.split('<nav id="site-nav">')[1].split("</nav>")[0]
-        self.assertIn('class="social"', nav)
+        footer = html.split('<footer class="site-footer">')[1].split("</footer>")[0]
+        self.assertIn('class="social"', footer)
 
     def test_contact_form_button_is_centered(self) -> None:
         self.assertContains(self.client.get("/contact/"), 'class="form centered"')

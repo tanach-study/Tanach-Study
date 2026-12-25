@@ -21,6 +21,7 @@ from .home_today import today_block
 NAV = (
     ("Home", "/"),
     ("About", "/about/"),
+    ("Library", "/library/"),
     ("Sign Up", "/signup/"),
     ("Events", "/events/"),
     ("Donate", "/donate/"),
@@ -29,14 +30,8 @@ NAV = (
 
 
 def nav() -> tuple[tuple[str, str], ...]:
-    """The menu. "Sign In" appears once Google sign-in is configured.
-
-    It is the same link for everyone: the pages are cached and shared, so they
-    cannot say who is signed in. /accounts/login/ sends a signed-in visitor on to
-    their account page.
-    """
-    if settings.GOOGLE_LOGIN_ENABLED:
-        return (*NAV, ("Sign In", settings.LOGIN_URL))
+    """The footer's links. The top menu (web/views/menu.py) has the rest,
+    including the Sign in button."""
     return NAV
 
 

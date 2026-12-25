@@ -1,12 +1,5 @@
-// The mobile menu button, and the forms (there is no mail service yet).
+// The forms (there is no mail service yet).
 (function () {
-  var header = document.querySelector('.site-header');
-  var button = header.querySelector('.menu-button');
-  button.addEventListener('click', function () {
-    var open = header.classList.toggle('open');
-    button.setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
-
   document.querySelectorAll('form.form').forEach(function (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();

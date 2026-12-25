@@ -143,11 +143,14 @@ class BrandPagesTests(TestCase):
                 logos = re.findall(
                     r'<img class="ts-logo ([\w-]+)" src="([^"]+)" alt="([^"]+)"', html
                 )
-                header = "nav-image" if path == STUDY_PAGE else "logo"
                 self.assertEqual(
                     logos,
                     [
-                        (header, brand.HEADER_LOGO.url, brand.HEADER_LOGO.alt),
+                        (
+                            "top-menu-logo-img",
+                            brand.HEADER_LOGO.url,
+                            brand.HEADER_LOGO.alt,
+                        ),
                         ("footer-logo", brand.FOOTER_LOGO.url, brand.FOOTER_LOGO.alt),
                     ],
                 )

@@ -11,10 +11,11 @@
   <link rel="stylesheet" href="{% static 'web/css/icons.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/site.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/dock.css' %}">
+  <link rel="stylesheet" href="{% static 'web/css/top-menu.css' %}">
   {% block head %}{% endblock %}
 </head>
 <body>
-{% include "web/partials/nav.html" %}
+{% include "web/partials/top_menu.html" %}
 <div class="body"><main>{% block content %}{% endblock %}</main></div>
 {% include "web/partials/footer.html" %}
 {% include "web/partials/dock.html" %}
