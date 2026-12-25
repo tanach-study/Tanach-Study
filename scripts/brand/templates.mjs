@@ -30,11 +30,13 @@ export const PODCASTS = [
   { slug: "mishna-study", division: "mishna", first: "Mishna", second: "Study", accent: "#A4343A" },
 ];
 
-export const COVER_VERSION = "v1";
+// Every brand file on the CDN is under this prefix, the logo package's files in its
+// own folder names (svg/, favicons/, divisions/, social/) and the covers in podcast/.
+export const BRAND_PREFIX = "assets/brand/v1";
 
 // The CDN path a podcast's cover is uploaded to; it must match tssite/feeds/covers.py.
 export function coverPath(slug) {
-  return `assets/podcast/${slug}-cover-${COVER_VERSION}.jpg`;
+  return `${BRAND_PREFIX}/podcast/${slug}-cover.jpg`;
 }
 
 const escape = (text) =>

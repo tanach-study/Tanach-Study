@@ -91,11 +91,13 @@ enclosure length is 0 (the database does not store sizes). The `itunes:owner` em
 
 ### Podcast covers and social images
 
-Each podcast feed's `itunes:image` is a 3000x3000 JPEG on the CDN at
-`assets/podcast/<feed slug>-cover-v<n>.jpg`, listed in `tssite/feeds/covers.py`.
-Podcast apps cache artwork by URL, so a new design gets a new version number (in
-`covers.py` and `COVER_VERSION` in `scripts/brand/templates.mjs` together), never
-a replacement file under the old name.
+Every brand file on the CDN is under `assets/brand/v<n>/`: the logo package's files in
+its own folder names (`svg/`, `favicons/`, `divisions/`, `social/`) and the podcast
+covers in `podcast/`. Each podcast feed's `itunes:image` is a 3000x3000 JPEG at
+`assets/brand/v1/podcast/<feed slug>-cover.jpg`, listed in `tssite/feeds/covers.py`.
+Podcast apps cache artwork by URL, so a new design goes under a new version prefix (in
+`covers.py` and `BRAND_PREFIX` in `scripts/brand/templates.mjs` together), never as a
+replacement file under the old name.
 
 `scripts/brand/generate.mjs` makes the covers from the brand guide's logo package
 (the program icon's tav on a full-bleed ground of the program accent, the name in
@@ -106,7 +108,7 @@ goes; the covers are uploaded to the CDN by hand. The logo package is not in the
 repository, and neither are the images. The script's header says how to run it,
 and `web/jstests/brand-templates.test.js` checks that its cover paths match
 `covers.py`. Avatars, the YouTube banner and the Facebook cover are used as the
-package supplies them (`social/`).
+package supplies them, and the script copies them to `assets/brand/v1/social/` in its output.
 
 ## Schedules and holidays
 

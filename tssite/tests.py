@@ -322,7 +322,7 @@ class PodcastFeedTests(TestCase):
             with self.subTest(feed=slug):
                 body = self.client.get(f"/feeds/podcast/{slug}").content.decode()
                 self.assertIn(
-                    f'<itunes:image href="https://cdn.tanachstudy.com/assets/podcast/{slug}-cover-v1.jpg"',
+                    f'<itunes:image href="https://cdn.tanachstudy.com/assets/brand/v1/podcast/{slug}-cover.jpg"',
                     body,
                 )
 

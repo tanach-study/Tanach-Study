@@ -4,7 +4,7 @@
 // files and a manifest of where each one is uploaded, into --out.
 //
 // The app never runs this; run it by hand when the covers change (bump
-// COVER_VERSION in templates.mjs and the paths in tssite/feeds/covers.py together).
+// BRAND_PREFIX in templates.mjs and the paths in tssite/feeds/covers.py together).
 // It renders with Playwright's Chromium and loads the brand fonts from Google Fonts.
 // Install Playwright into an empty folder outside the repository, then:
 //
@@ -17,7 +17,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 
-import { coverHtml, coverPath, PODCASTS, thumbnailHtml, whatsappHtml } from "./templates.mjs";
+import { BRAND_PREFIX, coverHtml, coverPath, PODCASTS, thumbnailHtml, whatsappHtml } from "./templates.mjs";
 
 const args = Object.fromEntries(
   process.argv.slice(2).reduce((pairs, arg, i, all) => {
@@ -109,7 +109,8 @@ if (want("whatsapp")) {
 await browser.close();
 
 if (!only) {
-  // The package already has these; they are listed so one folder holds everything.
+  // The package already has these; they go on the CDN beside the rest of the
+  // package, so one folder holds everything to upload.
   const social = [
     ["avatar-1080-teal.png", "YouTube and WhatsApp channel avatar (circle-safe, on teal)"],
     ["avatar-1080-cream.png", "Instagram avatar (circle-safe, on cream)"],
@@ -119,10 +120,10 @@ if (!only) {
     ["facebook-cover-1640x624-cream.png", "Facebook cover"],
   ];
   for (const [name, use] of social) {
-    const file = `social/${name}`;
-    mkdirSync(join(out, "social"), { recursive: true });
+    const file = `${BRAND_PREFIX}/social/${name}`;
+    mkdirSync(join(out, BRAND_PREFIX, "social"), { recursive: true });
     copyFileSync(join(pkg, "social", name), join(out, file));
-    record(file, null, use);
+    record(file, file, use);
   }
 }
 
