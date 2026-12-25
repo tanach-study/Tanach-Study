@@ -11,12 +11,37 @@
 /* GLOBAL STYLES */
 
 * {
-  font-family: var(--ts-font-study-body);
+  font-family: var(--ts-font-body);
 }
 
 h1, h2, h3, h4, h5 {
-  font-family: var(--ts-font-study-heading);
-  font-weight: 700;
+  font-family: var(--ts-font-heading);
+  font-weight: var(--ts-weight-heading);
+  color: var(--ts-heading);
+}
+
+body {
+  background-color: var(--ts-surface);
+  color: var(--ts-text);
+}
+
+/* Materialize's own teal and blue give way to the brand's */
+a {
+  color: var(--ts-primary);
+}
+
+.btn, .btn-large, .btn-small {
+  background-color: var(--ts-primary);
+  color: var(--ts-on-primary);
+}
+
+/* The header and cards on the cream page (Materialize draws them white) */
+.tsnav.white {
+  background-color: var(--ts-surface) !important;
+}
+
+.card {
+  background-color: var(--ts-card);
 }
 
 .tsblue {
@@ -154,7 +179,7 @@ h1, h2, h3, h4, h5 {
 }
 
 .tsnav a {
-  color: black;
+  color: var(--ts-text);
 }
 
 /* Larger than mobile width */
@@ -226,7 +251,7 @@ h1, h2, h3, h4, h5 {
 /* Footer (Footer.module.css) */
 footer {
   padding: 1%;
-  background-color: var(--ts-navy);
+  background-color: var(--ts-night);
 }
 
 .footer-wrapper {

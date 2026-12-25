@@ -1,4 +1,4 @@
-"""The brand: the values templates, the manifest and the stylesheets share.
+"""The brand (brand guide v1.0, docs/design/): what templates and the manifest share.
 
 The colours and font families live as CSS custom properties in
 web/static/web/css/brand.css; this module holds what HTML and the manifest need
@@ -15,20 +15,21 @@ from dataclasses import dataclass
 from django.conf import settings
 from django.templatetags.static import static
 
-# The browser's theme colour (pages' <meta name="theme-color"> and the manifest).
-# It is --ts-primary in brand.css.
-THEME_COLOR = "#009fc1"
-# The splash background the manifest asks for.
-MANIFEST_BACKGROUND = "#009fc1"
+# The browser's theme colour (pages' <meta name="theme-color"> and the manifest):
+# Tanach teal, --ts-teal in brand.css.
+THEME_COLOR = "#00748d"
+# The splash background the manifest asks for: cream, the page background
+# (--ts-cream).
+MANIFEST_BACKGROUND = "#f6efe0"
 
 # The one stylesheet that loads the brand's web fonts, for every page.
 FONTS_URL = (
     "https://fonts.googleapis.com/css2"
-    "?family=Inter+Tight:wght@500"
-    "&family=Jost:wght@400..700"
-    "&family=Poppins:wght@300;400;500"
-    "&family=Mulish:wght@400;700"
-    "&family=Thasadith:wght@400;700"
+    "?family=Source+Sans+3:ital,wght@0,400;0,600;1,400"
+    "&family=Poppins:wght@600"
+    "&family=Manrope:wght@700"
+    "&family=Heebo:wght@600"
+    "&family=Frank+Ruhl+Libre:wght@400;700"
     "&display=swap"
 )
 

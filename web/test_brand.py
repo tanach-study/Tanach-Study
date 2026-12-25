@@ -15,14 +15,37 @@ STUDY_PAGE = "/yerushalmi/"
 MARKETING_PAGE = "/about/"
 
 # Stylesheets that are not ours to theme: the Materialize build, the icon font,
-# the Hebrew text faces, and the perek page's own palette.
-NOT_THEMED = {"materialize.min.css", "icons.css", "text.css", "perek.css", "brand.css"}
+# the perek page's own palette, and the tokens themselves.
+NOT_THEMED = {"materialize.min.css", "icons.css", "perek.css", "brand.css"}
+
+# The brand guide's palette, by token (docs/design/brand-guide.md)
+PALETTE = {
+    "--ts-teal": "#00748d",
+    "--ts-ink": "#2b2118",
+    "--ts-cream": "#f6efe0",
+    "--ts-gold": "#b8893b",
+    "--ts-spark": "#f4d58a",
+    "--ts-bright-teal": "#009fc1",
+    "--ts-card": "#fbf7ec",
+    "--ts-charcoal": "#414041",
+    "--ts-night": "#15120f",
+    "--ts-dark-card": "#2a241e",
+    "--ts-line": "#e3d8c2",
+}
 
 
 def tokens() -> dict[str, str]:
     """The custom properties brand.css declares, by name."""
-    css = (CSS / "brand.css").read_text()
+    css = re.sub(r"/\*.*?\*/", "", (CSS / "brand.css").read_text(), flags=re.S)
     return dict(re.findall(r"(--ts-[\w-]+):\s*([^;]+);", css))
+
+
+def resolve(name: str) -> str:
+    """A token's value, following var() references."""
+    value = tokens()[name].strip()
+    while match := re.fullmatch(r"var\((--ts-[\w-]+)\)", value):
+        value = tokens()[match.group(1)].strip()
+    return value
 
 
 def font_families(stack: str) -> list[str]:
@@ -30,26 +53,34 @@ def font_families(stack: str) -> list[str]:
 
 
 class BrandTokensTests(TestCase):
-    def test_theme_colour_is_the_primary_token(self) -> None:
-        self.assertEqual(tokens()["--ts-primary"].lower(), brand.THEME_COLOR.lower())
+    def test_the_palette_is_the_brand_guides(self) -> None:
+        for name, value in PALETTE.items():
+            with self.subTest(token=name):
+                self.assertEqual(tokens()[name].lower(), value)
+
+    def test_theme_colour_and_manifest_background(self) -> None:
+        self.assertEqual(resolve("--ts-primary"), brand.THEME_COLOR)
+        self.assertEqual(resolve("--ts-surface"), brand.MANIFEST_BACKGROUND)
 
     def test_primary_rgb_is_the_primary_colour(self) -> None:
-        hex_colour = tokens()["--ts-primary"].lstrip("#")
+        hex_colour = resolve("--ts-primary").lstrip("#")
         rgb = ", ".join(str(int(hex_colour[i : i + 2], 16)) for i in (0, 2, 4))
         self.assertEqual(tokens()["--ts-primary-rgb"], rgb)
 
     def test_program_tokens_default_to_the_primary(self) -> None:
         self.assertEqual(tokens()["--ts-program"], "var(--ts-primary)")
         self.assertEqual(tokens()["--ts-program-rgb"], "var(--ts-primary-rgb)")
+        self.assertEqual(tokens()["--ts-program-tanach"], PALETTE["--ts-teal"])
 
     def test_the_font_stylesheet_loads_every_brand_family(self) -> None:
         loaded = {
             name.replace("+", " ")
             for name in re.findall(r"family=([^:&]+)", brand.FONTS_URL)
         }
-        for token in ("--ts-font-body", "--ts-font-heading", "--ts-font-ui"):
-            with self.subTest(token=token):
-                self.assertIn(font_families(tokens()[token])[0], loaded)
+        for name, value in tokens().items():
+            if name.startswith("--ts-font-"):
+                with self.subTest(token=name):
+                    self.assertIn(font_families(value)[0], loaded)
 
     def test_other_stylesheets_use_the_tokens_not_their_own_brand_values(self) -> None:
         families = {
@@ -59,15 +90,6 @@ class BrandTokensTests(TestCase):
             for family in font_families(value)
             if family not in {"sans-serif", "serif"}
         }
-        colours = {
-            tokens()[name].lower()
-            for name in (
-                "--ts-primary",
-                "--ts-primary-strong",
-                "--ts-navy",
-                "--ts-accent",
-            )
-        }
         for sheet in sorted(CSS.glob("*.css")):
             if sheet.name in NOT_THEMED:
                 continue
@@ -75,7 +97,7 @@ class BrandTokensTests(TestCase):
             with self.subTest(sheet=sheet.name):
                 for family in families:
                     self.assertNotIn(family, css)
-                for colour in colours:
+                for colour in PALETTE.values():
                     self.assertNotIn(colour, css.lower())
 
     def test_no_template_loads_brand_fonts_or_icons_itself(self) -> None:

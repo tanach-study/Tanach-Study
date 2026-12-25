@@ -202,22 +202,28 @@ No migration: this is admin configuration only (`tssite/admin.py`,
 
 ### The brand
 
-The brand lives in one place, and both base templates (`web/base.html` for the
-study pages, `marketing/base.html`) use it the same way:
+The brand follows the brand guide (`docs/design/brand-guide.md` and its PDF). It
+lives in one place, and both base templates (`web/base.html` for the study pages,
+`marketing/base.html`) use it the same way:
 
 - `web/static/web/css/brand.css` holds the design tokens as CSS custom
-  properties: the colours (`--ts-primary`, `--ts-navy`, `--ts-accent`, ...) and
-  the font families (`--ts-font-body`, `--ts-font-heading`, `--ts-font-ui`). It
-  loads before every other stylesheet, and the others use the variables, never
-  their own copies of the values (a test guards this; `perek.css`, `text.css`,
-  the icon font and Materialize are left out of it).
-- `--ts-program` and `--ts-program-rgb` are the colour of the study program a
-  page or element belongs to; both default to the primary colour, and a program
-  page sets them to its own.
+  properties: the guide's palette (`--ts-teal`, `--ts-ink`, `--ts-cream`,
+  `--ts-gold`, `--ts-spark`, `--ts-bright-teal`, `--ts-card`, `--ts-charcoal`,
+  `--ts-night`, `--ts-dark-card`, `--ts-line`), what each is for (`--ts-primary`,
+  `--ts-surface`, `--ts-text`, `--ts-heading`, ...), and the font families
+  (Source Sans 3 for body, Poppins SemiBold for headings and buttons, Manrope for
+  big numbers, Heebo for Hebrew in the interface, Frank Ruhl Libre for pesukim).
+  It loads before every other stylesheet, and the others use the variables, never
+  their own copies of the values (a test guards this; `perek.css`, the icon font
+  and Materialize are left out of it). It also sets any `lang="he"` text in Heebo
+  at 1.25 times the size of the English beside it.
+- Program colours: `--ts-program-tanach`, `--ts-program-mishna` and so on are the
+  guide's program accents. `--ts-program` and `--ts-program-rgb` are the colour of
+  the program a page or element belongs to; both default to the primary colour.
 - `web/brand.py` holds what HTML and the manifest need outside CSS: the theme
-  colour, the one Google Fonts stylesheet, the logo and the favicons and app
-  icons. The `site_chrome` context processor gives it to every template as
-  `brand`.
+  colour (teal), the manifest background (cream), the one Google Fonts
+  stylesheet, the logo and the favicons and app icons. The `site_chrome` context
+  processor gives it to every template as `brand`.
 - `web/partials/brand_head.html` is the brand's part of `<head>` (theme colour,
   favicons, manifest link, fonts, `brand.css`), and `web/partials/logo.html` is
   the header logo; both base templates include them.
