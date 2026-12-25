@@ -86,7 +86,7 @@ Publish and Back to draft actions change the status.
 The perek page shows published summaries only, English first, in the summary slot
 (`web/templates/web/tanach/perek/summary.html`, `perek-summary.css`): in the rail
 under Teachers on a desktop, at the end of the Listen panel on a phone. It has the credit line `summaries.CREDIT` and the posting date.
-WhatsApp's `*bold*` and `_italic_` become HTML; everything else is escaped. A Hebrew
+WhatsApp's `*bold*` and `_italic_` become HTML and web addresses become links (new tab, `rel="noopener nofollow"`); everything else is escaped. A Hebrew
 summary is `lang="he" dir="rtl"`. Har Etzion gave permission by email to republish
 the summaries in full, so the page has the whole text: the first two paragraphs,
 then the rest under a "Read more" (`<details>`, no script), with a Source link when
