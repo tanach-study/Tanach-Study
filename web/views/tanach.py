@@ -10,6 +10,11 @@ from tssite.people.api import Teacher, player_name, reader_name
 from web.programs import DEFAULT_PROGRAM
 
 from .common import render_page
+from .perek_sections import (
+    FurtherReading,
+    perek_teachers,
+    perek_videos,
+)
 
 
 def sefer(request: HttpRequest, sefer: str) -> HttpResponse:
@@ -127,6 +132,8 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
 
     sefer_url = catalog.sefer_path(sefer)
     previous_step, next_step = catalog.perek_steps(sefer, perek)
+    # No source for further reading yet: the page draws nothing until one is wired in
+    further_reading: list[FurtherReading] = []
     return render_page(
         request,
         "web/tanach/perek.html",
@@ -143,9 +150,12 @@ def perek(request: HttpRequest, sefer: str, perek: str) -> HttpResponse:
             "previous_step": _step(sefer, previous_step),
             "next_step": _step(sefer, next_step),
             "parts": parts,
+            "teachers": perek_teachers(records),
+            "videos": perek_videos(records, unit_label),
             "summaries": summaries.summaries_for_perek(
                 sefer, perek, catalog.NACH_DIVISIONS
             ),
+            "further_reading": further_reading,
             "text": {
                 "hebrew": hebrew_verses,
                 "english": english_verses,

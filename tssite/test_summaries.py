@@ -8,6 +8,7 @@ from django.core.management import CommandError, call_command
 from django.test import TestCase, override_settings
 
 from tssite.library.api import PerekSummary, SummaryStatus, Unit, summaries
+from tssite.people.api import Teacher
 from tssite.testing import make_recording
 
 NACH = ("neviim_rishonim", "ketuvim")
@@ -200,6 +201,21 @@ class PerekPageSummaryTests(TestCase):
         self.assertContains(response, "second paragraph")
         self.assertContains(response, "<strong>bold</strong>")
         self.assertNotContains(response, "Read the full summary")
+
+    def test_summary_is_in_the_rail_after_the_teachers(self) -> None:
+        summaries.publish([self.en])
+        make_recording(
+            unit="2",
+            series="second",
+            teacher=Teacher.objects.create(
+                title="Rabbi", fname="Test", lname="Teacher"
+            ),
+        )
+        html = self.client.get("/tanach-study/perakim/yehoshua/2/").content.decode()
+        rail = html[html.index('<aside id="listen"') : html.index("</aside>")]
+        self.assertIn("data-perek-summary", rail)
+        self.assertLess(rail.index("perek-teachers"), rail.index("data-perek-summary"))
+        self.assertEqual(html.count("data-perek-summary"), 1)
 
     def test_hebrew_summary_is_marked_rtl(self) -> None:
         he = PerekSummary.objects.create(unit=self.unit, language="he", body="עברית")
