@@ -1,5 +1,6 @@
-/* The perek page: on a phone the Listen / Read tabs show one panel at a time
-   (#listen and #read in the address pick one). Without script both panels show. */
+/* The perek page: on a phone the Listen / Read (/ Watch, when the perek has a
+   video) tabs show one panel at a time; #listen, #read or #watch in the address
+   picks one. Without script every panel shows. */
 (function () {
   'use strict';
   var tabs = document.querySelector('[data-perek-tabs]');
@@ -36,6 +37,7 @@
     });
   });
 
+  var views = buttons.map(function (button) { return button.getAttribute('data-view'); });
   var hash = window.location.hash.replace('#', '');
-  if (hash === 'read' || hash === 'listen') { select(hash, false); }
+  if (views.indexOf(hash) !== -1) { select(hash, false); }
 })();

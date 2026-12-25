@@ -1,0 +1,12 @@
+{# Videos of the perek's classes. Nothing is drawn without one. The iframe loads lazily and starts only when pressed. #}
+{% if videos %}
+<section id="watch" class="perek-watch" aria-labelledby="tab-watch">
+  <h2 class="perek-section-title">Watch</h2>
+  {% for video in videos %}
+  <figure class="perek-video">
+    {% if video.embed_url %}<div class="perek-video-frame"><iframe src="{{ video.embed_url }}" title="{{ video.title }}{% if video.teacher %}, {{ video.teacher }}{% endif %}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>{% endif %}
+    <figcaption>{{ video.title }}{% if video.teacher %} &middot; {{ video.teacher }}{% endif %} &middot; <a href="{{ video.watch_url }}" target="_blank" rel="noopener">{% if video.embed_url %}Watch on YouTube{% else %}Watch the video{% endif %}</a></figcaption>
+  </figure>
+  {% endfor %}
+</section>
+{% endif %}

@@ -1,0 +1,12 @@
+{# The perek's summaries, credited. Nothing is drawn without one. #}
+{% if summaries %}
+<section class="perek-summary" aria-label="Summary of the perek" data-perek-summary>
+  {% for summary in summaries %}
+  <div class="perek-summary-item" lang="{{ summary.language }}" dir="auto">
+    <p class="perek-eyebrow">Summary</p>
+    {% for paragraph in summary.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+    <p class="perek-credit" dir="ltr">{{ summary.credit }}{% if summary.source_url %} &middot; <a href="{{ summary.source_url }}" target="_blank" rel="noopener">Source</a>{% endif %}</p>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
