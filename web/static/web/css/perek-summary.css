@@ -1,26 +1,28 @@
-/* The daily summary on the perek page (partials/perek_summary.html) */
+/* The daily summary on the perek page (partials/perek_summary.html). Colours and fonts come from brand.css. */
 .perek-summary {
-  border-left: 4px solid #00748d;
-  background: #f3f8f9;
+  border-inline-start: 4px solid var(--ts-primary);
+  background: var(--ts-card);
   border-radius: 6px;
   padding: 0.75rem 1rem;
   margin: 0 0 1.25rem;
 }
 .perek-summary-title {
+  font-family: var(--ts-font-heading);
+  font-weight: var(--ts-weight-heading);
+  color: var(--ts-heading);
   font-size: 1.15rem;
-  font-weight: 700;
   margin: 0 0 0.5rem;
 }
 .perek-summary-item p { margin: 0 0 0.5rem; line-height: 1.55; }
-.perek-summary-item[dir="rtl"] { font-size: 1.1rem; }
+.perek-summary-item[dir="rtl"] { font-family: var(--ts-font-hebrew); font-size: 1.1rem; }
 .perek-summary-item strong { font-weight: 700; }
 .perek-summary-item + .perek-summary-item {
-  border-top: 1px solid #d5e4e7;
+  border-top: 1px solid var(--ts-line);
   padding-top: 0.5rem;
 }
-.perek-summary-more a { color: #00748d; font-weight: 700; }
+.perek-summary-more a { color: var(--ts-primary); font-weight: 700; }
 .perek-summary-credit {
-  color: #555;
+  color: color-mix(in srgb, var(--ts-text) 72%, transparent);
   font-size: 0.9rem;
   margin: 0.25rem 0 0;
 }

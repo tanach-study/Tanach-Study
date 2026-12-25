@@ -231,7 +231,7 @@ class AccountsTests(TestCase):
         )
 
     def test_menu_has_the_same_sign_in_link_for_everyone(self) -> None:
-        link = '<a href="/accounts/login/">Sign In</a>'
+        link = '<a class="top-menu-sign-in" href="/accounts/login/"'
         self.assertContains(self.client.get("/"), link)
         self.sign_in_with_google(google_user())
         self.assertContains(self.client.get("/"), link)

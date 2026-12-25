@@ -1,0 +1,9 @@
+{% load static %}{# The brand in <head>, for both base templates: theme colour, favicons, fonts and the design tokens (web/brand.py, brand.css). #}
+  <meta name="theme-color" content="{{ brand.theme_color }}">
+  {% for icon in brand.favicons %}<link rel="icon" href="{{ icon.url }}" sizes="{{ icon.sizes }}" type="{{ icon.type }}">
+  {% endfor %}<link rel="apple-touch-icon" sizes="{{ brand.apple_touch_icon.sizes }}" href="{{ brand.apple_touch_icon.url }}">
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="anonymous">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="{{ brand.fonts_url }}" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'web/css/brand.css' %}">

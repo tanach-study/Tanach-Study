@@ -1,0 +1,12 @@
+{% load static %}{% comment %}The top menu on every public page (web/views/menu.py). It is the same for every visitor: the pages are cached and shared. top-menu.js relabels Sign in for a signed-in visitor, in the browser.{% endcomment %}
+<header class="top-menu">
+  {% include "web/partials/logo.html" with logo=brand.header_logo link_class="top-menu-logo" class="top-menu-logo-img" %}
+  <div class="top-menu-nav" role="navigation" aria-label="Main">
+    <ul>
+      {% for item in top_menu %}<li><a href="{{ item.url }}"{% if item.current %} aria-current="{{ item.current }}"{% endif %}>{{ item.label }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% if top_menu_sign_in %}<a class="top-menu-sign-in" href="{{ top_menu_sign_in }}" data-signed-in-href="/accounts/profile/" data-signed-in-label="Account">Sign in</a>
+  <script src="{% static 'web/js/top-menu.js' %}" defer></script>{% endif %}
+</header>
