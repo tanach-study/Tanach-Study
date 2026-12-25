@@ -88,7 +88,7 @@ class TopMenuPageTests(TestCase):
                 labels = re.findall(r'<a href="[^"]*"[^>]*>([^<]+)</a>', html)
                 self.assertEqual(labels, SIX[:5])
                 self.assertIn('role="navigation" aria-label="Main"', html)
-                self.assertIn('alt="Tanach Study home"', html)
+                self.assertIn('class="top-menu-logo" href="/"', html)
 
     def test_current_item_is_marked_in_the_page(self) -> None:
         html = menu_html(self.client.get("/yerushalmi/").content.decode())

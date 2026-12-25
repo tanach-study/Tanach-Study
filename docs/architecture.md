@@ -97,7 +97,7 @@ built by `web/views/menu.py` (through the `site_chrome` context processor).
   cookie is set; it requests nothing.
 - **Current item.** `aria-current="page"` on the item that is this page,
   `aria-current="true"` on the item whose section the page is in; both are drawn
-  bold and underlined. Pages outside the six (About, the Library, teachers)
+  teal and underlined. Pages outside the six (About, the Library, teachers)
   mark none.
 - **Phones** (under 768 px): no hamburger; the logo and Sign in share the first
   row, and the six words sit on their own row under them, which scrolls sideways
@@ -235,6 +235,41 @@ No migration: this is admin configuration only (`tssite/admin.py`,
   "Start learning" link. It is the same for every visitor. Because it reads the
   database, a marketing page that contains this block is cached with `db_page`
   (5 minutes), not `static_page`.
+
+### The brand
+
+The brand follows the brand guide (`docs/design/brand-guide.md` and its PDF). It
+lives in one place, and both base templates (`web/base.html` for the study pages,
+`marketing/base.html`) use it the same way:
+
+- `web/static/web/css/brand.css` holds the design tokens as CSS custom
+  properties: the guide's palette (`--ts-teal`, `--ts-ink`, `--ts-cream`,
+  `--ts-gold`, `--ts-spark`, `--ts-bright-teal`, `--ts-card`, `--ts-charcoal`,
+  `--ts-night`, `--ts-dark-card`, `--ts-line`), what each is for (`--ts-primary`,
+  `--ts-surface`, `--ts-text`, `--ts-heading`, ...), and the font families
+  (Source Sans 3 for body, Poppins SemiBold for headings and buttons, Manrope for
+  big numbers, Heebo for Hebrew in the interface, Frank Ruhl Libre for pesukim).
+  It loads before every other stylesheet, and the others use the variables, never
+  their own copies of the values (a test guards this; the perek page's `perek.css` and `perek-text.css`, the icon font
+  and Materialize are left out of it). It also sets any `lang="he"` text in Heebo
+  at 1.25 times the size of the English beside it.
+- Program colours: `--ts-program-tanach`, `--ts-program-mishna` and so on are the
+  guide's program accents. `--ts-program` and `--ts-program-rgb` are the colour of
+  the program a page or element belongs to; both default to the primary colour.
+- `web/brand.py` holds what HTML and the manifest need outside CSS: the theme
+  colour (teal), the manifest background (cream), the one Google Fonts
+  stylesheet, the logo and the favicons and app icons. The `site_chrome` context
+  processor gives it to every template as `brand`.
+- `web/partials/brand_head.html` is the brand's part of `<head>` (theme colour,
+  favicons, manifest link, fonts, `brand.css`), and `web/partials/logo.html` is
+  the header logo; both base templates include them.
+- The logos, favicons and app icons are the brand's logo package files,
+  unchanged, on the CDN under `assets/brand/v1/` (`web/brand.py` names each one).
+  The header shows the horizontal logo without Hebrew, 52 px tall (40 px on a
+  phone); the footers the horizontal logo with Hebrew for dark grounds; the home
+  page the primary logo (horizontal with Hebrew), through a marketing `program`
+  block with `"brand_logo": true`. A new version of the package goes in a new
+  directory (`v2/`), so the CDN never serves an old file under the same name.
 
 ### The player dock
 

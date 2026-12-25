@@ -1,11 +1,10 @@
 /* The marketing pages (home, About, program landings, Emunah Study, ...).
    Separate from the study pages' Materialize styles. */
-:root { --navy: #253551; }
 * { box-sizing: border-box; }
-body { margin: 0; font: 300 15.7px/1.6 Poppins, sans-serif; color: #000; background: #fff; }
-a { color: var(--navy); }
+body { margin: 0; font: 400 18px/1.5 var(--ts-font-body); color: var(--ts-text); background: var(--ts-surface); }
+a { color: var(--ts-primary); }
 img { max-width: 100%; height: auto; }
-h1, h2, h3, h4 { font-family: Jost, sans-serif; font-weight: 400; line-height: 1.25; margin: 1.2em 0 0.4em; }
+h1, h2, h3, h4 { font-family: var(--ts-font-heading); font-weight: var(--ts-weight-heading); color: var(--ts-heading); line-height: 1.25; margin: 1.2em 0 0.4em; }
 h1 { font-size: 2.8rem; } h2 { font-size: 2.5rem; } h3 { font-size: 2rem; } h4 { font-size: 1.5rem; }
 .center { text-align: center; } .right { text-align: right; }
 
@@ -14,9 +13,9 @@ main { max-width: 1000px; margin: 0 auto; padding: 1rem 5vw 4rem; }
 main.wide { max-width: 1320px; }
 .text > :first-child { margin-top: 0; }
 .text { overflow-wrap: anywhere; } /* long URLs in descriptions */
-hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
-.button { display: inline-block; padding: 14px 23px; border: 2px solid var(--navy); background: var(--navy); color: #fff; font-size: 12.3px; text-decoration: none; }
-.button:hover { background: #fff; color: var(--navy); }
+hr { margin: 2.5rem 0; border: 0; border-top: 1px solid var(--ts-line); }
+.button { display: inline-block; padding: 14px 23px; border: 2px solid var(--ts-primary); border-radius: 8px; background: var(--ts-primary); color: var(--ts-on-primary); font: 600 14px var(--ts-font-ui); text-decoration: none; }
+.button:hover { background: var(--ts-card); color: var(--ts-primary); }
 .video { position: relative; padding-bottom: 56.25%; margin: 1.5rem 0; }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .image { margin: 1.5rem 0; text-align: center; }
@@ -25,13 +24,9 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 
 .program { display: flex; flex-direction: column; align-items: center; gap: 1rem; margin: 1.5rem 0; }
 .program img { width: 100%; max-width: 330px; }
-/* Home logo: the SVG and its animation are inline in marketing/logo.svg.html. */
-.logo-draw { width: 100%; max-width: 330px; }
-.logo-draw svg { display: block; }
-@media (prefers-reduced-motion: reduce) { .logo-draw path, .logo-draw polygon { animation: none; } }
 
 .podcasts { display: flex; justify-content: space-around; width: min(100%, 260px); font-size: 28px; }
-.podcasts a { color: #000; }
+.podcasts a { color: var(--ts-text); }
 /* Home rows: the icons, the logo and the button side by side */
 .program.row { display: grid; grid-template-columns: 1fr minmax(0, 330px) 1fr; align-items: center; gap: 1.5rem; }
 .program.row .podcasts { grid-area: 1 / 1; width: auto; }
@@ -48,21 +43,21 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 .form { max-width: 560px; margin: 2rem 0; }
 .form label, .form legend { display: block; margin-bottom: 1.5rem; }
 .form small { color: #666; }
-.form input[type=text], .form input[type=email], .form textarea { display: block; width: 100%; padding: 0.6rem 0; border: 0; border-bottom: 1px solid #000; font: inherit; }
-.form .button { background: none; color: var(--navy); font: 500 15px "Inter Tight", sans-serif; }
-.form .button:hover { background: var(--navy); color: #fff; }
+.form input[type=text], .form input[type=email], .form textarea { display: block; width: 100%; padding: 0.6rem 0.5rem; border: 0; border-bottom: 1px solid var(--ts-ink); background: var(--ts-card); font: inherit; color: inherit; }
+.form .button { background: none; color: var(--ts-primary); }
+.form .button:hover { background: var(--ts-primary); color: var(--ts-on-primary); }
 .form.centered .button { display: block; margin: 0 auto; }
 .form fieldset { margin: 0 0 1.5rem; padding: 0; border: 0; }
 .form .check { display: block; margin-bottom: 0.4rem; }
 .embed { display: block; width: 100%; border: 0; }
 .donorbox { display: block; width: 100%; max-width: 500px; min-width: 250px; margin: 0 auto; border: 0; }
 
-.pager { display: flex; justify-content: space-between; margin-top: 3rem; font: 1.4rem Jost, sans-serif; }
-.pager a { color: #000; text-decoration: none; }
+.pager { display: flex; justify-content: space-between; margin-top: 3rem; font: 1.4rem var(--ts-font-heading); }
+.pager a { color: var(--ts-text); text-decoration: none; }
 
-.site-footer { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; padding: 3rem 4vw; background: var(--navy); color: #fff; font-size: 12.3px; }
-.site-footer h2 { margin: 0 0 0.5rem; font-size: 1.5rem; }
-.site-footer a { color: #fff; }
+.site-footer { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; padding: 3rem 4vw; background: var(--ts-night); color: var(--ts-cream); font-size: 14px; }
+.footer-logo { display: block; height: 52px; width: auto; margin-bottom: 0.8rem; }
+.site-footer a { color: var(--ts-cream); }
 .site-footer ul { margin: 1rem 0 0; padding: 0; list-style: none; }
 
 @media (max-width: 767px) {
@@ -86,19 +81,19 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 /* The signed-in learner's Today page (accounts/today.html) */
 .today-page { max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
 .today-eyebrow { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #666; }
-.today-card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem 1.25rem; margin: 1.25rem 0; }
+.today-card { border: 1px solid var(--ts-line); background: var(--ts-card); border-radius: 8px; padding: 1rem 1.25rem; margin: 1.25rem 0; }
 .today-card h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
-.today-continue { border-color: #c9a227; background: #fffbea; }
+.today-continue { border-color: var(--ts-accent); }
 .today-step { margin: 0.35rem 0; font-size: 1.15rem; }
 .today-muted { color: #666; margin: 0.35rem 0; }
-.today-bar { height: 6px; border-radius: 3px; background: #e6e6e6; overflow: hidden; margin: 0.6rem 0; }
-.today-bar span { display: block; height: 100%; background: #c9a227; }
+.today-bar { height: 6px; border-radius: 3px; background: var(--ts-line); overflow: hidden; margin: 0.6rem 0; }
+.today-bar span { display: block; height: 100%; background: var(--ts-accent); }
 
 /* The home page's Today block */
-.home-today { margin: 2rem auto; padding: 1.6rem 1.8rem; max-width: 640px; text-align: center; border: 1px solid #d8dde6; border-radius: 14px; background: #f6f8fb; }
+.home-today { margin: 2rem auto; padding: 1.6rem 1.8rem; max-width: 640px; text-align: center; border: 1px solid var(--ts-line); border-radius: 14px; background: var(--ts-card); }
 .home-today h2 { margin: .2rem 0 .6rem; font-size: 2rem; }
 .home-today-eyebrow { margin: 0; font-size: 13px; letter-spacing: .03em; color: #555; }
-.home-today-class { margin: .2rem 0; font: 500 1.6rem/1.3 Jost, sans-serif; }
+.home-today-class { margin: .2rem 0; font: 500 1.6rem/1.3 var(--ts-font-heading); }
 .home-today-meta { margin: 0 0 1rem; color: #555; }
 .home-today-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .8rem 1.4rem; margin: 1rem 0; }
 .home-today audio { width: 100%; max-width: 420px; }

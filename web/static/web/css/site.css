@@ -11,25 +11,51 @@
 /* GLOBAL STYLES */
 
 * {
-  font-family: 'Muli', sans-serif;
+  font-family: var(--ts-font-body);
 }
 
 h1, h2, h3, h4, h5 {
-  font-family: 'Thasadith', sans-serif;
-  font-weight: 700;
+  font-family: var(--ts-font-heading);
+  font-weight: var(--ts-weight-heading);
+  color: var(--ts-heading);
+}
+
+body {
+  background-color: var(--ts-surface);
+  color: var(--ts-text);
+}
+
+/* Materialize's own teal and blue give way to the brand's */
+a {
+  color: var(--ts-primary);
+}
+
+.btn, .btn-large, .btn-small {
+  background-color: var(--ts-primary);
+  color: var(--ts-on-primary);
+}
+
+/* Cards on the cream page (Materialize draws them white) */
+.card {
+  background-color: var(--ts-card);
+}
+
+[type="checkbox"]:checked + span:not(.lever)::before {
+  border-right-color: var(--ts-primary);
+  border-bottom-color: var(--ts-primary);
 }
 
 .tsblue {
-  background-color: #009FC1 !important;
+  background-color: var(--ts-primary) !important;
 }
 
 .tsblue-text {
-  color: #009FC1 !important;
+  color: var(--ts-primary) !important;
 }
 
 .tsblue-form input:focus {
-  border-bottom: 1px solid #009FC1 !important;
-  box-shadow: 0 1px 0 0 #009FC1 !important;
+  border-bottom: 1px solid var(--ts-primary) !important;
+  box-shadow: 0 1px 0 0 var(--ts-primary) !important;
 }
 
 .body {
@@ -143,7 +169,7 @@ h1, h2, h3, h4, h5 {
 /* Footer (Footer.module.css) */
 footer {
   padding: 1%;
-  background-color: #253551;
+  background-color: var(--ts-night);
 }
 
 .footer-wrapper {
@@ -165,6 +191,14 @@ footer {
 .social-icons img {
   height: 32px;
   width: 32px;
+  filter: invert(1); /* the icons are black; the footer is the dark ground */
+}
+
+.footer-logo {
+  display: block;
+  height: 52px;
+  width: auto;
+  margin: 1rem 0 0.5rem;
 }
 
 .footer-link {
@@ -225,11 +259,11 @@ footer {
 
 /* Teamim (reader) tabs on Tanach Study (TeamimItem.module.css) */
 .teamim-active-reader {
-  background-color: rgba(0,159,193,0.1);
+  background-color: rgba(var(--ts-primary-rgb), 0.1);
   outline: none;
   font-weight: 600;
   font-size: 16px !important;
-  border-bottom: 3px solid rgba(0,159,193,0.8) !important;
+  border-bottom: 3px solid rgba(var(--ts-primary-rgb), 0.8) !important;
   transition: background-color 1.5s ease !important, font-size .5s ease !important;
 }
 
@@ -255,11 +289,11 @@ footer {
 }
 
 .nach-active-part {
-  background-color: rgba(0,159,193,0.1);
+  background-color: rgba(var(--ts-primary-rgb), 0.1);
   outline: none;
   font-weight: 600;
   font-size: 16px !important;
-  border-bottom: 3px solid rgba(0,159,193,0.8) !important;
+  border-bottom: 3px solid rgba(var(--ts-primary-rgb), 0.8) !important;
   transition: background-color 1.5s ease !important, font-size .5s ease !important;
 }
 
