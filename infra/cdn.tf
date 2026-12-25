@@ -99,6 +99,19 @@ resource "aws_acm_certificate" "cdn" {
   }
 }
 
+# Adds Content-Disposition: attachment to a response whose request has ?dl=true,
+# so the site's Download links save the file under its own name. The code and
+# why it is needed are in files/cdn_download.js; web/jstests/cdn-download.test.js
+# tests it. It runs on every CDN response (viewer response, default behavior),
+# returning all others unchanged.
+resource "aws_cloudfront_function" "cdn_download" {
+  name    = "tanach-study-cdn-download"
+  runtime = "cloudfront-js-2.0"
+  comment = "Content-Disposition: attachment for ?dl=true links"
+  publish = true
+  code    = file("${path.module}/files/cdn_download.js")
+}
+
 resource "aws_cloudfront_distribution" "cdn" {
   enabled         = true
   is_ipv6_enabled = true
@@ -142,6 +155,13 @@ resource "aws_cloudfront_distribution" "cdn" {
       cookies {
         forward = "none"
       }
+    }
+
+    # ?dl=true makes a link download the file instead of opening it (the
+    # Download links on the site). Every other response passes unchanged.
+    function_association {
+      event_type   = "viewer-response"
+      function_arn = aws_cloudfront_function.cdn_download.arn
     }
   }
 
