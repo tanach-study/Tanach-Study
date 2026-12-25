@@ -184,7 +184,8 @@ No migration: this is admin configuration only (`tssite/admin.py`,
   Nothing autoplays: no template sets `autoplay`, audio is `preload="none"`, the video iframes do not
   grant `autoplay`, and `site.js` strips one if it ever appears (a test guards the templates).
 - Each page picks one of the program themes in `web/programs.py` (Tanach,
-  Mishna, Parasha, Parasha Plus, Talmud); the default theme is Tanach.
+  Mishna, Parasha, Parasha Plus, Talmud); the default theme is Tanach. Their
+  colours come from the one program mapping (see [Program colours](#program-colours)).
 - The Tanach perek page (`web/templates/web/tanach/perek.html`, `perek.css`, `perek.js`) puts the text on the left and a sticky Listen rail (player, teamim reading) on the right; at 992 px and below it shows one panel at a time, Listen first, switched by Listen/Read tabs (`#listen`, `#read` deep links). Without script both panels show, stacked.
 - Teacher URLs are built by one function (`web/people.py`), used everywhere.
 - The marketing pages (home, About, the program landings and so on) are entries in
@@ -319,6 +320,39 @@ only while the Agent is up). CloudFront's access logs reach Datadog through a
 Firehose stream (`infra/datadog.tf`). Secrets are in Parameter
 Store under `/tanach-study/datadog/`, separate from the app's `prod/` parameters.
 See [../infra/README.md](../infra/README.md#monitoring-datadog) for the details.
+
+## Program colours
+
+The site has eight programs, each with an accent colour from the brand guide
+(`docs/design/brand-guide.md`, "Programs"): Tanach Study `#00748D`, Sefer Study
+`#2E6DB4`, Parasha Study and Parasha Plus `#2E6B4F`, Mishna Study `#A4343A`, Talmud
+Study `#B8741A`, Tehillim Study `#6B3A8C` and Emunah Study `#C9554F`.
+
+- **One mapping.** `BRAND` in `web/programs.py` holds each program's slug, name, Hebrew
+  name, accent and, where the guide gives one, its lighter accent for dark backgrounds
+  (Parasha, Tehillim and Emunah). The slugs are the library's
+  program keys (`tanach`, `parasha`, `parasha-plus`, `mishna`, `talmud`) plus `sefer`,
+  `tehillim` and `emunah`. `web/static/web/css/programs.css` repeats the values as CSS
+  custom properties, and `web/test_programs.py` fails if the two differ or if an
+  accent no longer matches the guide's contrast table.
+- **Two colours a program.** `--program-<slug>` is the accent: for the tile, borders,
+  dots and large type (the guide: "never body text"). `--program-<slug>-safe` is for
+  normal-size text and for filled controls with white or cream text: the accent where
+  that passes WCAG AA (4.5:1 against cream, card cream and white), otherwise Tanach
+  teal. Talmud (3.3:1) and Emunah (3.7:1) fall back to teal; the other six use their
+  accent.
+- **How a page uses it.** The class `.program-<slug>` sets `--program`,
+  `--program-safe` and `--program-rgb` (for `rgba()` tints) for everything inside it;
+  without one they are Tanach Study's. The study pages put it on `<body>` from the
+  theme `render_page` passes (`get_program`), and their `theme-color` is the accent.
+  The older classes (`tsblue`, `msred`, `psgreen`, `psplusgreen`, `talmudgold` and
+  their `-text` forms) now take the safe colours, so the Materialize buttons, tabs and
+  lists follow the mapping. The library's chips and rows mark each program with a dot
+  in its accent, and the active chip is filled with the safe colour. On the marketing
+  pages a `program` block names its program (`"program": "mishna"`, checked against
+  the mapping when `pages.json` loads), and its button takes the safe colour.
+- To add a program, add it to `BRAND` and its lines to `programs.css`; the tests say
+  what is missing.
 
 ## Content dump
 

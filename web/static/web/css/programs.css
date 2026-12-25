@@ -1,0 +1,59 @@
+/* Program colours, from the brand guide (docs/design/brand-guide.md, "Programs").
+   web/programs.py (BRAND) is the source; web/test_programs.py keeps this file in step.
+
+   --program-<slug>       the accent: the tile, borders, dots and large type only.
+   --program-<slug>-safe  normal-size text, and filled controls with cream or white
+                          text: the accent where that passes WCAG AA, else Tanach teal.
+   --program-<slug>-on-dark  the lighter accent for dark backgrounds, where the guide
+                          gives one.
+
+   .program-<slug> sets --program, --program-safe and --program-rgb for everything
+   inside it. Without one, they are Tanach Study's. */
+:root {
+  --program-tanach: #00748D;
+  --program-tanach-safe: #00748D;
+  --program-sefer: #2E6DB4;
+  --program-sefer-safe: #2E6DB4;
+  --program-parasha: #2E6B4F;
+  --program-parasha-safe: #2E6B4F;
+  --program-parasha-on-dark: #6FBF98;
+  --program-parasha-plus: #2E6B4F;
+  --program-parasha-plus-safe: #2E6B4F;
+  --program-mishna: #A4343A;
+  --program-mishna-safe: #A4343A;
+  --program-talmud: #B8741A;
+  --program-talmud-safe: #00748D;
+  --program-tehillim: #6B3A8C;
+  --program-tehillim-safe: #6B3A8C;
+  --program-tehillim-on-dark: #B58AD6;
+  --program-emunah: #C9554F;
+  --program-emunah-safe: #00748D;
+  --program-emunah-on-dark: #F08C86;
+  --program: var(--program-tanach);
+  --program-safe: var(--program-tanach-safe);
+  --program-rgb: 0, 116, 141;
+}
+
+.program-tanach { --program: var(--program-tanach); --program-safe: var(--program-tanach-safe); --program-rgb: 0, 116, 141; }
+.program-sefer { --program: var(--program-sefer); --program-safe: var(--program-sefer-safe); --program-rgb: 46, 109, 180; }
+.program-parasha { --program: var(--program-parasha); --program-safe: var(--program-parasha-safe); --program-rgb: 46, 107, 79; }
+.program-parasha-plus { --program: var(--program-parasha-plus); --program-safe: var(--program-parasha-plus-safe); --program-rgb: 46, 107, 79; }
+.program-mishna { --program: var(--program-mishna); --program-safe: var(--program-mishna-safe); --program-rgb: 164, 52, 58; }
+.program-talmud { --program: var(--program-talmud); --program-safe: var(--program-talmud-safe); --program-rgb: 184, 116, 26; }
+.program-tehillim { --program: var(--program-tehillim); --program-safe: var(--program-tehillim-safe); --program-rgb: 107, 58, 140; }
+.program-emunah { --program: var(--program-emunah); --program-safe: var(--program-emunah-safe); --program-rgb: 201, 85, 79; }
+
+/* A program's name: "Mishna" in the text colour, "Study" in the accent (large type). */
+.program-name .accent-word { color: var(--program); }
+
+/* A small dot in the program's accent, beside a program's name in normal-size text. */
+.program-dot::before {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  background: var(--program);
+  vertical-align: 0.05em;
+}

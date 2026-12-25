@@ -9,7 +9,7 @@ from tssite.people.api import player_name
 from .common import render_page
 
 # These pages use the default theme, like the Gatsby site's did
-PROGRAM = "tanachstudy"
+PROGRAM = "talmudstudy"
 
 
 def _sponsor(sponsor: str | None) -> str | None:

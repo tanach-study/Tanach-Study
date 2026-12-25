@@ -47,6 +47,9 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 .program.row .podcasts { grid-area: 1 / 1; width: auto; }
 .program.row img { grid-area: 1 / 2; }
 .program.row .button { grid-area: 1 / 3; justify-self: end; }
+/* A program row's button in its program's colour (programs.css). */
+.program[class*="program-"] .button { border-color: var(--program-safe); background: var(--program-safe); }
+.program[class*="program-"] .button:hover { background: #fff; color: var(--program-safe); }
 
 .cards { display: grid; gap: 2rem; margin: 2rem 0; }
 .card { display: grid; grid-template-columns: 2fr 3fr; gap: 2rem; align-items: center; color: inherit; text-decoration: none; }

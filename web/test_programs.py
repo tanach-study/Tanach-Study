@@ -1,0 +1,210 @@
+"""The program colours: the mapping, its contrast, and the pages that read it."""
+
+import re
+from pathlib import Path
+
+from django.test import SimpleTestCase, TestCase, override_settings
+from pydantic import ValidationError
+
+from tssite.catalog.api import library
+from tssite.testing import make_recording
+from web.programs import (
+    AA,
+    BRAND,
+    CARD_CREAM,
+    CREAM,
+    PROGRAMS,
+    SLUGS,
+    TEAL,
+    WHITE,
+    brand,
+    contrast,
+    get_program,
+)
+from web.schemas import ProgramBlock, marketing_pages
+
+CSS = Path(__file__).parent / "static" / "web" / "css" / "programs.css"
+
+# The brand guide's table "Programs" (docs/design/brand-guide.md): cream on accent.
+GUIDE_CREAM_ON_ACCENT = {
+    "tanach": 4.7,
+    "sefer": 4.6,
+    "parasha": 5.5,
+    "parasha-plus": 5.5,
+    "mishna": 5.9,
+    "talmud": 3.3,
+    "tehillim": 7.0,
+    "emunah": 3.7,
+}
+
+
+class ContrastTests(SimpleTestCase):
+    def test_contrast_matches_known_values(self) -> None:
+        self.assertAlmostEqual(contrast("#000000", "#FFFFFF"), 21.0)
+        self.assertAlmostEqual(contrast("#777777", "#777777"), 1.0)
+        # the guide: ink on cream 13.8:1, cream on night 16.3:1
+        self.assertAlmostEqual(contrast("#2B2118", CREAM), 13.8, places=1)
+        self.assertAlmostEqual(contrast(CREAM, "#15120F"), 16.3, places=1)
+        self.assertEqual(contrast("#00748D", CREAM), contrast(CREAM, "#00748D"))
+
+
+class BrandTests(SimpleTestCase):
+    def test_the_eight_programs_in_the_guides_order(self) -> None:
+        self.assertEqual(
+            [p.name for p in BRAND],
+            [
+                "Tanach Study",
+                "Sefer Study",
+                "Parasha Study",
+                "Parasha Plus",
+                "Mishna Study",
+                "Talmud Study",
+                "Tehillim Study",
+                "Emunah Study",
+            ],
+        )
+        self.assertEqual(len(SLUGS), 8)
+
+    def test_accents_reproduce_the_guides_contrast_table(self) -> None:
+        for program in BRAND:
+            with self.subTest(program.slug):
+                ratio = contrast(CREAM, program.accent)
+                self.assertEqual(round(ratio, 1), GUIDE_CREAM_ON_ACCENT[program.slug])
+
+    def test_safe_colour_passes_aa_on_every_light_ground(self) -> None:
+        for program in BRAND:
+            for ground in (CREAM, CARD_CREAM, WHITE):
+                with self.subTest(program.slug, ground=ground):
+                    self.assertGreaterEqual(contrast(program.safe, ground), AA)
+
+    def test_safe_is_the_accent_unless_it_fails(self) -> None:
+        falls_back = {p.slug for p in BRAND if p.safe != p.accent}
+        self.assertEqual(falls_back, {"talmud", "emunah"})
+        self.assertTrue(all(brand(s).safe == TEAL for s in falls_back))
+
+    def test_accents_are_visible_as_graphics_and_large_text(self) -> None:
+        # WCAG 1.4.11 and large text: 3:1 against the page
+        for program in BRAND:
+            for ground in (CREAM, WHITE):
+                with self.subTest(program.slug, ground=ground):
+                    self.assertGreaterEqual(contrast(program.accent, ground), 3.0)
+
+    def test_name_splits_for_the_accent_word(self) -> None:
+        self.assertEqual(
+            (brand("mishna").lead, brand("mishna").accent_word), ("Mishna", "Study")
+        )
+        plus = brand("parasha-plus")
+        self.assertEqual((plus.lead, plus.accent_word), ("Parasha", "Plus"))
+
+    def test_unknown_slug(self) -> None:
+        with self.assertRaises(KeyError):
+            brand("haftara")
+
+
+class StylesheetTests(SimpleTestCase):
+    """programs.css holds the same values as BRAND."""
+
+    def setUp(self) -> None:
+        self.css = CSS.read_text(encoding="utf-8")
+        self.vars = dict(
+            re.findall(r"(--program-[a-z-]+):\s*(#[0-9A-Fa-f]{6});", self.css)
+        )
+
+    def test_variables_match_brand(self) -> None:
+        expected: dict[str, str] = {}
+        for p in BRAND:
+            expected[f"--program-{p.slug}"] = p.accent
+            expected[f"--program-{p.slug}-safe"] = p.safe
+            if p.on_dark:
+                expected[f"--program-{p.slug}-on-dark"] = p.on_dark
+        self.assertEqual(self.vars, expected)
+
+    def test_a_class_for_every_program(self) -> None:
+        for p in BRAND:
+            with self.subTest(p.slug):
+                rule = re.search(
+                    r"\.program-" + re.escape(p.slug) + r" \{([^}]*)\}", self.css
+                )
+                assert rule is not None
+                self.assertIn(f"--program: var(--program-{p.slug});", rule.group(1))
+                self.assertIn(
+                    f"--program-safe: var(--program-{p.slug}-safe);", rule.group(1)
+                )
+                self.assertIn(f"--program-rgb: {p.rgb};", rule.group(1))
+
+
+class ThemeTests(SimpleTestCase):
+    def test_every_theme_names_a_brand_program(self) -> None:
+        for key, theme in PROGRAMS.items():
+            with self.subTest(key):
+                self.assertIn(theme["slug"], SLUGS)
+
+    def test_get_program_carries_the_brand_colours(self) -> None:
+        talmud = get_program("talmudstudy")
+        self.assertEqual(talmud["accent"], "#B8741A")
+        self.assertEqual(talmud["safe"], TEAL)
+        self.assertEqual(talmud["main_rgb"], "184, 116, 26")
+        self.assertEqual(get_program()["slug"], "tanach")
+
+    def test_library_programs_are_brand_programs(self) -> None:
+        for key, _, _ in library.PROGRAMS:
+            with self.subTest(key):
+                self.assertIn(key, SLUGS)
+
+
+class MarketingTests(TestCase):
+    def test_home_has_a_row_for_each_program(self) -> None:
+        home = marketing_pages()["home"]
+        rows = [
+            b.program for b in home.blocks if isinstance(b, ProgramBlock) and b.program
+        ]
+        self.assertEqual(sorted(rows), sorted(SLUGS))
+
+    def test_unknown_program_fails_at_load(self) -> None:
+        with self.assertRaises(ValidationError):
+            ProgramBlock.model_validate({"type": "program", "program": "haftara"})
+
+    def test_home_rows_carry_the_program_class(self) -> None:
+        response = self.client.get("/")
+        for slug in SLUGS:
+            self.assertContains(response, f"program row program-{slug}")
+        self.assertContains(response, "web/css/programs.css")
+
+
+@override_settings(
+    STORAGES={
+        "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        },
+    }
+)
+class PagesTests(TestCase):
+    def test_study_pages_set_their_program_on_the_body(self) -> None:
+        make_recording(section="yehoshua", unit="1", audio="a.mp3")
+        response = self.client.get("/tanach-study/perakim/yehoshua/1/")
+        self.assertContains(response, '<body class="program-tanach">')
+        self.assertContains(response, '<meta name="theme-color" content="#00748D">')
+
+    def test_talmud_pages_take_talmuds_colours(self) -> None:
+        response = self.client.get("/talmud-study/")
+        self.assertContains(response, '<body class="program-talmud">')
+        self.assertContains(response, '<meta name="theme-color" content="#B8741A">')
+        self.assertContains(response, "card talmudgold btn")
+
+    def test_mishna_parts_take_mishnas_colours(self) -> None:
+        response = self.client.get("/mishna-study/parts/")
+        self.assertContains(response, '<body class="program-mishna">')
+        self.assertContains(response, "card msred btn")
+
+    def test_library_chips_and_rows_carry_their_program(self) -> None:
+        make_recording(section="yehoshua", unit="1", audio="a.mp3")
+        make_recording(
+            division="mishna", segment="zeraim", section="berachot", unit="1", part="2"
+        )
+        response = self.client.get("/library/?program=mishna")
+        self.assertContains(response, 'class="chip program-dot program-mishna is-on"')
+        self.assertContains(response, 'class="chip program-dot program-talmud"')
+        self.assertContains(
+            response, '<span class="program-dot program-mishna">Mishna Study</span>'
+        )

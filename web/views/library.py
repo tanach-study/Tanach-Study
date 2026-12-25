@@ -36,6 +36,7 @@ def library_page(request: HttpRequest) -> HttpResponse:
     page = library.library_page(filters)
     chips = [
         {
+            "key": key,
             "name": name,
             "active": key == filters.program,
             "url": _url(library.Filters(program="" if key == filters.program else key)),

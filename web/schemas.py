@@ -12,7 +12,9 @@ from functools import cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator
+
+from web.programs import SLUGS
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
@@ -59,11 +61,22 @@ class ProgramButton(_Model):
 
 class ProgramBlock(_Model):
     type: Literal["program"]
+    # The program's slug in web/programs.py (BRAND), for its colours; empty for none.
+    program: str = ""
     image: str = ""
     alt: str = ""
     animated: bool = False
     links: list[str] = Field(default_factory=list)
     button: ProgramButton | None = None
+
+    @field_validator("program")
+    @classmethod
+    def _known_program(cls, value: str) -> str:
+        if value and value not in SLUGS:
+            raise ValueError(
+                f"unknown program {value!r}; expected one of {sorted(SLUGS)}"
+            )
+        return value
 
 
 class ColumnsBlock(_Model):

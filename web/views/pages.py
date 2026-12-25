@@ -62,6 +62,7 @@ def mishna_parts(request: HttpRequest) -> HttpResponse:
             "heading": "Sedarim",
             "lists": lists,
         },
+        program="mishnastudy",
     )
 
 
@@ -70,7 +71,8 @@ def talmud_parts(request: HttpRequest) -> HttpResponse:
     return render_page(
         request,
         "web/parts.html",
-        {"card_class": "talmudyellow", "lists": _parts_lists(data, SEDARIM)},
+        {"card_class": "talmudgold", "lists": _parts_lists(data, SEDARIM)},
+        program="talmudstudy",
     )
 
 
