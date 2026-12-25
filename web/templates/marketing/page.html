@@ -13,8 +13,7 @@
   {% if b.brand_logo %}<img src="{{ brand.primary_logo.url }}" alt="{{ brand.primary_logo.alt }}" width="{{ brand.primary_logo.width }}" height="{{ brand.primary_logo.height }}">{% else %}<img src="{{ cdn_base_url }}/{{ b.image }}" alt="{{ b.alt }}">{% endif %}
   {% if b.links %}<span class="podcasts">
     <a href="{{ b.links.0 }}" aria-label="Apple Podcasts"><i class="fas fa-podcast"></i></a>
-    <a href="{{ b.links.1 }}" aria-label="Spotify"><i class="fab fa-spotify"></i></a>
-    <a href="{{ b.links.2 }}" aria-label="Google Play"><i class="fab fa-google-play"></i></a>
+    {% if b.links.1 %}<a href="{{ b.links.1 }}" aria-label="Spotify"><i class="fab fa-spotify"></i></a>{% endif %}
   </span>{% endif %}
   {% if b.button %}<a class="button" href="{{ b.button.href }}">{{ b.button.label }}</a>{% endif %}
 </div>
