@@ -1,0 +1,34 @@
+/* The brand's design tokens: colours and font families, for every page.
+   Loaded first by both base templates (web/partials/brand_head.html); the other
+   stylesheets use these variables, never their own copies of the values.
+   web/brand.py holds the values HTML needs outside CSS (the theme colour) and
+   web/test_brand.py checks the two agree.
+
+   Program colours: a page or element for one study program sets --ts-program
+   (and --ts-program-rgb, the same colour as "r, g, b" for rgba()); both default
+   to the primary colour. */
+:root {
+  /* Colours */
+  --ts-primary: #009fc1;
+  --ts-primary-rgb: 0, 159, 193;
+  --ts-primary-strong: #00748d;
+  --ts-navy: #253551;
+  --ts-accent: #c9a227;
+  --ts-accent-soft: #f4d58a;
+  --ts-ink: #000;
+  --ts-muted: #666;
+  --ts-line: #ddd;
+  --ts-surface: #fff;
+  --ts-on-primary: #fff;
+
+  --ts-program: var(--ts-primary);
+  --ts-program-rgb: var(--ts-primary-rgb);
+
+  /* Font families (loaded once, by web/partials/brand_head.html) */
+  --ts-font-body: Poppins, sans-serif;
+  --ts-font-heading: Jost, sans-serif;
+  --ts-font-ui: "Inter Tight", Poppins, sans-serif;
+  /* The study pages' own families, until they take the brand's */
+  --ts-font-study-body: Mulish, Muli, sans-serif;
+  --ts-font-study-heading: Thasadith, sans-serif;
+}

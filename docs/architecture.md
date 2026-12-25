@@ -200,6 +200,31 @@ No migration: this is admin configuration only (`tssite/admin.py`,
   database, a marketing page that contains this block is cached with `db_page`
   (5 minutes), not `static_page`.
 
+### The brand
+
+The brand lives in one place, and both base templates (`web/base.html` for the
+study pages, `marketing/base.html`) use it the same way:
+
+- `web/static/web/css/brand.css` holds the design tokens as CSS custom
+  properties: the colours (`--ts-primary`, `--ts-navy`, `--ts-accent`, ...) and
+  the font families (`--ts-font-body`, `--ts-font-heading`, `--ts-font-ui`). It
+  loads before every other stylesheet, and the others use the variables, never
+  their own copies of the values (a test guards this; `perek.css`, `text.css`,
+  the icon font and Materialize are left out of it).
+- `--ts-program` and `--ts-program-rgb` are the colour of the study program a
+  page or element belongs to; both default to the primary colour, and a program
+  page sets them to its own.
+- `web/brand.py` holds what HTML and the manifest need outside CSS: the theme
+  colour, the one Google Fonts stylesheet, the logo and the favicons and app
+  icons. The `site_chrome` context processor gives it to every template as
+  `brand`.
+- `web/partials/brand_head.html` is the brand's part of `<head>` (theme colour,
+  favicons, manifest link, fonts, `brand.css`), and `web/partials/logo.html` is
+  the header logo; both base templates include them.
+- Brand images (logo, favicons) are on the CDN under `assets/`. The app icons in
+  `web/static/web/icons/` are the exception until the brand's icon set is
+  uploaded.
+
 ### The player dock
 
 `web/static/web/js/dock.js` plays every recording in one `<audio>` that lives in the

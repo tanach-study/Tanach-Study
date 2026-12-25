@@ -1,11 +1,10 @@
 /* The marketing pages (home, About, program landings, Emunah Study, ...).
    Separate from the study pages' Materialize styles. */
-:root { --navy: #253551; }
 * { box-sizing: border-box; }
-body { margin: 0; font: 300 15.7px/1.6 Poppins, sans-serif; color: #000; background: #fff; }
-a { color: var(--navy); }
+body { margin: 0; font: 300 15.7px/1.6 var(--ts-font-body); color: var(--ts-ink); background: var(--ts-surface); }
+a { color: var(--ts-navy); }
 img { max-width: 100%; height: auto; }
-h1, h2, h3, h4 { font-family: Jost, sans-serif; font-weight: 400; line-height: 1.25; margin: 1.2em 0 0.4em; }
+h1, h2, h3, h4 { font-family: var(--ts-font-heading); font-weight: 400; line-height: 1.25; margin: 1.2em 0 0.4em; }
 h1 { font-size: 2.8rem; } h2 { font-size: 2.5rem; } h3 { font-size: 2rem; } h4 { font-size: 1.5rem; }
 .center { text-align: center; } .right { text-align: right; }
 
@@ -25,8 +24,8 @@ main.wide { max-width: 1320px; }
 .text > :first-child { margin-top: 0; }
 .text { overflow-wrap: anywhere; } /* long URLs in descriptions */
 hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
-.button { display: inline-block; padding: 14px 23px; border: 2px solid var(--navy); background: var(--navy); color: #fff; font-size: 12.3px; text-decoration: none; }
-.button:hover { background: #fff; color: var(--navy); }
+.button { display: inline-block; padding: 14px 23px; border: 2px solid var(--ts-navy); background: var(--ts-navy); color: var(--ts-on-primary); font-size: 12.3px; text-decoration: none; }
+.button:hover { background: #fff; color: var(--ts-navy); }
 .video { position: relative; padding-bottom: 56.25%; margin: 1.5rem 0; }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .image { margin: 1.5rem 0; text-align: center; }
@@ -59,18 +58,18 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 .form label, .form legend { display: block; margin-bottom: 1.5rem; }
 .form small { color: #666; }
 .form input[type=text], .form input[type=email], .form textarea { display: block; width: 100%; padding: 0.6rem 0; border: 0; border-bottom: 1px solid #000; font: inherit; }
-.form .button { background: none; color: var(--navy); font: 500 15px "Inter Tight", sans-serif; }
-.form .button:hover { background: var(--navy); color: #fff; }
+.form .button { background: none; color: var(--ts-navy); font: 500 15px var(--ts-font-ui); }
+.form .button:hover { background: var(--ts-navy); color: #fff; }
 .form.centered .button { display: block; margin: 0 auto; }
 .form fieldset { margin: 0 0 1.5rem; padding: 0; border: 0; }
 .form .check { display: block; margin-bottom: 0.4rem; }
 .embed { display: block; width: 100%; border: 0; }
 .donorbox { display: block; width: 100%; max-width: 500px; min-width: 250px; margin: 0 auto; border: 0; }
 
-.pager { display: flex; justify-content: space-between; margin-top: 3rem; font: 1.4rem Jost, sans-serif; }
+.pager { display: flex; justify-content: space-between; margin-top: 3rem; font: 1.4rem var(--ts-font-heading); }
 .pager a { color: #000; text-decoration: none; }
 
-.site-footer { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; padding: 3rem 4vw; background: var(--navy); color: #fff; font-size: 12.3px; }
+.site-footer { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; padding: 3rem 4vw; background: var(--ts-navy); color: #fff; font-size: 12.3px; }
 .site-footer h2 { margin: 0 0 0.5rem; font-size: 1.5rem; }
 .site-footer a { color: #fff; }
 .site-footer ul { margin: 1rem 0 0; padding: 0; list-style: none; }
@@ -114,17 +113,17 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #808080; }
 .today-eyebrow { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #666; }
 .today-card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem 1.25rem; margin: 1.25rem 0; }
 .today-card h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
-.today-continue { border-color: #c9a227; background: #fffbea; }
+.today-continue { border-color: var(--ts-accent); background: #fffbea; }
 .today-step { margin: 0.35rem 0; font-size: 1.15rem; }
 .today-muted { color: #666; margin: 0.35rem 0; }
 .today-bar { height: 6px; border-radius: 3px; background: #e6e6e6; overflow: hidden; margin: 0.6rem 0; }
-.today-bar span { display: block; height: 100%; background: #c9a227; }
+.today-bar span { display: block; height: 100%; background: var(--ts-accent); }
 
 /* The home page's Today block */
 .home-today { margin: 2rem auto; padding: 1.6rem 1.8rem; max-width: 640px; text-align: center; border: 1px solid #d8dde6; border-radius: 14px; background: #f6f8fb; }
 .home-today h2 { margin: .2rem 0 .6rem; font-size: 2rem; }
 .home-today-eyebrow { margin: 0; font-size: 13px; letter-spacing: .03em; color: #555; }
-.home-today-class { margin: .2rem 0; font: 500 1.6rem/1.3 Jost, sans-serif; }
+.home-today-class { margin: .2rem 0; font: 500 1.6rem/1.3 var(--ts-font-heading); }
 .home-today-meta { margin: 0 0 1rem; color: #555; }
 .home-today-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .8rem 1.4rem; margin: 1rem 0; }
 .home-today audio { width: 100%; max-width: 420px; }

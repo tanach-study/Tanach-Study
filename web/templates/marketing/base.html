@@ -7,12 +7,11 @@
   <title>{% block title %}{{ page_title }}{% endblock %}</title>
   {% if page.description %}<meta name="description" content="{{ page.description }}">{% endif %}
   {% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
-  <link rel="icon" href="{{ cdn_base_url }}/assets/marketing/f2c1c93c-favicon.ico">
   <meta property="og:site_name" content="Tanach Study">
   <meta property="og:title" content="{{ page_title }}">
   <meta property="og:url" content="{{ canonical_url }}">
   {% if page.image %}<meta property="og:image" content="{{ cdn_base_url }}/{{ page.image }}">{% endif %}
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&family=Jost:wght@400..700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+{% include "web/partials/brand_head.html" %}
   <link href="{{ cdn_base_url }}/assets/fonts/fontawesome/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'web/css/marketing.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/dock.css' %}">
@@ -20,7 +19,7 @@
 </head>
 <body>
 <header class="site-header">
-  <a href="/"><img class="logo" src="{{ cdn_base_url }}/assets/marketing/ee718a68-Tanach-Study-Logo-CLEAN.png" alt="Tanach Study"></a>
+  {% include "web/partials/logo.html" with class="logo" %}
   <nav id="site-nav">
     {% for label, url in nav %}<a href="{{ url }}"{% if url == nav_current %} aria-current="page"{% endif %}>{{ label }}</a>
     {% endfor %}
