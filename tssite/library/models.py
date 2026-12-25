@@ -165,8 +165,7 @@ class SummaryStatus(models.TextChoices):
 
 class PerekSummary(models.Model):
     """The daily summary of one perek, in one language, as posted in the WhatsApp
-    group. Staff enter or import it as a draft; pages show only published ones.
-    How it is credited is `tssite.library.summaries.CREDIT`."""
+    group. Staff enter or import it as a draft; pages show only published ones."""
 
     id = models.BigAutoField(primary_key=True)
     unit = models.ForeignKey(Unit, related_name="summaries", on_delete=models.CASCADE)

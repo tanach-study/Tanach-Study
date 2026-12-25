@@ -1,4 +1,4 @@
-{# The perek's daily summary from the WhatsApp group (tssite.library.summaries), in full and credited. In the rail under the teachers on a desktop, at the end of the Listen panel on a phone. A long one folds after its first paragraphs. Nothing is drawn without one. #}
+{# The perek's daily summary from the WhatsApp group (tssite.library.summaries), in full. In the rail under the teachers on a desktop, at the end of the Listen panel on a phone. A long one folds after its first paragraphs. Nothing is drawn without one. #}
 {% if summaries %}
 <section class="perek-summary" aria-labelledby="perek-summary-title" data-perek-summary>
   <h3 id="perek-summary-title" class="perek-subtitle">Daily summary</h3>
@@ -12,6 +12,6 @@
     {% if summary.source_url %}<p class="perek-summary-source"><a href="{{ summary.source_url }}" rel="noopener" target="_blank">{% if summary.language == "he" %}מקור{% else %}Source{% endif %}</a></p>{% endif %}
   </article>
   {% endfor %}
-  <p class="perek-summary-credit" dir="auto">{{ summaries.0.credit }}{% if summaries.0.posted_on %} · <time datetime="{{ summaries.0.posted_on|date:'Y-m-d' }}">{{ summaries.0.posted_on|date:"j F Y" }}</time>{% endif %}</p>
+  {% if summaries.0.posted_on %}<p class="perek-summary-date">Posted <time datetime="{{ summaries.0.posted_on|date:'Y-m-d' }}">{{ summaries.0.posted_on|date:"j F Y" }}</time></p>{% endif %}
 </section>
 {% endif %}

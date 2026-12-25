@@ -184,12 +184,14 @@ class PerekPageSummaryTests(TestCase):
         response = self.client.get("/tanach-study/perakim/yehoshua/2/")
         self.assertNotContains(response, "Daily summary")
 
-    def test_full_text_is_shown_and_credited(self) -> None:
+    def test_full_text_is_shown_with_its_date(self) -> None:
         summaries.publish([self.en])
         response = self.client.get("/tanach-study/perakim/yehoshua/2/")
         self.assertContains(response, "Daily summary")
-        self.assertContains(response, summaries.CREDIT)
-        self.assertContains(response, 'datetime="2026-12-20"')
+        self.assertNotContains(response, "Har Etzion")
+        self.assertContains(
+            response, 'Posted <time datetime="2026-12-20">20 December 2026</time>'
+        )
         self.assertContains(response, "second paragraph")
         self.assertContains(response, "<strong>bold</strong>")
         self.assertContains(response, 'href="https://example.org/full"')

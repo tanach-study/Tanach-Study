@@ -163,7 +163,7 @@ class PerekPageSectionsTests(TestCase):
 class PerekSlotTemplateTests(TestCase):
     """The summary and further-reading slots, given content."""
 
-    def test_summary_is_credited(self) -> None:
+    def test_summary_shows_its_paragraphs_and_source(self) -> None:
         html = render_to_string(
             "web/tanach/perek/summary.html",
             {
@@ -183,7 +183,6 @@ class PerekSlotTemplateTests(TestCase):
             },
         )
         self.assertIn("<p>Rachav hides them.</p>", html)
-        self.assertIn(summaries.CREDIT, html)
         self.assertIn('href="https://example.org/summary"', html)
 
     def test_further_reading_lists_links(self) -> None:

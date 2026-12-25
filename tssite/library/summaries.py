@@ -1,8 +1,8 @@
 """Daily perek summaries: what the perek page shows, and the CSV importer.
 
 The summaries are posted each day in the WhatsApp group and written by Yeshivat
-Har Etzion, who gave permission by email to republish them in full. Pages read
-only published rows and show the whole text, credited.
+Har Etzion, a sister organisation, who gave permission to republish them in full
+without a credit line. Pages read only published rows and show the whole text.
 """
 
 import csv
@@ -24,9 +24,6 @@ from tssite.library.models import (
     SummaryStatus,
     Unit,
 )
-
-# The credit line under every summary. One place to change the wording.
-CREDIT = "Summary from שניים ליום, Yeshivat Har Etzion"
 
 # Paragraphs shown before "Read more"; the rest are on the page, folded
 LEAD_PARAGRAPHS = 2
@@ -84,7 +81,6 @@ class SummaryView:
     """The rest, folded under "Read more"; empty for a short summary."""
     posted_on: datetime.date | None
     source_url: str
-    credit: str = CREDIT
 
 
 def view_of(summary: PerekSummary) -> SummaryView:

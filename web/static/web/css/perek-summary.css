@@ -23,7 +23,7 @@
 .perek-summary-more > summary:focus-visible { outline: 2px solid var(--ts-primary); outline-offset: 2px; }
 .perek-summary-source { font-size: 0.9rem; }
 .perek-summary-source a { color: var(--ts-primary); }
-.perek-summary-credit {
+.perek-summary-date {
   color: color-mix(in srgb, var(--ts-text) 72%, transparent);
   font-size: 0.9rem;
   margin: 0.25rem 0 0;
