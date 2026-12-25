@@ -475,13 +475,15 @@ Study `#B8741A`, Tehillim Study `#6B3A8C` and Emunah Study `#C9554F`.
   names its program (`"program": "mishna"`, checked against the mapping when
   `pages.json` loads).
 - **Two kinds of button.** A control that belongs to a program takes its colour on
-  that program's pages: the selected part, the language and parts buttons, and the
-  active library chip use the program classes (`tsblue`, `msred`, `psgreen`,
+  that program's pages: the selected part, the parts buttons and the active library
+  chip use the program classes (`tsblue`, `msred`, `psgreen`,
   `psplusgreen`, `talmudgold`, each `--program-<slug>-safe`) or `--program-safe`.
   Buttons that belong to no program share one colour, `brand.css`'s `--ts-action`
   (`#12343F`, a dark navy-teal: 11.6:1 with cream text, and cool against the warm ink):
-  Materialize's `.btn` (Show), the marketing `.button` (Sign Up, Learn ...), Play and
-  Download, the schedule buttons and toggles, Mark learned and Sign in. A test checks
+  Materialize's `.btn` (Show, and the Hebrew / Hebrew-English / English switch), the
+  marketing `.button` (Sign Up, Learn ...), Play and Download, the ניקוד / טעמים
+  switches and the pasuk / perek layout switch on the text, the schedule buttons and
+  toggles, Mark learned and Sign in. A test checks
   each of these, and fails if one of them is coloured by program.
 - **Logos.** Each program's lockup is the logo package's (v1.0) unchanged, on the CDN
   under `assets/brand/v1/divisions/<program>/` (`Program.logo`: the horizontal lockup for

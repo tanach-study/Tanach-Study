@@ -245,6 +245,29 @@ class ActionColourTests(SimpleTestCase):
         chip = _rule("library.css", ".program-chips .chip.is-on")
         self.assertIn("background: var(--program-safe)", chip)
 
+    def test_text_controls_use_the_action_colour(self) -> None:
+        # the layout switch on the Tanach perek page, and the ticks of the
+        # ניקוד / טעמים switches
+        for selector in (
+            '.text-layout input[type="radio"] + span',
+            '.text-layout input[type="radio"]:checked + span',
+        ):
+            with self.subTest(selector):
+                self.assertIn("var(--ts-action)", _rule("perek-text.css", selector))
+        tick = _rule("site.css", '[type="checkbox"]:checked + span:not(.lever)::before')
+        self.assertIn("var(--ts-action)", tick)
+
+    def test_language_buttons_are_generic(self) -> None:
+        partial = (
+            Path(__file__).parent
+            / "templates"
+            / "web"
+            / "partials"
+            / "language_selector.html"
+        ).read_text(encoding="utf-8")
+        self.assertEqual(partial.count('class="waves-effect waves-light btn col'), 3)
+        self.assertNotIn("button_class", partial)
+
     def test_no_stylesheet_colours_a_generic_button_by_program(self) -> None:
         for path in CSS.parent.glob("*.css"):
             text = path.read_text(encoding="utf-8")
@@ -343,6 +366,20 @@ class PagesTests(TestCase):
         response = self.client.get("/talmud-study/")
         self.assertContains(response, '<body class="program-talmud">')
         self.assertContains(response, "card talmudgold btn")
+
+    def test_mishna_perek_language_buttons_are_generic(self) -> None:
+        make_recording(
+            division="mishna",
+            segment="zeraim",
+            section="berachot",
+            unit="1",
+            part="1",
+            audio="a.mp3",
+        )
+        response = self.client.get("/mishna-study/perek/zeraim/berachot/1/")
+        self.assertContains(response, 'data-action="select-language"', count=3)
+        self.assertNotContains(response, "btn msred")
+        self.assertContains(response, "active msred")
 
     def test_mishna_parts_take_mishnas_colours(self) -> None:
         response = self.client.get("/mishna-study/parts/")

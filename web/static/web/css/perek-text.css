@@ -42,12 +42,12 @@
 .text-layout legend { float: left; margin-inline-end: .6rem; padding: 0; color: #111; font-size: 1rem; }
 .text-layout label { margin: 0; }
 .text-layout input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
-.text-layout input[type="radio"] + span { display: inline-block; height: auto; padding: .35rem .9rem; line-height: 1.4; border: 1px solid var(--perek-teal, #00748d); color: var(--perek-teal, #00748d); font-size: .95rem; font-weight: 600; cursor: pointer; }
+.text-layout input[type="radio"] + span { display: inline-block; height: auto; padding: .35rem .9rem; line-height: 1.4; border: 1px solid var(--ts-action); color: var(--ts-action); font-size: .95rem; font-weight: 600; cursor: pointer; }
 .text-layout input[type="radio"] + span::before, .text-layout input[type="radio"] + span::after { display: none; }
 .text-layout label:first-of-type span { border-radius: 999px 0 0 999px; }
 .text-layout label:last-of-type span { border-radius: 0 999px 999px 0; border-inline-start: 0; }
-.text-layout input[type="radio"]:checked + span { background: var(--perek-teal, #00748d); color: #fff; }
-.text-layout input[type="radio"]:focus-visible + span { outline: 3px solid var(--perek-teal, #00748d); outline-offset: 2px; }
+.text-layout input[type="radio"]:checked + span { background: var(--ts-action); color: var(--ts-on-action); }
+.text-layout input[type="radio"]:focus-visible + span { outline: 3px solid var(--ts-action); outline-offset: 2px; }
 
 @media (max-width: 600px) {
   .pasuk-pair { grid-template-columns: minmax(0, 1fr); grid-template-areas: "he" "en"; row-gap: .25rem; }

@@ -46,8 +46,8 @@ a {
 }
 
 [type="checkbox"]:checked + span:not(.lever)::before {
-  border-right-color: var(--ts-primary);
-  border-bottom-color: var(--ts-primary);
+  border-right-color: var(--ts-action);
+  border-bottom-color: var(--ts-action);
 }
 
 .tsblue {
