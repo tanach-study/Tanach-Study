@@ -28,3 +28,4 @@
   font-size: 0.9rem;
   margin: 0.25rem 0 0;
 }
+.perek-summary-item a { color: var(--ts-primary); overflow-wrap: anywhere; }

@@ -38,6 +38,24 @@ class ViewTests(TestCase):
         )
         self.assertEqual(view.more, [])
 
+    def test_links_become_links(self) -> None:
+        self.summary.body = (
+            "See https://www.sefaria.org/Joshua.1?lang=bi&a=1. And <b>this</b>."
+        )
+        (html,) = summaries.view_of(self.summary).lead
+        self.assertEqual(
+            html,
+            'See <a href="https://www.sefaria.org/Joshua.1?lang=bi&amp;a=1" '
+            'rel="noopener nofollow" target="_blank">'
+            "https://www.sefaria.org/Joshua.1?lang=bi&amp;a=1</a>. "
+            "And &lt;b&gt;this&lt;/b&gt;.",
+        )
+
+    def test_a_link_cannot_break_out_of_its_attribute(self) -> None:
+        self.summary.body = 'https://x.example/"onmouseover="alert(1)'
+        (html,) = summaries.view_of(self.summary).lead
+        self.assertNotIn('"onmouseover', html)
+
     def test_short_summary_is_all_lead(self) -> None:
         view = summaries.view_of(self.summary)
         self.assertEqual(len(view.lead), 2)

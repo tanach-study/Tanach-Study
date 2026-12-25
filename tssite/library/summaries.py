@@ -32,6 +32,7 @@ CREDIT = "Summary from שניים ליום, Yeshivat Har Etzion"
 LEAD_PARAGRAPHS = 2
 
 _BOLD = re.compile(r"(?<![\w*])\*(?=\S)([^*\n]+?)(?<=\S)\*(?![\w*])")
+_URL = re.compile(r"https?://[^\s<>\"]+")
 _ITALIC = re.compile(r"(?<![\w_])_(?=\S)([^_\n]+?)(?<=\S)_(?![\w_])")
 
 
@@ -40,13 +41,35 @@ def _paragraphs(text: str) -> list[str]:
     return [line.strip() for line in text.splitlines() if line.strip()]
 
 
-def _format(line: str) -> SafeString:
-    """Escape a line, then turn WhatsApp's *bold* and _italic_ into HTML."""
-    html: str = escape(line)
+def _marks(text: str) -> str:
+    """Escape plain text, then turn WhatsApp's *bold* and _italic_ into HTML."""
+    html: str = escape(text)
     html = _BOLD.sub(r"<strong>\1</strong>", html)
-    html = _ITALIC.sub(r"<em>\1</em>", html)
-    # Escaped above; the only markup is the tags added here
-    return mark_safe(html)
+    return _ITALIC.sub(r"<em>\1</em>", html)
+
+
+def _link(url: str) -> str:
+    # A sentence's closing punctuation is not part of the address
+    trail = len(url) - len(url.rstrip(".,;:!?)”’\"'"))
+    url, rest = (url[:-trail], url[-trail:]) if trail else (url, "")
+    href = escape(url)
+    return (
+        f'<a href="{href}" rel="noopener nofollow" target="_blank">{href}</a>'
+        f"{escape(rest)}"
+    )
+
+
+def _format(line: str) -> SafeString:
+    """One paragraph as HTML: text escaped, *bold* and _italic_, links made links."""
+    parts = []
+    last = 0
+    for match in _URL.finditer(line):
+        parts.append(_marks(line[last : match.start()]))
+        parts.append(_link(match.group(0)))
+        last = match.end()
+    parts.append(_marks(line[last:]))
+    # Every piece is escaped above; the only markup is the tags added here
+    return mark_safe("".join(parts))
 
 
 @dataclass(frozen=True)
