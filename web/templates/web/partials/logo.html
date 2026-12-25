@@ -1,2 +1,2 @@
-{# The brand's logo, linked to the home page. Each header sizes it in its own CSS, through `class` (the <img>) and `link_class` (the <a>). #}
-<a{% if link_class %} class="{{ link_class }}"{% endif %} href="/"><img class="ts-logo{% if class %} {{ class }}{% endif %}" src="{{ brand.logo_url }}" alt="{{ brand.logo_alt }}"></a>
+{# A brand logo, linked to the home page: `logo` is one of brand.header_logo, brand.footer_logo or brand.primary_logo. Each place sizes it in its own CSS, through `class` (the <img>) and `link_class` (the <a>). #}
+<a{% if link_class %} class="{{ link_class }}"{% endif %} href="/"><img class="ts-logo{% if class %} {{ class }}{% endif %}" src="{{ logo.url }}" alt="{{ logo.alt }}"></a>

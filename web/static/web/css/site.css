@@ -193,10 +193,9 @@ a {
   }
 
   .nav-image {
-    height: 75px;
+    height: 52px; /* the guide's web header */
     width: auto;
     margin-left: 5vw;
-    margin-top: 5vh;
   }
 }
 
@@ -216,11 +215,11 @@ a {
 
   .nav-image-link {
     margin-left: 5%;
-    width: 10%;
   }
 
   .nav-image {
-    height: 50px;
+    height: 40px;
+    width: auto;
   }
 
   .nav-list:not(.is-active) {
@@ -273,6 +272,13 @@ footer {
 .social-icons img {
   height: 32px;
   width: 32px;
+}
+
+.footer-logo {
+  display: block;
+  height: 52px;
+  width: auto;
+  margin: 1rem 0 0.5rem;
 }
 
 .footer-link {

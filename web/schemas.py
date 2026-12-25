@@ -61,7 +61,8 @@ class ProgramBlock(_Model):
     type: Literal["program"]
     image: str = ""
     alt: str = ""
-    animated: bool = False
+    # Draw the brand's primary logo (web/brand.py) in place of an image
+    brand_logo: bool = False
     links: list[str] = Field(default_factory=list)
     button: ProgramButton | None = None
 

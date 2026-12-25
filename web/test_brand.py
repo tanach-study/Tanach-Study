@@ -2,7 +2,7 @@ import json
 import re
 from pathlib import Path
 
-from django.contrib.staticfiles import finders
+from django.conf import settings
 from django.test import TestCase
 
 from web import brand
@@ -122,7 +122,7 @@ class BrandPagesTests(TestCase):
                 for icon in brand.FAVICONS:
                     self.assertIn(f'<link rel="icon" href="{icon.url}"', html)
                 self.assertIn(
-                    f'rel="apple-touch-icon" sizes="192x192" href="{brand.APPLE_TOUCH_ICON.url}"',
+                    f'rel="apple-touch-icon" sizes="180x180" href="{brand.APPLE_TOUCH_ICON.url}"',
                     html,
                 )
                 self.assertIn(brand.FONTS_URL.replace("&", "&amp;"), html)
@@ -130,14 +130,27 @@ class BrandPagesTests(TestCase):
                 sheets = re.findall(r'href="[^"]*/web/css/([\w.-]+\.css)"', html)
                 self.assertEqual(sheets[0], "brand.css")
 
-    def test_both_headers_show_the_one_logo(self) -> None:
+    def test_headers_and_footers_show_the_brand_logos(self) -> None:
         for path in (STUDY_PAGE, MARKETING_PAGE):
             with self.subTest(path=path):
                 html = self.client.get(path).content.decode()
                 logos = re.findall(
-                    r'<img class="ts-logo[^"]*" src="([^"]+)" alt="([^"]+)"', html
+                    r'<img class="ts-logo ([\w-]+)" src="([^"]+)" alt="([^"]+)"', html
                 )
-                self.assertEqual(logos, [(brand.cdn_url(brand.LOGO), brand.LOGO_ALT)])
+                header = "nav-image" if path == STUDY_PAGE else "logo"
+                self.assertEqual(
+                    logos,
+                    [
+                        (header, brand.HEADER_LOGO.url, brand.HEADER_LOGO.alt),
+                        ("footer-logo", brand.FOOTER_LOGO.url, brand.FOOTER_LOGO.alt),
+                    ],
+                )
+
+    def test_the_home_page_shows_the_primary_logo(self) -> None:
+        self.assertContains(
+            self.client.get("/"),
+            f'<img src="{brand.PRIMARY_LOGO.url}" alt="{brand.PRIMARY_LOGO.alt}">',
+        )
 
     def test_manifest_uses_the_brand(self) -> None:
         manifest = json.loads(self.client.get("/manifest.webmanifest").content)
@@ -148,8 +161,17 @@ class BrandPagesTests(TestCase):
             [(i.url, i.sizes, i.purpose) for i in brand.MANIFEST_ICONS],
         )
 
-    def test_static_icons_exist(self) -> None:
-        for icon in (*brand.FAVICONS, brand.APPLE_TOUCH_ICON, *brand.MANIFEST_ICONS):
-            if icon.path.startswith("web/"):
-                with self.subTest(icon=icon.path):
-                    self.assertIsNotNone(finders.find(icon.path))
+    def test_brand_files_are_on_the_cdn_in_the_brand_directory(self) -> None:
+        files = (
+            brand.HEADER_LOGO,
+            brand.FOOTER_LOGO,
+            brand.PRIMARY_LOGO,
+            *brand.FAVICONS,
+            brand.APPLE_TOUCH_ICON,
+            *brand.MANIFEST_ICONS,
+        )
+        for file in files:
+            with self.subTest(file=file.path):
+                self.assertTrue(
+                    file.url.startswith(f"{settings.CDN_BASE_URL}/assets/brand/")
+                )

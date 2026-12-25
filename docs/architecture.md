@@ -227,9 +227,13 @@ lives in one place, and both base templates (`web/base.html` for the study pages
 - `web/partials/brand_head.html` is the brand's part of `<head>` (theme colour,
   favicons, manifest link, fonts, `brand.css`), and `web/partials/logo.html` is
   the header logo; both base templates include them.
-- Brand images (logo, favicons) are on the CDN under `assets/`. The app icons in
-  `web/static/web/icons/` are the exception until the brand's icon set is
-  uploaded.
+- The logos, favicons and app icons are the brand's logo package files,
+  unchanged, on the CDN under `assets/brand/v1/` (`web/brand.py` names each one).
+  The header shows the horizontal logo without Hebrew, 52 px tall (40 px on a
+  phone); the footers the horizontal logo with Hebrew for dark grounds; the home
+  page the primary logo (horizontal with Hebrew), through a marketing `program`
+  block with `"brand_logo": true`. A new version of the package goes in a new
+  directory (`v2/`), so the CDN never serves an old file under the same name.
 
 ### The player dock
 

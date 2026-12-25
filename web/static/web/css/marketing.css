@@ -10,7 +10,7 @@ h1 { font-size: 2.8rem; } h2 { font-size: 2.5rem; } h3 { font-size: 2rem; } h4 {
 
 .site-header { display: flex; align-items: center; gap: 1.5rem; padding: 1.8rem 4vw; }
 .site-header a { color: var(--ts-text); text-decoration: none; }
-.logo { width: 141px; display: block; }
+.logo { display: block; height: 52px; width: auto; } /* the guide's web header */
 .site-header nav { display: flex; gap: 1.4rem; margin-left: auto; }
 .site-header nav a[aria-current] { text-decoration: underline; text-underline-offset: 4px; }
 .social { display: inline-flex; gap: 1.2rem; font-size: 1.3rem; }
@@ -34,10 +34,6 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid var(--ts-line); }
 
 .program { display: flex; flex-direction: column; align-items: center; gap: 1rem; margin: 1.5rem 0; }
 .program img { width: 100%; max-width: 330px; }
-/* Home logo: the SVG and its animation are inline in marketing/logo.svg.html. */
-.logo-draw { width: 100%; max-width: 330px; }
-.logo-draw svg { display: block; }
-@media (prefers-reduced-motion: reduce) { .logo-draw path, .logo-draw polygon { animation: none; } }
 
 .podcasts { display: flex; justify-content: space-around; width: min(100%, 260px); font-size: 28px; }
 .podcasts a { color: var(--ts-text); }
@@ -70,14 +66,14 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid var(--ts-line); }
 .pager a { color: var(--ts-text); text-decoration: none; }
 
 .site-footer { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; padding: 3rem 4vw; background: var(--ts-night); color: var(--ts-cream); font-size: 14px; }
-.site-footer h2 { margin: 0 0 0.5rem; font-size: 1.5rem; color: var(--ts-cream); }
+.footer-logo { display: block; height: 52px; width: auto; margin-bottom: 0.8rem; }
 .site-footer a { color: var(--ts-cream); }
 .site-footer ul { margin: 1rem 0 0; padding: 0; list-style: none; }
 
 @media (max-width: 767px) {
   .menu-button { display: block; }
   .site-header { padding: 6vw; }
-  .logo { width: 94px; }
+  .logo { height: 40px; }
   .site-header nav { display: none; }
   /* The open menu fills the screen: black, links centred, social icons at the bottom. */
   .site-header.open { position: fixed; inset: 0; z-index: 100; align-items: flex-start; background: var(--ts-night); }
