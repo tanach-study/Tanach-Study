@@ -100,6 +100,12 @@ All are rebuilt from Squarespace at the same path. The one exception is `/home`:
 `/` also needs to render the home page (today `/` redirects away), and `/home`
 keeps working. The drafts are served but not linked from the navigation.
 
+Later (issue #537) the Events pages and the six drafts were removed: those
+addresses now return 404, with no redirect, and the footer no longer links to
+Events. The outside links on the legacy Sefer Study pages were removed too (the
+text stays), and the marketing pages link outside the site only to the hosts
+listed under "Outside links" in [architecture.md](architecture.md).
+
 ### Collisions
 
 Only one Django route collides with a Squarespace page:

@@ -1,0 +1,24 @@
+/* A program landing's head (marketing/landing.html): the same layout for all eight
+   programs. The program class on the section sets --program (programs.css); the
+   accent shows only in the band and the lockup, never in text or the button, which
+   is the generic action navy (--ts-action). */
+.landing { margin: 0 0 2rem; padding: 2rem 1.5rem 1.6rem; border-top: 6px solid var(--program); border-bottom: 1px solid var(--ts-line); text-align: center; }
+.landing-logo { margin: 0; line-height: 0; }
+.landing img.lockup { height: 72px; width: auto; max-width: 100%; }
+.landing-tagline { margin: 1rem auto 1.4rem; max-width: 36em; font-size: 1.15rem; line-height: 1.5; color: var(--ts-text); }
+.landing-card { margin: 0 auto; padding: 1.3rem 1.6rem 1.2rem; max-width: 560px; border: 1px solid var(--ts-line); border-radius: 14px; background: var(--ts-card); }
+.landing-card h2 { margin: 0 0 .3rem; font-size: 1.5rem; }
+.landing-context { margin: 0 0 .4rem; font-size: 14px; color: #555; }
+.landing-classes { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.2rem; margin: .5rem 0; padding: 0; list-style: none; font: 500 1.15rem/1.4 var(--ts-font-heading); }
+.landing-classes a { color: var(--ts-text); }
+.landing-start { margin: .9rem 0 0; }
+.landing-podcasts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .4rem 1.4rem; margin: 1.3rem 0 0; font-size: 15px; color: #555; }
+.landing-podcasts a { color: var(--ts-text); font-weight: 600; text-decoration: none; }
+.landing-podcasts a:hover { text-decoration: underline; }
+.landing-podcasts i { font-size: 1.2em; margin-right: .25em; }
+@media (max-width: 480px) {
+  .landing { padding: 1.4rem .6rem 1.2rem; }
+  .landing img.lockup { height: 54px; }
+  .landing-tagline { font-size: 1.05rem; }
+  .landing-card { padding: 1.1rem 1rem; }
+}

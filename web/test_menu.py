@@ -102,7 +102,6 @@ class TopMenuPageTests(TestCase):
                 "/about/",
                 "/library/",
                 "/signup/",
-                "/events/",
                 "/donate/",
                 "/contact/",
             ):

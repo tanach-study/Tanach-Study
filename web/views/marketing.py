@@ -17,13 +17,13 @@ from web.schemas import CollectionBlock, MarketingPage, TodayBlock, marketing_pa
 
 from .common import Context
 from .home_today import today_block
+from .landing import today_card
 
 NAV = (
     ("Home", "/"),
     ("About", "/about/"),
     ("Library", "/library/"),
     ("Sign Up", "/signup/"),
-    ("Events", "/events/"),
     ("Donate", "/donate/"),
     ("Contact", "/contact/"),
 )
@@ -77,6 +77,9 @@ def marketing_page(request: HttpRequest, key: str) -> HttpResponse:
     context: Context = {}
     if any(isinstance(b, TodayBlock) for b in page.blocks):
         context["today"] = today_block()
+    if page.landing is not None:
+        context["landing"] = page.landing
+        context["landing_card"] = today_card(page.landing)
     return render(
         request,
         "marketing/page.html",

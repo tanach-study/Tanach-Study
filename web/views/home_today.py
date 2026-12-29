@@ -33,9 +33,14 @@ def _now() -> datetime.datetime:
     return timezone.now()
 
 
+def learning_day() -> datetime.date:
+    """Today's learning day: New York's date, rolling over at 05:00."""
+    return (_now().astimezone(NEW_YORK) - datetime.timedelta(hours=RELEASE_HOUR)).date()
+
+
 def today_block() -> Context:
     """What marketing/today.html shows (block type "today")."""
-    day = (_now().astimezone(NEW_YORK) - datetime.timedelta(hours=RELEASE_HOUR)).date()
+    day = learning_day()
     plan = daily_plan(day, settings.DAILY_TANACH_START)
     perakim: list[Context] = []
     for sefer, perek in plan.perakim:
