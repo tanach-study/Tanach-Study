@@ -74,6 +74,8 @@ class ProgramBlock(_Model):
     alt: str = ""
     # Draw the brand's primary logo (web/brand.py) in place of an image
     brand_logo: bool = False
+    # Draw the site's tagline (web/brand.py) under the logo
+    tagline: bool = False
     links: list[str] = Field(default_factory=list)
     button: ProgramButton | None = None
 
@@ -249,6 +251,8 @@ class MarketingPage(_Model):
     image: str = ""
     collection: str = ""
     summary: str = ""
+    # The page's meta and Open Graph description; none when empty
+    description: str = ""
     wide: bool = False
 
     @property

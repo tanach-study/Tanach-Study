@@ -70,3 +70,35 @@
   font-size: calc(var(--ts-hebrew-scale) * 1em);
 }
 [lang="he"] [lang="he"] { font-size: 1em; }
+
+/* The site's tagline (web/partials/tagline.html): the English, then the Hebrew
+   beside it in gold. Each half stays whole; on a narrow screen the Hebrew drops
+   onto its own line under the English. */
+.tagline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.6em;
+  row-gap: 0.15em;
+  margin: 0;
+  font-family: var(--ts-font-ui);
+  font-weight: var(--ts-weight-heading);
+  line-height: 1.3;
+}
+.tagline > span { white-space: nowrap; }
+.tagline-he { color: var(--ts-gold); }
+/* Under the home page's logo, on cream: large enough that the gold Hebrew is
+   large text (the guide allows gold on cream only there). */
+.tagline-hero {
+  justify-content: center;
+  text-align: center;
+  font-size: clamp(1.25rem, 4.6vw, 1.6rem);
+  color: var(--ts-heading);
+}
+/* Beside the footer's logo, on the dark ground */
+.tagline-footer {
+  justify-content: flex-start;
+  font-size: 1.05rem;
+  color: var(--ts-cream);
+  margin: 0 0 0.8rem;
+}

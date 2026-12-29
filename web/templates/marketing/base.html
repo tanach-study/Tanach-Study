@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="{% static 'web/js/dock-boot.js' %}"></script>
   <title>{% block title %}{{ page_title }}{% endblock %}</title>
-  {% if page.description %}<meta name="description" content="{{ page.description }}">{% endif %}
+  {% if page.description %}<meta name="description" content="{{ page.description }}">
+  <meta property="og:description" content="{{ page.description }}">{% endif %}
   {% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
   <meta property="og:site_name" content="Tanach Study">
   <meta property="og:title" content="{{ page_title }}">
@@ -26,6 +27,7 @@
 <footer class="site-footer">
   <div>
     {% include "web/partials/logo.html" with logo=brand.footer_logo class="footer-logo" %}
+    {% include "web/partials/tagline.html" with class="tagline-footer" %}
     <p>Our mission is to create a platform for all to easily study the entire canon of the foundational texts of Judaism in a comprehensible manner.</p>
   </div>
   <div>

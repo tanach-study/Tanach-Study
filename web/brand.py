@@ -80,6 +80,21 @@ PRIMARY_LOGO = Logo(
 
 
 @dataclass(frozen=True)
+class Tagline:
+    """The site-wide tagline: English first, the Hebrew beside it.
+
+    The Hebrew is drawn in Hebrew script (lang="he", dir="rtl"), with its gershayim
+    (״) exactly as written.
+    """
+
+    english: str
+    hebrew: str
+
+
+TAGLINE = Tagline("Word by word. Pasuk by pasuk.", "מאל״ף ועד תי״ו")
+
+
+@dataclass(frozen=True)
 class Icon:
     """One favicon or app icon in the brand's directory on the CDN."""
 
@@ -112,7 +127,8 @@ MANIFEST_ICONS: tuple[Icon, ...] = (
 
 
 def context() -> dict[str, object]:
-    """What the brand partials (web/partials/brand_head.html, logo.html) need.
+    """What the brand partials (web/partials/brand_head.html, logo.html,
+    tagline.html) need.
 
     Templates read it as `brand`, from the site_chrome context processor.
     """
@@ -124,4 +140,5 @@ def context() -> dict[str, object]:
         "header_logo": HEADER_LOGO,
         "footer_logo": FOOTER_LOGO,
         "primary_logo": PRIMARY_LOGO,
+        "tagline": TAGLINE,
     }
