@@ -368,7 +368,7 @@ class PagesTests(TestCase):
         self.assertContains(response, '<body class="program-tanach">')
 
     def test_talmud_pages_take_talmuds_colours(self) -> None:
-        response = self.client.get("/talmud-study/")
+        response = self.client.get("/talmud-study/parts/")
         self.assertContains(response, '<body class="program-talmud">')
         self.assertContains(response, "card talmudgold btn")
 

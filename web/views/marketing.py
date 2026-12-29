@@ -24,7 +24,6 @@ NAV = (
     ("About", "/about/"),
     ("Library", "/library/"),
     ("Sign Up", "/signup/"),
-    ("Events", "/events/"),
     ("Donate", "/donate/"),
     ("Contact", "/contact/"),
 )

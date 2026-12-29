@@ -169,7 +169,9 @@ class TodayBlock(_Model):
     type: Literal["today"]
 
 
-LandingToday = Literal["tanach", "tehillim", "parasha", "parasha-plus", "latest", "none"]
+LandingToday = Literal[
+    "tanach", "tehillim", "parasha", "parasha-plus", "latest", "none"
+]
 """Where a landing's class of the day comes from (web/views/landing.py):
 
 - tanach: today's perakim of the daily Tanach (the home page's Today block)

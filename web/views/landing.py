@@ -25,16 +25,10 @@ from tssite.schedules.api import (
 )
 from web.schemas import LandingBlock
 
-from . import home_today
 from .common import Context
+from .home_today import learning_day
 
 TEHILLIM = "tehillim"
-
-
-def _day() -> datetime.date:
-    """Today's learning day: New York's date, rolling over at 05:00."""
-    now = home_today._now().astimezone(home_today.NEW_YORK)
-    return (now - datetime.timedelta(hours=home_today.RELEASE_HOUR)).date()
 
 
 def _date_line(day: datetime.date) -> str:
@@ -95,18 +89,18 @@ def today_card(block: LandingBlock) -> Context:
     context = ""
     links: list[Context] = []
     if block.today in ("tanach", "tehillim"):
-        day = _day()
+        day = learning_day()
         only = TEHILLIM if block.today == "tehillim" else ""
         links = _perakim(day, only)
         if links:
             heading, context = "Today's class", _date_line(day)
     elif block.today == "parasha":
-        day = _day()
+        day = learning_day()
         note, links = _parasha(day)
         heading, context = "Today's class", note or _date_line(day)
     elif block.today == "parasha-plus":
         heading = "This week"
-        context, links = _parasha_plus(_day())
+        context, links = _parasha_plus(learning_day())
     elif block.today == "latest":
         row = library.latest(block.program)
         if row is not None:

@@ -59,9 +59,9 @@ Terraform and sends no security headers.
 | `/library/` | Every recording with filters for program, teacher and sefer (`?program=&teacher=&sefer=&page=`), 50 a page, newest-site order; the query is `tssite/catalog/library.py`, the page `web/views/library.py`. Cached like the other database pages |
 | `/schedules/`, `/schedules/<id>/` | Schedules: a list, and a page for each with today's perek, a calendar and list, and its pauses (`web/views/schedules.py`). `/schedule/<id>` and `/schedules` redirect here |
 | `/parasha-study/daily/` (`?calendar=israel`) | The daily parasha: today's part of this week's parasha, and the week (see [The daily parasha](#the-daily-parasha)) |
-| `/tanach-study/...`, `/parasha-study/...`, `/mishna-study/parts/`, `/mishna-study/masechet/...`, `/parasha-plus-study/...`, `/talmud-study/...`, `/yerushalmi/`, `/teachers/...` | Public pages (`web/`) |
-| `/`, `/about/`, `/events/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, `/privacy/` (privacy policy) and `/terms/` (terms of use), and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/sefer-study/` | Marketing pages (`web/data/marketing/pages.json`) |
-| `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...`, `/events/...` and a few unlinked draft pages | More marketing pages, kept at their Squarespace addresses |
+| `/tanach-study/...`, `/parasha-study/...`, `/mishna-study/parts/`, `/mishna-study/masechet/...`, `/parasha-plus-study/...`, `/talmud-study/parts/` and the pages under it, `/yerushalmi/`, `/teachers/...` | Public pages (`web/`) |
+| `/`, `/about/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, `/privacy/` (privacy policy) and `/terms/` (terms of use), and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/talmud-study/`, `/sefer-study/`, `/emunah-study/` | Marketing pages (`web/data/marketing/pages.json`) |
+| `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...` | More marketing pages, kept at their Squarespace addresses |
 | `/this-week/` | This week's parasha (from `hdate`, `tssite/schedules/weekly.py`), its haftara in the Sephardic (default), Ashkenazi or Chabad custom (`?tradition=`), and the parasha's classes (`web/views/this_week.py`) |
 | `/accounts/...` | Sign in with Google and the account page (see [Accounts](#accounts)); off until configured |
 | `/accounts/today/`, `/accounts/position/` | The learner's Today page, where the player reports its place (POST) and where the dock asks where to resume (GET `?recordings=1,2`) (`web/views/today.py`) |
@@ -129,7 +129,7 @@ built by `web/views/menu.py` (through the `site_chrome` context processor).
   row, and the six words sit on their own row under them, which scrolls sideways
   on a screen too narrow for it.
 - **The footer** has the Library and the old menu's pages (About, Sign Up,
-  Events, Donate, Contact). There is no search box.
+  Donate, Contact). There is no search box.
 - The menu is a `div role="navigation" aria-label="Main"` inside a `<header>`,
   not a `<nav>`, which Materialize would paint as its red bar.
 
@@ -284,6 +284,29 @@ No migration: this is admin configuration only (`tssite/admin.py`,
   "Start learning" link. It is the same for every visitor. Because it reads the
   database, a marketing page that contains this block is cached with `db_page`
   (5 minutes), not `static_page`.
+- Each of the eight program landings (`/tanach-study/`, `/parasha-study/`,
+  `/parasha-plus-study/`, `/tehillim-study/`, `/mishna-study/`, `/talmud-study/`,
+  `/sefer-study/`, `/emunah-study/`) opens with a `landing` block
+  (`LandingBlock` in `web/schemas.py`, `marketing/landing.html`, `landing.css`,
+  filled by `web/views/landing.py`): the program's lockup and accent band, a
+  one-line tagline, a card with the class to start with and one Start button, and
+  the Apple Podcasts and Spotify links. The block's `today` says where the class
+  comes from: `tanach` (today's perakim of the daily Tanach), `tehillim` (today's
+  perek when the daily Tanach is in Tehillim), `parasha` (today's part of the
+  daily parasha), `parasha-plus` (this week's parasha in each Parasha Plus track),
+  `latest` (the program's newest dated class; Mishna and Talmud) or `none` (Sefer
+  and Emunah Study). With no class to show, or with `none`, the card says "Start
+  here" and the button goes to the block's `start` link. The day is the home
+  page's (New York, released at 05:00). A landing whose `today` is not `none`
+  reads the database, so its page is a `db_page`; the others are `static_page`.
+  The Talmud masechet list that used to be at `/talmud-study/` is at
+  `/talmud-study/parts/`, as Mishna's is at `/mishna-study/parts/`.
+- **Outside links.** The marketing pages link outside the site only to the
+  podcast shows (Apple Podcasts, Spotify), the WhatsApp groups (`/signup/`,
+  `/mishna-study/`), Donorbox (`/donate/`), Creative Commons and Sefaria
+  (`/terms/`), the haTanakh map (`/map/`), YouTube and tanachstudy.com.
+  `OutsideLinkTests` in `web/test_landing.py` fails on any other host in
+  `pages.json`; to link a new site, add it to that list on purpose.
 
 ### The brand
 
