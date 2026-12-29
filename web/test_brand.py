@@ -184,3 +184,53 @@ class BrandPagesTests(TestCase):
                 self.assertTrue(
                     file.url.startswith(f"{settings.CDN_BASE_URL}/assets/brand/")
                 )
+
+
+class TaglineTests(TestCase):
+    """The tagline: English first, the Hebrew beside it in Hebrew script."""
+
+    TAGLINE = (
+        '<span class="tagline-en">Word by word. Pasuk by pasuk.</span> '
+        '<span class="tagline-he" lang="he" dir="rtl">מאל״ף ועד תי״ו</span>'
+    )
+
+    def test_the_tagline_is_written_exactly(self) -> None:
+        self.assertEqual(brand.TAGLINE.english, "Word by word. Pasuk by pasuk.")
+        # Gershayim (U+05F4), not a quotation mark
+        self.assertEqual(brand.TAGLINE.hebrew, "מאל\u05f4ף ועד תי\u05f4ו")
+
+    def test_the_home_page_hero_shows_the_tagline_under_the_logo(self) -> None:
+        html = self.client.get("/").content.decode()
+        hero = re.search(
+            rf'<img src="{re.escape(brand.PRIMARY_LOGO.url)}"[^>]*>\s*'
+            r'<p class="tagline tagline-hero">(.*?)</p>',
+            html,
+        )
+        self.assertIsNotNone(hero)
+        assert hero is not None
+        self.assertEqual(hero.group(1), self.TAGLINE)
+
+    def test_the_footer_shows_the_tagline_beside_the_logo(self) -> None:
+        for path in ("/", STUDY_PAGE, MARKETING_PAGE):
+            with self.subTest(path=path):
+                html = self.client.get(path).content.decode()
+                footer = html[html.rindex("<footer") :]
+                self.assertRegex(
+                    footer,
+                    r'class="ts-logo footer-logo"[^>]*></a>\s*'
+                    r'<p class="tagline tagline-footer">'
+                    + re.escape(self.TAGLINE)
+                    + "</p>",
+                )
+
+    def test_only_the_home_page_hero_has_the_tagline(self) -> None:
+        self.assertNotContains(self.client.get(MARKETING_PAGE), "tagline-hero")
+
+    def test_the_home_page_description_opens_with_the_tagline(self) -> None:
+        response = self.client.get("/")
+        for tag in ('name="description"', 'property="og:description"'):
+            with self.subTest(tag=tag):
+                self.assertRegex(
+                    response.content.decode(),
+                    rf'<meta {tag} content="Word by word\. Pasuk by pasuk\. ',
+                )

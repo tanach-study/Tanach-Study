@@ -95,7 +95,21 @@ Warm, never preachy; plain English with Hebrew in Hebrew script; short and concr
 Sephardic first; free, and proud of it ("Free, as always.", one calm donation line in
 the footer).
 
-Tagline candidates (not yet chosen): "Word by word. Pasuk by pasuk." and מאל״ף ועד תי״ו.
+### Tagline
+
+The tagline is both lines together, English first with the Hebrew beside it:
+
+> Word by word. Pasuk by pasuk. מאל״ף ועד תי״ו
+
+- The Hebrew is always in Hebrew script, in Heebo SemiBold (`lang="he"`, `dir="rtl"`),
+  about 1.25 times the English, in gold, with the gershayim (״) exactly as written.
+  When there is no room for both on one line, the Hebrew goes on its own line under
+  the English; neither half is broken.
+- It appears under the logo in the home page hero and beside the logo in the
+  footer. The home page's meta and social description open with the English line.
+- Program pages keep their own taglines, which describe each program.
+- The text lives in `web/brand.py` (`TAGLINE`) and is drawn by
+  `web/templates/web/partials/tagline.html`; change it there, never retype it.
 
 ## Files
 

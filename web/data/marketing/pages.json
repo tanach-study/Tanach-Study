@@ -274,9 +274,9 @@
    {"type": "video", "id": "7j32pV5sG2g"},
    {"type": "text", "html": "<p>This video is part of Emunah Study video series addressing modern day questions on HaRambam's 13 Principles of Faith with Rabbi Harold Sutton - Episode 13: Resurrection of the Dead</p>"}
   ]},
- "home": {"path": "/", "title": "Tanach Study", "wide": true, "image": "assets/marketing/a03a015a-Tanach-Study-Logo-CLEAN.png",
+ "home": {"path": "/", "title": "Tanach Study", "wide": true, "description": "Word by word. Pasuk by pasuk. Free shiurim on all of Tanach, the weekly parasha, Mishna, Talmud and more.", "image": "assets/marketing/a03a015a-Tanach-Study-Logo-CLEAN.png",
   "blocks": [
-   {"type": "program", "brand_logo": true},
+   {"type": "program", "brand_logo": true, "tagline": true},
    {"type": "today"},
    {"type": "text", "html": "<h2>Fusing Modern Technologies<br>With Ancient Texts.</h2>"},
    {"type": "button", "label": "Sign Up", "href": "/signup/"},

@@ -1,0 +1,2 @@
+{# The site's tagline (brand.tagline, web/brand.py): the English, then the Hebrew beside it, which wraps onto its own line when there is no room. `class` places it (tagline-hero, tagline-footer in brand.css). #}
+<p class="tagline{% if class %} {{ class }}{% endif %}"><span class="tagline-en">{{ brand.tagline.english }}</span> <span class="tagline-he" lang="he" dir="rtl">{{ brand.tagline.hebrew }}</span></p>
