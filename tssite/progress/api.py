@@ -26,6 +26,7 @@ from tssite.progress.tracks import (
     mark_next_learned,
     start_track,
     stop_track,
+    track_title,
     trackable_books,
     tracks_for,
 )
@@ -50,6 +51,7 @@ __all__ = [
     "save_position",
     "start_track",
     "stop_track",
+    "track_title",
     "trackable_books",
     "tracks_for",
     "undo_learned",

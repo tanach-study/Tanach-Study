@@ -26,6 +26,7 @@ from tssite.progress.api import (
     mark_next_learned,
     start_track,
     stop_track,
+    track_title,
     trackable_books,
     tracks_for,
 )
@@ -111,7 +112,7 @@ def new_track(request: HttpRequest) -> HttpResponse:
         {
             "page_title": "Start a track — Tanach Study",
             "book": book,
-            "book_title": book.title or book.name or book.slug,
+            "book_title": track_title(book),
             "classes": classes,
             "talmud": talmud,
         }

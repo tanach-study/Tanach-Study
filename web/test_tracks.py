@@ -7,6 +7,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
+from tssite.library.api import Book
 from tssite.progress.api import (
     OwnPaceTrack,
     UnitCompletion,
@@ -165,3 +166,22 @@ class TrackTests(TestCase):
         self.assertContains(page, '<optgroup label="Ketuvim">')
         self.assertContains(page, '<optgroup label="Talmud Bavli">')
         self.assertContains(page, "You have no tracks yet.")
+
+    def test_a_masechet_of_mishna_says_it_is_mishna(self) -> None:
+        for perek in ("1", "2"):
+            for part in ("1", "2"):
+                make_recording(
+                    division="mishna",
+                    segment="zeraim",
+                    section="berachot",
+                    section_title="Berachot",
+                    unit=perek,
+                    part=part,
+                )
+        book = Book.objects.get(slug="berachot", group__corpus_id="mishna")
+        start_track(self.user, book.pk, timezone.now())
+        [state] = tracks_for(self.user)
+        self.assertEqual((state.title, state.total), ("Mishna Berachot", 2))
+        assert state.next is not None
+        self.assertEqual(state.next.label, "Mishna Berachot Perek 1")
+        self.assertEqual(state.next.url, "/mishna-study/perek/zeraim/berachot/1/")

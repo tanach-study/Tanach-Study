@@ -9,7 +9,7 @@
     <a class="button" href="{{ track.next.url }}">Continue</a>
     <form method="post" action="{% url 'account_track_learned' track.id %}">
       {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
-      <button class="button button-quiet" type="submit">Mark {{ track.next.label }} learned</button>
+      <button class="button button-quiet" type="submit" aria-label="Mark {{ track.next.label }} learned">Mark learned</button>
     </form>
   </div>
   {% endif %}

@@ -80,6 +80,18 @@ def _book_title(book: Book) -> str:
     return book.title or book.name or book.slug.replace("-", " ").title()
 
 
+def track_title(book: Book) -> str:
+    """The book's name, saying which corpus where the Mishna and the Talmud share
+    masechet names."""
+    title = _book_title(book)
+    corpus = book.group.corpus_id
+    if corpus == "mishna":
+        return f"Mishna {title}"
+    if corpus == "talmud":
+        return f"Talmud {title}"
+    return title
+
+
 def _unit_key(corpus: str, unit: Unit) -> tuple[int, int, str]:
     # Dapim are numbers; their sequence is not always set
     if corpus == "talmud" and unit.slug.isdigit():
@@ -100,9 +112,9 @@ def _url(corpus: str, book: Book, unit: Unit) -> str:
 
 def _label(corpus: str, book: Book, unit: Unit) -> str:
     name = unit.title if corpus == "torah" and unit.title else unit.slug
-    return f"{_book_title(book)} {_CLASS_WORD.get(corpus, '')} {name}".replace(
-        "  ", " "
-    )
+    # A daf says which corpus it is; a perek of Mishna does not
+    title = _book_title(book) if corpus == "talmud" else track_title(book)
+    return f"{title} {_CLASS_WORD.get(corpus, '')} {name}".replace("  ", " ")
 
 
 def book_classes(book: Book) -> list[TrackClass]:
@@ -164,9 +176,10 @@ def trackable_books() -> list[tuple[str, list[BookChoice]]]:
 def _state(track: OwnPaceTrack, learned_units: set[int]) -> TrackState:
     classes = _classes(track)
     remaining = [c for c in classes if c.unit_id not in learned_units]
-    title = _book_title(track.book)
+    title = track_title(track.book)
     if track.first_unit_id is not None and classes:
-        title = f"{classes[0].label} to {classes[-1].label.removeprefix(title + ' ')}"
+        prefix = _book_title(track.book) + " "
+        title = f"{classes[0].label} to {classes[-1].label.removeprefix(prefix)}"
     return TrackState(
         id=track.pk,
         title=title,

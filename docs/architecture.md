@@ -658,8 +658,27 @@ is under `/accounts/`, so it is `no-store, private` and CloudFront never caches 
   The same for every learner.
 - **This week's parasha:** `tssite/schedules/weekly.py`, from `hdate` (diaspora
   calendar); a holiday Shabbat has none.
+- **Own-pace tracks:** each unfinished track's next class, with Continue and Mark
+  learned (see below).
 - **The day:** until learners have a time zone setting, a fixed UTC-4 (no daylight
   saving) and a new day at 05:00 there (09:00 UTC).
+
+### Own-pace tracks
+
+`/accounts/tracks/` (`web/views/tracks.py`, `tssite/progress/tracks.py`) lets a
+signed-in learner pick a sefer (Torah, Neviim, Ketuvim), a masechet of Mishna, or a
+masechet of the Talmud or a run of its dapim, and learn it in order with no dates. A
+track is one `tssite.progress.OwnPaceTrack` row: the learner, the book, and for a run
+of dapim its first and last unit (both empty is the whole book). Its classes are the
+book's units that have a recording (test classes left out), in unit order; dapim in
+number order. There is no progress of its own: a class counts as learned when the
+learner has a `UnitCompletion` for its unit made since the track started, so "Mark
+learned" on a perek page moves every track that holds the perek, and the track card's
+"Mark learned" makes the same `UnitCompletion` (for the unit's first recording) and
+`LearningDay`. The next class is the first one not learned. `finished_at` is set when
+the card marks the last one. Stopping a track deletes the row and keeps what was
+learned. The forms are plain HTML posts with Django's CSRF token, so they work without
+script; a learner may have up to 20 tracks.
 
 ### Setting up Google sign-in
 
@@ -737,7 +756,7 @@ split into packages so people can work in parallel; `web` holds the pages.
 ```
 tssite.urls
 web | tssite.views | tssite.feeds          presentation: pages, /all, RSS/Atom/podcast
-tssite.progress                            what a signed-in learner has done: UnitCompletion, LearningDay, RecordingPosition
+tssite.progress                            what a signed-in learner has done: UnitCompletion, LearningDay, RecordingPosition, OwnPaceTrack
 tssite.schedules                           Schedule, SchedulePause, holiday skip days
 tssite.catalog                             what the pages ask: books, perakim, recordings, teachers (as Lesson objects)
 tssite.media                               Recording, TeamimReading, the transcoder
