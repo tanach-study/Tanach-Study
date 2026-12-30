@@ -1,0 +1,33 @@
+{% extends "marketing/base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block canonical %}{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="today-page">
+  <p class="today-eyebrow"><a href="{% url 'account_today' %}">Today</a></p>
+  <h1>Learn at your own pace</h1>
+  <p class="today-muted">Pick a sefer, a masechet of Mishna or a run of dapim and learn it in order, with no dates. Marking a perek or daf learned anywhere on the site moves it along.</p>
+
+  {% url 'account_tracks' as next_url %}
+  {% for track in tracks %}
+  {% include "accounts/_track_card.html" with show_stop=True %}
+  {% empty %}
+  <p class="today-muted">You have no tracks yet.</p>
+  {% endfor %}
+
+  <section class="today-card" aria-labelledby="start-title">
+    <h2 id="start-title">Start a track</h2>
+    <form class="track-form" method="get" action="{% url 'account_track_new' %}">
+      <label for="track-book">Sefer or masechet</label>
+      <select id="track-book" name="book" required>
+        {% for corpus, books in books %}
+        <optgroup label="{{ corpus }}">
+          {% for book in books %}<option value="{{ book.id }}">{{ book.label }}</option>{% endfor %}
+        </optgroup>
+        {% endfor %}
+      </select>
+      <button class="button" type="submit">Next</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

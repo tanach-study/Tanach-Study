@@ -18,7 +18,12 @@ from tssite.library.models import (
 )
 from tssite.media.models import Recording, TeamimReading
 from tssite.people.models import Teacher
-from tssite.progress.models import LearningDay, RecordingPosition, UnitCompletion
+from tssite.progress.models import (
+    LearningDay,
+    OwnPaceTrack,
+    RecordingPosition,
+    UnitCompletion,
+)
 from tssite.retired import (
     get_class_audio_location,
     get_talmud_audio_location,
@@ -31,6 +36,7 @@ __all__ = [
     "BookGroup",
     "Corpus",
     "LearningDay",
+    "OwnPaceTrack",
     "Part",
     "PerekSummary",
     "Recording",

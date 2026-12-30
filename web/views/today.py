@@ -1,8 +1,8 @@
 """Today: the page a learner lands on after signing in (/accounts/today/).
 
 It answers "what do I learn now?": the recording they stopped partway through,
-today's two perakim (the daily Tanach every learner shares), and this week's
-parasha. It is under /accounts/, so `AccountsMiddleware` marks it `no-store`,
+today's two perakim (the daily Tanach every learner shares), the next class
+of each own-pace track, and this week's parasha. It is under /accounts/, so `AccountsMiddleware` marks it `no-store`,
 and CloudFront's `/accounts/*` behavior never caches it: it is different for
 every learner and must never be shared.
 
@@ -26,7 +26,12 @@ from tssite.catalog.api import Lesson, catalog, lessons, torah, with_nodes
 from tssite.core.files import file_url
 from tssite.core.paths import perek_path
 from tssite.media.api import Recording
-from tssite.progress.api import latest_unfinished, positions_for, save_position
+from tssite.progress.api import (
+    latest_unfinished,
+    positions_for,
+    save_position,
+    tracks_for,
+)
 from tssite.schedules.api import daily_plan, parasha_of_week
 
 from .common import Context
@@ -156,6 +161,8 @@ def today(request: HttpRequest) -> HttpResponse:
             "note": plan.note,
             "continue_card": _continue_card(user, {str(p["url"]) for p in perakim}),
             "parasha": _parasha(day),
+            # Own-pace tracks still going (web/views/tracks.py)
+            "tracks": [t for t in tracks_for(user) if not t.done],
         }
     )
     return render(request, "accounts/today.html", context)

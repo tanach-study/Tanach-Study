@@ -1,0 +1,22 @@
+{# One own-pace track: how far, the next class, and one tap to mark it learned. `next_url` is where the forms come back to. #}
+<section class="today-card track-card{% if track.done %} is-done{% endif %}" aria-labelledby="track-{{ track.id }}">
+  <h2 id="track-{{ track.id }}">{{ track.title }}</h2>
+  <div class="today-bar" role="progressbar" aria-label="{{ track.title }}" aria-valuemin="0" aria-valuemax="{{ track.total }}" aria-valuenow="{{ track.learned }}"><span style="width: {{ track.percent }}%"></span></div>
+  <p class="today-muted">{{ track.learned }} of {{ track.total }} learned{% if track.done %}: finished. Mazal tov!{% endif %}</p>
+  {% if track.next %}
+  <p class="today-step">Next: <a href="{{ track.next.url }}">{{ track.next.label }}</a></p>
+  <div class="track-actions">
+    <a class="button" href="{{ track.next.url }}">Continue</a>
+    <form method="post" action="{% url 'account_track_learned' track.id %}">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
+      <button class="button button-quiet" type="submit" aria-label="Mark {{ track.next.label }} learned">Mark learned</button>
+    </form>
+  </div>
+  {% endif %}
+  {% if show_stop %}
+  <form class="track-stop" method="post" action="{% url 'account_track_stop' track.id %}">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
+    <button class="link-button" type="submit">{% if track.done %}Remove{% else %}Stop this track{% endif %}</button>
+  </form>
+  {% endif %}
+</section>

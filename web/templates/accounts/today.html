@@ -28,6 +28,12 @@
     {% endfor %}
   </section>
 
+  {% url 'account_today' as next_url %}
+  {% for track in tracks %}
+  {% include "accounts/_track_card.html" %}
+  {% endfor %}
+  <p class="today-muted"><a href="{% url 'account_tracks' %}">{% if tracks %}Your own-pace tracks{% else %}Learn a sefer, masechet or dapim at your own pace{% endif %}</a></p>
+
   <section class="today-card" aria-labelledby="parasha-title">
     <h2 id="parasha-title">This week's parasha</h2>
     {% if parasha.holiday %}
