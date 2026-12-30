@@ -38,5 +38,18 @@
     {% for link in parasha.links %}<p><a href="{{ link.url }}">Study {{ link.label }}</a></p>{% endfor %}
     {% endif %}
   </section>
+
+  {% if daf_yomi %}
+  <section class="today-card" aria-labelledby="daf-yomi-title">
+    <h2 id="daf-yomi-title">Today's daf</h2>
+    <p class="today-step"><a href="{{ daf_yomi.url }}">{{ daf_yomi.label }}</a> <span lang="he" dir="rtl">{{ daf_yomi.hebrew }}</span></p>
+    {% if daf_yomi.recorded %}
+    <p class="today-muted">Daf Yomi, the daf learned worldwide today{% if daf_yomi.teacher %}, with {{ daf_yomi.teacher }}{% endif %}.</p>
+    <p><a href="{{ daf_yomi.sefaria_url }}">Read the daf on Sefaria</a></p>
+    {% else %}
+    <p class="today-muted">Daf Yomi, the daf learned worldwide today. It has no class on the site yet: <a href="{{ daf_yomi.sefaria_url }}">read it on Sefaria</a>.</p>
+    {% endif %}
+  </section>
+  {% endif %}
 </div>
 {% endblock %}

@@ -17,6 +17,7 @@ from tssite.core.paths import perek_path
 from tssite.schedules.api import daily_plan
 
 from .common import Context
+from .daf_yomi_card import daf_yomi_card
 
 # The same day as the signed-in Today page (web/views/today.py): New York with no
 # daylight saving, and a new day released at 05:00 there. Kept here because that
@@ -58,6 +59,7 @@ def today_block() -> Context:
         "hebrew_date": HDate(day, hebrew=True).hebrew_date,
         "perakim": perakim,
         "note": plan.note,
+        "daf_yomi": daf_yomi_card(day),
         "schedules_url": SCHEDULES_URL,
         "start_url": START_URL,
     }

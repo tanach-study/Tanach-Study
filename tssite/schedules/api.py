@@ -1,5 +1,6 @@
 """The public surface of `tssite.schedules`: schedules and the days they skip."""
 
+from tssite.schedules.daf_yomi import DafYomi, daf_yomi
 from tssite.schedules.daily import DailyPlan
 from tssite.schedules.daily import plan_for as daily_plan
 from tssite.schedules.days import DayKind, DayPlan, PartRef
@@ -24,6 +25,7 @@ __all__ = [
     "GROUPS",
     "PARASHOT",
     "Calendar",
+    "DafYomi",
     "DailyPlan",
     "DayKind",
     "DayPlan",
@@ -34,6 +36,7 @@ __all__ = [
     "Week",
     "WeeklyParasha",
     "compute_skip_days",
+    "daf_yomi",
     "daily_parasha_plan",
     "daily_plan",
     "is_holiday_skip",

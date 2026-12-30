@@ -210,6 +210,25 @@ A test fails a year before the file runs out: raise `LAST_YEAR` in
 
 The daily parasha (below) always skips the default types, on the calendar of its page.
 
+## Daf Yomi
+
+Today's daf is the worldwide Daf Yomi, the same everywhere and every day (Shabbat and
+yom tov too). The cycle comes from Hebcal (CC BY 4.0): `manage.py generate_daf_yomi`
+writes `tssite/schedules/data/daf_yomi.json` as runs of consecutive dapim ("Temurah 2 to
+34 from 2026-12-22"), and `tssite/schedules/daf_yomi.py` reads it once per process. Nothing
+calls Hebcal while the site runs. A cycle is 2,711 days and repeats exactly, so a date
+outside the file is moved by whole cycles into it; a test fails a year before the file
+runs out (raise `LAST_YEAR`, rerun the command, commit the file). Hebcal counts Kinnim,
+Tamid and Middot as dapim 23 to 37 after Meilah, and the file keeps its names.
+
+`tssite/catalog/talmud.py` maps Hebcal's masechet names to the site's (`DAF_YOMI_MASECHTOT`:
+seder, the slugs a masechet may be stored under, title, Sefaria name) and finds a daf's
+recordings with R. Joseph Salem's Sephardic reading first (`daf_yomi_records`; a teacher
+named Joseph Salem). The daf pages play his reading first too. A daf with no recording
+links to its text on Sefaria. `web/views/daf_yomi_card.py` builds the card that the home
+page's Today block, the Daf landing (`"today": "daf-yomi"`) and My Learning
+(/accounts/today/) show, on the same learning day as the rest of each page.
+
 ## The daily parasha
 
 `/parasha-study/daily/` shows one part of this week's parasha a day. It is a

@@ -10,4 +10,5 @@
   <p class="home-today-actions"><a class="button" href="{{ today.start_url }}">Start learning</a>
     <a href="{{ today.schedules_url }}">Follow a schedule</a></p>
   {% endif %}
+  {% if today.daf_yomi %}<p class="home-today-daf">Daf Yomi: <a href="{{ today.daf_yomi.url }}">{{ today.daf_yomi.label }}</a> <span lang="he" dir="rtl">{{ today.daf_yomi.hebrew }}</span>{% if today.daf_yomi.teacher %} · {{ today.daf_yomi.teacher }}{% elif not today.daf_yomi.recorded %} · read it on Sefaria{% endif %}</p>{% endif %}
 </section>

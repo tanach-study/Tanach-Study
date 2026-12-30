@@ -392,7 +392,7 @@
   ]},
  "talmud-study": {"path": "/talmud-study/", "title": "Talmud Study",
   "blocks": [
-   {"type": "landing", "program": "talmud", "tagline": "The Talmud Bavli, studied daf by daf.", "today": "latest", "start": {"label": "Browse the masechtot", "href": "/talmud-study/parts/"}},
+   {"type": "landing", "program": "talmud", "tagline": "The Talmud Bavli, studied daf by daf.", "today": "daf-yomi", "start": {"label": "Browse the masechtot", "href": "/talmud-study/parts/"}},
    {"type": "button", "label": "All masechtot", "href": "/talmud-study/parts/"}
   ]},
  "sefer-study": {"path": "/sefer-study/", "title": "Sefer Study",
