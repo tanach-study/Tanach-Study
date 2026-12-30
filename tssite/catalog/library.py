@@ -55,6 +55,9 @@ class Row:
     url: str
     audio: str
     date: str
+    # The recording, for "Add to my schedule"; 0 where a schedule cannot hold it
+    # (the Talmud)
+    recording_id: int = 0
 
 
 @dataclass(frozen=True)
@@ -153,6 +156,9 @@ def _row(recording: Recording) -> Row:
         url=url,
         audio=audio or cdn_url(recording.audio_url),
         date=recording.date.strftime("%b %-d, %Y") if recording.date else "",
+        recording_id=0
+        if recording.part.unit.book.group.corpus.key == "talmud"
+        else recording.pk,
     )
 
 

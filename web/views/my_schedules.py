@@ -313,7 +313,13 @@ def _recordings_from(values: list[str]) -> list[Lesson]:
             ids.append(int(value))
         except ValueError:
             continue
-    found = lessons(with_nodes(Recording.objects.filter(id__in=ids[:50])))
+    found = lessons(
+        with_nodes(
+            Recording.objects.filter(id__in=ids[:50]).exclude(
+                part__unit__book__group__corpus__key="talmud"
+            )
+        )
+    )
     by_id = {lesson.id: lesson for lesson in found}
     return [by_id[i] for i in dict.fromkeys(ids) if i in by_id]
 

@@ -209,3 +209,9 @@ class MySchedulesTests(TestCase):
         self.assertIn(
             f'href="/accounts/schedules/add/?recording={self.yehoshua[0].id}"', html
         )
+
+    def test_library_links_to_add(self) -> None:
+        html = self.client.get("/library/").content.decode()
+        self.assertIn(
+            f'href="/accounts/schedules/add/?recording={self.shemot.id}"', html
+        )

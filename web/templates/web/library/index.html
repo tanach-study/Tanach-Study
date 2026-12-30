@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="{% static 'web/css/library.css' %}">
 <title>Library · Tanach Study</title>
 {% endblock %}
+{% block scripts %}<script src="{% static 'web/js/signed-in-only.js' %}" defer></script>{% endblock %}
 {% block content %}
 <div class="container library-page">
   <h1 class="library-title">Library</h1>
@@ -38,7 +39,7 @@
     <li>
       <div class="library-row-main">
         <a class="library-row-title" href="{{ row.url }}">{{ row.title }}</a>
-        <span class="library-row-meta"><span class="program-dot program-{{ row.program_key }}">{{ row.program }}</span>{% if row.teacher %} · <a href="{{ row.teacher_url }}">{{ row.teacher }}</a>{% endif %}{% if row.date %} · {{ row.date }}{% endif %}</span>
+        <span class="library-row-meta"><span class="program-dot program-{{ row.program_key }}">{{ row.program }}</span>{% if row.teacher %} · <a href="{{ row.teacher_url }}">{{ row.teacher }}</a>{% endif %}{% if row.date %} · {{ row.date }}{% endif %}{% if row.recording_id %}<span data-signed-in-only hidden> · <a class="library-add" href="/accounts/schedules/add/?recording={{ row.recording_id }}">Add to my schedule</a></span>{% endif %}</span>
       </div>
       {% if row.audio %}<audio controls preload="none" src="{{ row.audio }}"></audio>{% endif %}
     </li>

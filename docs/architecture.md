@@ -210,6 +210,24 @@ A test fails a year before the file runs out: raise `LAST_YEAR` in
 
 The daily parasha (below) always skips the default types, on the calendar of its page.
 
+### A learner's own schedule
+
+A schedule with an `owner` (a nullable foreign key to the user) is a learner's own:
+instead of every class in order, it walks through the recordings the learner put in
+it (`ScheduleItem`: schedule, recording, `position`), in their order, with the same
+pace, skip days, calendar and pauses as any schedule (`Schedule.get_classes`). The
+learner builds it under `/accounts/schedules/` (`web/views/my_schedules.py`, never
+cached): a new schedule takes a name, classes a day, a start date, "pause on Shabbat
+and holidays" (the default skip types) or every day, and the diaspora or Israel
+calendar. The perek page's "Add to my schedule" link (shown with "Mark learned", to
+signed-in learners only) opens `/accounts/schedules/add/?recording=ID`, which adds the
+ticked recordings to the end of a schedule or a new one; the library has the same link on each recording but the Talmud's (shown by `signed-in-only.js`). Each class has up, down and
+remove buttons: plain form posts, so they work on a phone and without script. Today
+(`/accounts/today/`) shows each of the learner's schedules with that day's classes.
+The public `/schedules/` list and pages leave owned schedules out (404); the RSS feed
+`/feeds/rss/schedule/<id>` works for any schedule, so the learner's feed is private
+only by its unguessable address.
+
 ## The daily parasha
 
 `/parasha-study/daily/` shows one part of this week's parasha a day. It is a
@@ -560,7 +578,8 @@ Study `#B8741A`, Tehillim Study `#6B3A8C` and Emunah Study `#C9554F`.
 
 `manage.py export_content` (`tssite/content_export.py`) wraps `dumpdata` over an
 allowlist of content models and writes a gzipped JSON fixture; it never includes users,
-sessions, allauth data or anything a learner did (see `EXCLUDED_MODELS`). With `--upload`
+sessions, allauth data or anything a learner did (see `EXCLUDED_MODELS`). Schedules
+are left out too: a schedule can belong to a learner (`Schedule.owner`). With `--upload`
 it puts the file in the `dev.tanachstudy.com` bucket under `db-dumps/`. It records how it went in `CONTENT_EXPORT_STATE_DIR` (set on the server only), which a
 Datadog Agent check turns into an age metric. A systemd timer on
 the server runs it daily; see [../infra/README.md](../infra/README.md#daily-content-dump).
