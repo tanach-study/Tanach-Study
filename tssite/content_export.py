@@ -65,6 +65,7 @@ EXCLUDED_MODELS: dict[str, str] = {
     "tssite.unitcompletion": "what a user learned: user foreign key",
     "tssite.recordingposition": "where a user stopped playing: user foreign key",
     "tssite.learningday": "a user's learning days: user foreign key",
+    "tssite.schedulefollow": "the schedules a user follows: user foreign key",
 }
 
 

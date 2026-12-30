@@ -9,6 +9,7 @@ from django.db import models
 
 from tssite.library.api import Unit
 from tssite.media.api import Recording
+from tssite.schedules.api import Schedule
 
 
 class UnitCompletion(models.Model):
@@ -98,3 +99,29 @@ class LearningDay(models.Model):
         return (
             self.units_learned > 0 or self.listened_seconds >= self.COUNTS_AFTER_SECONDS
         )
+
+
+class ScheduleFollow(models.Model):
+    """A learner following a schedule (one row per learner and schedule)."""
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="schedule_follows",
+        on_delete=models.CASCADE,
+    )
+    schedule = models.ForeignKey(
+        Schedule, related_name="follows", on_delete=models.CASCADE
+    )
+    followed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "schedule"], name="one_follow_per_schedule"
+            )
+        ]
+        ordering = ["followed_at", "id"]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} follows {self.schedule_id}"

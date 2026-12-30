@@ -3,23 +3,39 @@
 {% block head_extra %}<link rel="stylesheet" href="{% static 'web/css/schedules.css' %}">{% endblock %}
 {% block content %}
 <div class="sched">
-  <h1>Your schedules</h1>
-  <div class="stack">
-    {% for s in schedules %}
-    <a class="big" href="{{ s.url }}">
-      <div class="ring" style="--p: {{ s.percent }}"><span>{{ s.percent }}%</span></div>
-      <div>
-        <h3>{{ s.name }}</h3>
-        <div class="muted small">{{ s.pace }} · Today</div>
-        <b>{{ s.next_up }}</b>
-      </div>
-    </a>
-    {% empty %}
-    <p class="muted">There are no schedules yet.</p>
-    {% endfor %}
-  </div>
+  <h1>Schedules</h1>
+  <p class="muted">Follow one of our schedules to learn along with everyone else, or keep up through its RSS feed in any podcast or feed reader, no account needed.</p>
+
+  <section aria-labelledby="official-title">
+    <h2 id="official-title">Our schedules</h2>
+    <div class="stack">
+      {% for s in official %}
+      {% include "web/schedules/_card.html" %}
+      {% endfor %}
+      {% for p in programs %}
+      <article class="big sched-card sched-program">
+        <div class="sched-card-body">
+          <h3><a href="{{ p.url }}">{{ p.name }}</a></h3>
+          <p class="small sched-desc">{{ p.description }}</p>
+          <p class="sched-actions"><a class="btn ghost" href="{{ p.url }}">Open</a></p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if schedules %}
+  <section aria-labelledby="all-title">
+    <h2 id="all-title">More schedules</h2>
+    <div class="stack">
+      {% for s in schedules %}
+      {% include "web/schedules/_card.html" %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
   <button class="btn ghost" type="button" data-open="new-schedule">＋ New schedule</button>
   {% include "web/schedules/_new_schedule.html" %}
 </div>
 {% endblock %}
-{% block scripts %}<script src="{% static 'web/js/schedules.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'web/js/schedules.js' %}" defer></script><script src="{% static 'web/js/follows.js' %}" defer></script>{% endblock %}

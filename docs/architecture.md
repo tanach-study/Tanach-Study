@@ -57,7 +57,7 @@ Terraform and sends no security headers.
 | `/all` | JSON of all classes |
 | `/feeds/rss/...`, `/feeds/atom/...`, `/feeds/podcast/...` | Feeds (`tssite/feeds/`) |
 | `/library/` | Every recording with filters for program, teacher and sefer (`?program=&teacher=&sefer=&page=`), 50 a page, newest-site order; the query is `tssite/catalog/library.py`, the page `web/views/library.py`. Cached like the other database pages |
-| `/schedules/`, `/schedules/<id>/` | Schedules: a list, and a page for each with today's perek, a calendar and list, and its pauses (`web/views/schedules.py`). `/schedule/<id>` and `/schedules` redirect here |
+| `/schedules/`, `/schedules/<id>/` | Schedules: a list (the program's official schedules and calendar-driven pages first, each with a Follow button and RSS feed, then the rest), and a page for each with today's perek, a calendar and list, and its pauses (`web/views/schedules.py`). `/schedule/<id>` and `/schedules` redirect here |
 | `/parasha-study/daily/` (`?calendar=israel`) | The daily parasha: today's part of this week's parasha, and the week (see [The daily parasha](#the-daily-parasha)) |
 | `/tanach-study/...`, `/parasha-study/...`, `/mishna-study/parts/`, `/mishna-study/masechet/...`, `/parasha-plus-study/...`, `/talmud-study/parts/` and the pages under it, `/yerushalmi/`, `/teachers/...` | Public pages (`web/`) |
 | `/`, `/about/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, `/privacy/` (privacy policy) and `/terms/` (terms of use), and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/talmud-study/`, `/sefer-study/`, `/emunah-study/` | Marketing pages (`web/data/marketing/pages.json`) |
@@ -209,6 +209,24 @@ A test fails a year before the file runs out: raise `LAST_YEAR` in
 `tssite/schedules/holidays.py`, run `manage.py generate_skip_days`, and commit the result.
 
 The daily parasha (below) always skips the default types, on the calendar of its page.
+
+### Official schedules and following
+
+A schedule ticked **official** in the admin (`Schedule.official`, with a one-line
+`description`) is one of the program's own: `/schedules/` lists those first under "Our
+schedules", beside the calendar-driven pages (this week's parasha, the daily parasha;
+`PROGRAM_SCHEDULES` in `web/views/schedules.py`), and every other schedule under "More
+schedules". Anyone can subscribe to a schedule without an account through its RSS feed,
+`/feeds/rss/schedule/<uuid>` (unchanged; schedule ids and feed addresses never change).
+
+A signed-in learner follows a schedule with one tap. A follow is a `ScheduleFollow` row
+(learner and schedule, one each; deleted with either), in `tssite.progress` since it is
+per-learner data. The list page is cached and the same for everyone, so each Follow
+control starts as a link to sign in and `web/static/web/js/follows.js` asks
+`/accounts/schedules/following/` for the learner's follows and turns them into buttons that
+post to `/accounts/schedules/follow/` (`web/views/follows.py`). While sign-in is off there
+is no control. The Today page (`/accounts/today/`) lists the schedules the learner follows,
+with what each has today.
 
 ## The daily parasha
 
