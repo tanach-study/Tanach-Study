@@ -23,6 +23,7 @@ from tssite.schedules.api import Schedule, schedule_today
 
 from .common import Context
 from .marketing import base_context
+from .menu import sign_in_url
 
 LIST_DAYS_BEFORE = 7
 LIST_DAYS_AFTER = 30
@@ -80,26 +81,77 @@ def _next_up(schedule: Schedule, today: datetime.date) -> tuple[list[Lesson], st
     return [], "No class today"
 
 
+# The program's calendar-driven schedules: pages worked out from the date, with
+# nothing stored, so they have no follow button or feed of their own
+PROGRAM_SCHEDULES: tuple[tuple[str, str, str], ...] = (
+    (
+        "This week's parasha",
+        "/this-week/",
+        "The parasha read this Shabbat, its haftara and its classes.",
+    ),
+    (
+        "The daily parasha",
+        "/parasha-study/daily/",
+        "One part of this week's parasha a day, Sunday to Friday; all six on Shabbat.",
+    ),
+)
+
+
+def _row(schedule: Schedule, today: datetime.date, total: int) -> Context:
+    _record, text = _next_up(schedule, today)
+    done = sum(len(records) for _d, records in schedule.get_classes(until=today))
+    return {
+        "id": str(schedule.id),
+        "name": schedule.name,
+        "description": schedule.description,
+        "url": f"/schedules/{schedule.id}/",
+        "feed_url": f"/feeds/rss/schedule/{schedule.id}",
+        "next_up": text,
+        "started": schedule.start_date,
+        "pace": _pace(schedule.pace),
+        "percent": min(100, done * 100 // total) if total else 0,
+        "pauses": schedule.schedulepause_set.count(),
+    }
+
+
+def followed_cards(schedules: list[Schedule]) -> list[Context]:
+    """The schedules a learner follows, with what each has today, for the
+    Today page."""
+    today = schedule_today()
+    return [
+        {
+            "name": schedule.name,
+            "url": f"/schedules/{schedule.id}/",
+            "next_up": _next_up(schedule, today)[1],
+        }
+        for schedule in schedules
+    ]
+
+
 def schedule_list(request: HttpRequest) -> HttpResponse:
+    """The program's official schedules first, then every other schedule.
+
+    The page is cached and the same for everyone: the Follow buttons start as a
+    link to sign in, and follows.js turns them into buttons for a signed-in
+    learner."""
     today = schedule_today()
     total = schedule_lesson_count()
-    rows: list[Context] = []
+    official: list[Context] = []
+    others: list[Context] = []
     for schedule in Schedule.objects.all():
-        _record, text = _next_up(schedule, today)
-        done = sum(len(records) for _d, records in schedule.get_classes(until=today))
-        rows.append(
-            {
-                "name": schedule.name,
-                "url": f"/schedules/{schedule.id}/",
-                "next_up": text,
-                "started": schedule.start_date,
-                "pace": _pace(schedule.pace),
-                "percent": min(100, done * 100 // total) if total else 0,
-                "pauses": schedule.schedulepause_set.count(),
-            }
-        )
+        (official if schedule.official else others).append(_row(schedule, today, total))
     context = base_context(request, "Schedules", "/schedules/")
-    context["schedules"] = rows
+    context.update(
+        {
+            "official": official,
+            "schedules": others,
+            "programs": [
+                {"name": name, "url": url, "description": description}
+                for name, url, description in PROGRAM_SCHEDULES
+            ],
+            "sign_in_url": sign_in_url(),
+        }
+    )
     return render(request, "web/schedules/list.html", context)
 
 

@@ -47,6 +47,21 @@ class Schedule(models.Model):
         db_default=",".join(DEFAULT_SKIP),
         help_text="Types of day with no class, separated by commas.",
     )
+    # The program's own schedules, listed first on /schedules/ for anyone to
+    # follow, with a line saying what they are.
+    official = models.BooleanField(
+        default=False,
+        db_default=False,
+        help_text="One of the program's own schedules: listed first on the "
+        "schedules page for anyone to follow.",
+    )
+    description = models.CharField(
+        max_length=300,
+        blank=True,
+        default="",
+        db_default="",
+        help_text="One line on the schedules page, for an official schedule.",
+    )
 
     class Meta:
         ordering = ["start_date", "name"]

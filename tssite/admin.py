@@ -281,7 +281,15 @@ class ScheduleForm(forms.ModelForm[Schedule]):
 
     class Meta:
         model = Schedule
-        fields = ("name", "start_date", "pace", "calendar", "skip_days")
+        fields = (
+            "name",
+            "official",
+            "description",
+            "start_date",
+            "pace",
+            "calendar",
+            "skip_days",
+        )
 
     def __init__(self, *args: object, **kwargs: object) -> None:
         super().__init__(*args, **kwargs)  # type: ignore[arg-type]  # Django's own signature
@@ -303,7 +311,15 @@ class ScheduleForm(forms.ModelForm[Schedule]):
 class ScheduleAdmin(admin.ModelAdmin[Schedule]):
     form = ScheduleForm
     inlines = [SchedulePauseInline]
-    list_display = ("name", "start_date", "pace", "calendar", "pause_count")
+    list_display = (
+        "name",
+        "official",
+        "start_date",
+        "pace",
+        "calendar",
+        "pause_count",
+    )
+    list_filter = ["official"]
     search_fields = ["name"]
 
     def get_queryset(self, request: HttpRequest) -> QuerySet[Schedule]:

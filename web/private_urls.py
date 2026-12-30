@@ -8,7 +8,7 @@ no-store). Each feature adds its routes here.
 
 from django.urls import path
 
-from .views import private, progress, today
+from .views import follows, private, progress, today
 
 urlpatterns = [
     path("whoami/", private.whoami, name="whoami"),
@@ -19,4 +19,7 @@ urlpatterns = [
     path("progress/", progress.progress, name="progress"),
     path("progress/learned/", progress.learned, name="progress_learned"),
     path("progress/learned/undo/", progress.learned_undo, name="progress_undo"),
+    # Follow a schedule (web/static/web/js/follows.js)
+    path("schedules/following/", follows.following, name="schedules_following"),
+    path("schedules/follow/", follows.follow, name="schedules_follow"),
 ]

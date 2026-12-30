@@ -28,6 +28,15 @@
     {% endfor %}
   </section>
 
+  <section class="today-card" aria-labelledby="followed-title">
+    <h2 id="followed-title">Schedules you follow</h2>
+    {% for s in followed %}
+    <p class="today-step"><a href="{{ s.url }}">{{ s.name }}</a> <span class="today-muted">{{ s.next_up }}</span></p>
+    {% empty %}
+    <p class="today-muted">You don't follow a schedule yet. <a href="/schedules/">Follow a schedule</a></p>
+    {% endfor %}
+  </section>
+
   <section class="today-card" aria-labelledby="parasha-title">
     <h2 id="parasha-title">This week's parasha</h2>
     {% if parasha.holiday %}

@@ -1,0 +1,14 @@
+{# One schedule on the list. Its Follow control is the same for everyone (the page is cached): a link to sign in, which follows.js turns into a Follow / Following button for a signed-in learner. With sign-in off there is no control. #}
+<article class="big sched-card">
+  <div class="ring" style="--p: {{ s.percent }}"><span>{{ s.percent }}%</span></div>
+  <div class="sched-card-body">
+    <h3><a href="{{ s.url }}">{{ s.name }}</a></h3>
+    {% if s.description %}<p class="small sched-desc">{{ s.description }}</p>{% endif %}
+    <div class="muted small">{{ s.pace }} · Today</div>
+    <b>{{ s.next_up }}</b>
+    <p class="sched-actions">
+      <span class="follow" data-follow="{{ s.id }}" data-follow-name="{{ s.name }}">{% if sign_in_url %}<a class="btn" href="{{ sign_in_url }}?next=/schedules/">Follow</a>{% endif %}</span>
+      <a class="small" href="{{ s.feed_url }}">RSS feed</a>
+    </p>
+  </div>
+</article>

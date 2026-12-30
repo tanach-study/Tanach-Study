@@ -26,13 +26,19 @@ from tssite.catalog.api import Lesson, catalog, lessons, torah, with_nodes
 from tssite.core.files import file_url
 from tssite.core.paths import perek_path
 from tssite.media.api import Recording
-from tssite.progress.api import latest_unfinished, positions_for, save_position
+from tssite.progress.api import (
+    followed_schedules,
+    latest_unfinished,
+    positions_for,
+    save_position,
+)
 from tssite.schedules.api import daily_plan, parasha_of_week
 
 from .common import Context
 from .marketing import chrome
 from .private import bad_request, json_login_required, parse_body
 from .progress import recording_ids
+from .schedules import followed_cards
 from .tanach import teacher_name
 
 # Until learners have a time zone setting, the day is New York's with no daylight
@@ -156,6 +162,7 @@ def today(request: HttpRequest) -> HttpResponse:
             "note": plan.note,
             "continue_card": _continue_card(user, {str(p["url"]) for p in perakim}),
             "parasha": _parasha(day),
+            "followed": followed_cards(followed_schedules(user)),
         }
     )
     return render(request, "accounts/today.html", context)
