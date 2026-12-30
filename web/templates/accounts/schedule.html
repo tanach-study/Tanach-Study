@@ -27,8 +27,8 @@
       <li class="ms-item{% if row.today %} is-today{% elif row.past %} is-past{% endif %}" id="item{{ row.id }}">
         <div class="ms-item-text">
           <span class="ms-num">{{ row.number }}</span>
-          <span><a href="{{ row.url }}">{{ row.label }}</a>{% if row.teacher %} <span class="today-muted">· {{ row.teacher }}</span>{% endif %}
-          {% if row.day %}<br><span class="ms-day">{% if row.today %}Today, {% endif %}{{ row.day }}</span>{% endif %}</span>
+          <span class="ms-what"><a href="{{ row.url }}">{{ row.label }}</a>
+          <span class="ms-day">{% if row.day %}{% if row.today %}Today, {% endif %}{{ row.day }}{% endif %}{% if row.day and row.teacher %} · {% endif %}{{ row.teacher }}</span></span>
         </div>
         <form method="post" class="ms-actions">
           {% csrf_token %}
