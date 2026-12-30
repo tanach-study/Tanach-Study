@@ -3,6 +3,7 @@
 import datetime
 import uuid
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -14,6 +15,7 @@ from tssite.schedules.holidays import (
     SkipRules,
     schedule_today,
 )
+from tssite.schedules.mishna_year import MAX_PER_DAY, year_pace
 
 
 class Schedule(models.Model):
@@ -168,3 +170,49 @@ class SchedulePause(models.Model):
 
     def __str__(self) -> str:
         return f"{self.schedule.name}: {self.start_date} to {self.end_date}"
+
+
+class MishnaYear(models.Model):
+    """A learner's Mishna-in-a-year plan (see `mishna_year`): one per learner.
+
+    `per_day` is the learner's own daily amount; empty means the smallest one that
+    ends the Mishna within a year of `start_date`.
+    """
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        related_name="mishna_year",
+        on_delete=models.CASCADE,
+    )
+    start_date = models.DateField()
+    per_day = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(MAX_PER_DAY)],
+    )
+    calendar = models.CharField(
+        max_length=8,
+        choices=[("diaspora", "Diaspora"), ("israel", "Israel")],
+        default="diaspora",
+    )
+    # The types of day with no mishnayot, as on a Schedule
+    skip_days = models.CharField(
+        max_length=300, blank=True, default=",".join(DEFAULT_SKIP)
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self) -> str:
+        return f"{self.user_id}: Mishna in a year from {self.start_date}"
+
+    @property
+    def skip_rules(self) -> SkipRules:
+        return SkipRules(
+            calendar="israel" if self.calendar == "israel" else "diaspora",
+            skip=frozenset(kind for kind in self.skip_days.split(",") if kind),
+        )
+
+    @property
+    def daily_amount(self) -> int:
+        """Mishnayot a learning day: the learner's own, or the year's pace."""
+        return self.per_day or year_pace(self.start_date, self.skip_rules)

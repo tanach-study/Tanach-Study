@@ -95,6 +95,15 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid var(--ts-line); }
 .today-muted { color: #666; margin: 0.35rem 0; }
 .today-bar { height: 6px; border-radius: 3px; background: var(--ts-line); overflow: hidden; margin: 0.6rem 0; }
 .today-bar span { display: block; height: 100%; background: var(--ts-accent); }
+/* Mishna in a year (/accounts/mishna-year/) */
+.mishna-year-form fieldset { margin: 1rem 0; padding: 0; border: 0; }
+.mishna-year-form legend { font-weight: 600; margin-bottom: 0.25rem; }
+.mishna-year-form input[type="number"] { width: 4.5em; }
+.mishna-year-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.today-page button.button { cursor: pointer; font-family: inherit; }
+.button.button-secondary { background: none; color: var(--ts-action); }
+.button.button-secondary:hover { background: var(--ts-action); color: var(--ts-on-action); }
+.mishna-year-error { color: #a00; font-weight: 600; }
 
 /* The home page's Today block */
 .home-today { margin: 2rem auto; padding: 1.6rem 1.8rem; max-width: 640px; text-align: center; border: 1px solid var(--ts-line); border-radius: 14px; background: var(--ts-card); }
