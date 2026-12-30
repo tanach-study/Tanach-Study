@@ -21,7 +21,7 @@
           </div>
         </div>
         <div class="row">
-          <audio src="{{ player.audio }}" data-title="{{ page_title|default:now_playing }}" data-teacher="{{ player.teacher }}" controls preload="none" class="col l12 m12 s12"></audio>
+          <audio src="{{ player.audio }}" data-title="{% firstof player.dock_title page_title now_playing %}" data-teacher="{{ player.teacher }}" controls preload="none" class="col l12 m12 s12"></audio>
         </div>
       </div>
       <div data-media-variant="video" hidden>

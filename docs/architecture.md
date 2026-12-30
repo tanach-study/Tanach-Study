@@ -357,8 +357,10 @@ dock (`web/partials/dock.html`), which every page of both layouts renders.
 Navigations are normal page loads; the dock restores itself on each one.
 
 - **Always in the dock.** A page's own player is never shown. Each `<audio>` stays
-  in the page (it holds the recording's address and `data-title` / `data-teacher`,
-  and is still the player when there is no script; `dock-boot.js` in `<head>` sets
+  in the page (it holds the recording's address and `data-title` / `data-teacher`;
+  the title names the class itself, from the player's `dock_title` when a page has
+  several classes, such as "Haftara: Parashat Vaera" or "Parashat Vaera, Part 2",
+  else the page title; it is still the player when there is no script; `dock-boot.js` in `<head>` sets
   `html.ts-dock-on`, which hides it) and is followed by a play button with the
   recording's length, read from its metadata without playing it. Pressing the button
   starts the recording in the dock (it resumes it if it is already docked). While
@@ -714,6 +716,10 @@ list as CSV. The code is `tssite/media/inventory.py`.
   Transcoder) does not work. The admin now saves the upload anyway and shows a
   warning instead of a 500.
 - Parasha Plus and Talmud masechet pages have no previous/next links.
+- A Parasha Plus class is named by its parasha as Parasha Study names it (a
+  track's own unit title can hold a class's topic); a class on a unit Parasha Study
+  does not have (a festival) is named by its own title, without "Parashat". Classes
+  with no recording, or whose file is missing from the CDN, are still listed.
 - Teacher cards and pages show empty short-bio and "Sefarim taught" sections.
 - On Parasha Study, the "Entire Parasha" text tab is empty, and a part that
   starts mid-chapter is shown from verse 1 of that chapter.

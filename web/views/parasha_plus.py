@@ -16,6 +16,8 @@ def sefer(request: HttpRequest, track: str, sefer: str) -> HttpResponse:
     if not records:
         raise Http404
     base = records[0]
+    track_name = base.segment_title or base.segment
+    parashot = parasha_plus.parasha_names(sefer)
 
     items = []
     for i, record in enumerate(records):
@@ -25,8 +27,8 @@ def sefer(request: HttpRequest, track: str, sefer: str) -> HttpResponse:
             if teacher
             else ("", "", None, "")
         )
-        title = record.unit_title or ""
-        label = f"Parashat {title}"
+        title = parasha_plus.class_name(record, parashot)
+        label = title
         if record.series_title:
             label = f"{label}: {record.series_title} Round"
         # A recording with a video gets the Audio / Video player, the others
@@ -39,8 +41,9 @@ def sefer(request: HttpRequest, track: str, sefer: str) -> HttpResponse:
                 "hidden": i != 0,
                 "label": label,
                 "has_video": has_video,
-                "now_playing": title,
-                "title": f"Parashat {title}",
+                "now_playing": title.removeprefix("Parashat "),
+                "title": title,
+                "dock_title": f"{track_name}: {title}",
                 "image": teacher.image_url if teacher else None,
                 "teacher": player_name(*names),
                 "bio": teacher.short_bio if teacher else "",
@@ -50,7 +53,6 @@ def sefer(request: HttpRequest, track: str, sefer: str) -> HttpResponse:
             }
         )
 
-    track_name = base.segment_title or base.segment
     sefer_name = f"{base.section_name or 'Sefer'} {base.section_title or sefer}"
     return render_page(
         request,

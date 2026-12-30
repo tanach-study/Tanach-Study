@@ -58,6 +58,11 @@ class ThisWeekTests(TestCase):
             audio="archives/x.mp3",
         )
 
+    def test_the_dock_title_names_the_parasha_and_part(self) -> None:
+        self.assertContains(
+            _get(self.client, "/this-week/"), 'data-title="Parashat vayetze, Part 1"'
+        )
+
     def test_default_is_sephardic(self) -> None:
         response = _get(self.client, "/this-week/")
         self.assertContains(response, "Hosea 11:7-12:12")
