@@ -1,0 +1,51 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shabbat packet, {{ range }} | Tanach Study</title>
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ canonical }}">
+{% include "web/partials/brand_head.html" %}
+  <link rel="stylesheet" href="{% static 'web/css/shabbat-packet.css' %}">
+  <script src="{% static 'web/js/print-button.js' %}" defer></script>
+</head>
+{# A page for paper: no menu, dock or player. Each perek starts a new printed page. #}
+<body class="packet">
+<nav class="packet-tools" aria-label="Packet">
+  <a href="/tanach-study/">Tanach Study</a>
+  <a href="{{ previous_url }}" rel="prev">Previous week</a>
+  {% if this_week_url %}<a href="{{ this_week_url }}">This week</a>{% endif %}
+  <a href="{{ next_url }}" rel="next">Next week</a>
+  <button type="button" class="packet-print" data-print hidden>Print</button>
+</nav>
+<main>
+  <header class="packet-cover">
+    {% include "web/partials/logo.html" with logo=brand.primary_logo class="packet-logo" %}
+    <h1>Shabbat packet</h1>
+    <p class="packet-range">The daily Tanach, {{ range }}</p>
+    <p class="packet-range" lang="he" dir="rtl">שבת {{ shabbat_hebrew }}</p>
+    <ol class="packet-contents">
+      {% for day in days %}<li><span class="packet-day-name">{{ day.date }}</span> {% for perek in day.perakim %}{{ perek.label }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="packet-note">{{ day.note }}</span>{% endfor %}</li>
+      {% endfor %}
+    </ol>
+    {% if missing %}<p class="packet-note">{{ missing }} {{ missing|pluralize:"perek,perakim" }} in this week {{ missing|pluralize:"has,have" }} no summary yet.</p>{% endif %}
+  </header>
+  {% for day in days %}{% for perek in day.perakim %}
+  <article class="packet-perek">
+    <p class="packet-day">{{ day.date }} · <span lang="he" dir="rtl">{{ day.hebrew_date }}</span></p>
+    <h2><a href="{{ perek.url }}">{{ perek.label }}</a></h2>
+    {% for item in perek.summaries %}
+    <section class="packet-summary" lang="{{ item.language }}" dir="{{ item.direction }}">
+      {% if item.title %}<h3>{{ item.title }}</h3>{% endif %}
+      {% for paragraph in item.paragraphs %}<p>{{ paragraph }}</p>
+      {% endfor %}
+    </section>
+    {% empty %}
+    <p class="packet-note">No summary has been published for this perek yet.</p>
+    {% endfor %}
+  </article>
+  {% endfor %}{% endfor %}
+  <footer class="packet-footer">tanachstudy.com</footer>
+</main>
+</body>
+</html>
