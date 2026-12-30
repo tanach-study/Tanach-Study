@@ -7,7 +7,7 @@ shown on a public (cached) page: it is read and written only under /accounts/.
 from django.conf import settings
 from django.db import models
 
-from tssite.library.api import Unit
+from tssite.library.api import Book, Unit
 from tssite.media.api import Recording
 
 
@@ -98,3 +98,38 @@ class LearningDay(models.Model):
         return (
             self.units_learned > 0 or self.listened_seconds >= self.COUNTS_AFTER_SECONDS
         )
+
+
+class OwnPaceTrack(models.Model):
+    """A sefer, a masechet of Mishna or a run of dapim that a learner learns at
+    their own pace: no dates, just the next class.
+
+    How far they are is read from their `UnitCompletion` rows made since the
+    track started, so "Mark learned" on a perek page moves the track along too.
+    `first_unit` and `last_unit` narrow the book to a run of units (dapim);
+    both empty means the whole book.
+    """
+
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="own_pace_tracks",
+        on_delete=models.CASCADE,
+    )
+    book = models.ForeignKey(Book, related_name="+", on_delete=models.CASCADE)
+    first_unit = models.ForeignKey(
+        Unit, related_name="+", on_delete=models.CASCADE, null=True, blank=True
+    )
+    last_unit = models.ForeignKey(
+        Unit, related_name="+", on_delete=models.CASCADE, null=True, blank=True
+    )
+    started_at = models.DateTimeField()
+    # Set when every class in the track has been learned
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "started_at"])]
+        ordering = ["-started_at", "-id"]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} learns book {self.book_id} at their own pace"

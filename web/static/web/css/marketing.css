@@ -105,3 +105,14 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid var(--ts-line); }
 .home-today-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .8rem 1.4rem; margin: 1rem 0; }
 .home-today audio { width: 100%; max-width: 420px; }
 @media (max-width: 480px) { .home-today { margin: 1.2rem 0; padding: 1.2rem 1rem; } .home-today h2 { font-size: 1.7rem; } }
+
+/* Own-pace tracks (accounts/tracks.html, the Today page) */
+.track-actions { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin: .6rem 0 0; }
+.track-actions form, .track-stop { margin: 0; }
+.track-card .button-quiet { background: transparent; color: var(--ts-accent); border: 1px solid var(--ts-accent); cursor: pointer; font-family: inherit; }
+.track-card.is-done { border-color: var(--ts-accent); }
+.track-stop { margin-top: .6rem; }
+.link-button { background: none; border: 0; padding: 0; color: #666; text-decoration: underline; cursor: pointer; font: inherit; font-size: .9rem; }
+.track-form { display: grid; gap: .5rem; }
+.track-form select { display: block; width: 100%; max-width: 100%; padding: .4rem; font: inherit; }
+.track-form .button { justify-self: start; cursor: pointer; font-family: inherit; }

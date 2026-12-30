@@ -8,7 +8,7 @@ no-store). Each feature adds its routes here.
 
 from django.urls import path
 
-from .views import private, progress, today
+from .views import private, progress, today, tracks
 
 urlpatterns = [
     path("whoami/", private.whoami, name="whoami"),
@@ -19,4 +19,13 @@ urlpatterns = [
     path("progress/", progress.progress, name="progress"),
     path("progress/learned/", progress.learned, name="progress_learned"),
     path("progress/learned/undo/", progress.learned_undo, name="progress_undo"),
+    # Own-pace tracks (web/views/tracks.py)
+    path("tracks/", tracks.tracks, name="account_tracks"),
+    path("tracks/new/", tracks.new_track, name="account_track_new"),
+    path(
+        "tracks/<int:track_id>/learned/",
+        tracks.track_learned,
+        name="account_track_learned",
+    ),
+    path("tracks/<int:track_id>/stop/", tracks.track_stop, name="account_track_stop"),
 ]
