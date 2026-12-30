@@ -104,4 +104,5 @@ hr { margin: 2.5rem 0; border: 0; border-top: 1px solid var(--ts-line); }
 .home-today-meta { margin: 0 0 1rem; color: #555; }
 .home-today-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .8rem 1.4rem; margin: 1rem 0; }
 .home-today audio { width: 100%; max-width: 420px; }
+.home-today-daf { margin: .4rem 0 0; padding-top: .8rem; border-top: 1px solid var(--ts-line); color: #555; }
 @media (max-width: 480px) { .home-today { margin: 1.2rem 0; padding: 1.2rem 1rem; } .home-today h2 { font-size: 1.7rem; } }

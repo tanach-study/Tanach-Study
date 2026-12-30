@@ -1,6 +1,6 @@
 """Reading Hebcal (hebcal.com, CC BY 4.0) when the data files are generated.
 
-Only `generate_parasha_weeks` calls this (it lives beside the command; the leading
+Only the `generate_*` commands call this (it lives beside them; the leading
 underscore keeps Django from listing it as a command); the site never calls Hebcal
 while it runs. The network is reached through a `Fetcher`, so tests use a fake one.
 """
@@ -70,5 +70,13 @@ def myomi_url(start: datetime.date, end: datetime.date) -> str:
     return (
         "https://www.hebcal.com/hebcal?v=1&cfg=json&maj=off&min=off&mod=off&nx=off"
         f"&ss=off&mf=off&c=off&s=off&myomi=on&start={start.isoformat()}"
+        f"&end={end.isoformat()}"
+    )
+
+
+def daf_yomi_url(start: datetime.date, end: datetime.date) -> str:
+    return (
+        "https://www.hebcal.com/hebcal?v=1&cfg=json&maj=off&min=off&mod=off&nx=off"
+        f"&ss=off&mf=off&c=off&s=off&F=on&start={start.isoformat()}"
         f"&end={end.isoformat()}"
     )

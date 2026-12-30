@@ -26,6 +26,7 @@ from tssite.schedules.api import (
 from web.schemas import LandingBlock
 
 from .common import Context
+from .daf_yomi_card import daf_yomi_card
 from .home_today import learning_day
 
 TEHILLIM = "tehillim"
@@ -101,6 +102,15 @@ def today_card(block: LandingBlock) -> Context:
     elif block.today == "parasha-plus":
         heading = "This week"
         context, links = _parasha_plus(learning_day())
+    elif block.today == "daf-yomi":
+        day = learning_day()
+        card = daf_yomi_card(day)
+        heading, context = "Today's daf", f"Daf Yomi · {_date_line(day)}"
+        if card.recorded:
+            teacher = f" with {card.teacher}" if card.teacher else ""
+            links = [_link(f"{card.label}{teacher}", card.url)]
+        else:
+            links = [_link(f"{card.label}: read it on Sefaria", card.url)]
     elif block.today == "latest":
         row = library.latest(block.program)
         if row is not None:

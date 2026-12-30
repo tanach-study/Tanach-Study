@@ -118,11 +118,8 @@ class LandingTodayTests(TestCase):
             'href="/parasha-plus-study/sefarim/archaeology/bereshit/?part=miketz"', html
         )
 
-    def test_mishna_and_talmud_show_their_latest_class(self) -> None:
-        for program, path in (
-            ("mishna", "/mishna-study/"),
-            ("talmud", "/talmud-study/"),
-        ):
+    def test_mishna_shows_its_latest_class(self) -> None:
+        for program, path in (("mishna", "/mishna-study/"),):
             with self.subTest(program):
                 html = self._get(path)
                 self.assertIn("Start here", html)  # nothing recorded yet

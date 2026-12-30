@@ -170,7 +170,7 @@ class TodayBlock(_Model):
 
 
 LandingToday = Literal[
-    "tanach", "tehillim", "parasha", "parasha-plus", "latest", "none"
+    "tanach", "tehillim", "parasha", "parasha-plus", "daf-yomi", "latest", "none"
 ]
 """Where a landing's class of the day comes from (web/views/landing.py):
 
@@ -178,6 +178,7 @@ LandingToday = Literal[
 - tehillim: today's perek when the daily Tanach is in Tehillim
 - parasha: today's part of the daily parasha
 - parasha-plus: this week's parasha in each Parasha Plus track
+- daf-yomi: today's daf of the worldwide Daf Yomi cycle (R. Joseph Salem's reading first)
 - latest: the program's newest dated class
 - none: no class of the day; the Start button goes to `start`
 """
