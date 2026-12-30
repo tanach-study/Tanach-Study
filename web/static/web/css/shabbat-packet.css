@@ -1,0 +1,112 @@
+/* The Shabbat packet (web/templates/web/shabbat_packet.html): a page made for
+   paper. Colours and fonts come from brand.css. On screen it reads as a column of
+   sheets; in print the tools go away and each perek starts a new page. */
+.packet {
+  margin: 0;
+  background: var(--ts-surface);
+  color: var(--ts-text);
+  font-family: var(--ts-font-body);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+.packet main { max-width: 44rem; margin: 0 auto; padding: 0 1rem 3rem; }
+.packet a { color: var(--ts-primary); }
+.packet h1, .packet h2, .packet h3 {
+  font-family: var(--ts-font-heading);
+  font-weight: var(--ts-weight-heading);
+  color: var(--ts-heading);
+  line-height: 1.3;
+}
+.packet [dir="rtl"] h3 { font-family: var(--ts-font-hebrew); }
+
+.packet-tools {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--ts-card);
+  border-bottom: 1px solid var(--ts-line);
+  font-family: var(--ts-font-ui);
+  font-size: 0.95rem;
+}
+.packet-print {
+  margin-inline-start: auto;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.5rem 1.25rem;
+  background: var(--ts-action);
+  color: var(--ts-on-action);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.packet-print:focus-visible { outline: 2px solid var(--ts-primary); outline-offset: 2px; }
+
+.packet-cover { text-align: center; padding: 2rem 0 1rem; }
+.packet-logo { width: min(18rem, 80%); height: auto; }
+.packet-cover h1 { font-size: 2.2rem; margin: 1rem 0 0.25rem; }
+.packet-range { margin: 0.25rem 0; }
+.packet-contents {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem auto;
+  max-width: 30rem;
+  text-align: start;
+}
+.packet-contents li { padding: 0.35rem 0; border-bottom: 1px solid var(--ts-line); }
+.packet-day-name { display: inline-block; min-width: 12.5rem; font-weight: 600; }
+.packet-note { color: color-mix(in srgb, var(--ts-text) 72%, transparent); font-style: italic; }
+
+.packet-perek {
+  background: var(--ts-card);
+  border: 1px solid var(--ts-line);
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  margin: 1.5rem 0 0;
+}
+.packet-day {
+  margin: 0;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: color-mix(in srgb, var(--ts-text) 72%, transparent);
+}
+.packet-perek h2 { font-size: 1.6rem; margin: 0.25rem 0 0.75rem; }
+.packet-perek h2 a { color: inherit; text-decoration: none; }
+.packet-summary h3 { font-size: 1.15rem; margin: 0 0 0.5rem; }
+.packet-summary p { margin: 0 0 0.6rem; }
+.packet-summary strong { font-weight: 700; }
+.packet-summary a { overflow-wrap: anywhere; }
+.packet-summary[dir="rtl"] { font-family: var(--ts-font-hebrew); font-size: 1.1rem; }
+.packet-summary + .packet-summary { border-top: 1px solid var(--ts-line); padding-top: 0.75rem; margin-top: 0.75rem; }
+.packet-footer { text-align: center; margin-top: 2rem; font-size: 0.85rem; }
+
+@media (max-width: 600px) {
+  .packet-perek { padding: 1rem; }
+  .packet-day-name { display: block; min-width: 0; }
+}
+
+@media print {
+  @page { margin: 18mm 16mm; }
+  .packet { background: none; color: #000; font-size: 11.5pt; }
+  .packet main { max-width: none; padding: 0; }
+  .packet-tools { display: none; }
+  .packet-cover { padding-top: 0; }
+  /* Links print as their text (the site's name, never a long address) */
+  .packet a { color: inherit; text-decoration: none; }
+  .packet-perek {
+    break-before: page;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .packet-perek h2, .packet-summary h3 { break-after: avoid; }
+  .packet-summary p { orphans: 3; widows: 3; }
+  .packet-footer { display: none; }
+}

@@ -11,6 +11,7 @@ import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import TextIO
+from urllib.parse import urlsplit
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -63,24 +64,34 @@ def _marks(text: str) -> str:
     return _ITALIC.sub(r"<em>\1</em>", html)
 
 
-def _link(url: str) -> str:
+def _host(url: str) -> str:
+    """The site a link goes to, as a reader would write it ("sefaria.org")."""
+    host = urlsplit(url).hostname or url
+    return host.removeprefix("www.")
+
+
+def _link(url: str, short: bool = False) -> str:
     # A sentence's closing punctuation is not part of the address
     trail = len(url) - len(url.rstrip(".,;:!?)”’\"'"))
     url, rest = (url[:-trail], url[-trail:]) if trail else (url, "")
     href = escape(url)
+    text = escape(_host(url)) if short else href
     return (
-        f'<a href="{href}" rel="noopener nofollow" target="_blank">{href}</a>'
+        f'<a href="{href}" rel="noopener nofollow" target="_blank">{text}</a>'
         f"{escape(rest)}"
     )
 
 
-def _format(line: str) -> SafeString:
-    """One paragraph as HTML: text escaped, *bold* and _italic_, links made links."""
+def _format(line: str, short_links: bool = False) -> SafeString:
+    """One paragraph as HTML: text escaped, *bold* and _italic_, links made links.
+
+    With `short_links` a link reads as its site only ("sefaria.org"), for print,
+    where a long address is noise; the address stays the link's target."""
     parts = []
     last = 0
     for match in _URL.finditer(line):
         parts.append(_marks(line[last : match.start()]))
-        parts.append(_link(match.group(0)))
+        parts.append(_link(match.group(0), short_links))
         last = match.end()
     parts.append(_marks(line[last:]))
     # Every piece is escaped above; the only markup is the tags added here
@@ -131,6 +142,54 @@ def summaries_for_perek(
         status=SummaryStatus.PUBLISHED,
     ).order_by("language")
     return [view_of(row) for row in rows]
+
+
+@dataclass(frozen=True)
+class PrintedSummary:
+    """A published summary whole, for a printout: no fold, links as their site."""
+
+    language: str
+    direction: str
+    title: SafeString | None
+    paragraphs: list[SafeString]
+
+
+def printed(summary: PerekSummary) -> PrintedSummary:
+    title, body = _title(summary.body)
+    hebrew = summary.language == SummaryLanguage.HEBREW
+    return PrintedSummary(
+        language=summary.language,
+        direction="rtl" if hebrew else "ltr",
+        title=_format(title, short_links=True) if title else None,
+        paragraphs=[_format(line, short_links=True) for line in _paragraphs(body)],
+    )
+
+
+def printed_for_perakim(
+    perakim: Sequence[tuple[str, str]], corpora: Sequence[str]
+) -> dict[tuple[str, str], list[PrintedSummary]]:
+    """The published summaries of each (sefer, perek), English first, in one query.
+
+    A perek with none is left out."""
+    if not perakim:
+        return {}
+    wanted = set(perakim)
+    rows = (
+        PerekSummary.objects.filter(
+            unit__book__group__corpus__key__in=corpora,
+            unit__book__slug__in={sefer for sefer, _ in wanted},
+            unit__slug__in={perek for _, perek in wanted},
+            status=SummaryStatus.PUBLISHED,
+        )
+        .select_related("unit__book")
+        .order_by("language")
+    )
+    found: dict[tuple[str, str], list[PrintedSummary]] = {}
+    for row in rows:
+        key = (row.unit.book.slug, row.unit.slug)
+        if key in wanted:
+            found.setdefault(key, []).append(printed(row))
+    return found
 
 
 def publish(summaries: Iterable[PerekSummary]) -> int:

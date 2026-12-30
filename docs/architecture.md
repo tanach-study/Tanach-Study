@@ -62,6 +62,7 @@ Terraform and sends no security headers.
 | `/tanach-study/...`, `/parasha-study/...`, `/mishna-study/parts/`, `/mishna-study/masechet/...`, `/parasha-plus-study/...`, `/talmud-study/parts/` and the pages under it, `/yerushalmi/`, `/teachers/...` | Public pages (`web/`) |
 | `/`, `/about/`, `/signup/`, `/donate/`, `/contact/`, `/map/`, `/privacy/` (privacy policy) and `/terms/` (terms of use), and the program landing pages `/tanach-study/`, `/parasha-study/`, `/parasha-plus-study/`, `/mishna-study/`, `/tehillim-study/`, `/talmud-study/`, `/sefer-study/`, `/emunah-study/` | Marketing pages (`web/data/marketing/pages.json`) |
 | `/emunah-study/...`, `/sefer-study-torah/...`, `/sefer-study-navi/...`, `/sefer-study-ketubim/...` | More marketing pages, kept at their Squarespace addresses |
+| `/tanach-study/shabbat-packet/` (`?week=YYYY-MM-DD`) | The Shabbat packet: a week of the daily Tanach with each perek's summary, laid out for print (see [The Shabbat packet](#the-shabbat-packet)) |
 | `/this-week/` | This week's parasha (from `hdate`, `tssite/schedules/weekly.py`), its haftara in the Sephardic (default), Ashkenazi or Chabad custom (`?tradition=`), and the parasha's classes (`web/views/this_week.py`) |
 | `/accounts/...` | Sign in with Google and the account page (see [Accounts](#accounts)); off until configured |
 | `/accounts/today/`, `/accounts/position/` | The learner's Today page, where the player reports its place (POST) and where the dock asks where to resume (GET `?recordings=1,2`) (`web/views/today.py`) |
@@ -96,6 +97,23 @@ become links (new tab, `rel="noopener nofollow"`); everything else is escaped. A
 Hebrew summary is `lang="he" dir="rtl"`. The rail scrolls on its own when the
 summary makes it taller than the window. The page is a `db_page`, so a newly
 published summary appears within `PAGE_CACHE_SECONDS`.
+
+### The Shabbat packet
+
+`/tanach-study/shabbat-packet/` (`web/views/shabbat_packet.py`,
+`web/templates/web/shabbat_packet.html`, `shabbat-packet.css`) is one week of the
+daily Tanach (`daily_plan`), Sunday to Shabbat, Shabbat's own perakim included, for
+printing before Shabbat. It has a cover with the week's contents, then each perek
+on its own printed page with every published summary in full (no "Read more" fold;
+`summaries.printed_for_perakim`, one query). A link in a summary shows as its site
+("sefaria.org"), so the printout carries no long addresses. A perek with no
+published summary says so. The page is its own document, not `base.html`: no menu,
+dock or player, and a Print button (`print-button.js`, hidden without script).
+
+Without a query it shows the week that ends on the coming Shabbat, by the same
+learning day as the home page; `?week=` takes any date and shows the week that holds
+it (a bad value shows the current week). It is a `db_page`; CloudFront keys on the
+query string, so each week is its own cached page.
 
 ### The top menu
 
