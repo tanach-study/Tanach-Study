@@ -20,26 +20,26 @@ from tssite.media.api import Recording
 
 SITE = "https://www.tanachstudy.com"
 
-MISHNA_DESCRIPTION = (
-    "Our mission is to create a platform that provides an accessible and "
-    "comprehensive Mishna study based off of the commentary of HaRambam. We seek "
-    "to generate an experience where students can become intimately familiar with "
-    "the text and framework of the Mishna. This program will allow students to "
-    "engage in an introductory in-depth (iyun) study of the Mishna, to understand "
-    "its emergent laws, and to properly contextualize Torah Shebe’al Peh. This "
-    "study’s objectives are to increase knowledge of our foundations to Jewish "
-    "law, to strengthen our sense of awe and love of God, and reinforce our "
-    "personal and national Jewish identity."
-)
+# Each podcast's channel description (`<description>` and `<itunes:summary>`): the
+# site's tagline, then a line about the program.
+TAGLINE = "Word by word. Pasuk by pasuk. מאל״ף ועד תי״ו."
+CLOSING = "Free, as always, at tanachstudy.com."
 
 TANACH_DESCRIPTION = (
-    "Our mission is to create a platform for all serious students to easily study "
-    "the entire Tanach (Torah, Nevi’im and Ketuvim) in a comprehensible fashion. "
-    "We seek to generate an experience that allows our members to become "
-    "intimately familiar with the text, framework, and storyline of the Tanach. "
-    "Our emergent objectives are to increase knowledge of our ancestral Jewish "
-    "history, to strengthen our sense of awe and love of God, and reinforce our "
-    "personal and national Jewish identity."
+    f"{TAGLINE} An in-depth study of every pasuk in every sefer of Tanach, "
+    f"focused on the peshat of the text. {CLOSING}"
+)
+PARASHA_DESCRIPTION = (
+    f"{TAGLINE} A study of the whole parasha each week, from the text up: its "
+    f"context, structure and themes. {CLOSING}"
+)
+PARASHA_PLUS_DESCRIPTION = (
+    f"{TAGLINE} Fresh ideas on the weekly parasha, each track a different approach "
+    f"to the text. {CLOSING}"
+)
+MISHNA_DESCRIPTION = (
+    f"{TAGLINE} A daily study of the Mishna, based on the commentary of the Rambam. "
+    f"{CLOSING}"
 )
 
 
@@ -135,7 +135,7 @@ class ParashaPodcastFeed(PodcastFeed):
     title = "Parasha Study"
     subtitle = "Parasha Study"
     link = f"{SITE}/parasha-study/"
-    description = TANACH_DESCRIPTION
+    description = PARASHA_DESCRIPTION
     author_name = "Parasha Study"
 
 
@@ -145,5 +145,5 @@ class ParashaPlusPodcastFeed(PodcastFeed):
     title = "Parasha Study Plus"
     subtitle = "Parasha Study Plus"
     link = f"{SITE}/parasha-plus-study/"
-    description = TANACH_DESCRIPTION
+    description = PARASHA_PLUS_DESCRIPTION
     author_name = "Parasha Study Plus"
