@@ -2,6 +2,7 @@ import csv
 import datetime
 import tempfile
 from io import StringIO
+from unittest import mock
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
@@ -143,6 +144,39 @@ class InventoryTests(TestCase):
         )
         with self.assertRaises(CommandError):
             call_command("inventory_media", which="missing", stdout=StringIO())
+
+    @override_settings(AWS_STORAGE_BUCKET_NAME="raw.tanachstudy.com")
+    def test_s3_lists_the_cdn_bucket_not_the_upload_bucket(self) -> None:
+        with mock.patch(
+            "tssite.media.api.list_bucket_keys",
+            return_value=["archives/Torah/a.mp3", "archives/Torah/c.mp3"],
+        ) as listing:
+            out = StringIO()
+            call_command("inventory_media", s3=True, which="missing", stdout=out)
+        listing.assert_called_once_with("cdn.tanachstudy.com", "archives/")
+        self.assertIn("archives/Torah/b.mp3", out.getvalue())
+
+    def test_missing_refuses_another_bucket(self) -> None:
+        with (
+            mock.patch("tssite.media.api.list_bucket_keys") as listing,
+            self.assertRaises(CommandError),
+        ):
+            call_command(
+                "inventory_media",
+                s3=True,
+                bucket="raw.tanachstudy.com",
+                which="missing",
+                stdout=StringIO(),
+            )
+        listing.assert_not_called()
+
+    def test_another_buckets_summary_does_not_count_missing(self) -> None:
+        out = StringIO()
+        with mock.patch("tssite.media.api.list_bucket_keys", return_value=[]):
+            call_command(
+                "inventory_media", s3=True, bucket="raw.tanachstudy.com", stdout=out
+            )
+        self.assertIn("Missing files                  not checked", out.getvalue())
 
     def test_youtube(self) -> None:
         yt = build_inventory().youtube

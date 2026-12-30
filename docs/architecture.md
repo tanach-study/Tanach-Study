@@ -706,15 +706,24 @@ rather than the November audit's.
   The summary splits them by what is missing.
 - **Missing files**: files a `Recording.audio`, a `Recording.audio_url` on the CDN
   or a `TeamimReading.audio` points to that are not in the bucket, so the page
-  shows a player that cannot play. Needs the bucket's keys as for the unused
-  MP3s, and only files under `--prefix` are checked. `--list missing` prints them
-  as CSV (`model,row_id,field,key,where`); the command stays read-only. Clearing
-  those fields is a data change the maintainer runs by hand, from that CSV.
+  shows a player that cannot play. Needs a listing of the **CDN bucket**
+  (`cdn.tanachstudy.com`, the host of `CDN_BASE_URL`), never the raw upload
+  bucket: against that, nearly every recording would look missing. Only files
+  under `--prefix` are checked. `--list missing` prints them as CSV
+  (`model,row_id,field,key,where`) and refuses an `--s3 --bucket` other than the
+  CDN bucket; the command stays read-only. Clearing those fields is a data change
+  the maintainer runs by hand, from that CSV, with a script that refuses more than
+  a few dozen rows.
 - **Unused MP3s**: `.mp3` keys in the bucket that no `Recording.audio`,
   `Recording.audio_url` or `TeamimReading.audio` points to. This needs the
-  bucket's keys: `--bucket-keys FILE` (one key per line, or `aws s3 ls
-  --recursive` output) or `--s3` (lists the bucket with the app's AWS
-  credentials). Only keys under `--prefix` (default `archives/`) are counted.
+  CDN bucket's keys: `--bucket-keys FILE` (one key per line, or `aws s3 ls
+  --recursive` output) or `--s3`, which lists `--bucket` (default: the CDN
+  bucket, not `AWS_STORAGE_BUCKET_NAME`, the raw bucket the admin uploads to).
+  Only keys under `--prefix` (default `archives/`) are counted. The app server's
+  role may list only the raw bucket (`infra/iam_app.tf`), so on the server use a
+  listing made where the CDN bucket can be listed: `aws s3 ls
+  s3://cdn.tanachstudy.com/archives/ --recursive > keys.txt`, copied to the
+  server and passed as `--bucket-keys`.
 - **YouTube videos**: the channel's videos (the audit counted 2,120). Give their
   ids with `--channel-videos FILE` (ids, addresses, or `yt-dlp --flat-playlist -j`
   lines); each is *linked* when a recording's `video_url` points to it, so a page

@@ -213,13 +213,19 @@ def bucket_keys_from_lines(lines: Iterable[str]) -> list[str]:
     return keys
 
 
-def list_bucket_keys(prefix: str = "") -> list[str]:  # pragma: no cover - needs AWS
-    """Every key in the media bucket under a prefix (read-only `ListObjectsV2`)."""
+def cdn_bucket() -> str:
+    """The bucket the site's media is served from: CloudFront serves
+    `CDN_BASE_URL` from the bucket of the same name (cdn.tanachstudy.com). It is
+    not `AWS_STORAGE_BUCKET_NAME`, the raw bucket the admin uploads to."""
+    return (urlparse(settings.CDN_BASE_URL).hostname or "").lower()
+
+
+def list_bucket_keys(
+    bucket: str, prefix: str = ""
+) -> list[str]:  # pragma: no cover - needs AWS
+    """Every key in a bucket under a prefix (read-only `ListObjectsV2`)."""
     import boto3
 
-    bucket = settings.AWS_STORAGE_BUCKET_NAME
-    if not bucket:
-        raise RuntimeError("AWS_STORAGE_BUCKET_NAME is not set")
     client = boto3.client(
         "s3",
         region_name=settings.AWS_REGION,
@@ -263,11 +269,13 @@ def build_inventory(
     bucket_keys: Iterable[str] | None = None,
     channel_video_ids: Iterable[str] | None = None,
     prefix: str = "",
+    check_missing: bool = True,
 ) -> Inventory:
     """Count the library's media. `bucket_keys` is every key in the bucket under
     `prefix` (the part of it to look at); without it the unused MP3s and the
     missing files are not worked out, and only files under `prefix` can be
-    missing.
+    missing. `check_missing=False` skips the missing files: for a listing that
+    is not of the CDN bucket, where every file would look missing.
     `channel_video_ids` is every video on the YouTube channel; without it the
     channel's videos are not counted."""
     recordings = Recording.objects.select_related(
@@ -379,9 +387,15 @@ def build_inventory(
         mp3s = {k for k in in_bucket if _is_mp3(k)}
         bucket_mp3s = len(mp3s)
         unused = sorted(mp3s - referenced)
-        missing_files = [
-            p for p in pointers if p.key.startswith(prefix) and p.key not in in_bucket
-        ]
+        missing_files = (
+            None
+            if not check_missing
+            else [
+                p
+                for p in pointers
+                if p.key.startswith(prefix) and p.key not in in_bucket
+            ]
+        )
 
     return Inventory(
         recordings=total,
