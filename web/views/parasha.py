@@ -75,6 +75,7 @@ def parasha_page(request: HttpRequest, sefer: str, parasha: str) -> HttpResponse
                 "index": i,
                 "hidden": i != selected,
                 "now_playing": f"{part.part_name or ''} {part.part or ''}",
+                "dock_title": f"{unit_label}, Part {part.part}",
                 "title": part.part_title,
                 "image": teacher.image_url if teacher else None,
                 "teacher": player_name(*names),

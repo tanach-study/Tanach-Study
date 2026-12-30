@@ -35,11 +35,13 @@ def _players(sefer: str, slug: str) -> list[Context]:
             if teacher
             else ("", "", None, "")
         )
+        parasha = f"{part.unit_name or 'Parashat'} {part.unit_title or slug}"
         players.append(
             {
                 "index": i,
                 "hidden": False,
                 "now_playing": f"{part.part_name or ''} {part.part or ''}",
+                "dock_title": f"{parasha}, Part {part.part}",
                 "title": part.part_title,
                 "image": teacher.image_url if teacher else None,
                 "teacher": player_name(*names),

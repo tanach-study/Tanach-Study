@@ -15,7 +15,7 @@
       </div>
       {% if player.audio %}
       <div class="row">
-        <audio src="{{ player.audio }}" data-title="{{ page_title|default:now_playing }}" data-teacher="{{ player.teacher }}" controls preload="none" class="col l12 m12 s12"{% if player.recording_id %} data-recording="{{ player.recording_id }}"{% endif %}></audio>
+        <audio src="{{ player.audio }}" data-title="{% firstof player.dock_title page_title now_playing %}" data-teacher="{{ player.teacher }}" controls preload="none" class="col l12 m12 s12"{% if player.recording_id %} data-recording="{{ player.recording_id }}"{% endif %}></audio>
       </div>
       {% else %}
       {% include "web/partials/no_recording.html" %}
