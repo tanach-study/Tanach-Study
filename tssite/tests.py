@@ -1,4 +1,5 @@
 import datetime
+from xml.etree import ElementTree
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
@@ -312,6 +313,41 @@ class AllEndpointListsEachRecordingOnceTests(TestCase):
 
 
 class PodcastFeedTests(TestCase):
+    def test_each_feed_has_its_own_channel_description(self) -> None:
+        tagline = "Word by word. Pasuk by pasuk. מאל״ף ועד תי״ו."
+        closing = "Free, as always, at tanachstudy.com."
+        programs = {
+            "tanach-study": "An in-depth study of every pasuk in every sefer of "
+            "Tanach, focused on the peshat of the text.",
+            "parasha-study": "A study of the whole parasha each week, from the text "
+            "up: its context, structure and themes.",
+            "parasha-plus-study": "Fresh ideas on the weekly parasha, each track a "
+            "different approach to the text.",
+            "mishna-study": "A daily study of the Mishna, based on the commentary "
+            "of the Rambam.",
+        }
+        itunes = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
+        for slug, program in programs.items():
+            with self.subTest(feed=slug):
+                response = self.client.get(f"/feeds/podcast/{slug}")
+                self.assertIn("charset=utf-8", response["Content-Type"])
+                # Parsing the bytes checks the XML is well-formed UTF-8.
+                channel = ElementTree.fromstring(response.content).find("channel")
+                assert channel is not None
+                expected = f"{tagline} {program} {closing}"
+                self.assertEqual(channel.findtext("description"), expected)
+                self.assertEqual(channel.findtext(f"{itunes}summary"), expected)
+                # The Hebrew is sent as text, not character references.
+                self.assertIn("מאל״ף ועד תי״ו".encode(), response.content)
+
+    def test_the_plain_tanach_feeds_keep_their_description(self) -> None:
+        for path in ("/feeds/rss/tanach-study", "/feeds/atom/tanach-study"):
+            with self.subTest(feed=path):
+                body = self.client.get(path).content.decode()
+                self.assertNotIn("Pasuk by pasuk", body)
+        rss = self.client.get("/feeds/rss/tanach-study").content.decode()
+        self.assertIn("Tanach Study is an initiative", rss)
+
     def test_each_feed_points_at_its_cover_on_the_cdn(self) -> None:
         for slug in (
             "tanach-study",

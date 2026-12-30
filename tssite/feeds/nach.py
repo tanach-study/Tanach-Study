@@ -7,6 +7,7 @@ from tssite.catalog.api import Lesson, lessons, with_nodes
 from tssite.core.files import cdn_url
 from tssite.feeds.covers import COVERS
 from tssite.feeds.itunes import iTunesFeed
+from tssite.feeds.podcast import TANACH_DESCRIPTION
 from tssite.media.api import Recording
 
 
@@ -80,6 +81,8 @@ class AtomNachFeed(RSSNachFeed):
 class PodcastNachFeed(AtomNachFeed):
     link = "/feeds/podcast/tanach-study"
     feed_type = iTunesFeed
+    # The podcast has its own description; the RSS and Atom feeds keep theirs.
+    description = TANACH_DESCRIPTION
 
     def feed_extra_kwargs(self, obj: None) -> dict[str, object]:
         return {

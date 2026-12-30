@@ -151,6 +151,13 @@ newest first, with no item limit. Each item's GUID is `urn:tanachstudy:<program>
 enclosure length is 0 (the database does not store sizes). The `itunes:owner` email is
 `info@tanachstudy.com` for all three (Apple Podcasts Connect uses it to verify the owner). Like all feeds they are not cached by CloudFront.
 
+Each of the four has its own channel `<description>` (also sent as `itunes:summary`): the
+tagline, "Word by word. Pasuk by pasuk. מאל״ף ועד תי״ו.", a line about the program, and
+"Free, as always, at tanachstudy.com." They are the `*_DESCRIPTION` constants in
+`tssite/feeds/podcast.py`; the Tanach podcast sets its own, so the plain RSS and Atom
+Nach feeds keep their older text. Apple Podcasts and Spotify pick up a change at their
+next refresh of the feed.
+
 ### Podcast covers and social images
 
 Every brand file on the CDN is under `assets/brand/v<n>/`: the logo package's files in
