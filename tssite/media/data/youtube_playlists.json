@@ -1,0 +1,489 @@
+{
+  "channel_id": "UC0b52aDc7f8VTtxT-Ktfb6Q",
+  "checked": "2026-12-30",
+  "playlists": [
+    {
+      "playlist_id": "PLI9prGk2hvf8",
+      "title": "17 BeTamuz 2026",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2XmgVbUWHfpRV2ayKo6mzYg",
+      "title": "Tanach Study Jr. Siyum",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2UmGm-CMAkiCDOasLhPUAyu",
+      "title": "Masechet Eduyot - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "nezikin",
+      "book": "eduyot",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2VXmKfaT7EIWQ4dKG0v2EcC",
+      "title": "Masechet Shevuot - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "nezikin",
+      "book": "shevuot",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2XLajI2dh7lxObsPq2STzPq",
+      "title": "Masechet Makkot - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "nezikin",
+      "book": "makkot",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2USdQur6EkP1Z1kavoUPR3u",
+      "title": "HaRambam's Introduction to Perek Helek | Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "introduction",
+      "book": "perek-helek",
+      "teacher": "Jesse Salem",
+      "part_of": "PLH9Ufrvy3Q2XWv5s2pxHZnag66PUIz45S"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2XWv5s2pxHZnag66PUIz45S",
+      "title": "Masechet Sanhedrin | Mishnah with Perush HaRambam - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "nezikin",
+      "book": "sanhedrin",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2UYiN-2pZuOv7tgqtZTBppm",
+      "title": "17 BeTamuz 2024",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2VDUw75Ypc2ZuiOkp7X5SBe",
+      "title": "Masechet Ketubot - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "nashim",
+      "book": "ketubot",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2VcwKr5K6yza-aMAokHem6y",
+      "title": "Masechet Moed Katan - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "moed",
+      "book": "moed-katan",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2UV_NEAzEpYeMi3oXdjp_Dx",
+      "title": "Masechet Megillah - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "moed",
+      "book": "megilla",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2WvHd8Cy6_qcJXT31fr4-bH",
+      "title": "Masechet Taanit - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "moed",
+      "book": "taanit",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2UnQWdlWGuCE3oeI_x6Viq2",
+      "title": "Masechet Rosh Hashanah - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "moed",
+      "book": "rosh-hashana",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2UzTFxq8ionP9zWdxLHS_bJ",
+      "title": "Masechet Besa - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "moed",
+      "book": "besa",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2WLrFUzLyM2JGg9Q5M1iGX7",
+      "title": "Masechet Sukkah - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "moed",
+      "book": "sukka",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2UoH2Pf64bsJWF6aZQgEzzH",
+      "title": "Masechet Yoma - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "moed",
+      "book": "yoma",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2X6CBAJ3aXbseFOziXosXFJ",
+      "title": "Masechet Shekalim - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "moed",
+      "book": "shekalim",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2Un2sXkoonJacp-0LIB2Gxj",
+      "title": "Masechet Pesahim - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "moed",
+      "book": "pesahim",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2Um05uO4kCZsXY-5-R3787f",
+      "title": "Masechet Eruvin - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "moed",
+      "book": "eruvin",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2XtY5i2fq2NCEzKpUe2qaGv",
+      "title": "The Israel Experience | In the Footsteps of Our Forefathers",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2WZAnPw_BrFVnmVzxURs63V",
+      "title": "Masechet Shabbat - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "moed",
+      "book": "shabbat",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2VimrlnOweFX6n4Y8-hY5Dl",
+      "title": "Masechet Bikkurim - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "zeraim",
+      "book": "bikurim",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2VRb2jQMHM4qj7jUjQ3ziLD",
+      "title": "R Yis'hak Arama in Parasha - R Nathan Zaboulani",
+      "status": "proposed",
+      "corpus": "parasha",
+      "group": "analysis",
+      "teacher": "Rabbi Nathan Zaboulani",
+      "note": "No Parasha Plus track is named for R Yis'hak Arama (Akedat Yis'hak); analysis is a guess."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2XjdwuLV2IdxpSqbUNoZ_Q6",
+      "title": "Masechet Orlah - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "zeraim",
+      "book": "orla",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2XnUKBYUOTbM0cpGJAwPRak",
+      "title": "Masechet Hallah - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "zeraim",
+      "book": "halla",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2UmFYpcwzkzOxJ_Ts3IIk-T",
+      "title": "Masechet Maaser Sheni - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "zeraim",
+      "book": "maaser-sheni",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2WCHHVEJsKJn419xywcBTUz",
+      "title": "Masechet Maasrot - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "zeraim",
+      "book": "maasrot",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2Ul8HoYUj6ZfvgbmeamtZTL",
+      "title": "Shiv'a Asar BeTamuz 5781/2022",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2XQrMI4DbKvOXVuKSQT6CLS",
+      "title": "Masechet Terumot - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "zeraim",
+      "book": "terumot",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2UFqgmsK1i7QtXtIoMqlA1s",
+      "title": "Masechet Sheviit - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "zeraim",
+      "book": "sheviit",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2W6s4nZZOiZ7iDkCRAD86z7",
+      "title": "Masechet Kilayim - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "zeraim",
+      "book": "kilayim",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2VM9HfAkxGYxK5HCcUvTZ7p",
+      "title": "Masechet Demai - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "zeraim",
+      "book": "demai",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2XrJqxPz_zUIjyUn3TjJjel",
+      "title": "Masechet Peah - Jesse Salem",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "zeraim",
+      "book": "peah",
+      "teacher": "Jesse Salem"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2Wax4LeySgTiINkW56zD3XR",
+      "title": "Midrash in Parasha (YR 3) - Rabbi Shabtai Sabato הרב שבתי סבתו",
+      "status": "proposed",
+      "corpus": "parasha",
+      "group": "midrash",
+      "teacher": "Rabbi Shabtai Sabato",
+      "note": "Year 3 of the Midrash track: confirm whether it is its own series."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2WxqFTThe-7CLvSJOLEv9_3",
+      "title": "Rabbenu Abraham ben HaRambam in Parasha - Rabbi Nathan Zaboulani",
+      "status": "proposed",
+      "corpus": "parasha",
+      "group": "harambam",
+      "teacher": "Rabbi Nathan Zaboulani",
+      "note": "Confirm the harambam track is Rabbenu Abraham ben HaRambam."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2UTGRmXM4g2RlhOGqj8B4IH",
+      "title": "Ibn Ezra in Parasha - Rabbi Nathan Dweck",
+      "status": "proposed",
+      "corpus": "parasha",
+      "group": "analysis",
+      "teacher": "Rabbi Nathan Dweck",
+      "note": "No Parasha Plus track is named for Ibn Ezra; analysis is a guess."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2VUGVLVoM6Vw_AdA21uYlIy",
+      "title": "Maimonides 13 Principles of Faith - Rabbi Harold Sutton",
+      "status": "skip",
+      "note": "Emunah Study has no corpus in the library."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2XYd1CFJD8yDXHm_vzeuUL5",
+      "title": "Mishna Study: Masechet Shevuot - Rabbi David Tawil",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "nezikin",
+      "book": "shevuot",
+      "teacher": "Rabbi David Tawil"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2W-42eGbS4qELUUcZrwhK-L",
+      "title": "Mishna Study: Introduction to Perek Helek - Rabbi Harold Sutton",
+      "status": "mapped",
+      "corpus": "mishna",
+      "group": "introduction",
+      "book": "perek-helek",
+      "teacher": "Rabbi Harold Sutton"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2W8ut1fhZD-AB9AIyHI9R5I",
+      "title": "Sefer Study: Overview and Meaning of Torah",
+      "status": "skip",
+      "note": "Sefer Study has no corpus in the library."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2VpAw38-64C1GGUsV23yekD",
+      "title": "Archaeology in Tanach - Nachliel Selavan",
+      "status": "proposed",
+      "corpus": "parasha",
+      "group": "archaeology",
+      "teacher": "Nachliel Selavan",
+      "note": "Confirm these belong to the Parasha Plus archaeology track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2W9_Abl8kwwQqoY8faRmfrb",
+      "title": "Haftara in Parasha - Rabbi Yitzchak Etshalom",
+      "status": "mapped",
+      "corpus": "parasha",
+      "group": "haftara",
+      "teacher": "Rabbi Yitzchak Etshalom"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2XanatnPAeJSN_KcqsXZRWb",
+      "title": "Misvah in Parasha - Rabbi Ikey Tawil",
+      "status": "mapped",
+      "corpus": "parasha",
+      "group": "missvot",
+      "teacher": "Rabbi Ikey Tawil"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2W0gxrh8w3-zeVR3rq9qP7U",
+      "title": "Rashi in Parasha - Rabbi Albert Setton",
+      "status": "mapped",
+      "corpus": "parasha",
+      "group": "rashi",
+      "teacher": "Rabbi Albert Setton"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2WbUPcaU1OaoD0a7MUj32jm",
+      "title": "Shavuot 5779-2020",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2WqY9CWRWo72-NXtE_pNVMD",
+      "title": "Yom Yerushalayim Israel 5779-2020",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2Wm0Gh9ujZAAcA0VXCA7PNx",
+      "title": "Yom Ya'asmaut Israel 5779/2020",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2W0xkm_v6A6HWTfSLmUbboi",
+      "title": "Pesah 5779-2020",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2VAlxmPmUVBWpatA2TuKsZv",
+      "title": "Shiv'a Asar BeTamuz 5779/2020",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2VLwtEN7ECOozNx5YV-40ej",
+      "title": "Parasha Plus: MIDRASH in Parasha - Rabbi Shabtai Sabato הרב שבתי סבתו",
+      "status": "mapped",
+      "corpus": "parasha",
+      "group": "midrash",
+      "teacher": "Rabbi Shabtai Sabato"
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2WPxg5FWpEvHKZgsYJXbF20",
+      "title": "Shiv'a Asar BeTamuz 5779",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2XYCeRwd6jAz1IKFJVhaYiB",
+      "title": "Rabbi Dr. Elie Assis - Herzog College / AFTS Series",
+      "status": "skip",
+      "note": "Mixed subjects: not one track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2VCR3oZobxclHLQO4elc021",
+      "title": "Shiv'a Asar BeTamuz 5778",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2Wcgh4C8Q3eIt8W5WJumNc5",
+      "title": "Yom Ha'Atsmaut Boker Iyun B'Tanach 5778",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2XkaE-GmluIq-EagnOvV3iU",
+      "title": "Nach Siyum 2017",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2UOvelm_Ea5BQPD_8U67C2z",
+      "title": "Shiv'a Asar BeTamuz 5776",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2XR_waLu8ggHpM8FtfBOV21",
+      "title": "Tanach Celebration Event & Siyum Nevi'im",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2Xn6lxf8a1jEAdN-Z6jN9n3",
+      "title": "Shiv'a Asar BeTamuz 5775",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2XhCHWxuyLc3leeCbqY-kh_",
+      "title": "Nevi'im Rishonim Siyum",
+      "status": "skip",
+      "note": "An event, not a study track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2Wtpooyis5cCzSmls3ok3gk",
+      "title": "Q&A Sessions from Classes",
+      "status": "skip",
+      "note": "Mixed subjects: not one track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2V7979Z0zgBdBjfShFH_3xS",
+      "title": "Rabbi H. Sutton Weekly Classes",
+      "status": "skip",
+      "note": "Mixed subjects: not one track."
+    },
+    {
+      "playlist_id": "PLH9Ufrvy3Q2W2SoRof3jFidzhUsRfjGOl",
+      "title": "Guest Speakers",
+      "status": "skip",
+      "note": "Mixed subjects: not one track."
+    }
+  ]
+}
