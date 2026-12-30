@@ -507,8 +507,8 @@ class PlayerCardHeadingTests(TestCase):
 
     def test_a_mishna_without_a_part_name_has_no_heading(self) -> None:
         html = self.client.get(self.pages["mishna"]).content.decode()
-        # The named mishna has an audio and a video heading; the unnamed one none
-        self.assertEqual(html.count('<h4 class="grey-text'), 2)
+        # The named mishna has a heading; the unnamed one none
+        self.assertEqual(html.count('<h4 class="grey-text'), 1)
 
     def test_the_dock_title_stays_the_page_title(self) -> None:
         response = self.client.get(self.pages["tanach"])

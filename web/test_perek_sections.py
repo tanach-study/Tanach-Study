@@ -1,5 +1,5 @@
 from django.template.loader import render_to_string
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils.safestring import mark_safe
 
 from tssite.catalog.api import catalog
@@ -15,7 +15,8 @@ from web.views.perek_sections import (
 
 PAGE = "/tanach-study/perakim/yehoshua/2/"
 VIDEO = "https://www.youtube.com/embed/dQw4w9WgXcQ"
-EMBED = f"{VIDEO}?enablejsapi=1"
+NOCOOKIE = "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
+EMBED = f"{NOCOOKIE}?enablejsapi=1"
 
 
 def teacher(fname: str, lname: str, image: str | None = None) -> Teacher:
@@ -206,8 +207,105 @@ class PerekSlotTemplateTests(TestCase):
         for name, key in (
             ("summary", "summaries"),
             ("further", "further_reading"),
-            ("watch", "videos"),
             ("teachers", "teachers"),
         ):
             html = render_to_string(f"web/tanach/perek/{name}.html", {key: []})
             self.assertEqual(html.strip(), "", name)
+        for name in ("watch", "rail_media_tabs"):
+            html = render_to_string(f"web/partials/{name}.html", {"videos": []})
+            self.assertEqual(html.strip(), "", name)
+
+
+@override_settings(
+    STORAGES={
+        "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        },
+    }
+)
+class MishnaAndDafWatchTests(TestCase):
+    """The mishna perek and daf pages share the perek page's Listen/Read/Watch."""
+
+    MISHNA = "/mishna-study/perek/zeraim/berachot/1/"
+    DAF = "/talmud-study/dapim/moed/shabbat/5/"
+
+    def setUp(self) -> None:
+        self.cohen = teacher("David", "Cohen")
+        self.mishna = make_recording(
+            division="mishna",
+            segment="zeraim",
+            section="berachot",
+            unit="1",
+            part="1",
+            teacher=self.cohen,
+            audio="a.mp3",
+        )
+        self.mishna.part.name = "Mishna"
+        self.mishna.part.save()
+        make_recording(
+            division="mishna",
+            segment="zeraim",
+            section="berachot",
+            unit="1",
+            part="2",
+            audio="b.mp3",
+        )
+        self.daf = make_recording(
+            division="talmud", segment="moed", section="shabbat", unit="5"
+        )
+
+    def test_pages_without_a_video_have_listen_and_read_only(self) -> None:
+        for url in (self.MISHNA, self.DAF):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, 'data-view="listen"')
+                self.assertContains(response, 'data-view="read"')
+                for marker in ('data-view="watch"', 'id="watch"', "<iframe"):
+                    self.assertNotContains(response, marker)
+
+    def test_a_video_adds_watch_in_a_rail_that_opens_on_listen(self) -> None:
+        for recording, url, title in (
+            (self.mishna, self.MISHNA, "Mishna 1 &middot; Rabbi David Cohen"),
+            (self.daf, self.DAF, "Daf 5"),
+        ):
+            with self.subTest(url=url):
+                Recording.objects.filter(pk=recording.pk).update(video_url=VIDEO)
+                html = self.client.get(url).content.decode()
+                self.assertIn('id="tab-watch"', html)
+                self.assertIn(f'src="{EMBED}"', html)
+                self.assertIn(title, html)
+                self.assertIn("media-exclusive.js", html)
+                self.assertIn("perek.js", html)
+                self.assertNotIn("autoplay", html)
+                rail = html[html.index('<aside id="listen"') : html.index("</aside>")]
+                self.assertIn('data-rail-view="listen"', rail)
+                self.assertIn('id="watch"', rail)
+
+    def test_mishna_rail_keeps_the_mishna_picker(self) -> None:
+        html = self.client.get(self.MISHNA).content.decode()
+        rail = html[html.index('<aside id="listen"') : html.index("</aside>")]
+        self.assertEqual(rail.count('data-action="select-part"'), 2)
+        self.assertEqual(rail.count("<audio"), 2)
+        # The old per-mishna Audio/Video switch is gone; Watch replaces it
+        self.assertNotIn('data-action="select-media"', html)
+
+    def test_daf_read_links_to_sefaria(self) -> None:
+        html = self.client.get(self.DAF).content.decode()
+        read = html[html.index('<section id="read"') : html.index("</section>")]
+        self.assertIn("sefaria.org", read)
+
+    def test_mishna_videos_follow_the_picked_mishna(self) -> None:
+        Recording.objects.filter(pk=self.mishna.pk).update(video_url=VIDEO)
+        html = self.client.get(self.MISHNA).content.decode()
+        self.assertIn('<figure class="perek-video" data-part="0">', html)
+        # The second mishna has no video: picking it says so, under Watch
+        self.assertIn('class="perek-video-none" data-part="1" hidden', html)
+        picked = self.client.get(self.MISHNA + "?part=2").content.decode()
+        self.assertIn('<figure class="perek-video" data-part="0" hidden>', picked)
+        self.assertIn('class="perek-video-none" data-part="1">', picked)
+        # The picker comes before the Listen / Watch switch, so it picks both
+        rail = picked[picked.index('<aside id="listen"') :]
+        self.assertLess(
+            rail.index('data-action="select-part"'), rail.index("data-rail-tabs")
+        )

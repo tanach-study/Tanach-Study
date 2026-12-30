@@ -1,0 +1,6 @@
+{# The phone tabs of a study page: Listen and Read, and Watch when the page has a class video. CSS hides them on a desktop; without script every panel shows, stacked. #}
+<div class="perek-tabs" role="tablist" aria-label="{{ tabs_label }}" data-perek-tabs hidden>
+  <button type="button" role="tab" id="tab-listen" aria-controls="listen" aria-selected="true" data-view="listen">Listen</button>
+  <button type="button" role="tab" id="tab-read" aria-controls="read" aria-selected="false" tabindex="-1" data-view="read">Read</button>
+  {% if videos %}<button type="button" role="tab" id="tab-watch" aria-controls="watch" aria-selected="false" tabindex="-1" data-view="watch">Watch</button>{% endif %}
+</div>

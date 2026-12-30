@@ -1,14 +1,17 @@
 """Mishna Study: masechtot and perakim."""
 
+from dataclasses import replace
+
 from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import catalog, mishna
 from tssite.core.files import file_url
 from tssite.library.api import gematriya
-from tssite.people.api import player_name
+from tssite.people.api import display_name, player_name
 from web.programs import get_program
 
 from .common import render_page
+from .perek_sections import class_video, unique_videos
 
 PROGRAM = "mishnastudy"
 
@@ -74,6 +77,7 @@ def perek(request: HttpRequest, seder: str, masechet: str, perek: str) -> HttpRe
         )
 
     items = []
+    videos = []
     for i, record in enumerate(mishnayot):
         teacher = record.teacher
         names = (
@@ -93,9 +97,13 @@ def perek(request: HttpRequest, seder: str, masechet: str, perek: str) -> HttpRe
                 "teacher": player_name(*names),
                 "bio": teacher.short_bio if teacher else "",
                 "audio": file_url(record.audio),
-                "video": record.video_url,
             }
         )
+        label = f"{record.part_name or 'Mishna'} {record.part or ''}".strip()
+        video = class_video(record.video_url, label, display_name(*names).strip())
+        if video is not None:
+            video = replace(video, part=i, hidden=i != selected)
+        videos.append(video)
 
     try:
         chapter = int(perek)
@@ -117,6 +125,15 @@ def perek(request: HttpRequest, seder: str, masechet: str, perek: str) -> HttpRe
             if following is not None
             else None,
             "mishnayot": items,
+            "videos": unique_videos(videos),
+            # The mishnayot with no video, so Watch says so when one is picked
+            "video_gaps": [
+                {"index": i, "hidden": i != selected}
+                for i, video in enumerate(videos)
+                if video is None
+            ]
+            if any(videos)
+            else [],
             "text": {
                 "chapter": chapter,
                 "chapter_hebrew": gematriya(chapter) if chapter is not None else "",

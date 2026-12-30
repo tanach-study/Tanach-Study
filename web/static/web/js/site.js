@@ -19,6 +19,14 @@
     each(node.querySelectorAll('audio'), function (audio) {
       audio.pause();
     });
+    // A class video that is hidden stops too (YouTube's embed message protocol)
+    each(node.querySelectorAll('iframe[data-youtube]'), function (frame) {
+      if (frame.contentWindow) {
+        frame.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*'
+        );
+      }
+    });
   }
 
   // Torah text: show only the chapters and verses of a part. A part with no

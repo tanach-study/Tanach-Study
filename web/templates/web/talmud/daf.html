@@ -1,21 +1,40 @@
 {% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/perek.css' %}"><script>document.documentElement.classList.add("js")</script>{% endblock %}
 {% block content %}
-<div class="container">
-  <h3>{{ page_title }}</h3>
-  {% if sponsor %}<h4>{{ sponsor }}</h4>{% endif %}
-  <section class="row">
-    <div class="col l6 m6 s6">{% if previous_url %}<a href="{{ previous_url }}">Previous Daf</a>{% endif %}</div>
-    <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Daf</a>{% endif %}</div>
-  </section>
-  <section class="row">
-    {% for player in players %}
-    {% include "web/partials/audio_player.html" with columns="col l6 m6 s12" %}
-    {% endfor %}
-  </section>
-  <section class="row">
-    <div class="l6 m12 s12 offset-l3 center">
-      <a href="{{ sefaria_url }}" target="blank">View the text of this daf on Sefaria</a>
-    </div>
-  </section>
+<div class="container perek-page">
+  <header class="perek-head">
+    <h1 class="perek-title">{{ page_title }}</h1>
+    {% if sponsor %}<p class="perek-sponsor">{{ sponsor }}</p>{% endif %}
+  </header>
+
+  <div class="perek-steps" role="navigation" aria-label="Daf navigation">
+    {% if previous_url %}<a class="perek-step perek-step-prev" href="{{ previous_url }}" rel="prev">&larr; Previous Daf</a>{% else %}<span></span>{% endif %}
+    {% if next_url %}<a class="perek-step perek-step-next" href="{{ next_url }}" rel="next">Next Daf &rarr;</a>{% endif %}
+  </div>
+
+  {% include "web/partials/media_tabs.html" with tabs_label="Daf sections" %}
+
+  <div class="perek-hub" data-perek-hub data-view="listen">
+    {# The site has no Talmud text of its own; Read sends the learner to the daf on Sefaria #}
+    <section id="read" class="perek-read" aria-labelledby="tab-read">
+      <h2 class="perek-section-title">Read</h2>
+      <div class="card"><div class="card-content">
+        <p><a class="perek-read-link" href="{{ sefaria_url }}" target="_blank" rel="noopener">View the text of this daf on Sefaria</a></p>
+      </div></div>
+    </section>
+
+    {# The rail: a Listen / Watch switch when a class has a video (it opens on Listen), then the classes. On a phone it is the Listen panel, and Watch is its own tab. #}
+    <aside id="listen" class="perek-listen" aria-labelledby="tab-listen" data-rail{% if videos %} data-rail-view="listen"{% endif %}>
+      {% include "web/partials/rail_media_tabs.html" %}
+      <div id="listen-classes" class="perek-rail-listen"{% if videos %} role="tabpanel" aria-labelledby="rail-tab-listen"{% endif %}>
+        <h2 class="perek-section-title">Listen</h2>
+        {% for player in players %}
+        {% include "web/partials/audio_player.html" with columns="perek-card" %}
+        {% endfor %}
+      </div>
+    </aside>
+  </div>
 </div>
+<script src="{% static 'web/js/perek.js' %}" defer></script>
 {% endblock %}
