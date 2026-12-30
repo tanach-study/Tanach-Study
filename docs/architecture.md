@@ -711,6 +711,9 @@ duplicate ids fail at load and in the tests). An entry is:
 - `mapped`: one track, as `corpus`, `group` (the seder, or the Parasha Plus
   track such as `rashi`), `book` (the masechet or sefer, empty when the playlist
   spans the group), and `series` and `teacher` where they tell tracks apart.
+  `part_of` names a playlist this one is a section of (Jesse Salem's Perek Helek
+  introduction sits inside his Sanhedrin playlist): a video in both goes to the
+  section's track.
 - `proposed`: a best guess nobody has confirmed (its `note` says what to check).
   Change it to `mapped` to confirm it.
 - `skip`: not a study track (17 BeTamuz events, siyumim, guest speakers, mixed
@@ -723,7 +726,9 @@ mapping)` sorts one video: one mapped track is `sorted`; failing that, one
 proposed track is `proposed`; two tracks are a `conflict`; a playlist missing
 from the file makes it `unmapped`; only skipped playlists make it `skipped`.
 A mapped playlist outranks proposed and skipped ones, so a class also put in
-an event playlist still lands in its track.
+an event playlist still lands in its track. On the channel's 2,092 videos in
+playlists (December 2026), 1,686 sort into a track, 71 are proposed, 335 are in
+skipped playlists only, and none conflict.
 
 `manage.py sort_videos --playlist-videos FILE` runs it over a listing of the
 playlists' videos (`yt-dlp --flat-playlist -j <playlist address>` lines, which

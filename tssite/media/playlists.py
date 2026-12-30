@@ -94,6 +94,9 @@ class PlaylistEntry(_Model):
     book: str = ""
     series: str = ""
     teacher: str = ""
+    # Another playlist this one is a section of (its videos are in both): a video
+    # in both goes to this playlist's track.
+    part_of: str = ""
     note: str = ""
 
     @model_validator(mode="after")
@@ -129,6 +132,13 @@ class PlaylistMap(_Model):
             if entry.playlist_id in seen:
                 raise ValueError(f"{entry.playlist_id} is listed twice")
             seen.add(entry.playlist_id)
+        for entry in self.playlists:
+            if entry.part_of and entry.part_of not in seen:
+                raise ValueError(
+                    f"{entry.playlist_id}: part_of {entry.part_of} is not listed"
+                )
+            if entry.part_of == entry.playlist_id:
+                raise ValueError(f"{entry.playlist_id} is part of itself")
         return self
 
     def get(self, playlist_id: str) -> PlaylistEntry | None:
@@ -178,13 +188,21 @@ def place_video(
     """Sort one video into a track from the playlists it is in.
 
     A mapped playlist outranks a proposed one, and both outrank skipped ones, so
-    a class that is also in an event playlist still lands in its track.
+    a class that is also in an event playlist still lands in its track. A
+    playlist that is `part_of` another one the video is in outranks that one.
     """
     playlists = tuple(dict.fromkeys(playlist_ids))
     unmapped = tuple(p for p in playlists if mapping.get(p) is None)
+    outranked = {
+        entry.part_of
+        for pid in playlists
+        if (entry := mapping.get(pid)) is not None and entry.part_of
+    }
     by_status: dict[PlaylistStatus, set[Track]] = {"mapped": set(), "proposed": set()}
     for pid in playlists:
         entry = mapping.get(pid)
+        if pid in outranked:
+            continue
         if entry is not None and (track := entry.track) is not None:
             by_status[entry.status].add(track)
 

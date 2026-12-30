@@ -110,6 +110,18 @@ class MappingFileTests(SimpleTestCase):
                 fixture(playlists=[entry])
         with self.assertRaises(ValidationError):
             fixture(playlists=[FIXTURE["playlists"][0]] * 2)
+        for part_of in ("PLmissing", "PLx"):
+            with self.subTest(part_of=part_of), self.assertRaises(ValidationError):
+                fixture(
+                    playlists=[
+                        {
+                            "playlist_id": "PLx",
+                            "title": "x",
+                            "status": "skip",
+                            "part_of": part_of,
+                        }
+                    ]
+                )
 
 
 class PlaceVideoTests(SimpleTestCase):
@@ -148,6 +160,24 @@ class PlaceVideoTests(SimpleTestCase):
     def test_events_only_and_no_playlist(self) -> None:
         self.assertEqual(self.place("PLevent"), ("skipped", None))
         self.assertEqual(self.place(), ("no-playlist", None))
+
+    def test_section_playlist_outranks_its_parent(self) -> None:
+        helek = {
+            "playlist_id": "PLhelek",
+            "title": "Introduction to Perek Helek",
+            "status": "mapped",
+            "corpus": "mishna",
+            "group": "introduction",
+            "book": "perek-helek",
+            "part_of": "PLshabbat",
+        }
+        playlists = [*FIXTURE["playlists"], helek]
+        mapping = fixture(playlists=playlists)
+        p = place_video("abcdefghijk", ["PLshabbat", "PLhelek"], mapping)
+        self.assertEqual(p.outcome, "sorted")
+        self.assertEqual(p.track, Track("mishna", "introduction", "perek-helek"))
+        p = place_video("abcdefghijk", ["PLshabbat"], mapping)
+        self.assertEqual(p.track, SHABBAT)
 
     def test_track_key(self) -> None:
         self.assertEqual(SHABBAT.key, "mishna/moed/shabbat~Jesse Salem")
