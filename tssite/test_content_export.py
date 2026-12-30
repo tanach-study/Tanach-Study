@@ -142,7 +142,9 @@ class DumpTests(TestCase):
         _, rows = self.dump()
         models_seen = {str(row["model"]) for row in rows}
         self.assertIn("tssite.recording", models_seen)
-        self.assertIn("tssite.schedulepause", models_seen)
+        # Schedules can belong to a learner, so none is exported
+        self.assertNotIn("tssite.schedule", models_seen)
+        self.assertNotIn("tssite.schedulepause", models_seen)
         self.assertLessEqual(models_seen, set(content_export.CONTENT_MODELS))
         self.assertNotIn("learner@example.com", json.dumps(rows))
 

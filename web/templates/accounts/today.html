@@ -28,6 +28,17 @@
     {% endfor %}
   </section>
 
+  {% for schedule in my_schedules %}
+  <section class="today-card" aria-labelledby="my-schedule-{{ forloop.counter }}">
+    <h2 id="my-schedule-{{ forloop.counter }}"><a href="{{ schedule.url }}">{{ schedule.name }}</a></h2>
+    {% for class in schedule.classes %}
+    <p class="today-step"><a href="{{ class.url }}">{{ class.label }}</a>{% if class.title %} <span class="today-muted">{{ class.title }}</span>{% endif %}</p>
+    {% empty %}
+    <p class="today-muted">{{ schedule.note }}</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+
   <section class="today-card" aria-labelledby="parasha-title">
     <h2 id="parasha-title">This week's parasha</h2>
     {% if parasha.holiday %}
@@ -38,5 +49,7 @@
     {% for link in parasha.links %}<p><a href="{{ link.url }}">Study {{ link.label }}</a></p>{% endfor %}
     {% endif %}
   </section>
+
+  <p><a href="/accounts/schedules/">{% if my_schedules %}My schedules{% else %}Build your own schedule{% endif %}</a></p>
 </div>
 {% endblock %}

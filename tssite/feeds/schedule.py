@@ -12,9 +12,7 @@ ScheduleItem = tuple[datetime.date, Lesson]
 
 class ScheduleFeed(Feed[ScheduleItem, Schedule]):
     def get_object(self, request: HttpRequest, schedule_id: uuid.UUID) -> Schedule:
-        s = Schedule.objects.get(id=schedule_id)
-        print("in get_object; schedule_id:", schedule_id, "s:", s)
-        return s
+        return Schedule.objects.get(id=schedule_id)
 
     def title(self, obj: Schedule) -> str:
         return f"Tanach Study: {obj.name}"
@@ -53,7 +51,9 @@ class ScheduleFeed(Feed[ScheduleItem, Schedule]):
             if item.unit_sponsor:
                 description = f"{description}<br />{item.unit_sponsor}"
         else:
-            raise Exception(f"unsupported division {tup[0]}")
+            # A class a learner put in their own schedule can come from any
+            # program: name it by its section and unit
+            description = f"{item.section_title or item.section} {item.unit}"
 
         if class_title != "":
             return f'<b>{class_title}</b><br />{description}<br /><audio controls=""><source src="https://cdn.tanachstudy.com/{item.audio}"></audio>'

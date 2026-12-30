@@ -43,8 +43,6 @@ CONTENT_MODELS: tuple[str, ...] = (
     "tssite.recording",
     "tssite.teamimreading",
     "tssite.pereksummary",
-    "tssite.schedule",
-    "tssite.schedulepause",
 )
 
 # Every other model, with why it stays out. Err on exclusion: add a model here
@@ -65,6 +63,9 @@ EXCLUDED_MODELS: dict[str, str] = {
     "tssite.unitcompletion": "what a user learned: user foreign key",
     "tssite.recordingposition": "where a user stopped playing: user foreign key",
     "tssite.learningday": "a user's learning days: user foreign key",
+    "tssite.schedule": "a learner's own schedule has an owner: user foreign key",
+    "tssite.schedulepause": "belongs to a schedule, which may be a learner's",
+    "tssite.scheduleitem": "what a learner put in their own schedule",
 }
 
 

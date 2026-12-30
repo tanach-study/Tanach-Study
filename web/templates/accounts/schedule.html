@@ -1,0 +1,70 @@
+{% extends "marketing/base.html" %}
+{% load static %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block canonical %}{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex"><link rel="stylesheet" href="{% static 'web/css/my-schedules.css' %}">{% endblock %}
+{% block content %}
+<div class="today-page ms-page">
+  <p class="today-eyebrow"><a href="/accounts/schedules/">My schedules</a></p>
+  <h1>{{ schedule.name }}</h1>
+  <p class="today-muted">{{ rows|length }} class{{ rows|length|pluralize:"es" }} · {{ schedule.pace }} a day · {% if started %}started{% else %}starts{% endif %} {{ starts }}</p>
+  {% if error %}<p class="ms-error" role="alert">{{ error }}</p>{% endif %}
+
+  <section class="today-card" aria-labelledby="today-title">
+    <h2 id="today-title">Today</h2>
+    {% for row in todays %}
+    <p class="today-step"><a href="{{ row.url }}">{{ row.label }}</a>{% if row.title %} <span class="today-muted">{{ row.title }}</span>{% endif %}</p>
+    {% empty %}
+    <p class="today-muted">{% if not rows %}Add classes to start.{% elif not started %}Starts {{ starts }}.{% else %}No class today.{% endif %}</p>
+    {% endfor %}
+  </section>
+
+  <section class="today-card" aria-labelledby="order-title">
+    <h2 id="order-title">Classes, in order</h2>
+    {% if rows %}
+    <ol class="ms-list">
+      {% for row in rows %}
+      <li class="ms-item{% if row.today %} is-today{% elif row.past %} is-past{% endif %}" id="item{{ row.id }}">
+        <div class="ms-item-text">
+          <span class="ms-num">{{ row.number }}</span>
+          <span class="ms-what"><a href="{{ row.url }}">{{ row.label }}</a>
+          <span class="ms-day">{% if row.day %}{% if row.today %}Today, {% endif %}{{ row.day }}{% endif %}{% if row.day and row.teacher %} · {% endif %}{{ row.teacher }}</span></span>
+        </div>
+        <form method="post" class="ms-actions">
+          {% csrf_token %}
+          <input type="hidden" name="item" value="{{ row.id }}">
+          <input type="hidden" name="anchor" value="item{{ row.id }}">
+          <button type="submit" name="action" value="up" aria-label="Move {{ row.label }} up"{% if row.first %} disabled{% endif %}>↑</button>
+          <button type="submit" name="action" value="down" aria-label="Move {{ row.label }} down"{% if row.last %} disabled{% endif %}>↓</button>
+          <button type="submit" name="action" value="remove" aria-label="Remove {{ row.label }}" class="ms-remove">✕</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="today-muted">No classes yet. Open a class and choose “Add to my schedule”, or start from the <a href="/library/">library</a>.</p>
+    {% endif %}
+    <span id="end"></span>
+  </section>
+
+  <section class="today-card" aria-labelledby="settings-title">
+    <h2 id="settings-title">Pace and days</h2>
+    <form method="post" class="ms-form">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="settings">
+      {% include "accounts/_schedule_settings.html" %}
+      <button type="submit" class="button">Save</button>
+    </form>
+  </section>
+
+  <section class="today-card" aria-labelledby="feed-title">
+    <h2 id="feed-title">Follow in a podcast app</h2>
+    <p class="today-muted">This feed has each day's class on its day. Anyone with the link can read it.</p>
+    <p><a href="{{ feed_url }}">RSS feed</a></p>
+    <form method="post" onsubmit="return confirm('Delete this schedule?')">
+      {% csrf_token %}
+      <button type="submit" name="action" value="delete" class="ms-delete">Delete this schedule</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

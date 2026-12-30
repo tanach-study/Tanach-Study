@@ -1,0 +1,31 @@
+{% extends "marketing/base.html" %}
+{% load static %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block canonical %}{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex"><link rel="stylesheet" href="{% static 'web/css/my-schedules.css' %}">{% endblock %}
+{% block content %}
+<div class="today-page ms-page">
+  <p class="today-eyebrow"><a href="/accounts/today/">Today</a></p>
+  <h1>My schedules</h1>
+  <p class="today-muted">Put classes in the order you want and follow them at your pace. Add a class from its page with “Add to my schedule”.</p>
+
+  {% for schedule in schedules %}
+  <section class="today-card">
+    <h2><a href="{{ schedule.url }}">{{ schedule.name }}</a></h2>
+    <p class="today-muted">{{ schedule.count }} class{{ schedule.count|pluralize:"es" }} · {{ schedule.pace }} a day · {% if schedule.started %}started{% else %}starts{% endif %} {{ schedule.start }}</p>
+  </section>
+  {% empty %}
+  <p class="today-muted">You have no schedules yet.</p>
+  {% endfor %}
+
+  <section class="today-card" aria-labelledby="new-title">
+    <h2 id="new-title">New schedule</h2>
+    {% if error %}<p class="ms-error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="/accounts/schedules/" class="ms-form">
+      {% csrf_token %}
+      {% include "accounts/_schedule_settings.html" %}
+      <button type="submit" class="button">Create schedule</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

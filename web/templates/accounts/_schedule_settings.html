@@ -1,0 +1,14 @@
+{# The settings of a learner's schedule: name, pace, start date, the days with no class #}
+<label class="ms-field">Name <input type="text" name="name" maxlength="256" required value="{{ form.name }}"></label>
+<label class="ms-field">Classes a day <input type="number" name="pace" min="1" max="{{ max_pace }}" required value="{{ form.pace }}" inputmode="numeric"></label>
+<label class="ms-field">Start date <input type="date" name="start_date" required value="{{ form.start_date }}"></label>
+<fieldset class="ms-field">
+  <legend>Days with no class</legend>
+  <label><input type="radio" name="skip" value="holidays"{% if form.skip_holidays %} checked{% endif %}> Pause on Shabbat and holidays</label>
+  <label><input type="radio" name="skip" value="none"{% if not form.skip_holidays %} checked{% endif %}> Every day</label>
+</fieldset>
+<fieldset class="ms-field">
+  <legend>Holiday calendar</legend>
+  <label><input type="radio" name="calendar" value="diaspora"{% if form.calendar != "israel" %} checked{% endif %}> Diaspora</label>
+  <label><input type="radio" name="calendar" value="israel"{% if form.calendar == "israel" %} checked{% endif %}> Israel</label>
+</fieldset>

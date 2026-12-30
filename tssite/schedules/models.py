@@ -1,13 +1,20 @@
-"""Schedules: a start date, the days it pauses, and the classes it walks through."""
+"""Schedules: a start date, the days it pauses, and the classes it walks through.
+
+A schedule with no owner is a public one and walks through every class in order
+(`catalog.schedule_lessons`). A schedule with an owner belongs to one learner and
+walks through the recordings they put in it, in their order (`ScheduleItem`).
+"""
 
 import datetime
 import uuid
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
-from tssite.catalog.api import Lesson, schedule_lessons
+from tssite.catalog.api import Lesson, lessons, schedule_lessons, with_nodes
+from tssite.media.api import Recording
 from tssite.schedules.holidays import (
     DAY_TYPE_KEYS,
     DEFAULT_SKIP,
@@ -48,6 +55,16 @@ class Schedule(models.Model):
         help_text="Types of day with no class, separated by commas.",
     )
 
+    # The learner who built this schedule from their own list of recordings; empty
+    # for the public schedules, which walk through every class.
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="schedules",
+    )
+
     class Meta:
         ordering = ["start_date", "name"]
 
@@ -71,6 +88,23 @@ class Schedule(models.Model):
         if unknown:
             raise ValidationError(f"Unknown types of day: {', '.join(unknown)}.")
 
+    def own_lessons(self) -> list[Lesson]:
+        """The recordings the owner put in this schedule, in their order."""
+        ids = list(
+            ScheduleItem.objects.filter(schedule=self).values_list(
+                "recording_id", flat=True
+            )
+        )
+        found = lessons(with_nodes(Recording.objects.filter(id__in=ids)))
+        by_id = {lesson.id: lesson for lesson in found}
+        return [by_id[i] for i in ids if i in by_id]
+
+    def _lessons(self, limit: int) -> list[Lesson]:
+        """The first `limit` classes this schedule walks through."""
+        if self.owner_id is None:
+            return schedule_lessons(limit)
+        return self.own_lessons()[:limit]
+
     def get_classes(
         self, until: datetime.date | None = None
     ) -> list[tuple[datetime.date, list[Lesson]]]:
@@ -87,7 +121,7 @@ class Schedule(models.Model):
 
         # only get the classes between the start date and today
         # (at most `pace` per day, the start date included)
-        classes = schedule_lessons((diff.days + 1) * self.pace)
+        classes = self._lessons((diff.days + 1) * self.pace)
 
         date_iterator = 0
         class_iterator = 0
@@ -168,3 +202,21 @@ class SchedulePause(models.Model):
 
     def __str__(self) -> str:
         return f"{self.schedule.name}: {self.start_date} to {self.end_date}"
+
+
+class ScheduleItem(models.Model):
+    """One recording in a learner's own schedule, at its place in their order."""
+
+    id = models.BigAutoField(primary_key=True)
+    schedule = models.ForeignKey(Schedule, on_delete=models.CASCADE)
+    recording = models.ForeignKey(Recording, on_delete=models.CASCADE, related_name="+")
+    # 0 is the first class; the owner reorders by swapping neighbours
+    position = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ["position", "id"]
+
+    def __str__(self) -> str:
+        return (
+            f"{self.schedule.name}: {self.position + 1}. recording {self.recording_id}"
+        )

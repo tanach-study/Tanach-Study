@@ -19,6 +19,7 @@
   {% if parts %}<div class="learned" data-learned data-recording-id="{{ parts.0.recording_id }}" hidden>
     <button type="button" class="learned-button" data-learned-button>Mark learned</button>
     <span class="learned-count" data-learned-count></span>
+    <a class="learned-add" href="/accounts/schedules/add/?{% for part in parts %}recording={{ part.recording_id }}{% if not forloop.last %}&amp;{% endif %}{% endfor %}">Add to my schedule</a>
   </div>{% endif %}
 
   {# Previous/Next cross into the neighbouring sefer at its ends. A div, not a nav: Materialize paints every nav red. #}

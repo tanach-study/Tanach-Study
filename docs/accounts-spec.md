@@ -74,7 +74,7 @@ Tests for 1, 2 and 4 are in `web/test_accounts.py`.
 |---|---|
 | Apple sign-in | Add the allauth provider once there is a developer account; Apple also requires in-app account deletion |
 | Account deletion | Button on the account page; do it with the first feature that stores user data |
-| `Schedule.owner` | Nullable FK so existing public schedules and feed URLs keep working |
+| `Schedule.owner` | Built: a learner's own schedule (see architecture.md, "A learner's own schedule") |
 | Notifications | Needs a mail sender (SES), a scheduled job, unsubscribe links |
 | Unique emails | Decide before sending any email: today two accounts can share one |
 | Session cleanup | Run `clearsessions` periodically; no job runner exists yet |
