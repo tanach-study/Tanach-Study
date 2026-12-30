@@ -60,7 +60,9 @@ class TrackTests(TestCase):
 
     def test_start_a_sefer_and_learn_it_in_order(self) -> None:
         response = self.client.post("/accounts/tracks/new/", {"book": self.book_id})
-        self.assertRedirects(response, "/accounts/tracks/", fetch_redirect_response=False)
+        self.assertRedirects(
+            response, "/accounts/tracks/", fetch_redirect_response=False
+        )
         [state] = tracks_for(self.user)
         self.assertEqual((state.learned, state.total), (0, 4))
         assert state.next is not None
@@ -128,7 +130,7 @@ class TrackTests(TestCase):
     def test_the_today_page_shows_the_next_class(self) -> None:
         start_track(self.user, self.book_id, timezone.now())
         page = self.client.get("/accounts/today/")
-        self.assertContains(page, "Next: <a href=\"/tanach-study/perakim/ruth/1/\">")
+        self.assertContains(page, 'Next: <a href="/tanach-study/perakim/ruth/1/">')
         self.assertContains(page, "0 of 4 learned")
 
     def test_another_learners_track_is_out_of_reach(self) -> None:
