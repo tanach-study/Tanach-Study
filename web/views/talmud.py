@@ -4,9 +4,10 @@ from django.http import Http404, HttpRequest, HttpResponse
 
 from tssite.catalog.api import catalog, talmud
 from tssite.core.files import file_url
-from tssite.people.api import player_name
+from tssite.people.api import display_name, player_name
 
 from .common import render_page
+from .perek_sections import class_video, unique_videos
 
 # These pages use the default theme, like the Gatsby site's did
 PROGRAM = "talmudstudy"
@@ -64,6 +65,7 @@ def daf(request: HttpRequest, seder: str, masechet: str, daf: str) -> HttpRespon
     )
 
     players = []
+    videos = []
     for record in records:
         teacher = record.teacher
         names = (
@@ -84,6 +86,11 @@ def daf(request: HttpRequest, seder: str, masechet: str, daf: str) -> HttpRespon
                 "tabs": None,
             }
         )
+        videos.append(
+            class_video(
+                record.video_url, f"Daf {record.daf}", display_name(*names).strip()
+            )
+        )
 
     return render_page(
         request,
@@ -94,6 +101,7 @@ def daf(request: HttpRequest, seder: str, masechet: str, daf: str) -> HttpRespon
             "previous_url": previous_url,
             "next_url": next_url,
             "players": players,
+            "videos": unique_videos(videos),
             "sefaria_url": talmud.sefaria_link(masechet, number),
         },
         program=PROGRAM,

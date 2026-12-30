@@ -1,14 +1,15 @@
-{# Videos of the perek's classes, in the rail. Nothing is drawn without one. The iframe loads lazily and starts only when pressed; media-exclusive.js makes it and the class pause each other. #}
+{# The class videos of a perek, mishna perek or daf, in the rail (Watch). Nothing is drawn without one. The iframe loads lazily and starts only when pressed; media-exclusive.js makes it and the classes pause each other. #}
 {% load static %}
 {% if videos %}
 <section id="watch" class="perek-watch" role="tabpanel" aria-labelledby="rail-tab-watch">
   <h2 class="perek-section-title">Watch</h2>
   {% for video in videos %}
-  <figure class="perek-video">
+  <figure class="perek-video"{% if video.part is not None %} data-part="{{ video.part }}"{% endif %}{% if video.hidden %} hidden{% endif %}>
     {% if video.embed_url %}<div class="perek-video-frame"><iframe data-youtube src="{{ video.embed_url }}" title="{{ video.title }}{% if video.teacher %}, {{ video.teacher }}{% endif %}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>{% endif %}
     <figcaption>{{ video.title }}{% if video.teacher %} &middot; {{ video.teacher }}{% endif %} &middot; <a href="{{ video.watch_url }}" target="_blank" rel="noopener">{% if video.embed_url %}Watch on YouTube{% else %}Watch the video{% endif %}</a></figcaption>
   </figure>
   {% endfor %}
+  {% for gap in video_gaps %}<p class="perek-video-none" data-part="{{ gap.index }}"{% if gap.hidden %} hidden{% endif %}>There is no video of this mishna yet. Its class is under Listen.</p>{% endfor %}
 </section>
 <script src="{% static 'web/js/media-exclusive.js' %}" defer></script>
 {% endif %}

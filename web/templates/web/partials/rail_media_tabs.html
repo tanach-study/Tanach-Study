@@ -1,0 +1,8 @@
+{# The desktop rail's Listen / Watch switch and the videos, drawn only when the page has a class video. The rail opens on Listen. #}
+{% if videos %}
+<div class="perek-rail-tabs" role="tablist" aria-label="Listen or watch" data-rail-tabs hidden>
+  <button type="button" role="tab" id="rail-tab-listen" aria-controls="listen-classes" aria-selected="true" data-view="listen">Listen</button>
+  <button type="button" role="tab" id="rail-tab-watch" aria-controls="watch" aria-selected="false" tabindex="-1" data-view="watch">Watch</button>
+</div>
+{% include "web/partials/watch.html" %}
+{% endif %}

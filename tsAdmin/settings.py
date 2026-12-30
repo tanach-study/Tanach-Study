@@ -227,7 +227,7 @@ CONTENT_SECURITY_POLICY_REPORT_ONLY = "; ".join(
         # lh3.googleusercontent.com: Google profile pictures on the account page
         "img-src 'self' data: https://cdn.tanachstudy.com https://lh3.googleusercontent.com",
         "media-src 'self' https://cdn.tanachstudy.com",
-        "frame-src https://www.youtube.com https://donorbox.org https://www.hatanakh.com",
+        "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://donorbox.org https://www.hatanakh.com",
         "connect-src 'self' https://donorbox.org",
         "object-src 'none'",
         "base-uri 'self'",

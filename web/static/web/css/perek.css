@@ -88,3 +88,13 @@ body.has-dock .perek-listen { max-height: calc(100vh - 7.5rem); }
 .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; margin: 0; padding: 0; font-size: .95rem; color: var(--perek-muted); }
 .crumbs li + li::before { content: "\203A"; margin: 0 .5rem; }
 .crumbs a { color: inherit; text-decoration: underline; }
+/* The mishna and daf pages share this layout: their sponsors under the title,
+   the mishnayot to pick from in the rail, and the daf's link to its text. */
+.perek-sponsor { color: var(--perek-muted); margin: .25rem 0; }
+.perek-listen .perek-parts { margin: 0 0 .75rem; max-height: 16rem; overflow-y: auto; border-color: var(--perek-line); }
+.perek-read-link { color: var(--perek-teal); font-weight: 600; }
+.perek-video-none { color: var(--perek-muted); margin: .5rem 0 1rem; }
+/* The mishna picker stays in view on the phone's Watch tab: it picks the video too */
+@media (max-width: 992px) {
+  .js .perek-hub[data-view="watch"] .perek-listen > .perek-parts { display: block; }
+}

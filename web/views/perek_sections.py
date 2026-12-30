@@ -6,6 +6,7 @@ the daily summary from `tssite.library.summaries`; the further reading is empty
 until its source exists, and the page draws nothing for it.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from tssite.catalog.api import Lesson, teachers
@@ -36,6 +37,10 @@ class PerekVideo:
     and playing the class can pause it (media-exclusive.js).
     """
     watch_url: str
+    part: int | None = None
+    """On a page with a part picker (the mishnayot of a perek), the position of
+    the part it belongs to; only the picked part's video is shown."""
+    hidden: bool = False
 
 
 @dataclass(frozen=True)
@@ -103,27 +108,46 @@ def perek_teachers(lessons: list[Lesson]) -> list[PerekTeacher]:
     ]
 
 
+def class_video(url: str | None, title: str, teacher: str) -> PerekVideo | None:
+    """The video at a recording's `video_url`, or None when it has no usable one.
+
+    YouTube videos are embedded from youtube-nocookie.com, which sets no cookies
+    until the video is played; any other https address is shown as a link.
+    """
+    url = (url or "").strip()
+    if not url.startswith("https://"):
+        return None
+    video = youtube_video_id(url)
+    return PerekVideo(
+        title=title,
+        teacher=teacher,
+        embed_url=f"https://www.youtube-nocookie.com/embed/{video}?enablejsapi=1"
+        if video
+        else None,
+        watch_url=f"https://www.youtube.com/watch?v={video}" if video else url,
+    )
+
+
+def unique_videos(videos: Iterable[PerekVideo | None]) -> list[PerekVideo]:
+    """The videos in order, each address once."""
+    seen: set[str] = set()
+    out = []
+    for video in videos:
+        if video is not None and video.watch_url not in seen:
+            seen.add(video.watch_url)
+            out.append(video)
+    return out
+
+
 def perek_videos(lessons: list[Lesson], unit_label: str) -> list[PerekVideo]:
     """The videos of the perek's classes, one per distinct address."""
-    seen: set[str] = set()
-    videos = []
-    for lesson in lessons:
-        url = (lesson.video_url or "").strip()
-        if not url or url in seen or not url.startswith("https://"):
-            continue
-        seen.add(url)
-        t = lesson.teacher
-        teacher = _name(t) if t else ""
+
+    def video(lesson: Lesson) -> PerekVideo | None:
         part = _part_label(lesson)
-        video = youtube_video_id(url)
-        videos.append(
-            PerekVideo(
-                title=f"{unit_label}, {part}" if part else unit_label,
-                teacher=teacher,
-                embed_url=f"https://www.youtube.com/embed/{video}?enablejsapi=1"
-                if video
-                else None,
-                watch_url=f"https://www.youtube.com/watch?v={video}" if video else url,
-            )
+        return class_video(
+            lesson.video_url,
+            f"{unit_label}, {part}" if part else unit_label,
+            _name(lesson.teacher) if lesson.teacher else "",
         )
-    return videos
+
+    return unique_videos(video(lesson) for lesson in lessons)

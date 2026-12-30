@@ -1,30 +1,42 @@
 {% extends "web/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'web/css/perek.css' %}"><script>document.documentElement.classList.add("js")</script>{% endblock %}
 {% block content %}
-<div class="container">
-  {% if division_sponsor %}<h2 class="center">{{ division_sponsor }}</h2>{% endif %}
-  <h3>{{ page_title }}</h3>
-  {% if sponsor %}<h4>{{ sponsor }}</h4>{% endif %}
-  <div class="section row">
-    <div class="col l6 m6 s6">{% if previous_url %}<a href="{{ previous_url }}">Previous Perek</a>{% endif %}</div>
-    <div class="col l6 m6 s6 right-align">{% if next_url %}<a href="{{ next_url }}">Next Perek</a>{% endif %}</div>
+<div class="container perek-page">
+  <header class="perek-head">
+    {% if division_sponsor %}<p class="perek-sponsor">{{ division_sponsor }}</p>{% endif %}
+    <h1 class="perek-title">{{ page_title }}</h1>
+    {% if sponsor %}<p class="perek-sponsor">{{ sponsor }}</p>{% endif %}
+  </header>
+
+  <div class="perek-steps" role="navigation" aria-label="Perek navigation">
+    {% if previous_url %}<a class="perek-step perek-step-prev" href="{{ previous_url }}" rel="prev">&larr; Previous Perek</a>{% else %}<span></span>{% endif %}
+    {% if next_url %}<a class="perek-step perek-step-next" href="{{ next_url }}" rel="next">Next Perek &rarr;</a>{% endif %}
   </div>
-  <section class="row" data-part-group data-active-class="{{ program.background_class }}">
-    {% include "web/partials/item_list.html" with items=mishnayot %}
-    {% for item in mishnayot %}
-    {% include "web/partials/combo_player.html" with player=item %}
-    {% endfor %}
-  </section>
-  <section class="row" data-text-viewer>
-    <div>
+
+  {% include "web/partials/media_tabs.html" with tabs_label="Perek sections" %}
+
+  <div class="perek-hub" data-perek-hub data-view="listen">
+    <section id="read" class="perek-read" aria-labelledby="tab-read" data-text-viewer>
+      <h2 class="perek-section-title">Read</h2>
       {% include "web/partials/language_selector.html" with parallel_width="m4" %}
-      <div class="row">
-        <div class="card">
-          <div class="card-content">
-            {% include "web/partials/mishna_text.html" %}
-          </div>
-        </div>
+      <div class="perek-text">
+        <div class="card"><div class="card-content">{% include "web/partials/mishna_text.html" %}</div></div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    {# The rail: on a desktop it stays in view beside the text. The mishnayot to pick from come first, then a Listen / Watch switch when a mishna has a video (it opens on Listen), and the picked mishna's class or video. On a phone it is the Listen panel, and Watch is its own tab. #}
+    <aside id="listen" class="perek-listen" aria-labelledby="tab-listen" data-part-group data-active-class="{{ program.background_class }}" data-rail{% if videos %} data-rail-view="listen"{% endif %}>
+      {% include "web/partials/item_list.html" with items=mishnayot columns="perek-parts" %}
+      {% include "web/partials/rail_media_tabs.html" %}
+      <div id="listen-classes" class="perek-rail-listen"{% if videos %} role="tabpanel" aria-labelledby="rail-tab-listen"{% endif %}>
+        <h2 class="perek-section-title">Listen</h2>
+        {% for item in mishnayot %}
+        {% include "web/partials/audio_player.html" with player=item columns="perek-card" %}
+        {% endfor %}
+      </div>
+    </aside>
+  </div>
 </div>
+<script src="{% static 'web/js/perek.js' %}" defer></script>
 {% endblock %}

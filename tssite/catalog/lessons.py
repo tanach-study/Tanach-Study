@@ -140,6 +140,7 @@ class TalmudLesson:
     daf: int
     daf_sponsor: str | None
     audio: FieldFile
+    video_url: str | None
     teacher: Teacher | None
     date: datetime.datetime | None
 
@@ -235,6 +236,7 @@ def talmud_lesson_of(recording: Recording) -> TalmudLesson:
         daf=int(unit.slug),
         daf_sponsor=unit.sponsor.text if unit.sponsor else None,
         audio=recording.audio,
+        video_url=recording.video_url,
         teacher=recording.teacher,
         date=recording.date,
     )
