@@ -20,6 +20,7 @@
 .learned-button:disabled { opacity: 0.6; cursor: default; }
 .learned.is-learned .learned-button { background: var(--ts-action); color: var(--ts-on-action); }
 .learned-count { color: #555; }
+.learned-add { font-weight: 600; }
 .learned-toast {
   padding: 0.35rem 0.75rem;
   border-radius: 6px;

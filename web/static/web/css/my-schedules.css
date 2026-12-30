@@ -1,0 +1,21 @@
+/* A learner's own schedules (/accounts/schedules/) */
+.ms-form { display: grid; gap: 0.75rem; }
+.ms-field { display: grid; gap: 0.35rem; border: 0; padding: 0; margin: 0; }
+.ms-field legend { font-weight: 600; margin-bottom: 0.25rem; }
+.ms-field input[type="text"], .ms-field input[type="number"], .ms-field input[type="date"] { font: inherit; padding: 0.5rem 0.6rem; border: 1px solid var(--ts-line); border-radius: 6px; max-width: 100%; }
+.ms-field label { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.ms-error { color: #a12020; font-weight: 600; }
+.ms-list { list-style: none; padding: 0; margin: 0; }
+.ms-item { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.6rem 0; border-top: 1px solid var(--ts-line); }
+.ms-item:first-child { border-top: 0; }
+.ms-item.is-past { opacity: 0.6; }
+.ms-item.is-today .ms-day { font-weight: 700; }
+.ms-item-text { display: flex; gap: 0.6rem; align-items: baseline; min-width: 0; }
+.ms-num { color: var(--ts-muted, #666); min-width: 1.6em; text-align: right; font-variant-numeric: tabular-nums; }
+.ms-day { font-size: 0.85rem; color: var(--ts-muted, #666); }
+.ms-actions { display: flex; gap: 0.35rem; flex-shrink: 0; }
+.ms-actions button { min-width: 44px; min-height: 44px; font-size: 1.1rem; border: 1px solid var(--ts-line); border-radius: 6px; background: var(--ts-card, #fff); cursor: pointer; }
+.ms-actions button:disabled { opacity: 0.35; cursor: default; }
+.ms-actions .ms-remove { color: #a12020; }
+.ms-delete { background: none; border: 0; color: #a12020; text-decoration: underline; padding: 0; font: inherit; cursor: pointer; }
+.ms-plain { list-style: none; padding: 0; margin: 0 0 0.5rem; }

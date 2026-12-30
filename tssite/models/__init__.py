@@ -24,7 +24,7 @@ from tssite.retired import (
     get_talmud_audio_location,
     get_teamim_audio_location,
 )
-from tssite.schedules.models import Schedule, SchedulePause
+from tssite.schedules.models import Schedule, ScheduleItem, SchedulePause
 
 __all__ = [
     "Book",
@@ -36,6 +36,7 @@ __all__ = [
     "Recording",
     "RecordingPosition",
     "Schedule",
+    "ScheduleItem",
     "SchedulePause",
     "Series",
     "Sponsor",

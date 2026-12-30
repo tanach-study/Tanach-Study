@@ -1,0 +1,32 @@
+{% extends "marketing/base.html" %}
+{% load static %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block canonical %}{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex"><link rel="stylesheet" href="{% static 'web/css/my-schedules.css' %}">{% endblock %}
+{% block content %}
+<div class="today-page ms-page">
+  <p class="today-eyebrow"><a href="/accounts/schedules/">My schedules</a></p>
+  <h1>Add to my schedule</h1>
+  {% if error %}<p class="ms-error" role="alert">{{ error }}</p>{% endif %}
+  {% if classes %}
+  <form method="post" action="/accounts/schedules/add/?{{ query }}" class="today-card ms-form">
+    {% csrf_token %}
+    <ul class="ms-plain">
+      {% for class in classes %}
+      <li><label><input type="checkbox" name="recording" value="{{ class.id }}"{% if forloop.first %} checked{% endif %}> {{ class.label }}{% if class.teacher %} <span class="today-muted">· {{ class.teacher }}</span>{% endif %}</label></li>
+      {% endfor %}
+    </ul>
+    <fieldset class="ms-field">
+      <legend>Add {% if classes|length == 1 %}it{% else %}them{% endif %} to the end of</legend>
+      {% for schedule in schedules %}
+      <label><input type="radio" name="schedule" value="{{ schedule.id }}"{% if forloop.first %} checked{% endif %}> {{ schedule.name }}</label>
+      {% endfor %}
+      <label><input type="radio" name="schedule" value="new"{% if not schedules %} checked{% endif %}> A new schedule: <input type="text" name="name" maxlength="256" placeholder="My schedule" aria-label="Name of the new schedule"></label>
+    </fieldset>
+    <button type="submit" class="button">Add</button>
+  </form>
+  {% else %}
+  <p class="today-muted">That class was not found.</p>
+  {% endif %}
+</div>
+{% endblock %}

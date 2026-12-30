@@ -31,6 +31,7 @@ from tssite.schedules.api import daily_plan, parasha_of_week
 
 from .common import Context
 from .marketing import chrome
+from .my_schedules import todays_classes
 from .private import bad_request, json_login_required, parse_body
 from .progress import recording_ids
 from .tanach import teacher_name
@@ -156,6 +157,7 @@ def today(request: HttpRequest) -> HttpResponse:
             "note": plan.note,
             "continue_card": _continue_card(user, {str(p["url"]) for p in perakim}),
             "parasha": _parasha(day),
+            "my_schedules": todays_classes(user, day),
         }
     )
     return render(request, "accounts/today.html", context)
