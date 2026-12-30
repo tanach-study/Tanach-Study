@@ -9,6 +9,10 @@ visitor who is not signed in to sign in first, and /accounts/login/ sends one
 who is signed in on to their account page. top-menu.js relabels the button
 "Account" in the browser when the `ts_signed_in` hint cookie is set.
 
+A section with several programs gets a second row on its pages: the Parasha
+pages show Parasha Study, Parasha Plus and This Week under the top row, which
+stays the same six words.
+
 The old menu's pages (About, Sign Up, Events, Donate, Contact) and the Library
 are in the footer.
 """
@@ -79,13 +83,37 @@ def top_menu(path: str) -> list[MenuItem]:
     for link in LINKS:
         if link.needs_sign_in and not settings.GOOGLE_LOGIN_ENABLED:
             continue
-        current = ""
-        if path == link.url:
-            current = "page"
-        elif link.matches(path):
-            current = "true"
-        items.append(MenuItem(link.label, link.url, current))
+        items.append(_item(link, path))
     return items
+
+
+# The second row of a section with several programs, by the top item's label
+SUB_LINKS: dict[str, tuple[MenuLink, ...]] = {
+    "Parasha": (
+        MenuLink("Parasha Study", "/parasha-study/", ("/parasha-study/",)),
+        MenuLink("Parasha Plus", "/parasha-plus-study/", ("/parasha-plus-study/",)),
+        MenuLink("This Week", "/this-week/", ("/this-week/",)),
+    ),
+}
+
+
+def _item(link: MenuLink, path: str) -> MenuItem:
+    current = ""
+    if path == link.url:
+        current = "page"
+    elif link.matches(path):
+        current = "true"
+    return MenuItem(link.label, link.url, current)
+
+
+def sub_menu(path: str) -> list[MenuItem]:
+    """The second row for the page at `path`: the programs of its section, with
+    the current one marked, or none outside a section that has one."""
+    for link in LINKS:
+        subs = SUB_LINKS.get(link.label)
+        if subs and link.matches(path):
+            return [_item(sub, path) for sub in subs]
+    return []
 
 
 def sign_in_url() -> str:

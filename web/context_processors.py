@@ -2,7 +2,7 @@ from django.http import HttpRequest
 
 from . import brand
 from .views.marketing import chrome
-from .views.menu import sign_in_url, top_menu
+from .views.menu import sign_in_url, sub_menu, top_menu
 
 
 def site_chrome(request: HttpRequest) -> dict[str, object]:
@@ -15,5 +15,6 @@ def site_chrome(request: HttpRequest) -> dict[str, object]:
         **chrome(request),
         "brand": brand.context(),
         "top_menu": top_menu(request.path),
+        "top_menu_sub": sub_menu(request.path),
         "top_menu_sign_in": sign_in_url(),
     }

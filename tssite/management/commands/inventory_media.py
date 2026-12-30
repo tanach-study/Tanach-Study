@@ -1,6 +1,7 @@
 import csv
 from pathlib import Path
 
+from botocore.exceptions import BotoCoreError, ClientError
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
 from tssite.media import api as media
@@ -10,16 +11,24 @@ class Command(BaseCommand):
     help = (
         "Count the recordings library's media afresh (read-only): MP3s with no "
         "teacher or date (unlabeled), MP3s in the bucket that no recording uses "
-        "(unused) and YouTube videos not linked to a class. The unused count needs a bucket listing: "
-        "--bucket-keys FILE (one key per line, or `aws s3 ls --recursive` output) "
-        "or --s3 (lists the bucket; needs AWS credentials)."
+        "(unused), files the rows point to that are not in the bucket (missing) and "
+        "YouTube videos not linked to a class. The unused and missing counts need a "
+        "listing of the CDN bucket: --bucket-keys FILE (one key per line, or "
+        "`aws s3 ls --recursive` output) or --s3 (lists --bucket, by default the "
+        "CDN bucket; needs credentials that may list it, which the app server's "
+        "role does not have)."
     )
 
     def add_arguments(self, parser: CommandParser) -> None:
         source = parser.add_mutually_exclusive_group()
         source.add_argument("--bucket-keys", help="file listing the bucket's keys")
         source.add_argument(
-            "--s3", action="store_true", help="list the bucket (read-only)"
+            "--s3", action="store_true", help="list --bucket (read-only)"
+        )
+        parser.add_argument(
+            "--bucket",
+            help="the bucket --s3 lists (default: the CDN bucket, the host of "
+            "CDN_BASE_URL); a listing of any other bucket gives no missing files",
         )
         parser.add_argument(
             "--channel-videos",
@@ -39,7 +48,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--list",
             dest="which",
-            choices=["unlabeled", "unused", "youtube", "unlinked-youtube"],
+            choices=["unlabeled", "unused", "missing", "youtube", "unlinked-youtube"],
             help="print that list as CSV instead of the summary",
         )
 
@@ -48,6 +57,7 @@ class Command(BaseCommand):
         *args: object,
         bucket_keys: str | None,
         s3: bool,
+        bucket: str | None,
         channel_videos: str | None,
         prefix: str,
         output: str,
@@ -55,6 +65,18 @@ class Command(BaseCommand):
         **options: object,
     ) -> None:
         keys: list[str] | None = None
+        cdn = media.cdn_bucket()
+        listed = (bucket or cdn).lower()
+        if bucket and not s3:
+            raise CommandError("--bucket goes with --s3")
+        if which == "missing" and listed != cdn:
+            # Files are missing from the bucket the pages play from, and from no
+            # other: checked against the raw upload bucket, nearly every
+            # recording would look missing
+            raise CommandError(
+                f"--list missing needs a listing of the CDN bucket ({cdn}), "
+                f"not {listed}"
+            )
         if bucket_keys:
             path = Path(bucket_keys)
             if not path.is_file():
@@ -63,11 +85,18 @@ class Command(BaseCommand):
                 path.read_text(encoding="utf-8").splitlines()
             )
         elif s3:
-            keys = media.list_bucket_keys(prefix)
+            try:
+                keys = media.list_bucket_keys(listed, prefix)
+            except (BotoCoreError, ClientError) as error:  # no credentials, no access
+                raise CommandError(
+                    f"could not list s3://{listed}/{prefix}: {error}. The app "
+                    "server's role cannot list the CDN bucket: list it where you "
+                    "can and pass --bucket-keys FILE"
+                ) from error
         if keys is not None and prefix:
             keys = [k for k in keys if k.startswith(prefix)]
-        if which == "unused" and keys is None:
-            raise CommandError("--list unused needs --bucket-keys or --s3")
+        if which in ("unused", "missing") and keys is None:
+            raise CommandError(f"--list {which} needs --bucket-keys or --s3")
         channel: list[str] | None = None
         if channel_videos:
             cpath = Path(channel_videos)
@@ -78,7 +107,7 @@ class Command(BaseCommand):
             )
         if which == "unlinked-youtube" and channel is None:
             raise CommandError("--list unlinked-youtube needs --channel-videos")
-        inv = media.build_inventory(keys, channel)
+        inv = media.build_inventory(keys, channel, prefix, check_missing=listed == cdn)
         if which:
             self._csv(inv, which)
         elif output == "json":
@@ -96,6 +125,10 @@ class Command(BaseCommand):
             w.writerow(["key"])
             for key in inv.unused or []:
                 w.writerow([key])
+        elif which == "missing":
+            w.writerow(["model", "row_id", "field", "key", "where"])
+            for m in inv.missing or []:
+                w.writerow([m.model, m.row_id, m.field, m.key, m.where])
         elif which == "unlinked-youtube":
             w.writerow(["video_id"])
             for video_id in inv.youtube.unlinked_channel_videos or []:
@@ -128,6 +161,13 @@ class Command(BaseCommand):
             out(f"Unused MP3s                    {len(inv.unused):>7}")
             for folder, n in media.top_folder_counts(inv.unused).items():
                 out(f"  {folder:<28} {n:>7}")
+            if inv.missing is None:
+                out("Missing files                  not checked (not the CDN bucket)")
+            else:
+                out(f"Missing files                  {len(inv.missing):>7}")
+                keys_missing = (m.key for m in inv.missing)
+                for folder, n in media.top_folder_counts(keys_missing).items():
+                    out(f"  {folder:<28} {n:>7}")
         if yt.channel_videos is None:
             out("Channel videos                 not checked (give --channel-videos)")
         else:

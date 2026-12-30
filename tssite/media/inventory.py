@@ -9,6 +9,10 @@ or to S3.
 * An **unused MP3** is a file in the bucket that no recording points to: not as
   `Recording.audio`, not as `Recording.audio_url`, not as `TeamimReading.audio`.
   This needs a listing of the bucket (a file of keys, or S3 itself).
+* A **missing file** is a file a recording or a teamim reading points to
+  (`Recording.audio`, a `Recording.audio_url` on the CDN, `TeamimReading.audio`)
+  that is not in the bucket: its page shows a player that cannot play. This
+  needs a listing of the bucket too.
 * **YouTube videos** are the channel's videos (the audit counted 2,120): given a
   list of the channel's video ids (`channel_video_ids`), each is *linked* when
   some recording's `video_url` points to it, so a page can show it, and
@@ -94,6 +98,17 @@ class UnlabeledMp3:
 
 
 @dataclass(frozen=True)
+class MissingFile:
+    """A file that a row points to and the bucket does not have."""
+
+    model: str  # "recording" or "teamim"
+    row_id: int
+    field: str  # "audio" or "audio_url"
+    key: str
+    where: str  # "corpus/book/unit/part", from the library
+
+
+@dataclass(frozen=True)
 class YoutubeVideo:
     video_id: str
     recording_ids: tuple[int, ...]
@@ -130,6 +145,8 @@ class Inventory:
     placeholders: int = 0
     # Recordings whose uploaded file and `audio_url` point to different keys.
     audio_conflicts: list[int] = field(default_factory=list)
+    # Files the rows point to that are not in the bucket (None: no listing)
+    missing: list[MissingFile] | None = None
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -143,12 +160,16 @@ class Inventory:
             "referenced_mp3s": self.referenced_mp3s,
             "bucket_mp3s": self.bucket_mp3s,
             "unused_mp3s": None if self.unused is None else len(self.unused),
+            "missing_files": None if self.missing is None else len(self.missing),
             "youtube_videos": self.youtube.channel_videos
             if self.youtube.channel_videos is not None
             else self.youtube.distinct_videos,
             "youtube": asdict(self.youtube),
             "unlabeled": [asdict(u) for u in self.unlabeled],
             "unused": self.unused,
+            "missing": None
+            if self.missing is None
+            else [asdict(m) for m in self.missing],
         }
 
     def unlabeled_by_reason(self) -> dict[str, int]:
@@ -192,13 +213,19 @@ def bucket_keys_from_lines(lines: Iterable[str]) -> list[str]:
     return keys
 
 
-def list_bucket_keys(prefix: str = "") -> list[str]:  # pragma: no cover - needs AWS
-    """Every key in the media bucket under a prefix (read-only `ListObjectsV2`)."""
+def cdn_bucket() -> str:
+    """The bucket the site's media is served from: CloudFront serves
+    `CDN_BASE_URL` from the bucket of the same name (cdn.tanachstudy.com). It is
+    not `AWS_STORAGE_BUCKET_NAME`, the raw bucket the admin uploads to."""
+    return (urlparse(settings.CDN_BASE_URL).hostname or "").lower()
+
+
+def list_bucket_keys(
+    bucket: str, prefix: str = ""
+) -> list[str]:  # pragma: no cover - needs AWS
+    """Every key in a bucket under a prefix (read-only `ListObjectsV2`)."""
     import boto3
 
-    bucket = settings.AWS_STORAGE_BUCKET_NAME
-    if not bucket:
-        raise RuntimeError("AWS_STORAGE_BUCKET_NAME is not set")
     client = boto3.client(
         "s3",
         region_name=settings.AWS_REGION,
@@ -241,9 +268,14 @@ def channel_ids_from_lines(lines: Iterable[str]) -> list[str]:
 def build_inventory(
     bucket_keys: Iterable[str] | None = None,
     channel_video_ids: Iterable[str] | None = None,
+    prefix: str = "",
+    check_missing: bool = True,
 ) -> Inventory:
-    """Count the library's media. `bucket_keys` is every key in the bucket (or the
-    part of it to look at); without it the unused MP3s are not worked out.
+    """Count the library's media. `bucket_keys` is every key in the bucket under
+    `prefix` (the part of it to look at); without it the unused MP3s and the
+    missing files are not worked out, and only files under `prefix` can be
+    missing. `check_missing=False` skips the missing files: for a listing that
+    is not of the CDN bucket, where every file would look missing.
     `channel_video_ids` is every video on the YouTube channel; without it the
     channel's videos are not counted."""
     recordings = Recording.objects.select_related(
@@ -258,17 +290,21 @@ def build_inventory(
     placeholders = 0
     conflicts: list[int] = []
     by_video: dict[str, list[Recording]] = defaultdict(list)
+    # every file a row points to, to check against the bucket
+    pointers: list[MissingFile] = []
 
     for recording in recordings.iterator():
         total += 1
-        keys = [
-            k
-            for k in (
-                storage_key(recording.audio.name if recording.audio else None),
-                storage_key(recording.audio_url),
-            )
-            if k is not None
-        ]
+        fields = (
+            ("audio", storage_key(recording.audio.name if recording.audio else None)),
+            ("audio_url", storage_key(recording.audio_url)),
+        )
+        keys = [k for _, k in fields if k is not None]
+        for name, k in fields:
+            if k is not None:
+                pointers.append(
+                    MissingFile("recording", recording.pk, name, k, _where(recording))
+                )
         mp3_keys = [k for k in keys if _is_mp3(k)]
         if len(set(keys)) > 1:
             conflicts.append(recording.pk)
@@ -315,10 +351,16 @@ def build_inventory(
             else:
                 youtube.other_video_urls += 1
 
-    for reading in TeamimReading.objects.exclude(audio="").exclude(audio=None):
+    readings = TeamimReading.objects.exclude(audio="").exclude(audio=None)
+    for reading in readings.select_related("recording__part__unit__book__group"):
         key = storage_key(reading.audio.name)
         if key:
             referenced.add(key)
+            pointers.append(
+                MissingFile(
+                    "teamim", reading.pk, "audio", key, _where(reading.recording)
+                )
+            )
 
     for video_id, rows in sorted(by_video.items()):
         has_audio = any(r.audio or r.audio_url for r in rows)
@@ -339,10 +381,21 @@ def build_inventory(
     referenced_mp3s = {k for k in referenced if _is_mp3(k)}
     unused: list[str] | None = None
     bucket_mp3s: int | None = None
+    missing_files: list[MissingFile] | None = None
     if bucket_keys is not None:
-        mp3s = {k for k in (storage_key(b) for b in bucket_keys) if k and _is_mp3(k)}
+        in_bucket = {k for k in (storage_key(b) for b in bucket_keys) if k}
+        mp3s = {k for k in in_bucket if _is_mp3(k)}
         bucket_mp3s = len(mp3s)
         unused = sorted(mp3s - referenced)
+        missing_files = (
+            None
+            if not check_missing
+            else [
+                p
+                for p in pointers
+                if p.key.startswith(prefix) and p.key not in in_bucket
+            ]
+        )
 
     return Inventory(
         recordings=total,
@@ -355,6 +408,7 @@ def build_inventory(
         without_media=without_media,
         placeholders=placeholders,
         audio_conflicts=conflicts,
+        missing=missing_files,
     )
 
 
