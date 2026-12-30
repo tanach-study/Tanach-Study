@@ -24,13 +24,14 @@ from tssite.retired import (
     get_talmud_audio_location,
     get_teamim_audio_location,
 )
-from tssite.schedules.models import Schedule, SchedulePause
+from tssite.schedules.models import MishnaYear, Schedule, SchedulePause
 
 __all__ = [
     "Book",
     "BookGroup",
     "Corpus",
     "LearningDay",
+    "MishnaYear",
     "Part",
     "PerekSummary",
     "Recording",

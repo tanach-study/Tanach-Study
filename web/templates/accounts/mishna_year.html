@@ -1,0 +1,60 @@
+{% extends "marketing/base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block canonical %}{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="today-page">
+  <p class="today-eyebrow"><a href="{% url 'account_today' %}">My Learning</a></p>
+  <h1>Mishna in a year</h1>
+  <p>Learn all {{ current.total|default:"4,187" }} mishnayot, in order, from a day you choose. We work out how many a day to finish within a year, or you choose your own amount and we show when you will finish.</p>
+
+  {% if plan %}
+  <section class="today-card" aria-labelledby="current-title">
+    <h2 id="current-title">Your plan</h2>
+    <p class="today-step">{{ current.amount }} mishnayot a day</p>
+    <p class="today-muted">Started {{ plan.start_date|date:"l, F j, Y" }}; ends {{ current.end }}.</p>
+    {% if plan_today.ranges %}
+    <p>Today: {% for r in plan_today.ranges %}<a href="{{ r.url }}">{{ r.label }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    {% else %}
+    <p class="today-muted">{{ plan_today.note }}</p>
+    {% endif %}
+    <div class="today-bar" role="progressbar" aria-label="How far through the Mishna" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ plan_today.percent }}"><span style="width: {{ plan_today.percent }}%"></span></div>
+    <p class="today-muted">{{ plan_today.percent }}% of the Mishna by the end of today.</p>
+  </section>
+  {% endif %}
+
+  <section class="today-card" aria-labelledby="form-title">
+    <h2 id="form-title">{% if plan %}Change your plan{% else %}Start your plan{% endif %}</h2>
+    {% if error %}<p class="mishna-year-error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" class="mishna-year-form">
+      {% csrf_token %}
+      <p><label for="start">Start date</label><br><input type="date" id="start" name="start" value="{{ choice.start }}" required></p>
+      <fieldset>
+        <legend>How many a day</legend>
+        <p><label><input type="radio" name="pace" value="year"{% if not choice.own %} checked{% endif %}> Finish in a year (we work out the amount)</label></p>
+        <p><label><input type="radio" name="pace" value="own"{% if choice.own %} checked{% endif %}> My own amount:</label>
+          <input type="number" name="per_day" min="1" max="{{ max_per_day }}" value="{{ choice.per_day }}" aria-label="Mishnayot a day" inputmode="numeric"> mishnayot a day</p>
+      </fieldset>
+      <fieldset>
+        <legend>Days off</legend>
+        <p><label><input type="checkbox" name="pause" value="on"{% if choice.pause %} checked{% endif %}> Pause on Shabbat and holidays (yom tov, Purim, Tisha B'Av)</label></p>
+        <p><label><input type="radio" name="calendar" value="diaspora"{% if choice.calendar != "israel" %} checked{% endif %}> Diaspora</label>
+          <label><input type="radio" name="calendar" value="israel"{% if choice.calendar == "israel" %} checked{% endif %}> Israel</label></p>
+      </fieldset>
+      {% if preview %}
+      <p class="today-step" role="status">{{ preview.amount }} mishnayot a day; you finish on {{ preview.end }}.</p>
+      {% endif %}
+      <p class="mishna-year-actions">
+        <button type="submit" name="action" value="preview" class="button button-secondary">Preview</button>
+        <button type="submit" name="action" value="save" class="button">{% if plan %}Save changes{% else %}Start{% endif %}</button>
+      </p>
+    </form>
+    {% if plan %}
+    <form method="post">
+      {% csrf_token %}
+      <p><button type="submit" name="action" value="stop" class="button button-secondary">Stop my plan</button></p>
+    </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

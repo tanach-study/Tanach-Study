@@ -210,6 +210,24 @@ A test fails a year before the file runs out: raise `LAST_YEAR` in
 
 The daily parasha (below) always skips the default types, on the calendar of its page.
 
+### Mishna in a year
+
+A signed-in learner can start a Mishna-in-a-year plan at `/accounts/mishna-year/`
+(`web/views/mishna_year.py`), and My Learning (`/accounts/today/`) shows that day's
+mishnayot. A plan (`MishnaYear`, one per learner, deleted with them and never exported)
+stores only a start date, a daily amount, a calendar and the days it skips; the days
+themselves are a pure function of those (`tssite/schedules/mishna_year.py`). The units are
+the 4,187 mishnayot of the Mishna text (`tssite/library/data/mishna/`), in seder and
+masechet order, not recordings; each day links to the perek pages, which find the
+recordings. An empty daily amount means the smallest one that ends the whole Mishna
+within 365 days of the start (14 a day with the default days off, 12 learning every
+day); a chosen amount (1 to 60) shows its end date instead. "Pause on Shabbat and
+holidays" uses the default `SkipRules` (Shabbat, yom tov, Purim, Tisha B'Av) on the
+learner's calendar; unticked, the plan learns every day. A paused day moves the rest of
+the plan on, and the learner's day rolls over with the schedules' (`schedule_today`).
+The form's Preview shows the amount and end date without saving. It is under
+`/accounts/`, so never cached; the public home page cannot show it.
+
 ## The daily parasha
 
 `/parasha-study/daily/` shows one part of this week's parasha a day. It is a

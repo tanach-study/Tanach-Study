@@ -28,6 +28,22 @@
     {% endfor %}
   </section>
 
+  <section class="today-card" aria-labelledby="mishna-title">
+    <h2 id="mishna-title">Mishna in a year</h2>
+    {% if mishna %}
+    {% for r in mishna.ranges %}
+    <p class="today-step"><a href="{{ r.url }}">{{ r.label }}</a></p>
+    {% empty %}
+    <p class="today-muted">{{ mishna.note }}</p>
+    {% endfor %}
+    <div class="today-bar" role="progressbar" aria-label="How far through the Mishna" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ mishna.percent }}"><span style="width: {{ mishna.percent }}%"></span></div>
+    <p class="today-muted">{{ mishna.percent }}% of the Mishna. <a href="{% url 'account_mishna_year' %}">Change your plan</a></p>
+    {% else %}
+    <p class="today-muted">Learn the whole Mishna in a year, from a day you choose.</p>
+    <a class="button" href="{% url 'account_mishna_year' %}">Start Mishna in a year</a>
+    {% endif %}
+  </section>
+
   <section class="today-card" aria-labelledby="parasha-title">
     <h2 id="parasha-title">This week's parasha</h2>
     {% if parasha.holiday %}

@@ -27,10 +27,11 @@ from tssite.core.files import file_url
 from tssite.core.paths import perek_path
 from tssite.media.api import Recording
 from tssite.progress.api import latest_unfinished, positions_for, save_position
-from tssite.schedules.api import daily_plan, parasha_of_week
+from tssite.schedules.api import MishnaYear, daily_plan, parasha_of_week
 
 from .common import Context
 from .marketing import chrome
+from .mishna_year import plan_today
 from .private import bad_request, json_login_required, parse_body
 from .progress import recording_ids
 from .tanach import teacher_name
@@ -136,6 +137,19 @@ def _parasha(day: datetime.date) -> Context:
     }
 
 
+def _mishna(user: User, day: datetime.date) -> Context | None:
+    """Today's mishnayot of the learner's Mishna-in-a-year plan, if they have one."""
+    plan = MishnaYear.objects.filter(user=user).first()
+    if plan is None:
+        return None
+    today_plan = plan_today(plan, day)
+    return {
+        "ranges": [{"label": r.label, "url": r.url} for r in today_plan.ranges],
+        "note": today_plan.note,
+        "percent": today_plan.percent,
+    }
+
+
 @login_required
 @require_GET
 def today(request: HttpRequest) -> HttpResponse:
@@ -156,6 +170,7 @@ def today(request: HttpRequest) -> HttpResponse:
             "note": plan.note,
             "continue_card": _continue_card(user, {str(p["url"]) for p in perakim}),
             "parasha": _parasha(day),
+            "mishna": _mishna(user, day),
         }
     )
     return render(request, "accounts/today.html", context)
