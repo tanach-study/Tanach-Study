@@ -11,6 +11,7 @@ from django.test import Client, TestCase, override_settings
 
 from tssite.progress.api import ScheduleFollow
 from tssite.schedules.api import Schedule
+from tssite.testing import make_recording
 
 SIGNED_IN = {"GOOGLE_LOGIN_ENABLED": True, "ACCOUNTS_HOST": ""}
 
@@ -64,10 +65,20 @@ class OfficialListTests(TestCase):
         self.assertNotContains(response, ">Follow</a>")
         self.assertContains(response, f'data-follow="{self.official.id}"')
 
+    def test_feed_items_have_no_empty_title(self) -> None:
+        make_recording(section="yehoshua", unit="1")
+        response = self.client.get(f"/feeds/rss/schedule/{self.official.id}")
+        self.assertIn(b"Perek 1", response.content)
+        self.assertNotIn(b"&lt;b&gt;None", response.content)
+
     def test_the_old_feed_address_still_works(self) -> None:
         response = self.client.get(f"/feeds/rss/schedule/{self.official.id}")
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Tanach Study daily perek", response.content)
+        self.assertIn(
+            f"<link>http://testserver/schedules/{self.official.id}/</link>".encode(),
+            response.content,
+        )
 
 
 @override_settings(**SIGNED_IN)

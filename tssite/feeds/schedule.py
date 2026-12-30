@@ -12,15 +12,14 @@ ScheduleItem = tuple[datetime.date, Lesson]
 
 class ScheduleFeed(Feed[ScheduleItem, Schedule]):
     def get_object(self, request: HttpRequest, schedule_id: uuid.UUID) -> Schedule:
-        s = Schedule.objects.get(id=schedule_id)
-        print("in get_object; schedule_id:", schedule_id, "s:", s)
-        return s
+        return Schedule.objects.get(id=schedule_id)
 
     def title(self, obj: Schedule) -> str:
         return f"Tanach Study: {obj.name}"
 
     def link(self, obj: Schedule) -> str:
-        return f"feeds/rss/schedules/{obj.id}"
+        # The schedule's page (Django makes it absolute)
+        return f"/schedules/{obj.id}/"
 
     def description(self, obj: Schedule) -> str:
         return f"Tanach Study generated feed for the schedule {obj.name}. Tanach Study is an initiative to promote the independent study of the books of Tanach (Torah, Neviim and Ketuvim). Tanach Study hopes to broaden Torah learning, to increase knowledge of our Jewish history, heighten our Yirat Shamayim, Ahavat Hashem, and strengthen our personal as well as our national identity."
@@ -55,7 +54,7 @@ class ScheduleFeed(Feed[ScheduleItem, Schedule]):
         else:
             raise Exception(f"unsupported division {tup[0]}")
 
-        if class_title != "":
+        if class_title:
             return f'<b>{class_title}</b><br />{description}<br /><audio controls=""><source src="https://cdn.tanachstudy.com/{item.audio}"></audio>'
         return f'{description}<br /><audio controls=""><source src="https://cdn.tanachstudy.com/{item.audio}"></audio>'
 
