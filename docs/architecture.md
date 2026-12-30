@@ -128,6 +128,14 @@ built by `web/views/menu.py` (through the `site_chrome` context processor).
 - **Phones** (under 768 px): no hamburger; the logo and Sign in share the first
   row, and the six words sit on their own row under them, which scrolls sideways
   on a screen too narrow for it.
+- **Parasha's second row.** On the Parasha pages (`/parasha-study/`,
+  `/parasha-plus-study/`, `/this-week/` and the pages under them) a green row under
+  the header lists the section's three programs: Parasha Study, Parasha Plus and
+  This Week (`SUB_LINKS` and `sub_menu` in `web/views/menu.py`). The current one is
+  marked as in the top row, where Parasha stays current. The top row is unchanged,
+  so it still fits a phone; the second row fits 390 px too. It is a `div
+  role="navigation" aria-label="Parasha programs"` after the `<header>`. Other
+  pages have no second row.
 - **The footer** has the Library and the old menu's pages (About, Sign Up,
   Donate, Contact). There is no search box.
 - The menu is a `div role="navigation" aria-label="Main"` inside a `<header>`,
@@ -696,6 +704,12 @@ rather than the November audit's.
 - **Unlabeled MP3s**: recordings with an MP3 (`audio` or `audio_url`) that are not
   labeled as a class: no teacher (or the placeholder teacher "Testing") or no date.
   The summary splits them by what is missing.
+- **Missing files**: files a `Recording.audio`, a `Recording.audio_url` on the CDN
+  or a `TeamimReading.audio` points to that are not in the bucket, so the page
+  shows a player that cannot play. Needs the bucket's keys as for the unused
+  MP3s, and only files under `--prefix` are checked. `--list missing` prints them
+  as CSV (`model,row_id,field,key,where`); the command stays read-only. Clearing
+  those fields is a data change the maintainer runs by hand, from that CSV.
 - **Unused MP3s**: `.mp3` keys in the bucket that no `Recording.audio`,
   `Recording.audio_url` or `TeamimReading.audio` points to. This needs the
   bucket's keys: `--bucket-keys FILE` (one key per line, or `aws s3 ls
@@ -707,7 +721,7 @@ rather than the November audit's.
   can show it, or *not linked to any class*. The summary also counts the
   recordings' own video addresses (distinct ids, shared, unparseable, non-YouTube).
 
-`--format json` prints everything; `--list unlabeled|unused|youtube|unlinked-youtube` prints that
+`--format json` prints everything; `--list unlabeled|unused|missing|youtube|unlinked-youtube` prints that
 list as CSV. The code is `tssite/media/inventory.py`.
 
 ## Known limitations
@@ -718,8 +732,11 @@ list as CSV. The code is `tssite/media/inventory.py`.
 - Parasha Plus and Talmud masechet pages have no previous/next links.
 - A Parasha Plus class is named by its parasha as Parasha Study names it (a
   track's own unit title can hold a class's topic); a class on a unit Parasha Study
-  does not have (a festival) is named by its own title, without "Parashat". Classes
-  with no recording, or whose file is missing from the CDN, are still listed.
+  does not have (a festival) is named by its own title, without "Parashat". A
+  sefer page lists only classes with audio or a video (many tracks list classes
+  that were never recorded; the rows stay in the database), a track × sefer with
+  none is a 404, and the landing links only those with something to play (the
+  links are in `pages.json`, so a newly recorded sefer needs its link added).
 - Teacher cards and pages show empty short-bio and "Sefarim taught" sections.
 - On Parasha Study, the "Entire Parasha" text tab is empty, and a part that
   starts mid-chapter is shown from verse 1 of that chapter.

@@ -2,6 +2,7 @@
 
 from tssite.media.inventory import (
     Inventory,
+    MissingFile,
     bucket_keys_from_lines,
     build_inventory,
     channel_ids_from_lines,
@@ -15,6 +16,7 @@ from tssite.media.transcoder import create_transcoder_job
 
 __all__ = [
     "Inventory",
+    "MissingFile",
     "Recording",
     "TeamimReading",
     "bucket_keys_from_lines",

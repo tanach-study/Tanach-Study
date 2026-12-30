@@ -6,7 +6,7 @@ import re
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase, override_settings
 
-from web.views.menu import MY_LEARNING_URL, sign_in_url, top_menu
+from web.views.menu import MY_LEARNING_URL, sign_in_url, sub_menu, top_menu
 
 SIX = ["Today", "Tanach", "Parasha", "Mishna", "Daf", "My Learning"]
 SIGN_IN = '<a class="top-menu-sign-in" href="/accounts/login/"'
@@ -149,3 +149,53 @@ class SignInButtonTests(TestCase):
             with self.subTest(path=path):
                 footer = self.client.get(path).content.decode().split("<footer")[1]
                 self.assertNotIn("/accounts/login/", footer)
+
+
+def sub_current(path: str) -> dict[str, str]:
+    return {item.label: item.current for item in sub_menu(path) if item.current}
+
+
+class SubMenuTests(SimpleTestCase):
+    def test_parasha_pages_get_the_three_programs(self) -> None:
+        for path in (
+            "/parasha-study/",
+            "/parasha-plus-study/sefarim/x/y/",
+            "/this-week/",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(
+                    [item.label for item in sub_menu(path)],
+                    ["Parasha Study", "Parasha Plus", "This Week"],
+                )
+
+    def test_the_current_program_is_marked(self) -> None:
+        self.assertEqual(sub_current("/parasha-study/"), {"Parasha Study": "page"})
+        self.assertEqual(
+            sub_current("/parasha-study/daily/"), {"Parasha Study": "true"}
+        )
+        self.assertEqual(sub_current("/parasha-plus-study/"), {"Parasha Plus": "page"})
+        self.assertEqual(
+            sub_current("/parasha-plus-study/sefarim/haftara/shemot/"),
+            {"Parasha Plus": "true"},
+        )
+        self.assertEqual(sub_current("/this-week/"), {"This Week": "page"})
+
+    def test_other_pages_have_no_second_row(self) -> None:
+        for path in ("/", "/tanach-study/", "/mishna-study/", "/about/", "/library/"):
+            with self.subTest(path=path):
+                self.assertEqual(sub_menu(path), [])
+
+
+class SubMenuPageTests(TestCase):
+    def test_a_parasha_page_shows_the_row_and_others_do_not(self) -> None:
+        html = self.client.get("/parasha-plus-study/").content.decode()
+        self.assertIn('role="navigation" aria-label="Parasha programs"', html)
+        self.assertIn(
+            '<a href="/parasha-plus-study/" aria-current="page">Parasha Plus</a>', html
+        )
+        # the top row is unchanged: Parasha is the current item there
+        self.assertIn(
+            '<a href="/parasha-study/" aria-current="true">Parasha</a>', menu_html(html)
+        )
+        about = self.client.get("/about/").content.decode()
+        self.assertNotIn("top-menu-sub", about)

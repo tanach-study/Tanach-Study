@@ -4,6 +4,7 @@ from unittest import mock
 
 from django.test import TestCase
 
+from tssite.catalog.api import parasha_plus
 from tssite.core.files import cdn_url
 from tssite.library.api import BookGroup, Series
 from tssite.testing import make_recording
@@ -58,6 +59,15 @@ class ParashaPlusNamesTests(TestCase):
             unit_title="Tisha b'Av",
             audio="archives/parasha/haftara/haftara-tisha-bav.mp3",
         )
+        # Listed but never recorded
+        self.unrecorded = make_recording(
+            division="parasha",
+            segment="haftara",
+            section="shemot",
+            section_title="Shemot",
+            unit="ki-tisa",
+            unit_title="Ki Tisa",
+        )
         BookGroup.objects.filter(slug="haftara").update(title="Haftara")
         Series.objects.filter(slug="first").update(title="First")
 
@@ -84,3 +94,37 @@ class ParashaPlusNamesTests(TestCase):
     ) -> None:
         response = self.client.get("/parasha-study/perakim/shemot/vaera/")
         self.assertContains(response, 'data-title="Parashat Vaera, Part 1"')
+
+    def test_a_class_with_nothing_to_play_is_left_out(self, *_: mock.MagicMock) -> None:
+        response = self.client.get(PAGE)
+        self.assertNotContains(response, "Ki Tisa")
+        self.assertNotContains(response, "No recording yet")
+        self.assertEqual(
+            [lesson.unit for lesson in parasha_plus.plus_records("haftara", "shemot")],
+            ["shemot", "vaera", "tisha-bav"],
+        )
+
+    def test_a_video_alone_is_enough(self, *_: mock.MagicMock) -> None:
+        self.unrecorded.video_url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+        self.unrecorded.save()
+        self.assertContains(self.client.get(PAGE), "<span>Ki Tisa: First Round</span>")
+
+    def test_a_sefer_with_nothing_to_play_is_not_found(
+        self, *_: mock.MagicMock
+    ) -> None:
+        make_recording(
+            division="parasha",
+            segment="haftara",
+            section="vayikra",
+            section_title="Vayikra",
+            unit="tzav",
+            unit_title="Tzav",
+        )
+        response = self.client.get("/parasha-plus-study/sefarim/haftara/vayikra/")
+        self.assertEqual(response.status_code, 404)
+
+    def test_this_weeks_tracks_need_a_playable_class(self, *_: mock.MagicMock) -> None:
+        self.assertEqual(
+            parasha_plus.week_tracks("shemot", "vaera"), [("haftara", "Haftara")]
+        )
+        self.assertEqual(parasha_plus.week_tracks("shemot", "ki-tisa"), [])

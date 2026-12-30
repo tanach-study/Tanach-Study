@@ -10,3 +10,9 @@
   {% if top_menu_sign_in %}<a class="top-menu-sign-in" href="{{ top_menu_sign_in }}" data-signed-in-href="/accounts/profile/" data-signed-in-label="Account">Sign in</a>
   <script src="{% static 'web/js/top-menu.js' %}" defer></script>{% endif %}
 </header>
+{% if top_menu_sub %}<div class="top-menu-sub" role="navigation" aria-label="Parasha programs">
+  <ul>
+    {% for item in top_menu_sub %}<li><a href="{{ item.url }}"{% if item.current %} aria-current="{{ item.current }}"{% endif %}>{{ item.label }}</a></li>
+    {% endfor %}
+  </ul>
+</div>{% endif %}

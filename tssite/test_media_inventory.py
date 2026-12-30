@@ -1,4 +1,6 @@
+import csv
 import datetime
+import tempfile
 from io import StringIO
 
 from django.core.management import call_command
@@ -6,6 +8,7 @@ from django.core.management.base import CommandError
 from django.test import SimpleTestCase, TestCase, override_settings
 
 from tssite.media.api import (
+    TeamimReading,
     bucket_keys_from_lines,
     build_inventory,
     channel_ids_from_lines,
@@ -107,6 +110,39 @@ class InventoryTests(TestCase):
         )
         self.assertEqual(inv.bucket_mp3s, 3)
         self.assertEqual(inv.unused, ["archives/Torah/orphan.mp3"])
+
+    def test_missing(self) -> None:
+        reading = TeamimReading.objects.create(
+            recording=self.good, audio="archives/teamim/gone.mp3"
+        )
+        elsewhere = make_recording(unit="6", audio="uploads/elsewhere.mp3")
+        inv = build_inventory(
+            ["archives/Torah/a.mp3", "archives/Torah/c.mp3"], prefix="archives/"
+        )
+        self.assertEqual(
+            [(m.model, m.row_id, m.field, m.key) for m in inv.missing or []],
+            [
+                ("recording", self.no_teacher.pk, "audio", "archives/Torah/b.mp3"),
+                ("teamim", reading.pk, "audio", "archives/teamim/gone.mp3"),
+            ],
+        )
+        # a file outside the listed prefix is not called missing
+        self.assertNotIn(elsewhere.pk, [m.row_id for m in inv.missing or []])
+        self.assertIsNone(build_inventory().missing)
+
+    def test_list_missing(self) -> None:
+        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
+            f.write("archives/Torah/a.mp3\narchives/Torah/c.mp3\n")
+        out = StringIO()
+        call_command("inventory_media", bucket_keys=f.name, which="missing", stdout=out)
+        rows = list(csv.reader(StringIO(out.getvalue())))
+        self.assertEqual(rows[0], ["model", "row_id", "field", "key", "where"])
+        self.assertEqual(
+            rows[1][:4],
+            ["recording", str(self.no_teacher.pk), "audio", "archives/Torah/b.mp3"],
+        )
+        with self.assertRaises(CommandError):
+            call_command("inventory_media", which="missing", stdout=StringIO())
 
     def test_youtube(self) -> None:
         yt = build_inventory().youtube

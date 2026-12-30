@@ -110,6 +110,11 @@ class LandingTodayTests(TestCase):
             segment="archaeology",
             section="bereshit",
             unit="miketz",
+            audio="archives/parasha/archaeology/miketz.mp3",
+        )
+        # a class listed but never recorded is not offered
+        make_recording(
+            division="parasha", segment="missvot", section="bereshit", unit="miketz"
         )
         html = self._get("/parasha-plus-study/")
         self.assertIn("This week", html)
@@ -117,6 +122,7 @@ class LandingTodayTests(TestCase):
         self.assertIn(
             'href="/parasha-plus-study/sefarim/archaeology/bereshit/?part=miketz"', html
         )
+        self.assertNotIn("/parasha-plus-study/sefarim/missvot/", html)
 
     def test_mishna_and_talmud_show_their_latest_class(self) -> None:
         for program, path in (

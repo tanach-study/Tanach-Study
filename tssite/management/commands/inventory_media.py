@@ -10,7 +10,9 @@ class Command(BaseCommand):
     help = (
         "Count the recordings library's media afresh (read-only): MP3s with no "
         "teacher or date (unlabeled), MP3s in the bucket that no recording uses "
-        "(unused) and YouTube videos not linked to a class. The unused count needs a bucket listing: "
+        "(unused), files the rows point to that are not in the bucket (missing) and "
+        "YouTube videos not linked to a class. The unused and missing counts need a "
+        "bucket listing: "
         "--bucket-keys FILE (one key per line, or `aws s3 ls --recursive` output) "
         "or --s3 (lists the bucket; needs AWS credentials)."
     )
@@ -39,7 +41,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--list",
             dest="which",
-            choices=["unlabeled", "unused", "youtube", "unlinked-youtube"],
+            choices=["unlabeled", "unused", "missing", "youtube", "unlinked-youtube"],
             help="print that list as CSV instead of the summary",
         )
 
@@ -66,8 +68,8 @@ class Command(BaseCommand):
             keys = media.list_bucket_keys(prefix)
         if keys is not None and prefix:
             keys = [k for k in keys if k.startswith(prefix)]
-        if which == "unused" and keys is None:
-            raise CommandError("--list unused needs --bucket-keys or --s3")
+        if which in ("unused", "missing") and keys is None:
+            raise CommandError(f"--list {which} needs --bucket-keys or --s3")
         channel: list[str] | None = None
         if channel_videos:
             cpath = Path(channel_videos)
@@ -78,7 +80,7 @@ class Command(BaseCommand):
             )
         if which == "unlinked-youtube" and channel is None:
             raise CommandError("--list unlinked-youtube needs --channel-videos")
-        inv = media.build_inventory(keys, channel)
+        inv = media.build_inventory(keys, channel, prefix)
         if which:
             self._csv(inv, which)
         elif output == "json":
@@ -96,6 +98,10 @@ class Command(BaseCommand):
             w.writerow(["key"])
             for key in inv.unused or []:
                 w.writerow([key])
+        elif which == "missing":
+            w.writerow(["model", "row_id", "field", "key", "where"])
+            for m in inv.missing or []:
+                w.writerow([m.model, m.row_id, m.field, m.key, m.where])
         elif which == "unlinked-youtube":
             w.writerow(["video_id"])
             for video_id in inv.youtube.unlinked_channel_videos or []:
@@ -127,6 +133,10 @@ class Command(BaseCommand):
             out(f"MP3s in the bucket             {inv.bucket_mp3s:>7}")
             out(f"Unused MP3s                    {len(inv.unused):>7}")
             for folder, n in media.top_folder_counts(inv.unused).items():
+                out(f"  {folder:<28} {n:>7}")
+            missing = inv.missing or []
+            out(f"Missing files                  {len(missing):>7}")
+            for folder, n in media.top_folder_counts(m.key for m in missing).items():
                 out(f"  {folder:<28} {n:>7}")
         if yt.channel_videos is None:
             out("Channel videos                 not checked (give --channel-videos)")
