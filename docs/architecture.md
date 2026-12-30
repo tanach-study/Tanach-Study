@@ -701,6 +701,39 @@ rather than the November audit's.
 `--format json` prints everything; `--list unlabeled|unused|youtube|unlinked-youtube` prints that
 list as CSV. The code is `tssite/media/inventory.py`.
 
+### YouTube playlists and tracks
+
+The channel (`UC0b52aDc7f8VTtxT-Ktfb6Q`) has 62 playlists. Each is mapped to a
+site track in `tssite/media/data/youtube_playlists.json`, parsed by
+`PlaylistMap` in `tssite/media/playlists.py` (unknown keys, corpora and
+duplicate ids fail at load and in the tests). An entry is:
+
+- `mapped`: one track, as `corpus`, `group` (the seder, or the Parasha Plus
+  track such as `rashi`), `book` (the masechet or sefer, empty when the playlist
+  spans the group), and `series` and `teacher` where they tell tracks apart.
+- `proposed`: a best guess nobody has confirmed (its `note` says what to check).
+  Change it to `mapped` to confirm it.
+- `skip`: not a study track (17 BeTamuz events, siyumim, guest speakers, mixed
+  weekly classes).
+
+The mapping is a file rather than a model because it changes only when the
+channel gets a new playlist, it is reviewed like code, and the channel sync and
+the tests need it without a database. `place_video(video_id, playlist_ids,
+mapping)` sorts one video: one mapped track is `sorted`; failing that, one
+proposed track is `proposed`; two tracks are a `conflict`; a playlist missing
+from the file makes it `unmapped`; only skipped playlists make it `skipped`.
+A mapped playlist outranks proposed and skipped ones, so a class also put in
+an event playlist still lands in its track.
+
+`manage.py sort_videos --playlist-videos FILE` runs it over a listing of the
+playlists' videos (`yt-dlp --flat-playlist -j <playlist address>` lines, which
+carry `playlist_id`, or `PLAYLIST VIDEO` pairs) and prints counts by outcome and
+track, and the playlists missing from the file; `--channel-videos FILE` (as for
+`inventory_media`) adds the videos in no playlist, `--check-library` says
+whether each track's group and book exist, and `--format csv` lists every video.
+It writes nothing. The channel sync uses the same functions to place a new
+upload; matching the video to a perek inside its track is a separate step.
+
 ## Known limitations
 
 - After a recording is uploaded, the admin's transcoding step (Elastic
