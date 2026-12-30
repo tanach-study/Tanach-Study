@@ -74,6 +74,56 @@ class DafYomiFileTests(SimpleTestCase):
         self.assertEqual(names, set(talmud.DAF_YOMI_MASECHTOT))
 
 
+# The masechet slugs the live site's /talmud-study/parts/ links to (Eduyot has no
+# Gemara, so it is not in the cycle)
+LIVE_SLUGS = [
+    "berachot",
+    "shabbat",
+    "eruvin",
+    "pesahim",
+    "shekalim",
+    "yoma",
+    "sukka",
+    "beitza",
+    "rosh-hashana",
+    "taanit",
+    "megilla",
+    "moed-katan",
+    "hagiga",
+    "yevamot",
+    "ketubot",
+    "nedarim",
+    "nazir",
+    "sotah",
+    "gittin",
+    "kiddushin",
+    "bava-kamma",
+    "bava-metzia",
+    "bava-batra",
+    "sanhedrin",
+    "makkot",
+    "shevuot",
+    "avoda-zara",
+    "horayot",
+    "zevachim",
+    "menahot",
+    "hullin",
+    "bekhorot",
+    "arakhin",
+    "temurah",
+    "keritot",
+    "meila",
+    "tamid",
+    "niddah",
+]
+
+
+class LiveSlugTests(SimpleTestCase):
+    def test_every_live_masechet_slug_is_in_the_cycle_table(self) -> None:
+        known = {slug for m in talmud.DAF_YOMI_MASECHTOT.values() for slug in m.slugs}
+        self.assertEqual([s for s in LIVE_SLUGS if s not in known], [])
+
+
 class RunsFromTests(SimpleTestCase):
     def _item(self, date: str, title: str, hebrew: str) -> JsonObject:
         return {"date": date, "title": title, "hebrew": hebrew, "category": "dafyomi"}
